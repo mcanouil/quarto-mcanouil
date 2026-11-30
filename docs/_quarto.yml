@@ -41,10 +41,10 @@ website:
   repo-url: https://github.com/mcanouil/quarto-mcanouil
   open-graph:
     image: assets/social/og-image.png
-    image-alt: "The quarto-mcanouil social card: the extension name and the \"brand\" badge over the line \"Mickaël CANOUIL's branding for Quarto projects\", beside a dark code window showing _quarto.yml."
+    image-alt: "Social card for quarto-mcanouil: the name over the line 'Share one look across Typst, HTML and Reveal.js, with four presets.', with the types format, html, typst and revealjs under a thin line."
   twitter-card:
     image: assets/social/og-image.png
-    image-alt: "The quarto-mcanouil social card: the extension name and the \"brand\" badge over the line \"Mickaël CANOUIL's branding for Quarto projects\", beside a dark code window showing _quarto.yml."
+    image-alt: "Social card for quarto-mcanouil: the name over the line 'Share one look across Typst, HTML and Reveal.js, with four presets.', with the types format, html, typst and revealjs under a thin line."
   # The Quarto project root is docs/, so the edit and issue links need the
   # subdirectory; without it they point at the repository root and 404.
   repo-subdir: docs
