@@ -214,34 +214,34 @@ Some tools also give a Reveal.js plugin or a shortcode, and Quarto loads these p
 - Reveal.js plugins: the `mcanouil-revealjs` format always loads the embedded plugins of veil, tabset, and codefrag.
   When you name your copy in `revealjs-plugins:`, the deck also loads the plugin files of your copy, after the embedded files.
   A file of your copy replaces an embedded file with the same name.
-  For veil and codefrag, name your copy in `filters:` and in `revealjs-plugins:`.
+  For veil, codefrag, and tabset, name your copy in `filters:` and in `revealjs-plugins:`.
 - Shortcodes: Quarto loads the shortcodes of each extension in your project, also when you do not name it.
   The shortcode of your copy of iconify always replaces the embedded shortcode, so name your copy in `filters:` too.
 
 The render shows a warning that starts with `[embedded]` in two cases.
-The first case is a deck that names your copy of veil or codefrag in only one of `filters:` and `revealjs-plugins:`.
+The first case is a deck that names your copy of veil, codefrag, or tabset in only one of `filters:` and `revealjs-plugins:`.
 The second case is a project that has a copy of iconify that `filters:` does not name.
 
 | Tool | Version | Formats | Default |
 | --- | --- | --- | --- |
-| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.10.1 | all | on |
-| [div-reuse](https://github.com/mcanouil/quarto-div-reuse) | 1.5.1 | all | on |
-| [gitlink](https://github.com/mcanouil/quarto-gitlink) | 1.14.0 | all | on, off in letters and invoices |
-| [highlight-text](https://github.com/mcanouil/quarto-highlight-text) | 3.0.0 | all | on |
-| [iconify](https://github.com/mcanouil/quarto-iconify) | 4.2.2 | all | on |
-| [offset-headings](https://github.com/mcanouil/quarto-offset-headings) | 0.5.1 | all | on |
-| [prism](https://github.com/mcanouil/quarto-prism) | 0.6.0 | all | on |
-| [toc-depth](https://github.com/mcanouil/quarto-toc-depth) | 0.7.1 | all | on |
-| [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | 0.1.2 | Typst | on |
-| [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.22.7 | all | on |
-| [veil](https://github.com/mcanouil/quarto-veil) | 0.4.0 | all | on |
+| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.10.4 | all | on |
+| [div-reuse](https://github.com/mcanouil/quarto-div-reuse) | 1.5.3 | all | on |
+| [gitlink](https://github.com/mcanouil/quarto-gitlink) | 1.14.3 | all | on, off in letters and invoices |
+| [highlight-text](https://github.com/mcanouil/quarto-highlight-text) | 3.0.2 | all | on |
+| [iconify](https://github.com/mcanouil/quarto-iconify) | 4.2.3 | all | on |
+| [offset-headings](https://github.com/mcanouil/quarto-offset-headings) | 0.6.3 | all | on |
+| [prism](https://github.com/mcanouil/quarto-prism) | 0.6.2 | all | on |
+| [toc-depth](https://github.com/mcanouil/quarto-toc-depth) | 0.7.3 | all | on |
+| [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | 0.2.0 | Typst | on |
+| [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.22.9 | all | on |
+| [veil](https://github.com/mcanouil/quarto-veil) | 0.4.6 | all | on |
 | [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.2.5 | HTML | on |
-| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.1.1 | Reveal.js | on |
-| [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.2.1 | Reveal.js | on |
-| [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.5.0 | Reveal.js | on |
-| [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.1.1 | all | opt-in |
-| [collapse-output](https://github.com/mcanouil/quarto-collapse-output) | 1.6.1 | HTML, Reveal.js | opt-in |
-| [remember](https://github.com/mcanouil/quarto-remember) | 2.1.0 | HTML, Reveal.js | opt-in |
+| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.1.4 | Reveal.js | on |
+| [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.3.0 | Reveal.js | on |
+| [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.6.0 | Reveal.js | on |
+| [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.1.4 | all | opt-in |
+| [collapse-output](https://github.com/mcanouil/quarto-collapse-output) | 1.6.4 | HTML, Reveal.js | opt-in |
+| [remember](https://github.com/mcanouil/quarto-remember) | 2.1.4 | HTML, Reveal.js | opt-in |
 
 : The embedded tools, their versions, the formats that run them, and whether they are on by default. {.striped .hover tbl-colwidths="[30,12,26,32]"}
 
