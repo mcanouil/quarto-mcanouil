@@ -956,8 +956,19 @@ check_title_logo_off() {
 # Check that a front matter logo with a light and a dark image gives one image
 # for each scheme.
 check_title_logo_map() {
+	local scheme measures
 	structure="$(structure_report)"
 	expect "html-title-logo-map" "title-logo-pair, see the line above" structure_ok title-logo-pair
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	for scheme in light dark; do
+		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)")"
+		expect "html-title-logo-map-${scheme}" "only the mc-logo-${scheme} image shows in the ${scheme} scheme" \
+			measured "${measures}" "m[\"logos\"] == [\"mc-logo-${scheme}\"]" 'm["logos"]'
+	done
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.

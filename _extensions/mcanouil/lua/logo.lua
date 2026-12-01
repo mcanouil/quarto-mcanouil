@@ -92,21 +92,37 @@ local function pair(light, dark)
   return { light = light, dark = dark or light }
 end
 
---- Answer the place of a front matter logo file. A path that starts with `/`
---- is relative to the project, as in Quarto, when the project has that file;
---- any other path is relative to the input file.
+--- Answer whether a file exists.
+--- @param path string File
+--- @return boolean
+local function exists(path)
+  local file = io.open(path, 'rb')
+  if file then
+    file:close()
+  end
+  return file ~= nil
+end
+
+--- Answer the place of a front matter logo file. A logo in the document is
+--- relative to the input file, and a logo in `_quarto.yml` is relative to
+--- the project, as is a path that starts with `/`. The written metadata does
+--- not say where the key came from, so the project is the fallback when the
+--- file is not next to the document.
 --- @param path string Path as the front matter gives it
 --- @return string Path to open
 local function locate_front_matter(path)
   local project = quarto.project and quarto.project.directory
-  if path:sub(1, 1) == '/' and project ~= nil then
-    local file = io.open(project .. path, 'rb')
-    if file then
-      file:close()
-      return project .. path
-    end
+  if project == nil then
+    return data_uri.from_document(path)
   end
-  return data_uri.from_document(path)
+  if path:sub(1, 1) == '/' then
+    return exists(project .. path) and project .. path or path
+  end
+  local beside = data_uri.from_document(path)
+  if exists(beside) then
+    return beside
+  end
+  return exists(M.locate(path, project)) and M.locate(path, project) or beside
 end
 
 --- Answer one image of a front matter logo: a path, or a map with `path` and
@@ -192,11 +208,13 @@ function M.resolve(meta)
   if resolved == nil then
     return nil
   end
-  if resolved.light.user and resolved.light.alt == '' then
-    quarto.log.warning(string.format(
-      'mcanouil: the logo "%s" has no alt text. Add alt to the logo in _brand.yml or in the front matter.',
-      resolved.light.name
-    ))
+  local sides = resolved.light.file == resolved.dark.file and { resolved.light } or { resolved.light, resolved.dark }
+  for _, side in ipairs(sides) do
+    if side.user and side.alt == '' then
+      quarto.log.warning(string.format(
+        'mcanouil: the logo "%s" has no alt text. Add alt to the logo in _brand.yml or in the front matter.', side.name
+      ))
+    end
   end
   if preset.DARK_ONLY[name] then
     resolved.light = resolved.dark

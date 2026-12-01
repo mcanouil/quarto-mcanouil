@@ -169,6 +169,32 @@ cases['logo-resolve-warns-no-alt'] = function()
   assert_equal(warned[1]:find('the logo "a.svg" has no alt text', 1, true) ~= nil, true, 'names the file')
 end
 
+cases['logo-resolve-warns-each-side'] = function()
+  local warned = {}
+  with_brand({}, function()
+    quarto.log.warning = function(message) warned[#warned + 1] = message end
+    logo.resolve({ logo = { light = { path = 'a.svg', alt = 'A' }, dark = { path = 'b.svg' } } })
+  end)
+  assert_equal(#warned, 1, 'one warning, for the side with no alt')
+  assert_equal(warned[1]:find('the logo "b.svg" has no alt text', 1, true) ~= nil, true, 'names the dark file')
+end
+
+cases['logo-resolve-project-path'] = function()
+  local project = os.tmpname()
+  os.remove(project)
+  assert(os.execute('mkdir -p "' .. project .. '/assets"'))
+  local handle = assert(io.open(project .. '/assets/mark.svg', 'wb'))
+  handle:write('<svg/>')
+  handle:close()
+  with_brand({}, function()
+    quarto.project.directory = project
+    quarto.doc.input_file = project .. '/pages/page.qmd'
+    local resolved = logo.resolve({ logo = 'assets/mark.svg' })
+    assert_equal(resolved.light.file, project .. '/assets/mark.svg', 'a path missing next to the document is read from the project')
+  end)
+  os.execute('rm -rf "' .. project .. '"')
+end
+
 cases['data-uri-unknown-errors'] = function()
   local data_uri = require('lib.data-uri')
   local ok, err = pcall(data_uri.encode, 'pic.bmp', 'logo')
