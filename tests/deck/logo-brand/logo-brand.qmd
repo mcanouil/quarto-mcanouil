@@ -1,0 +1,17 @@
+---
+title: Brand logo
+brand: _brand.yml
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand logo hides Quarto's slide logo and keeps the slide number in the bottom band.
+        check: bash _checks/deck.sh logo-brand
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content {#content}
+
+A paragraph.

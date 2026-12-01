@@ -30,6 +30,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Style the code windows of HTML pages, decks and Typst PDFs to match each preset. (#158)
 - feat: The embedded filters of a tool do not run when your project has its own copy of it under `_extensions/` and names it in `filters:`, so only your copy runs. (#161)
 - feat: Style callouts, code blocks, keys, highlights, details, theorems and proofs, task lists, definition lists, tables and footnotes in every preset, the same way in HTML, Reveal.js and Typst. The `quarto` and `terminal` presets now draw callouts and code blocks as quarto-atelier does. (#165)
+- feat: Show the logo above the title in Typst reports and articles, in the title block of an HTML page, and on the title slide of a deck. It comes from `logo`, then `_brand.yml`, then the preset, and `logo: false` turns it off.
 
 ### Bug Fixes
 
@@ -38,6 +39,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Render task lists and maths in Typst PDFs without stopping the PDF/UA-1 build. Each checkbox reads as done or not done, and each equation gets its TeX source as alternative text. (#165)
 - fix: Frame the Typst code windows of the `gold` and `mono` presets as in HTML and Reveal.js: a gilded top edge on a thin line frame for `gold`, and a thick top rule with no side edges for `mono`. (#167)
 - fix: Centre the callout label on its icon. The label text sat above the icon in the `quarto` and `terminal` presets in all three formats, and in every preset in Typst. (#171)
+- fix: Keep the slide number of a deck in the footer row when the brand has a logo. Quarto moved it to the top right.
 
 ## 0.22.0 (2026-09-23)
 

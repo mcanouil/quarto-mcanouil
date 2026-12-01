@@ -21,6 +21,7 @@ local document = require('document')
 local authors = require('authors')
 local workshop = require('workshop')
 local html_page = require('html-page')
+local logo = require('logo')
 
 --- @type string Directory of the extension, the parent of `lua/`.
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
@@ -363,6 +364,13 @@ local function arrange(doc)
     meta['mcanouil-kicker'] = kicker
   end
   meta['mcanouil-speakers'] = speakers(meta)
+  local resolved_logo = logo.resolve(meta)
+  if resolved_logo ~= nil then
+    logo.warn_missing_alt(resolved_logo)
+    meta['mcanouil-title-logo'] = pandoc.MetaBlocks({ pandoc.RawBlock(
+      'html', '<div class="mc-title-logo">' .. logo.images_html(resolved_logo, 'mc-logo-light', 'mc-logo-dark') .. '</div>'
+    ) })
+  end
   if meta.title ~= nil and utf8.len(pandoc.utils.stringify(meta.title)) > M.LONG_TITLE then
     meta['mcanouil-title-long'] = true
   end

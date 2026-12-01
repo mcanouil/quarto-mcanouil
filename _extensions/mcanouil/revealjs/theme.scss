@@ -532,10 +532,17 @@ $mc-callout: ".reveal .slides div.callout.callout";
   vertical-align: bottom;
 }
 
-.reveal .slide-number,
-.reveal .slide-number.has-light-background {
+// Quarto's footer.css loads after the theme and moves the slide number to
+// the top right with `.reveal.has-logo .slide-number`; the repeated class
+// outranks it, so the number stays in the footer row.
+.reveal.reveal.reveal .slide-number {
+  top: auto;
   right: var(--mc-slide-pad);
   bottom: 14px;
+}
+
+.reveal .slide-number,
+.reveal .slide-number.has-light-background {
   padding: 0;
   font-family: var(--mc-font-ui);
   font-size: 15px;
@@ -543,6 +550,27 @@ $mc-callout: ".reveal .slides div.callout.callout";
   font-variant-numeric: tabular-nums;
   color: var(--mc-muted);
   background: transparent;
+}
+
+// The title slide carries the logo, so Quarto's slide logo would repeat it.
+.reveal .slide-logo {
+  display: none !important;
+}
+
+// The title slide is always on the dark ground, so it shows the logo with
+// light ink.
+.reveal .mc-title-logo {
+  margin-bottom: 0.6em;
+
+  img {
+    display: block;
+    height: 2.2em;
+    width: auto;
+  }
+
+  .mc-logo-light {
+    display: none;
+  }
 }
 
 .reveal .slide-number a {

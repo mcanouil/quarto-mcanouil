@@ -9,6 +9,8 @@ set -euo pipefail
 #        deck.sh long-title <preset>   title, section and closing text clear of the motif
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
 #        deck.sh closing-refs          the bibliography stays off the closing slide
+#        deck.sh logo-brand            Quarto's slide logo hidden, slide number kept at the bottom with a brand logo
+#        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -229,6 +231,26 @@ title_slide() {
 	text="$(slide_field title-slide 10)"
 	[[ "${text}" == *'useR! 2026 · Warwick'* ]] && [[ "${text}" == *'Build, share and maintain your own formats'* ]] &&
 		[[ "${text}" == *'Mickaël Canouil'* ]] && grep -qE 'class="mc-speaker-photo" src="data:image/svg\+xml;base64,[^"]+" alt="Portrait of Mickaël Canouil"' "${output}"
+}
+
+# Succeed when the title slide shows the dark image of the logo, and only it,
+# as a data URI.
+title_logo_dark() {
+	grep -qE '<div class="mc-title-logo"><img class="mc-logo-light" src="data:image/[^"]+" alt="[^"]+"><img class="mc-logo-dark" src="data:image/' "${output}" &&
+		[ "$(awk '$1 == "title-slide" && $2 == "logo" { print $3 }' <<<"${probe_lines}")" = mc-logo-dark ]
+}
+
+# Succeed when Quarto's own slide logo is hidden on every probed slide.
+slide_logo_hidden() {
+	! awk '$2 == "slidelogo" { print $3 }' <<<"${probe_lines}" | grep -qv hidden
+}
+
+# Succeed when the slide number of a slide sits in the bottom band of the
+# window, not at the top.
+# $1 slide id.
+slide_number_at_bottom() {
+	awk -v id="$1" '$1 == id && $2 == "slidenumber" { found = 1; if ($4 > 60 || $3 < 100) { print "# slide number off the bottom band: " $0; bad = 1 } }
+		END { exit (bad || !found) }' <<<"${probe_lines}"
 }
 
 # Succeed when the last paragraph of the quote, without its dash, is the caption of the quote figure.
@@ -519,6 +541,7 @@ gold | mono | quarto | terminal)
 	expect "deck-axe-light-${1}" "no axe-core violation in the ${1} deck" axe_clean
 	find_browser
 	probe title-slide brand-presets why-presets pick-a-preset checks one-rule why-presets-after-dark mc-closing
+	expect "deck-title-logo-${1}" "the dark logo image, and only it, on the title slide, as a data URI" title_logo_dark
 	expect "deck-section-body-order-${1}" "section slide body below the number, the title and its rule" section_body_after_title checks body
 	expect "deck-section-bare-${1}" "section slide with no body: the number ends and the title starts on the middle line" section_body_after_title brand-presets bare
 	expect "deck-code-window-${1}" "the traffic lights and the ${1} frame, title bar and body on the code window, see code_window_look in lib.sh" \
@@ -542,6 +565,15 @@ gold | mono | quarto | terminal)
 	expect "deck-motif-corner-print-${1}" "motif in the top right corner of the page in the print layout of a PDF export" motif_in_corner page-corner brand-presets
 	expect "deck-section-body-order-print-${1}" "the same order and middle line in the print layout of a PDF export" section_body_after_title checks body
 	expect "deck-section-bare-print-${1}" "the same middle line in print, with no body" section_body_after_title brand-presets bare
+	;;
+logo-brand)
+	find_browser
+	probe title-slide content
+	expect "deck-slide-logo-hidden" "Quarto's slide logo hidden, as the title slide carries the logo" slide_logo_hidden
+	expect "deck-slide-number-bottom" "a brand logo leaves the slide number in the bottom band" slide_number_at_bottom content
+	;;
+logo-off)
+	expect "deck-logo-off" "logo: false leaves the title slide with no logo" lacks "${output}" 'class="mc-title-logo"'
 	;;
 long-title)
 	find_browser
