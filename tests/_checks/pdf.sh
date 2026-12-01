@@ -11,6 +11,8 @@ set -euo pipefail
 #        pdf.sh center-alias
 #        pdf.sh subdir
 #        pdf.sh footer-et-al
+#        pdf.sh rights-forms
+#        pdf.sh footer-link
 #        pdf.sh running-header
 #
 # Exits 77 for a format other than Typst.
@@ -146,18 +148,30 @@ slots_three_only() {
 	[ "$(grep -c . <<<"${calls}")" -ge 2 ] || return 1
 	while IFS= read -r line; do
 		[ -n "${line}" ] || continue
-		[ "$(grep -oE '[a-z-]+: ' <<<"${line#*slots(}" | tr -d ' ' | tr '\n' ' ')" = "left: centre: right: " ] || return 1
+		# A slot holds content in brackets, such as #mc-logo(height: 9pt), whose
+		# own arguments are not arguments of slots().
+		[ "$(sed -E 's/\[[^]]*\]//g' <<<"${line#*slots(}" | grep -oE '[a-z-]+: ' | tr -d ' ' | tr '\n' ' ')" = "left: centre: right: " ] || return 1
 	done <<<"${calls}"
 }
 
-# Succeed when the page 2 footer reads 'Test Author | Version 1.2 | 2 / <total>'.
+# Answer the last two lines of a page of a PDF that hold text: the footer
+# line of slots, then the page number line.
+# $1 PDF file. $2 page number.
+pdf_footer_lines() {
+	pdf_page_text "$1" "$2" | grep -v '^[[:space:]]*$' | tail -n 2
+}
+
+# Succeed when the page 2 footer reads 'Test Author | Version 1.2' on one
+# line, and the page number '2 / <total>' alone on the line below.
 page_number_format() {
-	local total footer
+	local total lines
 	total="$(pdf_page_count "${output}")"
-	footer="$(pdf_footer "${output}" 2)"
+	lines="$(pdf_footer_lines "${output}" 2)"
 	# The layout mode of pdftotext drops the narrow spaces around the slash,
 	# so the number is read from the text in content stream order.
-	[ "${total}" -ge 3 ] && grep -qE "^[[:space:]]*Test Author[[:space:]]+Version 1\.2[[:space:]]+2 ?/ ?${total}[[:space:]]*$" <<<"${footer}" &&
+	[ "${total}" -ge 3 ] &&
+		head -n 1 <<<"${lines}" | grep -qE "^[[:space:]]*Test Author[[:space:]]+Version 1\.2[[:space:]]*$" &&
+		tail -n 1 <<<"${lines}" | grep -qE "^[[:space:]]*2 ?/ ?${total}[[:space:]]*$" &&
 		pdftotext -raw -f 2 -l 2 "${output}" - | tr -d '\f' | grep -qE "(^| )2 / ${total}$"
 }
 
@@ -183,7 +197,7 @@ check_report() {
 	expect "motif-corner-${preset}" "the ${preset} motif colour at the motif points $(motif_points "${preset}") of page 1" \
 		motif_corner "${preset}"
 	if [ "${preset}" = gold ]; then
-		expect "page-number-format" "the page 2 footer 'Test Author | Version 1.2 | 2 / <total>'" page_number_format
+		expect "page-number-format" "the page 2 footer 'Test Author | Version 1.2', and '2 / <total>' on the line below" page_number_format
 		expect "report-header" "the page 3 header 'Survival analysis | | <chapter>', and no header on page 1" report_header
 		expect "pdfua-default" "a PDF/UA-1 identification and no veraPDF ua1 failure" pdfua_default
 		expect "slots-three-only" "every slots( call of the Typst output with left:, centre: and right: only" slots_three_only
@@ -194,9 +208,13 @@ check_report() {
 	fi
 }
 
-# Succeed when the footer has the version and the page numbers, with no leading separator.
+# Succeed when the footer has the version, with no leading separator, and
+# the page numbers on the line below.
 furniture_missing_metadata() {
-	pdf_footer "${output}" 1 | grep -qE '^[[:space:]]*Version 1\.2[[:space:]]+1 ?/ ?1[[:space:]]*$'
+	local lines
+	lines="$(pdf_footer_lines "${output}" 1)"
+	head -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*Version 1\.2[[:space:]]*$' &&
+		tail -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*1 ?/ ?1[[:space:]]*$'
 }
 
 # Succeed when the page 2 header holds the centre slot text.
@@ -215,9 +233,14 @@ subdir_assets() {
 	shows_motif "$(motif_pixel "${image}" "${side}" 99.5 0.5)" "${paper}" "${colour}"
 }
 
-# Succeed when the page 1 footer reads 'First Author et al. | Version 1.2 | 1 / <total>' on one line.
+# Succeed when the page 1 footer reads 'First Author et al. | Version 1.2' on one line.
 footer_et_al() {
-	pdf_footer "${output}" 1 | grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]+1 ?/ ?[0-9]+[[:space:]]*$'
+	pdf_footer_lines "${output}" 1 | head -n 1 | grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]*$'
+}
+
+# Succeed when the footer shows the copyright statement and the licence type.
+rights_forms() {
+	pdf_footer_lines "${output}" 1 | head -n 1 | grep -qF 'All rights reserved. · MIT'
 }
 
 # Succeed when the page on which chapter Beta starts below the top has Alpha in its header, and the
@@ -418,6 +441,13 @@ center-alias)
 	;;
 subdir)
 	expect "subdir-assets" "Source Serif 4 and the motif on page 1 of a document in a subdirectory" subdir_assets
+	;;
+rights-forms)
+	expect "rights-forms" "the footer 'All rights reserved. · MIT' from copyright.statement and license.type" rights_forms
+	;;
+footer-link)
+	find_verapdf
+	expect "footer-link-ua1" "a link in a footer slot keeps veraPDF ua1 compliance" verapdf_ua1 "${output}"
 	;;
 footer-et-al)
 	expect "footer-et-al" "the page 1 footer 'First Author et al. | Version 1.2 | 1 / <total>' on one line" footer_et_al

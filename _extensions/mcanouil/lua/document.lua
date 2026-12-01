@@ -77,15 +77,16 @@ local PDF_FORMAT = 'mcanouil-typst'
 local FORMAT_NAMES = { typst = 'mcanouil-typst', revealjs = 'mcanouil-revealjs', html = 'mcanouil-html' }
 
 --- @type table<string, table> Default slots of each document type, one row
---- per type. A value is a field name, or `''` for an empty slot.
+--- per type. A value is a field name, a list of field names, or `''` for an
+--- empty slot.
 M.DEFAULTS = {
   report = {
     header = { left = 'title', centre = '', right = 'chapter' },
-    footer = { left = 'author', centre = 'version', right = 'page' },
+    footer = { left = 'author', centre = 'rights', right = 'logo' },
   },
   article = {
     header = { left = 'title', centre = '', right = '' },
-    footer = { left = 'author', centre = 'version', right = 'page' },
+    footer = { left = 'author', centre = 'rights', right = 'logo' },
   },
   deck = {
     header = { left = '', centre = '', right = '' },
@@ -105,7 +106,7 @@ M.DEFAULTS = {
   },
   workshop = {
     header = { left = '', centre = '', right = '' },
-    footer = { left = 'event', centre = 'session', right = 'page' },
+    footer = { left = 'event', centre = 'session', right = { 'page', 'logo' } },
   },
 }
 
@@ -128,7 +129,7 @@ M.FIELDS = {
   event = false,
   session = false,
   rights = false,
-  logo = '#mc-logo(height: 9pt)',
+  logo = '#box(mc-logo(height: 12pt))',
 }
 
 --- Answer whether a metadata value is a list of values, not inlines.
@@ -170,6 +171,28 @@ local function read_slot(value)
   end
   local inlines = pandoc.utils.type(value) == 'Inlines' and value or pandoc.Inlines(value)
   return { kind = 'text', value = inlines }
+end
+
+--- Answer whether a header or footer names a field in one of its slots,
+--- alone or in a list.
+--- @param part table<string, table> Slots of the part, from `M.furniture`
+--- @param name string Field name
+--- @return boolean
+function M.names_field(part, name)
+  for _, slot in ipairs(M.SLOTS) do
+    local value = part[slot]
+    if value.kind == 'field' and value.value == name then
+      return true
+    end
+    if value.kind == 'fields' then
+      for _, field in ipairs(value.value) do
+        if field == name then
+          return true
+        end
+      end
+    end
+  end
+  return false
 end
 
 --- Read the user slots of one part, with the `center` alias.
@@ -740,6 +763,14 @@ local function deliver(meta)
     end
     meta['mcanouil-' .. part] = delivered
   end
+  meta['mcanouil-page-line'] = not M.names_field(furniture.footer, 'page')
+  local rights = M.rights(meta)
+  if #rights > 0 then
+    meta['mcanouil-rights'] = pandoc.MetaInlines(rights)
+  end
+  local copyright, licence = M.copyright_licence(meta)
+  meta['mcanouil-copyright'] = copyright and pandoc.MetaInlines(copyright) or nil
+  meta['mcanouil-licence'] = licence and pandoc.MetaInlines(licence) or nil
   return meta
 end
 

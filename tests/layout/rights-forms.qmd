@@ -1,0 +1,19 @@
+---
+title: Rights forms
+author: Test Author
+copyright:
+  statement: All rights reserved.
+license:
+  type: MIT
+format: mcanouil-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The footer rights read copyright.statement and license.type.
+        check: bash _checks/pdf.sh rights-forms
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.

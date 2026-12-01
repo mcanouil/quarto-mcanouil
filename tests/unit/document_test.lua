@@ -34,14 +34,21 @@ cases['furniture-report-default'] = function()
   assert_equal(furniture.header.centre.kind, 'empty', 'header centre')
   assert_equal(furniture.header.right.value, 'chapter', 'header right')
   assert_equal(furniture.footer.left.value, 'author', 'footer left')
-  assert_equal(furniture.footer.centre.value, 'version', 'footer centre')
-  assert_equal(furniture.footer.right.value, 'page', 'footer right')
+  assert_equal(furniture.footer.centre.value, 'rights', 'footer centre')
+  assert_equal(furniture.footer.right.value, 'logo', 'footer right')
+  assert_equal(document.names_field(furniture.footer, 'page'), false, 'the page number goes on its own line')
+end
+
+cases['names-field-in-a-list'] = function()
+  local footer = { left = { kind = 'empty' }, centre = { kind = 'field', value = 'session' }, right = { kind = 'fields', value = { 'page', 'logo' } } }
+  assert_equal(document.names_field(footer, 'page'), true, 'page inside a list')
+  assert_equal(document.names_field(footer, 'rights'), false, 'rights absent')
 end
 
 cases['furniture-user-slot'] = function()
   local furniture = document.furniture(options({ footer = { left = pandoc.MetaInlines({ pandoc.Str('Confidential') }) } }))
   assert_equal(slot_text(furniture.footer.left), 'Confidential', 'literal text')
-  assert_equal(furniture.footer.right.value, 'page', 'other slots keep the default')
+  assert_equal(furniture.footer.right.value, 'logo', 'other slots keep the default')
 end
 
 cases['furniture-user-field'] = function()
@@ -313,7 +320,7 @@ cases['furniture-workshop-default'] = function()
   assert_equal(furniture.header.left.kind, 'empty', 'header left')
   assert_equal(furniture.footer.left.value, 'event', 'footer left')
   assert_equal(furniture.footer.centre.value, 'session', 'footer centre')
-  assert_equal(furniture.footer.right.value, 'page', 'footer right')
+  assert_equal(table.concat(furniture.footer.right.value, ','), 'page,logo', 'footer right: page, then the logo')
 end
 
 cases['slot-event-session'] = function()
@@ -410,7 +417,7 @@ cases['resolve-slot-fields'] = function()
   local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {})
   assert_equal(#inlines, 3, 'two calls and a space')
   assert_equal(inlines[1].text, '#page-number()', 'page first')
-  assert_equal(inlines[3].text, '#mc-logo(height: 9pt)', 'logo last')
+  assert_equal(inlines[3].text, '#box(mc-logo(height: 12pt))', 'logo last')
 end
 
 cases['resolve-slot-fields-drops-empty'] = function()

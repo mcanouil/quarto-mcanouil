@@ -103,7 +103,7 @@
   let authors = meta.at("authors", default: ())
   set heading(numbering: "1.1")
   set footnote.entry(separator: none)
-  show: chrome-page.with(meta.header, meta.footer, motif: corner, margin: none)
+  show: chrome-page.with(meta.header, meta.footer, motif: corner, margin: none, page-line: if meta.page-line { page-number() })
   motif-keep-out(motif-name)
   title-block(
     title: meta.at("title", default: none),

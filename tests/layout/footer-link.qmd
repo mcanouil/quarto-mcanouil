@@ -1,0 +1,19 @@
+---
+title: Footer link
+author: Test Author
+format: mcanouil-typst
+extensions:
+  mcanouil:
+    footer:
+      left: "[mickael.canouil.fr](https://mickael.canouil.fr)"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A link in a footer slot shows as its text, so PDF/UA-1 passes.
+        check: bash _checks/pdf.sh footer-link
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.
