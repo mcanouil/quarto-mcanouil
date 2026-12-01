@@ -65,6 +65,15 @@ manifests_strict_yaml() {
 	[ "${status}" -eq 0 ]
 }
 
+# Succeed when every filter of the embedded tools runs through a wrapper that
+# a format names, at the position that the tool manifest gives.
+bundled_filters_run() {
+	local report status=0
+	report="$(quarto pandoc lua "${tests_dir}/_checks/bundled-filters.lua" "${ext_dir}" 2>&1)" || status=$?
+	printf '%s\n' "${report}" | sed -n 's/^fail /# found: /p'
+	[ "${status}" -eq 0 ]
+}
+
 # Succeed when every option and class attribute that a test document sets is
 # declared in the schema. Documents that expect the render to fail are skipped.
 documents_use_declared_options() {
@@ -81,6 +90,7 @@ expect "no-hex-outside-presets" "no hex colour outside presets/" no_hex_outside_
 expect "no-label-text-outside-language-files" "no label text in lua/ or typst/" no_label_text_outside_language_files
 expect "no-dashes-in-source" "no U+2013 or U+2014 in lua/, typst/, html/ or revealjs/" no_dashes_in_source
 expect "manifests-strict-yaml" "_schema.yml and _extension.yml load with a strict YAML parser" manifests_strict_yaml
+expect "bundled-filters-run" "every filter of the embedded tools runs from a format, at its own position" bundled_filters_run
 expect "documents-use-declared-options" "every option and attribute of the test documents in _schema.yml" documents_use_declared_options
 expect "type-dispatch-no-flags" "no 'if type ==' in typst/" type_dispatch_no_flags
 tap_done
