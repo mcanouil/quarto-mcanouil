@@ -19,11 +19,11 @@ _quarto:
     mcanouil-html:
       ensureFileRegexMatches:
         - ['<main', 'quarto-color-alternate" id="quarto-bootstrap" data-mode="dark"']
-        - ['class="light-content"', '<iconify-icon', 'data-prism=', 'sourceCode python cw-auto', 'data-veil-hidden', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/', 'class="preview-colour"|preview-colour\.(css|js)', 'collapse-output', 'quarto-remember']
+        - ['class="light-content"', '<iconify-icon', 'data-prism=', 'sourceCode python cw-auto', 'data-veil-hidden', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/', 'class="preview-colour"', 'collapse-output', 'quarto-remember']
     mcanouil-revealjs:
       ensureFileRegexMatches:
         - ['<section']
-        - ['class="light-content"', '<iconify-icon', 'data-prism=', 'sourceCode python cw-auto', 'data-veil-hidden', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/', 'class="preview-colour"|preview-colour\.(css|js)', 'collapse-output', 'quarto-remember']
+        - ['class="light-content"', '<iconify-icon', 'data-prism=', 'sourceCode python cw-auto', 'data-veil-hidden', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/', 'class="preview-colour"', 'collapse-output', 'quarto-remember']
     mcanouil-typst:
       ensureTypstFileRegexMatches:
         - ['motif\(']
