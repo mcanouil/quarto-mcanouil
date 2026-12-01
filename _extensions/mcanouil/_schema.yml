@@ -144,7 +144,7 @@ options:
         description: "Links of the closing slide, one per line, as plain text."
       licence:
         type: string
-        description: "Licence line of the closing slide, for example `Slides: example.org/talk · CC BY 4.0`."
+        description: "Licence line of the closing slide, for example `Slides: example.org/talk · CC BY 4.0`. When it is not set, the closing slide shows the rights: the version, the copyright and the licence of the front matter."
   session:
     type: object
     additionalProperties: false

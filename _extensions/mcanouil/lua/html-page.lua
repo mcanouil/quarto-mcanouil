@@ -177,8 +177,8 @@ local function deliver(meta)
   end
   local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
   if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
-    local resolved = logo.resolve(meta)
-    meta['mcanouil-title-logo'] = resolved and logo.title_html(resolved, { 'light', 'dark' }) or nil
+    local resolved_logo = logo.resolve(meta)
+    meta['mcanouil-title-logo'] = resolved_logo and logo.title_html(resolved_logo, { 'light', 'dark' }) or nil
   end
   local collected = authors.collect(meta)
   if collected ~= nil then

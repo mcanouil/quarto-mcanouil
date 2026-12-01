@@ -219,13 +219,14 @@ end
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
 --- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param number_on boolean Whether Reveal.js draws the slide number
 --- @return pandoc.Inlines Footer content
-local function footer_slots(meta, furniture, resolved_logo)
+local function footer_slots(meta, furniture, resolved_logo, number_on)
   local inlines = pandoc.Inlines({})
   for _, slot in ipairs(document.SLOTS) do
     local value = furniture.footer[slot]
     local classes = { 'mc-slot', 'mc-slot-' .. slot }
-    if slot == 'right' and M.page_on_right(furniture) then
+    if slot == 'right' and number_on and M.page_on_right(furniture) then
       classes[#classes + 1] = 'mc-slot-page'
     end
     local content = pandoc.Inlines({})
@@ -299,7 +300,8 @@ end
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
 --- @param resolved_logo table|nil Logo from `logo.resolve`
-local function fill_footer(div, meta, furniture, resolved_logo)
+--- @param number_on boolean Whether Reveal.js draws the slide number
+local function fill_footer(div, meta, furniture, resolved_logo, number_on)
   local own = pandoc.utils.blocks_to_inlines(div.content)
   if #own > 0 then
     furniture = { footer = {
@@ -308,7 +310,7 @@ local function fill_footer(div, meta, furniture, resolved_logo)
       right = furniture.footer.right,
     } }
   end
-  div.content = { pandoc.Plain(footer_slots(meta, furniture, resolved_logo)) }
+  div.content = { pandoc.Plain(footer_slots(meta, furniture, resolved_logo, number_on)) }
   if not div.classes:includes('mc-footer') then
     div.classes:insert('mc-footer')
   end
@@ -354,13 +356,13 @@ local function arrange(doc)
       })
       blocks:insert(block)
     elseif block.t == 'Div' and block.classes:includes('footer') then
-      fill_footer(block, doc.meta, furniture, resolved_logo)
+      fill_footer(block, doc.meta, furniture, resolved_logo, not number_off)
       blocks:insert(block)
     elseif block.t == 'Div' and block.classes:includes('quarto-auto-generated-content') then
       block = block:walk({
         Div = function(div)
           if div.classes:includes('footer-default') then
-            fill_footer(div, doc.meta, furniture, resolved_logo)
+            fill_footer(div, doc.meta, furniture, resolved_logo, not number_off)
             return div
           end
         end,

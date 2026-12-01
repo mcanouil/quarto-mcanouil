@@ -45,6 +45,12 @@ cases['page-line-header-page'] = function()
   assert_equal(document.page_line(header_page), false, 'page in the header: no second page number')
 end
 
+cases['page-line-empty-footer'] = function()
+  local empty = pandoc.MetaInlines({})
+  local cleared = document.furniture(options({ footer = { left = empty, centre = empty, right = empty } }))
+  assert_equal(document.page_line(cleared), false, 'an empty footer has no page number')
+end
+
 cases['names-field-in-a-list'] = function()
   local footer = { left = { kind = 'empty' }, centre = { kind = 'field', value = 'session' }, right = { kind = 'fields', value = { 'page', 'logo' } } }
   assert_equal(document.names_field(footer, 'page'), true, 'page inside a list')

@@ -138,6 +138,7 @@ The header is used in Typst only.
 The footer is used in Typst, in the HTML page footer, and in Reveal.js.
 In the HTML page footer, `rights` shows the version only, because Quarto's appendix shows the copyright and the licence, and `logo` shows nothing, because the title block shows the logo.
 In Typst, when neither the header nor the footer names `page`, the page number shows on its own centred line below the footer.
+A footer with all three slots empty shows no page number.
 The cover and the closing page of a full report show the rights alone.
 In a deck, the right slot must name `page` to show the slide number, which sits at the end of that slot.
 Without it, the slide number is off and the render gives a warning.
@@ -150,7 +151,7 @@ An unknown slot name, an unknown field in a list, or both `centre` and `center` 
 | --- | --- | --- |
 | `event` | text | Event of a deck or a workshop, for example `useR! 2026 · Warwick`. It shows above the title and in the `speaker` and `event` fields. |
 | `speakers` | list of `photo` and `alt` | Speaker photos on the title slide, one entry per author, in the order of the authors. A photo without `alt` gives a warning. |
-| `closing` | `true`, or a map of `title`, `links` and `licence` | Closing slide of a deck. Links show as plain text, so they read in a PDF export too. |
+| `closing` | `true`, or a map of `title`, `links` and `licence` | Closing slide of a deck. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
 | `session` | map of `number` and `total` | Session of a workshop. The kicker shows "Session 2 of 7" and exercises are numbered 2.1, 2.2. |
 | `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date. |
 | `solutions` | `end`, `inline`, `hide` | Place of the solutions in the PDF handout of a workshop. Default `end`. |
@@ -170,7 +171,7 @@ The extension also reads these Quarto and Pandoc keys.
 | `abstract`, `keywords` | report, article | Abstract box and keywords. |
 | `kicker` | report, article | Small line above the title. A report shows "Report" when it is not set. |
 | `version` | all | `version` field of the slots. |
-| `license`, `copyright` | report | Licence and copyright on the closing page of a full report. |
+| `license`, `copyright` | report, deck | Licence and copyright, in the `rights` footer field, on the closing page of a full report, and on the title and closing slides of a deck. |
 | `logo` | report, article, workshop, deck | Logo above the kicker of the title block, in the PDF and on the HTML page, and on the title slide of a deck. It is a path, a map with `path` and `alt`, or a map with `light`, `dark` and `alt`. Give `alt` so that a screen reader can name the logo. If you do not set it, the logo of `_brand.yml` shows, else the logo of the preset. `logo: false` removes the logo. A deck shows it on its title slide only, not on every slide. The title slide of a deck and a dark PDF use the `dark` image, so give a `dark` image when your logo has dark ink. A book or a website page shows no logo in its title block. |
 | `brand-mode` | Typst, Reveal.js | `dark` gives a dark PDF or a dark deck. |
 | `lang` | all | Labels and date order. See [Labels and dates](examples/typst-format.qmd#labels-and-dates). |

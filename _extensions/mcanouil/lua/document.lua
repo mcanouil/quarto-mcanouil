@@ -196,11 +196,17 @@ function M.names_field(part, name)
 end
 
 --- Answer whether Typst puts the page number on its own line below the
---- footer: when neither the header nor the footer names `page`.
+--- footer: when neither the header nor the footer names `page`, and the
+--- footer has at least one slot that is not empty. An empty footer asks for
+--- no page number at all.
 --- @param furniture table Furniture from `M.furniture`
 --- @return boolean
 function M.page_line(furniture)
-  return not (M.names_field(furniture.header, 'page') or M.names_field(furniture.footer, 'page'))
+  local footer = furniture.footer
+  if footer.left.kind == 'empty' and footer.centre.kind == 'empty' and footer.right.kind == 'empty' then
+    return false
+  end
+  return not (M.names_field(furniture.header, 'page') or M.names_field(footer, 'page'))
 end
 
 --- Read the user slots of one part, with the `center` alias.

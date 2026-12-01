@@ -120,7 +120,7 @@ A map sets its parts:
 | --- | --- |
 | `title` | Title of the slide. |
 | `links` | Links, one per line. |
-| `licence` | Licence line. |
+| `licence` | Licence line. When it is not set, the slide shows the rights: the version, the copyright and the licence of the front matter. |
 
 : The parts of the closing slide. {.striped .hover tbl-colwidths="[20,80]"}
 
@@ -128,7 +128,8 @@ The links show as plain text, so they read in a PDF export too.
 
 ## Footer
 
-The default footer shows the speaker and the event, the talk title, and the slide number.
+The default footer shows the talk title, then the speaker and the event, then the rights, the logo and the slide number.
+The title slide shows the rights under the date.
 The title and closing slides have no footer, slide number or progress bar.
 Section slides keep the footer.
 See [Header and footer](../reference.qmd#header-and-footer).

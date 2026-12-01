@@ -1,0 +1,21 @@
+---
+title: Slide number off
+author: Test Author
+format:
+  mcanouil-revealjs:
+    slide-number: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With the slide number off and the default footer, the right slot keeps no room for a number.
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+      ensureFileRegexMatches:
+        - ['class="mc-slot mc-slot-right"']
+        - ['mc-slot-page']
+---
+
+## Content
+
+A paragraph.
