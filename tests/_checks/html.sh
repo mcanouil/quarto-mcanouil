@@ -165,6 +165,13 @@ report(
     and all(a.get("src", "").startswith("data:image/") and a.get("alt") for a in logos.values()),
     f"an mc-logo-light and an mc-logo-dark image, or one mc-logo image, with a data URI and alt text in div.mc-title-logo, found {list(logos)}",
 )
+report(
+    "title-logo-pair",
+    set(logos) == {"mc-logo-light", "mc-logo-dark"}
+    and logos["mc-logo-light"].get("src") != logos["mc-logo-dark"].get("src")
+    and all(a.get("alt") == "A rectangle." for a in logos.values()),
+    f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
+)
 report("title-logo-absent", not page.title_logos, f"no image in div.mc-title-logo, found {len(page.title_logos)}")
 report("title-block-orcid-name", any(p.startswith("orcid:ORCID 0000-") for p in orcid), "an ORCID link named 'ORCID <id>'")
 PY
@@ -946,6 +953,13 @@ check_title_logo_off() {
 	expect "html-title-logo-off" "title-logo-absent, see the line above" structure_ok title-logo-absent
 }
 
+# Check that a front matter logo with a light and a dark image gives one image
+# for each scheme.
+check_title_logo_map() {
+	structure="$(structure_report)"
+	expect "html-title-logo-map" "title-logo-pair, see the line above" structure_ok title-logo-pair
+}
+
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
 check_subdir() {
 	structure="$(structure_report)"
@@ -1199,6 +1213,7 @@ browser=""
 case "${1:-}" in
 title) check_title "${2:?title needs a preset}" ;;
 title-logo-off) check_title_logo_off ;;
+title-logo-map) check_title_logo_map ;;
 components) check_components "${2:?components needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;

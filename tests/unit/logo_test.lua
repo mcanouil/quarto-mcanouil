@@ -106,7 +106,9 @@ end
 
 -- Write an SVG file with the given name in a temporary place.
 local function temp_svg(name)
-  local file = os.tmpname() .. '-' .. name
+  local base = os.tmpname()
+  os.remove(base)
+  local file = base .. '-' .. name
   local handle = assert(io.open(file, 'wb'))
   handle:write('<svg/>')
   handle:close()

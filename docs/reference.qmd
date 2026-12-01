@@ -166,7 +166,7 @@ The extension also reads these Quarto and Pandoc keys.
 | `kicker` | report, article | Small line above the title. A report shows "Report" when it is not set. |
 | `version` | all | `version` field of the slots. |
 | `license`, `copyright` | report | Licence and copyright on the closing page of a full report. |
-| `logo` | report, article, HTML page, deck | Logo above the kicker of the title block and on the title slide of a deck. It is a path, or a map with `light`, `dark` and `alt`. If you do not set it, the logo of `_brand.yml` shows, else the logo of the preset. `logo: false` removes the logo. A book or a website page shows no logo in its title block. |
+| `logo` | report, article, workshop, HTML page, deck | Logo above the kicker of the title block and on the title slide of a deck. It is a path, a map with `path` and `alt`, or a map with `light`, `dark` and `alt`. Give `alt` so that a screen reader can name the logo. If you do not set it, the logo of `_brand.yml` shows, else the logo of the preset. `logo: false` removes the logo. A book or a website page shows no logo in its title block. |
 | `brand-mode` | Typst, Reveal.js | `dark` gives a dark PDF or a dark deck. |
 | `lang` | all | Labels and date order. See [Labels and dates](examples/typst-format.qmd#labels-and-dates). |
 | `sender`, `address`, `place`, `reference`, `your-reference`, `subject`, `opening`, `closing`, `signature-image`, `cc`, `encl`, `ps` | letter | Letter fields. |

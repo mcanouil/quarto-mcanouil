@@ -1,9 +1,7 @@
 ---
 title: Logo turned off
 logo: false
-format:
-  mcanouil-typst:
-    keep-typ: true
+format: mcanouil-typst
 _quarto:
   tests:
     run:

@@ -1,0 +1,17 @@
+---
+title: Front matter logo
+logo:
+  path: figure.svg
+  alt: A grey rectangle.
+format: mcanouil-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A front matter logo with a path and alt text reaches the PDF with that alt text.
+        check: bash _checks/accessibility.sh logo-alt
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.
