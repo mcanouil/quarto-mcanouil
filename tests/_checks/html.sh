@@ -1109,6 +1109,7 @@ check_memo() {
 	expect "memo-html-${case}-${preset}" "the kind label, and the fields of the kind in order with none empty, in dl.mc-memo-fields" \
 		memo_banner_fields "${case}"
 	expect "memo-html-landmark-header-${case}-${preset}" "one banner landmark" structure_ok landmark-header
+	expect "memo-html-no-logo-${case}-${preset}" "no title logo, as in the Typst memo, see the line above" structure_ok title-logo-absent
 	expect "memo-html-landmark-main-${case}-${preset}" "one main landmark" structure_ok landmark-main
 	expect "memo-html-landmark-footer-${case}-${preset}" "one footer landmark" structure_ok landmark-footer
 	expect "memo-html-motif-${case}-${preset}" "the motif in the banner" structure_ok motif-in-title-block
