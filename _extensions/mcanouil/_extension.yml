@@ -118,6 +118,8 @@ contributes:
       filters:
         - path: bundled/cascade.lua
           at: pre-ast
+        - path: bundled/tabset.lua
+          at: pre-ast
         - path: bundled/codefrag.lua
         - path: bundled/collapse-output.lua
         - path: bundled/remember.lua

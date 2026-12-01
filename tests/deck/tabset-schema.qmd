@@ -1,0 +1,31 @@
+---
+title: Tabset schema
+author: Test Author
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The embedded tabset filter checks a tabset against its schema, so a tab-active value that is not an integer warns once.
+        warnings: exhaustive
+    mcanouil-revealjs:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[tabset\].*tab-active'
+        count: 1
+---
+
+## Slide
+
+::: {.panel-tabset tab-active="first"}
+
+### One
+
+First tab.
+
+### Two
+
+Second tab.
+
+:::
