@@ -21,6 +21,8 @@ cases['deck-page-on-right'] = function()
   assert_equal(deck.page_on_right(document.furniture(moved, 'deck')), false, 'page in the centre')
   local version = { extensions = { mcanouil = { footer = { right = 'version' } } } }
   assert_equal(deck.page_on_right(document.furniture(version, 'deck')), false, 'version on the right')
+  local listed = { extensions = { mcanouil = { footer = { right = { 'page', 'logo' } } } } }
+  assert_equal(deck.page_on_right(document.furniture(listed, 'deck')), true, 'page in a list on the right')
 end
 
 cases['deck-ground-gradient'] = function()

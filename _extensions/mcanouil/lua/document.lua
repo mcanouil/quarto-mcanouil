@@ -90,7 +90,7 @@ M.DEFAULTS = {
   },
   deck = {
     header = { left = '', centre = '', right = '' },
-    footer = { left = 'speaker', centre = 'title', right = 'page' },
+    footer = { left = 'title', centre = 'speaker', right = { 'rights', 'logo', 'page' } },
   },
   memo = {
     header = { left = '', centre = '', right = '' },

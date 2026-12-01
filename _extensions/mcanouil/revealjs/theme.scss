@@ -526,6 +526,26 @@ $mc-callout: ".reveal .slides div.callout.callout";
   text-align: right;
 }
 
+.reveal .footer.mc-footer .mc-slot-page {
+  padding-right: 4.5em;
+}
+
+.reveal .footer.mc-footer .mc-footer-logo img {
+  display: inline-block;
+  height: 1.3em;
+  width: auto;
+  vertical-align: middle;
+}
+
+.reveal .footer.mc-footer .mc-footer-logo .mc-logo-dark,
+.reveal .footer.mc-footer.has-dark-background .mc-footer-logo .mc-logo-light {
+  display: none;
+}
+
+.reveal .footer.mc-footer.has-dark-background .mc-footer-logo .mc-logo-dark {
+  display: inline-block;
+}
+
 .reveal .footer.mc-footer .mc-slot-centre {
   display: inline-block;
   max-width: 24%;

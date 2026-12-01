@@ -11,7 +11,7 @@
 #let slots(left: none, centre: none, right: none) = grid(
   columns: (1fr, auto, 1fr),
   column-gutter: 1em,
-  align: (std.left, std.center, std.right),
+  align: (std.left + horizon, std.center + horizon, std.right + horizon),
   left, centre, right,
 )
 

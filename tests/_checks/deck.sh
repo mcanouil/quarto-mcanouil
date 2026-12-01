@@ -11,6 +11,7 @@ set -euo pipefail
 #        deck.sh closing-refs          the bibliography stays off the closing slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
+#        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -196,14 +197,22 @@ footer_slot() {
 	grep -oE "<span class=\"mc-slot mc-slot-$1[^\"]*\">[^<]*</span>" "${output}" | head -n 1 | sed -E 's/<[^>]+>//g'
 }
 
-# Succeed when the footer holds the three slots: speaker and event, talk
-# title, and the slide number as "n / total".
+# Succeed when the footer holds the three slots: talk title, speaker and
+# event, then the logo before the slide number as "n / total".
 footer_slots() {
 	[ "$(grep -o 'class="mc-slot mc-slot-' "${output}" | wc -l | tr -d ' ')" = 3 ] &&
-		[ "$(footer_slot left)" = "${SPEAKER_EVENT}" ] &&
-		[ "$(footer_slot centre)" = "${TALK_TITLE}" ] &&
-		has "${output}" 'class="mc-slot mc-slot-right mc-slot-page"' &&
+		[ "$(footer_slot left)" = "${TALK_TITLE}" ] &&
+		[ "$(footer_slot centre)" = "${SPEAKER_EVENT}" ] &&
+		grep -qE 'class="mc-slot mc-slot-right mc-slot-page"><span class="mc-footer-logo"><img class="mc-logo' "${output}" &&
 		has "${output}" "slideNumber: 'c/t'"
+}
+
+# Succeed when the author's own footer sits in the centre slot, and the
+# closing slide and the title slide show the rights of the document.
+footer_own() {
+	[ "$(footer_slot centre)" = 'My own footer' ] && [ "$(footer_slot left)" = 'Own footer' ] &&
+		tr -d '\n' <"${output}" | grep -qE 'class="mc-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
+		grep -qE 'class="mc-title-rights">CC0<' "${output}"
 }
 
 # Succeed when every motif is hidden from assistive technology, and only the
@@ -529,7 +538,7 @@ gold | mono | quarto | terminal)
 	expect "deck-dark-class-${1}" "the .dark slide on the ${1} dark paper" dark_slide "$1"
 	expect "deck-section-number-${1}" "the number of each section slide" section_numbers "$1"
 	expect "deck-title-slide-${1}" "event, subtitle, speaker and photo on the title slide" title_slide
-	expect "deck-footer-slots-${1}" "speaker · event | talk title | slide n / total" footer_slots
+	expect "deck-footer-slots-${1}" "talk title | speaker · event | logo and slide n / total" footer_slots
 	expect "deck-motif-hidden-${1}" "four motifs, on the ground slides only, all aria-hidden and not focusable" motif_hidden
 	expect "deck-closing-links-text-${1}" "closing links and licence as text, no link element" closing_links_text
 	expect "deck-quote-attribution-${1}" "the attribution of the quote without its dash" quote_attribution
@@ -566,6 +575,9 @@ logo-brand)
 	probe title-slide content
 	expect "deck-no-slide-logo" "no Quarto slide logo, as the title slide carries the logo" lacks "${output}" 'class="slide-logo"'
 	expect "deck-slide-number-bottom" "a brand logo leaves the slide number in the bottom band" slide_number_at_bottom content
+	;;
+footer-own)
+	expect "deck-footer-own" "the author's footer in the centre slot, and the rights on the closing and title slides" footer_own
 	;;
 logo-off)
 	expect "deck-logo-off" "logo: false leaves the title slide with no logo" lacks "${output}" 'class="mc-title-logo"'

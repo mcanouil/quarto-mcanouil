@@ -100,7 +100,7 @@ extensions:
       right: page
 ```
 
-A slot holds text, or the name of one of these fields:
+A slot holds text, the name of one of these fields, or a list of field names, shown in order with a space between them, such as `[page, logo]`:
 
 | Field | Content |
 | --- | --- |
@@ -109,6 +109,8 @@ A slot holds text, or the name of one of these fields:
 | `author` | Author names. With more than two authors, the first name and "et al.". |
 | `date` | Document date. |
 | `version` | The `version` key of the front matter. |
+| `rights` | The version, the copyright and the licence, joined by a middle dot. The copyright comes from `copyright.statement`, or from `copyright.holder` and `copyright.year`, or from a plain `copyright`. The licence comes from `license.text`, `license.type` or a plain `license`. |
+| `logo` | The logo of the document, light or dark to suit the page (Typst and Reveal.js). |
 | `chapter` | Title of the chapter in force at the top of the page (Typst). |
 | `page` | Page number as "n / total", or the slide number in a deck. |
 | `speaker` | The authors and the `event`, joined by a middle dot. |
@@ -122,22 +124,25 @@ A slot that you do not set takes the default of the document type:
 
 | Type | Header (left, centre, right) | Footer (left, centre, right) |
 | --- | --- | --- |
-| `report` | title, empty, chapter | author, version, page |
-| `article` | title, empty, empty | author, version, page |
+| `report` | title, empty, chapter | author, rights, logo |
+| `article` | title, empty, empty | author, rights, logo |
 | `memo` | empty, empty, empty | author, version, page |
 | `letter` | empty, empty, empty | empty, empty, page |
 | `invoice` | empty, empty, empty | empty, empty, page |
-| `workshop` | empty, empty, empty | event, session, page |
-| deck | not used | speaker, title, page |
+| `workshop` | empty, empty, empty | event, session, [page, logo] |
+| deck | not used | title, speaker, [rights, logo, page] |
 
 : The default slots of each document type. {.striped .hover tbl-colwidths="[16,42,42]"}
 
 The header is used in Typst only.
 The footer is used in Typst, in the HTML page footer, and in Reveal.js.
-In a deck, only `page` in the right slot shows the slide number.
-With any other value there, the slide number is off and the render gives a warning.
-A Quarto `footer` in a deck replaces the three slots.
-An unknown slot name, or both `centre` and `center` in one part, stops the render.
+The HTML page footer leaves out `rights` and `logo`, because Quarto's appendix and the title block show them.
+In Typst, when no footer slot names `page`, the page number shows on its own centred line below the footer.
+The cover and the closing page of a full report show the rights alone.
+In a deck, the right slot must name `page` to show the slide number, which sits at the end of that slot.
+Without it, the slide number is off and the render gives a warning.
+A Quarto `footer` in a deck, or a `.footer` division on a slide, takes the centre slot.
+An unknown slot name, an unknown field in a list, or both `centre` and `center` in one part, stops the render.
 
 ### Decks and workshops
 

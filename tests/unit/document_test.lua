@@ -194,9 +194,9 @@ end
 cases['furniture-deck-default'] = function()
   local furniture = document.furniture({}, 'deck')
   assert_equal(furniture.header.left.kind, 'empty', 'header left')
-  assert_equal(furniture.footer.left.value, 'speaker', 'footer left')
-  assert_equal(furniture.footer.centre.value, 'title', 'footer centre')
-  assert_equal(furniture.footer.right.value, 'page', 'footer right')
+  assert_equal(furniture.footer.left.value, 'title', 'footer left')
+  assert_equal(furniture.footer.centre.value, 'speaker', 'footer centre')
+  assert_equal(table.concat(furniture.footer.right.value, ','), 'rights,logo,page', 'footer right')
 end
 
 cases['slot-speaker-event'] = function()
