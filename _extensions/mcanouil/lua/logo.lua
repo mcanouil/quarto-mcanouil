@@ -18,6 +18,7 @@ local preset = require('preset')
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
 
 local str = dofile(EXTENSION_DIR .. '/_vendor/quarto-lua-modules/string.lua')
+local metadata = dofile(EXTENSION_DIR .. '/_vendor/quarto-lua-modules/metadata.lua')
 
 local M = {}
 
@@ -158,10 +159,7 @@ end
 --- @param meta table Document metadata, used when the render has no project metadata
 --- @return any Value of the `logo` key, or nil
 local function written_logo(meta)
-  if os.getenv('QUARTO_EXECUTE_INFO') == nil then
-    return meta.logo
-  end
-  local written = dofile(EXTENSION_DIR .. '/_vendor/quarto-lua-modules/metadata.lua').get_project_metadata()
+  local written = metadata.get_project_metadata()
   if written ~= nil then
     return written.logo
   end
