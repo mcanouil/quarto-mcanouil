@@ -106,6 +106,7 @@
   show: chrome-page.with(meta.header, meta.footer, motif: corner, margin: none)
   motif-keep-out(motif-name)
   title-block(
+    logo: mc-logo(height: 2.4em),
     title: meta.at("title", default: none),
     subtitle: meta.at("subtitle", default: none),
     kicker: meta.at("kicker", default: none),

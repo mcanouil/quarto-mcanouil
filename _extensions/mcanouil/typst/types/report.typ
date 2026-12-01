@@ -25,6 +25,7 @@
   let corner = if motif-name != none { motif(motif-name, top + right, mc-first-page-motif-size) }
   show: chrome-page.with(meta.header, meta.footer, motif: corner)
   title-block(
+    logo: mc-logo(height: 2.4em),
     title: meta.at("title", default: none),
     subtitle: meta.at("subtitle", default: none),
     kicker: meta.at("kicker", default: mc-labels.at("mcanouil-report")),
@@ -70,6 +71,7 @@
   v(motif-clearance(meta.at("motif-name", default: none), mc-cover-motif-size))
   v(1fr)
   title-block(
+    logo: mc-logo(height: 2.4em),
     title: meta.at("title", default: none),
     subtitle: meta.at("subtitle", default: none),
     kicker: meta.at("kicker", default: mc-labels.at("mcanouil-report")),

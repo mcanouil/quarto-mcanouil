@@ -77,6 +77,6 @@ fonts:
 motif: dots
 
 logo:
-  light: logos/logo-light.svg
-  dark: logos/logo-dark.svg
+  light: logos/logo-dark-path.svg
+  dark: logos/logo-light-path.svg
   alt: Mickaël Canouil logo

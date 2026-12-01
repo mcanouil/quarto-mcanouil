@@ -10,6 +10,7 @@ _quarto:
       extension-test:
         description: A user brand logo with no alt text warns and names the file.
         warnings: exhaustive
+        check: bash _checks/accessibility.sh logo-no-alt
     mcanouil-typst:
       noErrors: true
       printsMessage:

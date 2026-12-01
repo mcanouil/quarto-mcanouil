@@ -359,7 +359,7 @@ for chunk in chunks:
         print(literal.decode("latin-1"))
     for hexed in re.findall(rb"/Alt\s*<([0-9A-Fa-f\s]*)>", chunk):
         raw = bytes.fromhex(re.sub(rb"\s", b"", hexed).decode())
-        print(raw.decode("utf-16-be") if raw[:2] == b"\xfe\xff" else raw.decode("latin-1"))
+        print(raw[2:].decode("utf-16-be") if raw[:2] == b"\xfe\xff" else raw.decode("latin-1"))
 PY
 }
 
