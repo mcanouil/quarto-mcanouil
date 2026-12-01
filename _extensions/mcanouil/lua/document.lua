@@ -114,7 +114,8 @@ M.DEFAULTS = {
 --- metadata key of the same name, except `author`; `speaker`: the authors
 --- and `extensions.mcanouil.event`, joined by a middle dot; `event`:
 --- `extensions.mcanouil.event`; and `session`: the session label and
---- `extensions.mcanouil.session.number`, for example "Session 2".
+--- `extensions.mcanouil.session.number`, for example "Session 2"; `rights`:
+--- see `M.rights`; and `logo`: the logo of the document, in Typst.
 M.FIELDS = {
   title = false,
   subtitle = false,
@@ -126,12 +127,40 @@ M.FIELDS = {
   speaker = false,
   event = false,
   session = false,
+  rights = false,
+  logo = '#mc-logo(height: 9pt)',
 }
 
+--- Answer whether a metadata value is a list of values, not inlines.
+--- @param value any Metadata value
+--- @return boolean
+local function is_list(value)
+  local kind = pandoc.utils.type(value)
+  return kind == 'List' or (kind == 'table' and value[1] ~= nil)
+end
+
 --- Read a slot value from the metadata.
---- @param value any Metadata value, or a field name from the defaults
---- @return table Slot: `kind` is `field`, `text` or `empty`, and `value` the field name or the inlines
+--- @param value any Metadata value, a field name from the defaults, or a list of field names
+--- @return table Slot: `kind` is `field`, `fields`, `text` or `empty`, and `value` the field name, the field names or the inlines
 local function read_slot(value)
+  if is_list(value) then
+    local names = {}
+    for _, item in ipairs(value) do
+      local name = type(item) == 'string' and item or pandoc.utils.stringify(item)
+      if M.FIELDS[name] == nil then
+        local known = {}
+        for field in pairs(M.FIELDS) do
+          known[#known + 1] = field
+        end
+        table.sort(known)
+        fail.raise(string.format(
+          'mcanouil: unknown field "%s" in a slot list in extensions.mcanouil; use %s.', name, table.concat(known, ', ')
+        ))
+      end
+      names[#names + 1] = name
+    end
+    return { kind = 'fields', value = names }
+  end
   local text = type(value) == 'string' and value or pandoc.utils.stringify(value)
   if text == '' then
     return { kind = 'empty' }
@@ -274,6 +303,68 @@ function M.session_number(meta)
   return number ~= '' and number or nil
 end
 
+--- Answer a metadata value as inlines, or nil when it is unset or empty.
+--- @param value any Metadata value
+--- @return pandoc.Inlines|nil
+local function inlines_of(value)
+  if value == nil then
+    return nil
+  end
+  local inlines = pandoc.Inlines(value)
+  return #inlines > 0 and inlines or nil
+end
+
+--- Answer the copyright and licence of a document: the copyright from
+--- `copyright.statement`, or "© year holder", or a plain `copyright`; the
+--- licence from `license.text`, or `license.type`, or a plain `license`.
+--- @param meta table Document metadata
+--- @return pandoc.Inlines|nil copyright
+--- @return pandoc.Inlines|nil licence
+function M.copyright_licence(meta)
+  local copyright, licence
+  local c = meta.copyright
+  if c ~= nil and not is_list(c) and pandoc.utils.type(c) ~= 'Inlines' and type(c) == 'table' then
+    copyright = inlines_of(c.statement)
+    if copyright == nil and c.holder ~= nil then
+      copyright = pandoc.Inlines({ pandoc.Str('©'), pandoc.Space() })
+      if c.year ~= nil then
+        copyright:extend(pandoc.Inlines(c.year))
+        copyright:insert(pandoc.Space())
+      end
+      copyright:extend(pandoc.Inlines(c.holder))
+    end
+  else
+    copyright = inlines_of(c)
+  end
+  local l = meta.license
+  if l ~= nil and pandoc.utils.type(l) ~= 'Inlines' and type(l) == 'table' and not is_list(l) then
+    licence = inlines_of(l.text) or inlines_of(l.type)
+  else
+    licence = inlines_of(l)
+  end
+  return copyright, licence
+end
+
+--- Answer the rights of a document: the version, the copyright and the
+--- licence that are set, joined by a middle dot.
+--- @param meta table Document metadata
+--- @return pandoc.Inlines Rights, empty when none is set
+function M.rights(meta)
+  local copyright, licence = M.copyright_licence(meta)
+  local rights = pandoc.Inlines({})
+  local parts = { inlines_of(meta.version), copyright, licence }
+  for index = 1, 3 do
+    local part = parts[index]
+    if part ~= nil then
+      if #rights > 0 then
+        rights:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
+      end
+      rights:extend(part)
+    end
+  end
+  return rights
+end
+
 --- Answer the content of a slot. A field with no value gives empty inlines.
 --- @param slot table Slot from `M.furniture`
 --- @param meta table Document metadata
@@ -282,6 +373,19 @@ end
 function M.resolve_slot(slot, meta, et_al)
   if slot.kind == 'empty' then
     return pandoc.Inlines({})
+  end
+  if slot.kind == 'fields' then
+    local joined = pandoc.Inlines({})
+    for _, name in ipairs(slot.value) do
+      local part = M.resolve_slot({ kind = 'field', value = name }, meta, et_al)
+      if #part > 0 then
+        if #joined > 0 then
+          joined:insert(pandoc.Space())
+        end
+        joined:extend(part)
+      end
+    end
+    return joined
   end
   if slot.kind == 'text' then
     return slot.value
@@ -299,6 +403,9 @@ function M.resolve_slot(slot, meta, et_al)
   end
   if slot.value == 'event' then
     return options.event ~= nil and pandoc.Inlines(options.event) or pandoc.Inlines({})
+  end
+  if slot.value == 'rights' then
+    return M.rights(meta)
   end
   if slot.value == 'session' then
     local number = M.session_number(meta)

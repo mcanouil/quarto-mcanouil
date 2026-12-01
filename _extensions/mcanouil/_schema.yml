@@ -84,35 +84,35 @@ options:
   header:
     type: object
     additionalProperties: false
-    description: "Content of the three header slots of Typst pages. Each slot holds text, or one of the fields title, subtitle, author, date, version, chapter and page. An empty string leaves the slot empty. A slot that is not set takes the default of the document type."
+    description: "Content of the three header slots of Typst pages. Each slot holds text, one of the fields title, subtitle, author, date, version, rights, logo, chapter and page, or a list of fields shown in order with a space between them. An empty string leaves the slot empty. A slot that is not set takes the default of the document type."
     properties:
       left:
-        type: string
+        type: [string, array]
         description: "Content of the left header slot, aligned left."
       centre:
-        type: string
+        type: [string, array]
         aliases: [center]
         description: "Content of the centre header slot, centred."
       right:
-        type: string
+        type: [string, array]
         description: "Content of the right header slot, aligned right."
   footer:
     type: object
     additionalProperties: false
-    description: "Content of the three footer slots of Typst pages and Reveal.js slides. Each slot holds text, or one of the fields title, subtitle, author, date, version, chapter, page, speaker (the authors and the event), event and session (for example \"Session 2\"). An empty string leaves the slot empty. A slot that is not set takes the default of the document type; a deck shows the speaker and the event, the talk title, and the slide number; a workshop shows the event, the session and the page or slide number."
+    description: "Content of the three footer slots of Typst pages and Reveal.js slides. Each slot holds text, one of the fields title, subtitle, author, date, version, rights (the version, the copyright and the licence), logo, chapter, page, speaker (the authors and the event), event and session (for example \"Session 2\"), or a list of fields shown in order with a space between them, such as `[page, logo]`. An empty string leaves the slot empty. A slot that is not set takes the default of the document type; a deck shows the speaker and the event, the talk title, and the slide number; a workshop shows the event, the session and the page or slide number."
     properties:
       left:
-        type: string
+        type: [string, array]
         description: "Content of the left footer slot, aligned left."
       centre:
-        type: string
+        type: [string, array]
         aliases: [center]
         examples: ["Confidential"]
         description: "Content of the centre footer slot, centred."
       right:
-        type: string
+        type: [string, array]
         examples: [page]
-        description: "Content of the right footer slot, aligned right. In a Reveal.js deck, only `page` here shows the slide number."
+        description: "Content of the right footer slot, aligned right. In a Reveal.js deck, the slide number shows only when `page` is the last field here."
   event:
     type: string
     description: "Event of a Reveal.js deck, for example `useR! 2026 · Warwick`. The title slide shows it above the title, and the left footer slot after the speaker. Set it as `extensions: { mcanouil: { event: <text> } }`."

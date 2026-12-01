@@ -25,4 +25,24 @@ cases['html-page-motif-mask'] = function()
   end
 end
 
+cases['html-footer-no-rights'] = function()
+  local saved = quarto
+  quarto = { doc = { language = {} } }
+  local ok, err = pcall(function()
+    local meta = {
+      license = pandoc.MetaInlines({ pandoc.Str('CC0') }),
+      extensions = { mcanouil = { footer = {
+        left = pandoc.MetaInlines({ pandoc.Str('rights') }),
+        centre = pandoc.MetaInlines({}),
+        right = pandoc.MetaList({ pandoc.MetaInlines({ pandoc.Str('rights') }), pandoc.MetaInlines({ pandoc.Str('logo') }) }),
+      } } },
+    }
+    assert_equal(html_page.footer(meta), nil, 'rights and logo leave the HTML footer empty')
+  end)
+  quarto = saved
+  if not ok then
+    error(err, 0)
+  end
+end
+
 return cases

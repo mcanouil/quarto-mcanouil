@@ -366,4 +366,61 @@ cases['deliver-strings-escaped'] = function()
   assert_equal(pandoc.utils.stringify(item.description), 'Book', 'invoice item description')
 end
 
+local function str(text)
+  return pandoc.MetaInlines({ pandoc.Str(text) })
+end
+
+cases['rights-all-parts'] = function()
+  local meta = {
+    version = str('Version 1.2'),
+    copyright = { holder = str('Ana'), year = str('2026') },
+    license = { text = str('CC BY 4.0') },
+  }
+  assert_equal(pandoc.utils.stringify(document.rights(meta)), 'Version 1.2 · © 2026 Ana · CC BY 4.0', 'version, copyright, licence')
+end
+
+cases['rights-forms'] = function()
+  assert_equal(pandoc.utils.stringify(document.rights({ copyright = { statement = str('All rights reserved.') } })),
+    'All rights reserved.', 'copyright statement')
+  assert_equal(pandoc.utils.stringify(document.rights({ copyright = { holder = str('Ana') } })), '© Ana', 'holder without year')
+  assert_equal(pandoc.utils.stringify(document.rights({ copyright = str('© Ana') })), '© Ana', 'plain copyright')
+  assert_equal(pandoc.utils.stringify(document.rights({ license = { type = str('MIT') } })), 'MIT', 'licence type')
+  assert_equal(pandoc.utils.stringify(document.rights({ license = str('CC0') })), 'CC0', 'plain licence')
+end
+
+cases['rights-empty'] = function()
+  assert_equal(#document.rights({}), 0, 'no rights metadata gives no inlines')
+end
+
+cases['furniture-slot-list'] = function()
+  local list = pandoc.MetaList({ str('page'), str('logo') })
+  local furniture = document.furniture(options({ footer = { right = list } }))
+  assert_equal(furniture.footer.right.kind, 'fields', 'a list is a list of fields')
+  assert_equal(table.concat(furniture.footer.right.value, ','), 'page,logo', 'fields in order')
+end
+
+cases['furniture-slot-list-unknown'] = function()
+  local list = pandoc.MetaList({ str('page'), str('nope') })
+  local ok, err = pcall(document.furniture, options({ footer = { right = list } }))
+  assert_equal(ok, false, 'unknown field in a list fails')
+  assert_equal(tostring(err):find('"nope"', 1, true) ~= nil, true, 'message names the field')
+end
+
+cases['resolve-slot-fields'] = function()
+  local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {})
+  assert_equal(#inlines, 3, 'two calls and a space')
+  assert_equal(inlines[1].text, '#page-number()', 'page first')
+  assert_equal(inlines[3].text, '#mc-logo(height: 9pt)', 'logo last')
+end
+
+cases['resolve-slot-fields-drops-empty'] = function()
+  local inlines = document.resolve_slot({ kind = 'fields', value = { 'rights', 'page' } }, {})
+  assert_equal(#inlines, 1, 'empty rights leaves no space')
+end
+
+cases['resolve-slot-rights'] = function()
+  local inlines = document.resolve_slot({ kind = 'field', value = 'rights' }, { license = str('CC0') })
+  assert_equal(pandoc.utils.stringify(inlines), 'CC0', 'rights field')
+end
+
 return cases

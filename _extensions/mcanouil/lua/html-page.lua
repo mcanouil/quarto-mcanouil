@@ -73,6 +73,29 @@ local function inline_html(inlines)
   return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html'):gsub('%s+$', ''))
 end
 
+--- @type table<string, boolean> Fields that an HTML page footer leaves out:
+--- Quarto's appendix shows the rights, and the title block shows the logo.
+M.HTML_SKIPPED_FIELDS = { rights = true, logo = true }
+
+--- Answer a slot without the fields that an HTML page footer leaves out.
+--- @param slot table Slot from `document.furniture`
+--- @return table Slot
+local function html_slot(slot)
+  if slot.kind == 'field' and M.HTML_SKIPPED_FIELDS[slot.value] then
+    return { kind = 'empty' }
+  end
+  if slot.kind == 'fields' then
+    local kept = {}
+    for _, name in ipairs(slot.value) do
+      if not M.HTML_SKIPPED_FIELDS[name] then
+        kept[#kept + 1] = name
+      end
+    end
+    return { kind = 'fields', value = kept }
+  end
+  return slot
+end
+
 --- Answer the page footer: the three footer slots of the document type, or
 --- nil when every slot is empty. A slot that only Typst can fill, such as the
 --- page number, is empty in HTML. In a memo the footer is the band, on the
@@ -83,7 +106,7 @@ function M.footer(meta)
   local slots = document.furniture(meta).footer
   local parts, filled = {}, false
   for _, slot in ipairs(document.SLOTS) do
-    local content = inline_html(document.resolve_slot(slots[slot], meta))
+    local content = inline_html(document.resolve_slot(html_slot(slots[slot]), meta))
     filled = filled or content ~= ''
     parts[#parts + 1] = '<div class="mc-slot mc-slot-' .. slot .. '">' .. content .. '</div>'
   end
