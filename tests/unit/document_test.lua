@@ -39,6 +39,12 @@ cases['furniture-report-default'] = function()
   assert_equal(document.names_field(furniture.footer, 'page'), false, 'the page number goes on its own line')
 end
 
+cases['page-line-header-page'] = function()
+  assert_equal(document.page_line(document.furniture({})), true, 'default report: page line')
+  local header_page = document.furniture(options({ header = { right = pandoc.MetaInlines({ pandoc.Str('page') }) } }))
+  assert_equal(document.page_line(header_page), false, 'page in the header: no second page number')
+end
+
 cases['names-field-in-a-list'] = function()
   local footer = { left = { kind = 'empty' }, centre = { kind = 'field', value = 'session' }, right = { kind = 'fields', value = { 'page', 'logo' } } }
   assert_equal(document.names_field(footer, 'page'), true, 'page inside a list')

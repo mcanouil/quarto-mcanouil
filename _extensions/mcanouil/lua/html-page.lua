@@ -73,23 +73,35 @@ local function inline_html(inlines)
   return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html'):gsub('%s+$', ''))
 end
 
---- @type table<string, boolean> Fields that an HTML page footer leaves out:
---- Quarto's appendix shows the rights, and the title block shows the logo.
-M.HTML_SKIPPED_FIELDS = { rights = true, logo = true }
+--- @type table<string, string|false> Fields that an HTML page footer shows in
+--- another way: `rights` shows the version only, as Quarto's appendix shows the
+--- copyright and the licence, and `logo` shows nothing, as the title block
+--- shows the logo.
+M.HTML_FIELDS = { rights = 'version', logo = false }
 
---- Answer a slot without the fields that an HTML page footer leaves out.
+--- Answer the field that an HTML page footer shows for a field, or nil.
+--- @param name string Field name
+--- @return string|nil
+local function html_field(name)
+  local mapped = M.HTML_FIELDS[name]
+  if mapped == nil then
+    return name
+  end
+  return mapped or nil
+end
+
+--- Answer a slot with the fields that an HTML page footer shows.
 --- @param slot table Slot from `document.furniture`
 --- @return table Slot
 local function html_slot(slot)
-  if slot.kind == 'field' and M.HTML_SKIPPED_FIELDS[slot.value] then
-    return { kind = 'empty' }
+  if slot.kind == 'field' then
+    local name = html_field(slot.value)
+    return name and { kind = 'field', value = name } or { kind = 'empty' }
   end
   if slot.kind == 'fields' then
     local kept = {}
-    for _, name in ipairs(slot.value) do
-      if not M.HTML_SKIPPED_FIELDS[name] then
-        kept[#kept + 1] = name
-      end
+    for _, field in ipairs(slot.value) do
+      kept[#kept + 1] = html_field(field)
     end
     return { kind = 'fields', value = kept }
   end
@@ -165,7 +177,8 @@ local function deliver(meta)
   end
   local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
   if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
-    meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'light', 'dark' })
+    local resolved = logo.resolve(meta)
+    meta['mcanouil-title-logo'] = resolved and logo.title_html(resolved, { 'light', 'dark' }) or nil
   end
   local collected = authors.collect(meta)
   if collected ~= nil then

@@ -136,8 +136,8 @@ A slot that you do not set takes the default of the document type:
 
 The header is used in Typst only.
 The footer is used in Typst, in the HTML page footer, and in Reveal.js.
-The HTML page footer leaves out `rights` and `logo`, because Quarto's appendix and the title block show them.
-In Typst, when no footer slot names `page`, the page number shows on its own centred line below the footer.
+In the HTML page footer, `rights` shows the version only, because Quarto's appendix shows the copyright and the licence, and `logo` shows nothing, because the title block shows the logo.
+In Typst, when neither the header nor the footer names `page`, the page number shows on its own centred line below the footer.
 The cover and the closing page of a full report show the rights alone.
 In a deck, the right slot must name `page` to show the slide number, which sits at the end of that slot.
 Without it, the slide number is off and the render gives a warning.

@@ -207,10 +207,13 @@ footer_slots() {
 		has "${output}" "slideNumber: 'c/t'"
 }
 
-# Succeed when the author's own footer sits in the centre slot, and the
-# closing slide and the title slide show the rights of the document.
+# Succeed when the author's own footer, and a slide's own footer, sit in the
+# centre slot, and the closing slide and the title slide show the rights.
 footer_own() {
-	[ "$(footer_slot centre)" = 'My own footer' ] && [ "$(footer_slot left)" = 'Own footer' ] &&
+	local centres
+	centres="$(grep -oE '<span class="mc-slot mc-slot-centre">[^<]*</span>' "${output}")"
+	[ "$(footer_slot left)" = 'Own footer' ] &&
+		grep -qF '>My own footer<' <<<"${centres}" && grep -qF '>Slide footer<' <<<"${centres}" &&
 		tr -d '\n' <"${output}" | grep -qE 'class="mc-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
 		grep -qE 'class="mc-title-rights">CC0<' "${output}"
 }

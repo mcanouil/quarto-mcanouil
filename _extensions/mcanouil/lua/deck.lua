@@ -401,9 +401,7 @@ local function arrange(doc)
   end
   meta['mcanouil-speakers'] = speakers(meta)
   if resolved_logo ~= nil then
-    meta['mcanouil-title-logo'] = pandoc.MetaBlocks({
-      pandoc.RawBlock('html', '<div class="mc-title-logo">' .. logo.images_html(resolved_logo, { 'dark' }) .. '</div>'),
-    })
+    meta['mcanouil-title-logo'] = logo.title_html(resolved_logo, { 'dark' })
   end
   local rights = document.rights(meta)
   if #rights > 0 then

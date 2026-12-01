@@ -7,7 +7,7 @@
 --- else the logo of the user brand, else the logo of the preset, with a light
 --- and a dark image. `logo: false` turns the logo off. Warns when a user logo
 --- has no alt text, and delivers the logo to Typst as the `mcanouil-logo`
---- metadata. HTML and Reveal.js take it from `title_meta`.
+--- metadata. HTML and Reveal.js draw it with `title_html`.
 
 local fail = require('lib.fail')
 local labels = require('lib.labels')
@@ -246,16 +246,12 @@ function M.images_html(resolved, schemes)
   return image_html(resolved.light, 'mc-logo-light') .. image_html(resolved.dark, 'mc-logo-dark')
 end
 
---- Answer the title logo of an HTML page, as the `mcanouil-title-logo`
---- metadata.
---- @param meta table Document metadata
+--- Answer the title logo of an HTML page or a deck, as the
+--- `mcanouil-title-logo` metadata.
+--- @param resolved { light: LogoEntry, dark: LogoEntry } Logo from `M.resolve`
 --- @param schemes string[] Schemes the title shows, see `M.images_html`
---- @return pandoc.MetaBlocks|nil Nil when the document has no logo
-function M.title_meta(meta, schemes)
-  local resolved = M.resolve(meta)
-  if resolved == nil then
-    return nil
-  end
+--- @return pandoc.MetaBlocks
+function M.title_html(resolved, schemes)
   return pandoc.MetaBlocks({
     pandoc.RawBlock('html', '<div class="mc-title-logo">' .. M.images_html(resolved, schemes) .. '</div>'),
   })

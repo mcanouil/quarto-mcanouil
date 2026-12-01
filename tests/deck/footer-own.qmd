@@ -20,3 +20,11 @@ _quarto:
 ## Content
 
 A paragraph.
+
+## Own slide footer
+
+A slide with its own footer.
+
+::: footer
+Slide footer
+:::

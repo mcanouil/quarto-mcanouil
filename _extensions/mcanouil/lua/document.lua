@@ -195,6 +195,14 @@ function M.names_field(part, name)
   return false
 end
 
+--- Answer whether Typst puts the page number on its own line below the
+--- footer: when neither the header nor the footer names `page`.
+--- @param furniture table Furniture from `M.furniture`
+--- @return boolean
+function M.page_line(furniture)
+  return not (M.names_field(furniture.header, 'page') or M.names_field(furniture.footer, 'page'))
+end
+
 --- Read the user slots of one part, with the `center` alias.
 --- @param part string `header` or `footer`
 --- @param options table|nil User value of `extensions.mcanouil.<part>`
@@ -763,7 +771,7 @@ local function deliver(meta)
     end
     meta['mcanouil-' .. part] = delivered
   end
-  meta['mcanouil-page-line'] = not M.names_field(furniture.footer, 'page')
+  meta['mcanouil-page-line'] = M.page_line(furniture)
   local rights = M.rights(meta)
   if #rights > 0 then
     meta['mcanouil-rights'] = pandoc.MetaInlines(rights)

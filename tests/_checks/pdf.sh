@@ -233,9 +233,13 @@ subdir_assets() {
 	shows_motif "$(motif_pixel "${image}" "${side}" 99.5 0.5)" "${paper}" "${colour}"
 }
 
-# Succeed when the page 1 footer reads 'First Author et al. | Version 1.2' on one line.
+# Succeed when the page 1 footer reads 'First Author et al. | Version 1.2' on
+# one line, and the page number '1 / <total>' alone on the line below.
 footer_et_al() {
-	pdf_footer_lines "${output}" 1 | head -n 1 | grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]*$'
+	local lines
+	lines="$(pdf_footer_lines "${output}" 1)"
+	head -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]*$' &&
+		tail -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*1 ?/ ?[0-9]+[[:space:]]*$'
 }
 
 # Succeed when the footer shows the copyright statement and the licence type.
@@ -434,7 +438,7 @@ callout-label)
 	;;
 report) check_report "${2:?report needs a preset}" ;;
 report-no-author)
-	expect "furniture-missing-metadata" "the footer 'Version 1.2 | 1 / 1' with no leading separator" furniture_missing_metadata
+	expect "furniture-missing-metadata" "the footer 'Version 1.2' with no leading separator, and '1 / 1' on the line below" furniture_missing_metadata
 	;;
 center-alias)
 	expect "center-alias" "header.center 'Middle slot' in the centre slot of the page 2 header" centre_in_header
@@ -450,7 +454,7 @@ footer-link)
 	expect "footer-link-ua1" "a link in a footer slot keeps veraPDF ua1 compliance" verapdf_ua1 "${output}"
 	;;
 footer-et-al)
-	expect "footer-et-al" "the page 1 footer 'First Author et al. | Version 1.2 | 1 / <total>' on one line" footer_et_al
+	expect "footer-et-al" "the page 1 footer 'First Author et al. | Version 1.2', with the page number on the line below" footer_et_al
 	;;
 running-header)
 	expect "running-header-in-force" "Alpha in the header of the page where Beta starts below the top, and Beta on the next page" \

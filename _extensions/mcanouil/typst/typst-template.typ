@@ -77,8 +77,10 @@ $workshop.typ()$
 // - meta: dictionary of the document: title, document-title (the PDF title of a
 //   document with no title), subtitle, kicker, date, authors,
 //   affiliations, email, abstract, abstract-title, keywords, lang, region (none when unset),
-//   version, licence, copyright, toc-depth, mode, tokens, fonts, header,
-//   footer, motif-name, and for a workshop session and duration.
+//   version, licence, copyright, rights, toc-depth, mode, tokens, fonts,
+//   header, footer, page-line (true when the page number goes on its own line
+//   below the footer; the report, article and workshop types read it),
+//   motif-name, and for a workshop session and duration.
 // - body: the content of the document.
 #let mcanouil-document(type, layout, kind, meta, body) = {
   let tokens = meta.tokens
