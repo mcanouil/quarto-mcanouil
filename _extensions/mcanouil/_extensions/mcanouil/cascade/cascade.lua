@@ -152,29 +152,23 @@ local function get_shift(meta)
 end
 
 --- Parse a per-heading `cascade-depth` attribute as a non-negative integer.
---- Returns `nil` when the attribute is absent. Emits a warning and returns
---- `nil` when the value is not a non-negative integer.
+--- Returns `nil` when the attribute is absent or the schema check rejected it,
+--- which reports its type once.
 --- @param header pandoc.Header The heading.
 --- @return integer|nil The parsed depth, or `nil` to fall back to the
 ---   document-level setting.
 local function read_heading_depth(header)
-  local resolved = checker:attributes(header.attributes, nil) or {}
+  local resolved = checker:element(header) or {}
   local written = header.attributes[DEPTH_ATTRIBUTE]
   header.attributes[DEPTH_ATTRIBUTE] = nil
   if written == nil then
     return nil
   end
   local value = resolved[DEPTH_ATTRIBUTE]
-  local parsed = type(value) == 'number' and value or nil
-  if parsed == nil or parsed < 0 or parsed ~= math.floor(parsed) then
-    log.log_warning(
-      EXTENSION_NAME,
-      'Ignoring non-integer "' .. DEPTH_ATTRIBUTE .. '" on heading "'
-        .. pandoc.utils.stringify(header.content) .. '": "' .. written .. '".'
-    )
+  if type(value) ~= 'number' or value < 0 or value ~= math.floor(value) then
     return nil
   end
-  return parsed
+  return value
 end
 
 --- Detect the effective slide level in AST coordinates.
@@ -185,13 +179,14 @@ end
 --- A shift that puts the result outside the range of a heading level makes
 --- every chain empty, so no `---` would produce a slide break. That is
 --- always a mistake in the option, so it is reported and the shift ignored.
+--- Quarto 2 gives no number in `PANDOC_WRITER_OPTIONS.slide_level`, so the
+--- `slide-level` metadata is read next, and 2 is the last fallback.
 --- @param meta pandoc.Meta The document metadata.
 --- @return integer The slide level in AST coordinates.
 local function detect_slide_level(meta)
-  local slide_level = 2
-  if PANDOC_WRITER_OPTIONS and PANDOC_WRITER_OPTIONS.slide_level then
-    slide_level = PANDOC_WRITER_OPTIONS.slide_level
-  end
+  local writer_level = PANDOC_WRITER_OPTIONS and tonumber(PANDOC_WRITER_OPTIONS.slide_level)
+  local meta_level = meta['slide-level'] and tonumber(pandoc.utils.stringify(meta['slide-level']))
+  local slide_level = writer_level or meta_level or 2
   local shift = get_shift(meta)
   local ast_slide_level = slide_level - shift
   if ast_slide_level < 1 or ast_slide_level > MAXIMUM_HEADING_LEVEL then

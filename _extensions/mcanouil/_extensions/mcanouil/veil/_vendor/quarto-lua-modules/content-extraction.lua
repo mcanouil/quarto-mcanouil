@@ -18,7 +18,16 @@ local function load_sibling(filename)
   end
   local source = debug.getinfo(1, 'S').source:sub(2)
   local dir = source:match('(.*[/\\])') or ''
-  return require(dir .. name)
+  -- Outside a Quarto filter, which adds a searcher for absolute paths,
+  -- `require` reads each dot of a module name as a directory separator, so
+  -- it cannot load from a path such as `.worktrees/` or `../`. The module is
+  -- kept under the key that `require` uses, so a consumer that requires it
+  -- shares the same instance.
+  local key = dir .. name
+  if package.loaded[key] == nil then
+    package.loaded[key] = dofile(dir .. filename)
+  end
+  return package.loaded[key]
 end
 
 --- Load required modules
@@ -149,7 +158,7 @@ function M.extract_div(blocks, div_id, include_div)
   local should_include_div = include_div or false
   local found_div = nil
 
-  pandoc.walk_block(pandoc.Div(blocks), {
+  pandoc.Div(blocks):walk({
     Div = function(div)
       if div.identifier == div_id and found_div == nil then
         found_div = div
