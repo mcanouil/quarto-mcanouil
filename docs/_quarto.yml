@@ -33,10 +33,6 @@ project:
 website:
   title: "Mickaël Canouil's Brand"
   description: "Three Quarto formats, four presets and six document types, sharing one style across Typst, HTML and Reveal.js."
-  # No trailing slash: Quarto builds the social image URL by concatenating this
-  # with the image path, without normalising.
-  # quarto-dev/quarto-cli#15053 normalises this join. Drop this note once the
-  # minimum Quarto version is the first release after 1.11.6.
   site-url: &site-url https://m.canouil.dev/quarto-mcanouil
   repo-url: https://github.com/mcanouil/quarto-mcanouil
   open-graph:
@@ -123,6 +119,8 @@ website:
 # pre-render, and a missing file is skipped.
 metadata-files:
   - _atelier-version.yml
+  # Icons and the manifest, which only an extension site has.
+  - _icons.yml
 
 # The atelier preset is a Sass default in _brand.yml.
 brand: _brand.yml
