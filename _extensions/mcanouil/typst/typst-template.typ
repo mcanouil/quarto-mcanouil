@@ -77,7 +77,7 @@ $workshop.typ()$
 // - meta: dictionary of the document: title, document-title (the PDF title of a
 //   document with no title), subtitle, kicker, date, authors,
 //   affiliations, email, abstract, abstract-title, keywords, lang, region (none when unset),
-//   version, licence, copyright, rights, toc-depth, mode, tokens, fonts,
+//   licence, copyright, rights, toc-depth, mode, tokens, fonts,
 //   header, footer, page-line (true when the page number goes on its own line
 //   below the footer; the report, article and workshop types read it),
 //   motif-name, and for a workshop session and duration.

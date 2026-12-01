@@ -340,15 +340,41 @@ function M.session_number(meta)
   return number ~= '' and number or nil
 end
 
---- Answer a metadata value as inlines, or nil when it is unset or empty.
+--- Answer a metadata value as inlines, or nil when it is unset or empty:
+--- inlines as they are, blocks as their inlines, and a list as its items
+--- joined by a comma.
 --- @param value any Metadata value
 --- @return pandoc.Inlines|nil
 local function inlines_of(value)
   if value == nil then
     return nil
   end
-  local inlines = pandoc.Inlines(value)
+  local kind = pandoc.utils.type(value)
+  local inlines
+  if kind == 'Blocks' then
+    inlines = pandoc.utils.blocks_to_inlines(value)
+  elseif kind == 'List' then
+    inlines = pandoc.Inlines({})
+    for _, item in ipairs(value) do
+      local part = inlines_of(item)
+      if part ~= nil then
+        if #inlines > 0 then
+          inlines:extend({ pandoc.Str(','), pandoc.Space() })
+        end
+        inlines:extend(part)
+      end
+    end
+  else
+    inlines = pandoc.Inlines(value)
+  end
   return #inlines > 0 and inlines or nil
+end
+
+--- Answer whether a metadata value is a map of named values.
+--- @param value any Metadata value
+--- @return boolean
+local function is_map(value)
+  return pandoc.utils.type(value) == 'table' and value[1] == nil
 end
 
 --- Answer the copyright and licence of a document: the copyright from
@@ -360,7 +386,7 @@ end
 function M.copyright_licence(meta)
   local copyright, licence
   local c = meta.copyright
-  if c ~= nil and not is_list(c) and pandoc.utils.type(c) ~= 'Inlines' and type(c) == 'table' then
+  if is_map(c) then
     copyright = inlines_of(c.statement)
     if copyright == nil and c.holder ~= nil then
       copyright = pandoc.Inlines({ pandoc.Str('©'), pandoc.Space() })
@@ -374,7 +400,7 @@ function M.copyright_licence(meta)
     copyright = inlines_of(c)
   end
   local l = meta.license
-  if l ~= nil and pandoc.utils.type(l) ~= 'Inlines' and type(l) == 'table' and not is_list(l) then
+  if is_map(l) then
     licence = inlines_of(l.text) or inlines_of(l.type)
   else
     licence = inlines_of(l)

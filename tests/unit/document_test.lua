@@ -407,6 +407,14 @@ cases['rights-forms'] = function()
   assert_equal(pandoc.utils.stringify(document.rights({ license = str('CC0') })), 'CC0', 'plain licence')
 end
 
+cases['rights-other-shapes'] = function()
+  local meta = {
+    copyright = pandoc.MetaBlocks({ pandoc.Para({ pandoc.Str('Ana') }) }),
+    license = pandoc.MetaList({ str('MIT'), str('CC0') }),
+  }
+  assert_equal(pandoc.utils.stringify(document.rights(meta)), 'Ana · MIT, CC0', 'block copyright and list licence')
+end
+
 cases['rights-empty'] = function()
   assert_equal(#document.rights({}), 0, 'no rights metadata gives no inlines')
 end

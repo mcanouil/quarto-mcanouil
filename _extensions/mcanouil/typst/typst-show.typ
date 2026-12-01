@@ -35,9 +35,6 @@ $if(abstract)$
     abstract: [$abstract$],
     abstract-title: [$labels.abstract$],
 $endif$
-$if(version)$
-    version: [$version$],
-$endif$
 $if(mcanouil-licence)$
     licence: [$mcanouil-licence$],
 $endif$
