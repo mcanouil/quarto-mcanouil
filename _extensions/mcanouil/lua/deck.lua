@@ -13,6 +13,7 @@
 --- with the motif of the preset as the mask of the callout corner.
 
 local fail = require('lib.fail')
+local data_uri = require('lib.data-uri')
 local labels = require('lib.labels')
 local motif = require('lib.motif')
 local preset = require('preset')
@@ -60,11 +61,6 @@ M.LONG_CLASS = 'mc-long'
 --- @type table<string, integer> Digits of a section number, for the presets that pad it.
 M.NUMBER_DIGITS = { terminal = 2 }
 
---- @type table<string, string> MIME type of each image file extension of a speaker photo.
-local MIME_TYPES = {
-  svg = 'image/svg+xml', png = 'image/png', jpg = 'image/jpeg', jpeg = 'image/jpeg', gif = 'image/gif', webp = 'image/webp',
-}
-
 --- Read a file.
 --- @param path string File
 --- @param what string What the file is, for the message
@@ -107,16 +103,11 @@ end
 --- @param path string Photo file, relative to the document
 --- @return string Data URI
 local function photo_uri(path)
-  local extension = (path:match('%.([^./\\]+)$') or ''):lower()
-  local mime = MIME_TYPES[extension]
-  if mime == nil then
-    fail.raise(string.format('mcanouil: the speaker photo "%s" must be an svg, png, jpg, gif or webp file.', path))
-  end
   local full = path
   if path:sub(1, 1) ~= '/' and quarto.doc.input_file then
     full = pandoc.path.join({ pandoc.path.directory(quarto.doc.input_file), path })
   end
-  return 'data:' .. mime .. ';base64,' .. quarto.base64.encode(read_file(full, 'speaker photo'))
+  return data_uri.encode(full, 'speaker photo')
 end
 
 --- Answer the speakers of the title slide: name, degrees, first affiliation,

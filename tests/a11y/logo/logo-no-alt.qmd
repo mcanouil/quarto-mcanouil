@@ -14,7 +14,7 @@ _quarto:
       noErrors: true
       printsMessage:
         level: WARN
-        regex: 'mcanouil: the logo "figure\.svg" has no alt text\. Add alt to the logo in _brand\.yml\.'
+        regex: 'mcanouil: the logo "figure\.svg" has no alt text\. Add alt to the logo in _brand\.yml or in the front matter\.'
         count: 1
 ---
 
