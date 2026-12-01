@@ -53,7 +53,12 @@ local function read_yaml(path)
     fail(path .. ': cannot open the file')
     return nil
   end
-  return pandoc.read('---\n' .. text .. '\n---\n', 'markdown').meta
+  local loaded, result = pcall(pandoc.read, '---\n' .. text .. '\n---\n', 'markdown')
+  if not loaded then
+    fail(path .. ': ' .. tostring(result):gsub('\n', ' '))
+    return nil
+  end
+  return result.meta
 end
 
 --- Read one entry of a `filters:` list as its path and its position.
@@ -95,32 +100,40 @@ for format, config in pairs(formats) do
   end
 end
 
+--- Check that the formats run one filter of a tool, at its own position.
+--- @param target string The filter, as `<tool>/<file>`
+--- @param at string The position that the tool manifest gives
+local function check_filter(target, at)
+  if SKIPPED[target] then
+    return
+  end
+  local wrapper = wrapper_of[target]
+  if not wrapper then
+    fail(target .. ': no wrapper in bundled/ runs this filter')
+    return
+  end
+  if not positions_of[wrapper] then
+    fail(target .. ': no format names ' .. wrapper)
+    return
+  end
+  for format, format_at in pairs(positions_of[wrapper]) do
+    if format_at ~= at then
+      fail(target .. ': the ' .. format .. ' format runs ' .. wrapper .. ' at ' .. format_at ..
+        ', but the tool asks for ' .. at)
+    end
+  end
+end
+
 local tools_dir = ext_dir .. '/_extensions/mcanouil'
 local tools = pandoc.system.list_directory(tools_dir)
 table.sort(tools)
 for _, tool in ipairs(tools) do
-  local tool_manifest = read_yaml(tools_dir .. '/' .. tool .. '/_extension.yml')
+  local manifest_path = tools_dir .. '/' .. tool .. '/_extension.yml'
+  local tool_manifest = read_file(manifest_path) and read_yaml(manifest_path)
   local contributes = tool_manifest and tool_manifest.contributes or {}
   for _, entry in ipairs(contributes.filters or {}) do
     local path, at = filter_entry(entry)
-    local target = tool .. '/' .. path
-    local wrapper = wrapper_of[target]
-    if SKIPPED[target] then
-      goto continue
-    end
-    if not wrapper then
-      fail(target .. ': no wrapper in bundled/ runs this filter')
-    elseif not positions_of[wrapper] then
-      fail(target .. ': no format names ' .. wrapper)
-    else
-      for format, format_at in pairs(positions_of[wrapper]) do
-        if format_at ~= at then
-          fail(target .. ': the ' .. format .. ' format runs ' .. wrapper .. ' at ' .. format_at ..
-            ', but the tool asks for ' .. at)
-        end
-      end
-    end
-    ::continue::
+    check_filter(tool .. '/' .. path, at)
   end
 end
 
