@@ -6,7 +6,61 @@ authors:
   - name: "Mickaël CANOUIL, _Ph.D._"
     orcid: "0000-0002-3396-4549"
     url: "https://mickael.canouil.fr"
+page-layout: full
+title-block-style: none
+toc: false
+anchor-sections: false
 ---
+
+::: {.atelier-landing}
+
+::: {.atelier-hero .centred}
+
+::: {.atelier-hero-text}
+
+[Quarto format]{.atelier-eyebrow}
+
+# Mickaël Canouil's Brand
+
+[Reports, letters, workshops and decks in one style.]{.atelier-lead}
+
+::: {.atelier-actions}
+
+[Get started](#quick-start){.btn .btn-primary .btn-lg}
+[See the examples](examples.qmd){.btn .btn-outline-primary .btn-lg}
+
+:::
+
+::: {.panel-tabset}
+
+## Terminal
+
+```{.bash filename="Terminal"}
+quarto add {{< var extension.reference >}}
+```
+
+This will install the extension under the `_extensions` subdirectory.
+If you are using version control, you will want to check in this directory.
+
+## Quarto Wizard
+
+Install it from your editor with [Quarto Wizard](https://m.canouil.dev/quarto-wizard):
+
+::: {.btn-group role="group" aria-label="Quarto Wizard installer options"}
+
+[Visual Studio Code](vscode://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Visual Studio Code using the Quarto Wizard extension."}
+[Positron](positron://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Positron using the Quarto Wizard extension."}
+[VSCodium](vscodium://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in VSCodium using the Quarto Wizard extension."}
+
+:::
+
+:::
+
+:::
+
+:::
+
+:::
 
 `mcanouil` is a Quarto extension with three formats: `mcanouil-typst` for PDF, `mcanouil-html` and `mcanouil-revealjs`.
 One preset gives the colours, fonts, style and motif of all three formats.
@@ -16,23 +70,6 @@ The targets are WCAG 2.2 AA in HTML and Reveal.js, and PDF/UA-1 in PDF.
 [See each preset in each format](demos.qmd), or [open the report below](demos/gold.pdf).
 
 ![](demos/gold.pdf){.embed-art loading="lazy" title="A report rendered by mcanouil-typst with the gold preset"}
-
-## Installation
-
-```bash
-quarto add {{< var extension.reference >}}
-```
-
-This command installs the extension in the `_extensions` directory.
-If you use version control, commit this directory.
-
-::: {.btn-group role="group" aria-label="Quarto Wizard installer options"}
-
-[Visual Studio Code](vscode://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Visual Studio Code using the Quarto Wizard extension."}
-[Positron](positron://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in Positron using the Quarto Wizard extension."}
-[VSCodium](vscodium://mcanouil.quarto-wizard/install?repo={{< var extension.wizard-reference >}}){.btn .btn-outline-primary title="Install {{< var extension.reference >}} in VSCodium using the Quarto Wizard extension."}
-
-:::
 
 The extension needs Quarto 1.12.1 or later.
 To check the PDF tags, install veraPDF with `quarto install verapdf`.

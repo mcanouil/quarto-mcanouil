@@ -31,3 +31,14 @@
 /_samples/*.typ
 /_samples/*_files/
 /_samples/speaker.png
+
+# The repository root ignores *.html, to keep a rendered example.qmd out of the
+# commit, and a pattern with no slash in it matches at every depth: it also
+# swallows the HTML partials atelier ships under _extensions/, which carry the
+# chrome and accessibility scripts. Nothing reports it. The files stay on
+# disk, so a local render looks right, while CI clones only what is tracked and
+# publishes a site without them.
+# This re-includes them. It works because *.html matches files rather than
+# directories, so no parent of theirs is excluded; Git will not re-include
+# anything inside a directory that is.
+!/_extensions/**/*.html
