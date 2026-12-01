@@ -125,7 +125,7 @@ local function title_logo_html(meta)
   if preset.DARK_ONLY[preset.resolve(meta).name] then
     resolved = { light = resolved.dark, dark = resolved.dark }
   end
-  return '<div class="mc-title-logo">' .. logo.images_html(resolved, 'light-content', 'dark-content') .. '</div>'
+  return '<div class="mc-title-logo">' .. logo.images_html(resolved, 'mc-logo-light', 'mc-logo-dark') .. '</div>'
 end
 
 --- Deliver the title block data and add the page footer.

@@ -340,6 +340,13 @@ verapdf_ua1() {
 # Answer the alternative texts of a PDF, one per line, from the /Alt entries of
 # its objects (inflating the compressed streams that hold them).
 # $1 PDF file.
+# Print the tag tree of a PDF without the figure of the preset logo, which is
+# content with alt text, not decoration.
+# $1 PDF file.
+pdf_struct_without_logo() {
+	pdfinfo -struct-text "$1" | grep -vF 'Figure ["Mickaël Canouil logo"]'
+}
+
 pdf_alt_texts() {
 	python3 -I - "$1" <<'PY'
 import re

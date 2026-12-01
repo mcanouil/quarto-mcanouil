@@ -129,6 +129,11 @@ button.quarto-color-scheme-toggle.top-right {
   margin: 0 0 1rem;
 }
 
+body.quarto-light .mc-title-logo .mc-logo-dark,
+body.quarto-dark .mc-title-logo .mc-logo-light {
+  display: none;
+}
+
 .mc-kicker {
   margin: 0 0 0.5rem;
   color: var(--mc-accent-text);
