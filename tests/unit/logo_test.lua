@@ -47,6 +47,8 @@ local function with_brand(logos, fn)
     },
     doc = { input_file = '/doc/page.qmd' },
     project = { directory = '/proj' },
+    log = { warning = function() end },
+    base64 = { encode = function() return 'QUJD' end },
   }
   local ok, err = pcall(fn)
   quarto = saved
@@ -102,26 +104,67 @@ cases['logo-resolve-preset-fallback'] = function()
   end)
 end
 
-cases['logo-images-html'] = function()
-  local saved = quarto
-  quarto = { base64 = { encode = function() return 'QUJD' end } }
-  local ok, err = pcall(function()
-    local entry = function(name)
-      local file = os.tmpname() .. '-' .. name
-      local handle = assert(io.open(file, 'wb'))
-      handle:write('<svg/>')
-      handle:close()
-      return { file = file, name = name, alt = 'A "quoted" & logo', user = true }
-    end
-    local html = logo.images_html({ light = entry('l.svg'), dark = entry('d.svg') }, 'is-light', 'is-dark')
-    assert_equal(html:find('<img class="is-light" src="data:image/svg+xml;base64,QUJD"', 1, true) ~= nil, true, 'light image')
-    assert_equal(html:find('<img class="is-dark"', 1, true) ~= nil, true, 'dark image')
+-- Write an SVG file with the given name in a temporary place.
+local function temp_svg(name)
+  local file = os.tmpname() .. '-' .. name
+  local handle = assert(io.open(file, 'wb'))
+  handle:write('<svg/>')
+  handle:close()
+  return file
+end
+
+local function title_html(value)
+  return value[1].text
+end
+
+cases['logo-title-two-schemes'] = function()
+  with_brand({}, function()
+    local meta = { logo = { light = temp_svg('l.svg'), dark = temp_svg('d.svg'), alt = 'A "quoted" & logo' } }
+    local html = title_html(logo.title_meta(meta, { 'light', 'dark' }))
+    assert_equal(html:find('<div class="mc-title-logo"><img class="mc-logo-light" src="data:image/svg+xml;base64,QUJD"', 1, true) ~= nil, true, 'light image first')
+    assert_equal(html:find('<img class="mc-logo-dark"', 1, true) ~= nil, true, 'dark image')
     assert_equal(html:find('alt="A &quot;quoted&quot; &amp; logo"', 1, true) ~= nil, true, 'escaped alt')
   end)
-  quarto = saved
-  if not ok then
-    error(err, 0)
-  end
+end
+
+cases['logo-title-one-scheme'] = function()
+  with_brand({}, function()
+    local meta = { logo = { light = temp_svg('l.svg'), dark = temp_svg('d.svg'), alt = 'X' } }
+    local html = title_html(logo.title_meta(meta, { 'dark' }))
+    assert_equal(select(2, html:gsub('<img ', '')), 1, 'one image')
+    assert_equal(html:find('<img class="mc-logo" ', 1, true) ~= nil, true, 'no scheme class')
+  end)
+end
+
+cases['logo-title-same-file'] = function()
+  with_brand({}, function()
+    local html = title_html(logo.title_meta({ logo = temp_svg('one.svg') }, { 'light', 'dark' }))
+    assert_equal(select(2, html:gsub('<img ', '')), 1, 'one image for one file')
+  end)
+end
+
+cases['logo-title-off'] = function()
+  with_brand({}, function()
+    assert_equal(logo.title_meta({ logo = false }, { 'light', 'dark' }), nil, 'no title logo')
+  end)
+end
+
+cases['logo-resolve-dark-only-preset'] = function()
+  with_brand({}, function()
+    local resolved = logo.resolve({ extensions = { mcanouil = { preset = 'terminal' } } })
+    assert_equal(resolved.light.file, resolved.dark.file, 'both sides take the dark logo')
+    assert_equal(resolved.dark.name, 'logo-light-path.svg', 'the dark side has light ink')
+  end)
+end
+
+cases['logo-resolve-warns-no-alt'] = function()
+  local warned = {}
+  with_brand({}, function()
+    quarto.log.warning = function(message) warned[#warned + 1] = message end
+    logo.resolve({ logo = 'a.svg' })
+  end)
+  assert_equal(#warned, 1, 'one warning')
+  assert_equal(warned[1]:find('the logo "a.svg" has no alt text', 1, true) ~= nil, true, 'names the file')
 end
 
 cases['data-uri-unknown-errors'] = function()

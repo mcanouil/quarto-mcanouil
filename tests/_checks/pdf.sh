@@ -75,7 +75,7 @@ motif_corner() {
 # no motif glyph.
 decoration_is_artefact() {
 	local struct="${output%.pdf}.struct"
-	pdf_struct_without_logo "${output}" >"${struct}"
+	pdfinfo -struct-text "${output}" >"${struct}"
 	[ -s "${struct}" ] && grep -qE '^Document' "${struct}" &&
 		! grep -qE 'Figure|Artifact|Shape' "${struct}" &&
 		! pdf_page_text "${output}" 1 | grep -qE '[■□▲△●○◆◇]'

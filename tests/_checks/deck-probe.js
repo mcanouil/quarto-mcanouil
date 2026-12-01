@@ -24,7 +24,6 @@
  *   middle of the capital letters of the label minus the middle of the icon,
  *   and the difference between the icon box and its ring, in slide pixels.
  * - "<slide> logo <class>": each image of the title logo that shows.
- * - "<slide> slidelogo shown|hidden": Quarto's own slide logo.
  * - "<slide> slidenumber <top> <bottom>": the gap from the slide number to the
  *   top and to the bottom of the window, in window pixels.
  * - "<slide> error <message>": the probe failed on the slide.
@@ -300,8 +299,6 @@
     section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });
-    var slideLogo = document.querySelector(".reveal .slide-logo");
-    if (slideLogo) { lines.push([slide, "slidelogo", shown(slideLogo) ? "shown" : "hidden"].join(" ")); }
     var number = document.querySelector(".reveal .slide-number");
     if (number && shown(number)) {
       var rect = number.getBoundingClientRect();

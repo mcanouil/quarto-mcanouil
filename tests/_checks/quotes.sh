@@ -133,7 +133,7 @@ label_shown() {
 # Succeed when the tag tree has a BlockQuote for each quote, holding the text and the attribution, and none of the decoration.
 tags_clean() {
 	local struct="${output%.pdf}.struct"
-	pdf_struct_without_logo "${output}" >"${struct}"
+	pdfinfo -struct-text "${output}" >"${struct}"
 	local text
 	text="$(tr -s '[:space:]' ' ' <"${struct}")"
 	[[ "${text}" == *"${QUOTE_TEXT}"* ]] && [[ "${text}" == *"${ATTRIBUTION}"* ]] &&

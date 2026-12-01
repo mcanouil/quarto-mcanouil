@@ -161,9 +161,9 @@ orcid = [p for p in page.title_parts if p.startswith("orcid:")]
 logos = {a.get("class", ""): a for a in page.title_logos}
 report(
     "title-logo",
-    set(logos) == {"mc-logo-light", "mc-logo-dark"}
+    set(logos) in ({"mc-logo-light", "mc-logo-dark"}, {"mc-logo"})
     and all(a.get("src", "").startswith("data:image/") and a.get("alt") for a in logos.values()),
-    f"an mc-logo-light and an mc-logo-dark image with a data URI and alt text in div.mc-title-logo, found {list(logos)}",
+    f"an mc-logo-light and an mc-logo-dark image, or one mc-logo image, with a data URI and alt text in div.mc-title-logo, found {list(logos)}",
 )
 report("title-logo-absent", not page.title_logos, f"no image in div.mc-title-logo, found {len(page.title_logos)}")
 report("title-block-orcid-name", any(p.startswith("orcid:ORCID 0000-") for p in orcid), "an ORCID link named 'ORCID <id>'")

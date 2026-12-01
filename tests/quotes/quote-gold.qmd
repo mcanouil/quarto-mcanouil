@@ -1,6 +1,7 @@
 ---
 title: Block quotes
 author: Test Author
+logo: false
 format:
   mcanouil-typst:
     keep-typ: true

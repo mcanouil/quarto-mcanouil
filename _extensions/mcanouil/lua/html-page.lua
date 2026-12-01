@@ -14,7 +14,6 @@ local authors = require('authors')
 local document = require('document')
 local workshop = require('workshop')
 local logo = require('logo')
-local preset = require('preset')
 
 local M = {}
 
@@ -108,26 +107,6 @@ local function memo_fields(meta, kind)
   return pandoc.MetaList(fields)
 end
 
---- Answer the logo of the title block as HTML, or nil. A book or a website
---- carries the logo in its own navigation, so its pages get none. A dark
---- only preset paints both schemes dark, so both images take the dark logo.
---- @param meta table Document metadata
---- @return string|nil HTML
-local function title_logo_html(meta)
-  if meta.title == nil or meta.book ~= nil or meta.website ~= nil then
-    return nil
-  end
-  local resolved = logo.resolve(meta)
-  if resolved == nil then
-    return nil
-  end
-  logo.warn_missing_alt(resolved)
-  if preset.DARK_ONLY[preset.resolve(meta).name] then
-    resolved = { light = resolved.dark, dark = resolved.dark }
-  end
-  return '<div class="mc-title-logo">' .. logo.images_html(resolved, 'mc-logo-light', 'mc-logo-dark') .. '</div>'
-end
-
 --- Deliver the title block data and add the page footer.
 --- @param meta table Document metadata
 --- @return table Metadata
@@ -156,9 +135,9 @@ local function deliver(meta)
   if meta.book ~= nil or meta.website ~= nil then
     meta['mcanouil-site'] = true
   end
-  local title_logo = title_logo_html(meta)
-  if title_logo ~= nil then
-    meta['mcanouil-title-logo'] = pandoc.MetaBlocks({ pandoc.RawBlock('html', title_logo) })
+  -- A book or a website carries the logo in its own navigation.
+  if meta.title ~= nil and not meta['mcanouil-site'] then
+    meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'light', 'dark' })
   end
   local collected = authors.collect(meta)
   if collected ~= nil then
