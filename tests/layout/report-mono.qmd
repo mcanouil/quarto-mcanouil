@@ -2,6 +2,7 @@
 title: Survival analysis
 author: Test Author
 version: Version 1.2
+logo: false
 format:
   mcanouil-typst:
     keep-typ: true

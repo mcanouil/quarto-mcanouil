@@ -1,0 +1,15 @@
+---
+title: No logo
+logo: false
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With logo set to false, the HTML title block has no logo.
+        check: bash _checks/html.sh title-logo-off
+    mcanouil-html:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.

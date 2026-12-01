@@ -1,20 +1,19 @@
 ---
 title: Logo without alt text
 brand: _brand.yml
-format:
-  mcanouil-typst:
-    keep-typ: true
+format: mcanouil-typst
 _quarto:
   tests:
     run:
       extension-test:
         description: A user brand logo with no alt text warns and names the file.
         warnings: exhaustive
+        check: bash _checks/accessibility.sh logo-no-alt
     mcanouil-typst:
       noErrors: true
       printsMessage:
         level: WARN
-        regex: 'mcanouil: the logo "figure\.svg" has no alt text\. Add alt to the logo in _brand\.yml\.'
+        regex: 'mcanouil: the logo "figure\.svg" has no alt text\. Add alt to the logo in _brand\.yml or in the front matter\.'
         count: 1
 ---
 

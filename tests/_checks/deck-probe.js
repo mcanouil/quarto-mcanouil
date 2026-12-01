@@ -23,6 +23,9 @@
  * - "<slide> calloutlabel <offset> <ring-gap>": for each callout title, the
  *   middle of the capital letters of the label minus the middle of the icon,
  *   and the difference between the icon box and its ring, in slide pixels.
+ * - "<slide> logo <class>": each image of the title logo that shows.
+ * - "<slide> slidenumber <top> <bottom>": the gap from the slide number to the
+ *   top and to the bottom of the window, in window pixels.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -288,10 +291,26 @@
     });
   }
 
+  function shown(element) {
+    return getComputedStyle(element).display !== "none" && element.getClientRects().length > 0;
+  }
+
+  function measureChrome(slide, section) {
+    section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
+      if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
+    });
+    var number = document.querySelector(".reveal .slide-number");
+    if (number && shown(number)) {
+      var rect = number.getBoundingClientRect();
+      lines.push([slide, "slidenumber", rect.top, window.innerHeight - rect.bottom].join(" "));
+    }
+  }
+
   function measureSlide(slide) {
     var section = document.getElementById(slide);
     measureBoxes(slide, section);
     measureCorner(slide, section);
+    measureChrome(slide, section);
     measureCalloutLabels(slide, section);
     var targets = [
       [".mc-kicker", null, "text"],

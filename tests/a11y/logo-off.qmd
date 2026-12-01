@@ -1,0 +1,15 @@
+---
+title: Logo turned off
+logo: false
+format: mcanouil-typst
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With logo set to false, the PDF draws no logo and Typst compiles.
+        check: bash _checks/accessibility.sh logo-off
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.

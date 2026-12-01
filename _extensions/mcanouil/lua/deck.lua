@@ -13,6 +13,7 @@
 --- with the motif of the preset as the mask of the callout corner.
 
 local fail = require('lib.fail')
+local data_uri = require('lib.data-uri')
 local labels = require('lib.labels')
 local motif = require('lib.motif')
 local preset = require('preset')
@@ -20,6 +21,7 @@ local document = require('document')
 local authors = require('authors')
 local workshop = require('workshop')
 local html_page = require('html-page')
+local logo = require('logo')
 
 --- @type string Directory of the extension, the parent of `lua/`.
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
@@ -60,25 +62,6 @@ M.LONG_CLASS = 'mc-long'
 --- @type table<string, integer> Digits of a section number, for the presets that pad it.
 M.NUMBER_DIGITS = { terminal = 2 }
 
---- @type table<string, string> MIME type of each image file extension of a speaker photo.
-local MIME_TYPES = {
-  svg = 'image/svg+xml', png = 'image/png', jpg = 'image/jpeg', jpeg = 'image/jpeg', gif = 'image/gif', webp = 'image/webp',
-}
-
---- Read a file.
---- @param path string File
---- @param what string What the file is, for the message
---- @return string Content
-local function read_file(path, what)
-  local file = io.open(path, 'rb')
-  if not file then
-    fail.raise(string.format('mcanouil: cannot open the %s %s.', what, path))
-  end
-  local content = file:read('a')
-  file:close()
-  return content
-end
-
 --- Answer the CSS gradient of the ground.
 --- @param tokens table<string, string> Hex colour of each token
 --- @return string CSS gradient
@@ -107,16 +90,7 @@ end
 --- @param path string Photo file, relative to the document
 --- @return string Data URI
 local function photo_uri(path)
-  local extension = (path:match('%.([^./\\]+)$') or ''):lower()
-  local mime = MIME_TYPES[extension]
-  if mime == nil then
-    fail.raise(string.format('mcanouil: the speaker photo "%s" must be an svg, png, jpg, gif or webp file.', path))
-  end
-  local full = path
-  if path:sub(1, 1) ~= '/' and quarto.doc.input_file then
-    full = pandoc.path.join({ pandoc.path.directory(quarto.doc.input_file), path })
-  end
-  return 'data:' .. mime .. ';base64,' .. quarto.base64.encode(read_file(full, 'speaker photo'))
+  return data_uri.encode(data_uri.from_document(path), 'speaker photo')
 end
 
 --- Answer the speakers of the title slide: name, degrees, first affiliation,
@@ -343,6 +317,13 @@ local function arrange(doc)
             return div
           end
         end,
+        -- The title slide carries the logo. Quarto's slide logo would repeat
+        -- it, and its `has-logo` class moves the slide number to the top.
+        RawInline = function(raw)
+          if raw.format == 'html' and raw.text:find('class="slide-logo"', 1, true) then
+            return {}
+          end
+        end,
       })
       blocks:insert(block)
     else
@@ -372,6 +353,7 @@ local function arrange(doc)
     meta['mcanouil-kicker'] = kicker
   end
   meta['mcanouil-speakers'] = speakers(meta)
+  meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'dark' })
   if meta.title ~= nil and utf8.len(pandoc.utils.stringify(meta.title)) > M.LONG_TITLE then
     meta['mcanouil-title-long'] = true
   end
@@ -383,7 +365,7 @@ local function arrange(doc)
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
     ':root { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
-    read_file(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
+    data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))
   return doc

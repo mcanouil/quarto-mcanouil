@@ -8,6 +8,8 @@ set -euo pipefail
 #        accessibility.sh elements
 #        accessibility.sh logo-alt
 #        accessibility.sh logo-preset
+#        accessibility.sh logo-no-alt
+#        accessibility.sh logo-off
 #
 # Exits 77 for a format other than Typst.
 #
@@ -39,10 +41,16 @@ elements_alt_kept() {
 		grep -qxF '\\sum_{n=1}^3 n = 6' <<<"${alts}"
 }
 
-# Succeed when the Typst source holds the logo with an alternative text.
+# Succeed when the PDF draws the logo with an alternative text.
 # $1 alternative text.
-logo_delivered() {
-	grep -qF "mc-logo" "${typ}" && grep -qF "alt: \"$1\"" "${typ}"
+logo_drawn() {
+	grep -qxF "$1" <<<"$(pdf_alt_texts "${output}")"
+}
+
+# Succeed when the PDF does not draw the logo.
+# $1 alternative text of the logo.
+logo_absent() {
+	! logo_drawn "$1"
 }
 
 case "${1:-}" in
@@ -57,10 +65,17 @@ elements)
 	expect "elements-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
 	;;
 logo-alt)
-	expect "logo-user-alt" "the user brand logo in Typst with the alt text 'A grey rectangle.'" logo_delivered 'A grey rectangle.'
+	expect "logo-user-alt" "the user brand logo in the PDF with the alt text 'A grey rectangle.'" logo_drawn 'A grey rectangle.'
 	;;
 logo-preset)
-	expect "logo-preset-alt" "the preset logo in Typst with its alt text" logo_delivered 'Mickaël Canouil logo'
+	expect "logo-preset-alt" "the preset logo in the PDF with its alt text" logo_drawn 'Mickaël Canouil logo'
+	;;
+logo-no-alt)
+	find_verapdf
+	expect "logo-no-alt-ua1" "a logo with no alt text keeps veraPDF ua1 compliance" verapdf_ua1 "${output}"
+	;;
+logo-off)
+	expect "logo-off-absent" "logo: false draws no logo in the PDF" logo_absent 'Mickaël Canouil logo'
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"

@@ -545,6 +545,16 @@ $mc-callout: ".reveal .slides div.callout.callout";
   background: transparent;
 }
 
+.reveal .mc-title-logo {
+  margin-bottom: 0.6em;
+
+  img {
+    display: block;
+    height: 2.2em;
+    width: auto;
+  }
+}
+
 .reveal .slide-number a {
   color: inherit;
 }

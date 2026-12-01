@@ -1,0 +1,17 @@
+---
+title: No logo
+logo: false
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With logo set to false, the title slide has no logo.
+        check: bash _checks/deck.sh logo-off
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.

@@ -1,9 +1,7 @@
 ---
 title: Logo with alt text
 brand: _brand.yml
-format:
-  mcanouil-typst:
-    keep-typ: true
+format: mcanouil-typst
 _quarto:
   tests:
     run:

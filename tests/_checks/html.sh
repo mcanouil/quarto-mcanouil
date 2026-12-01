@@ -82,6 +82,7 @@ class Page(HTMLParser):
         self.ids = set()
         self.motifs = []
         self.title_parts = set()
+        self.title_logos = []
         self.body_children = []
 
     def handle_starttag(self, tag, attrs):
@@ -117,6 +118,8 @@ class Page(HTMLParser):
                 self.title_parts.add("h1")
             if tag == "a" and attrs.get("href", "").startswith("https://orcid.org/"):
                 self.title_parts.add("orcid:" + attrs.get("aria-label", ""))
+            if tag == "img" and any("mc-title-logo" in a.get("class", "").split() for _, a in self.stack):
+                self.title_logos.append(attrs)
         if tag not in {"meta", "link", "img", "br", "hr", "input", "source", "path", "circle", "rect", "stop"}:
             self.stack.append((tag, attrs))
 
@@ -155,6 +158,21 @@ report("motif-aria-hidden", all(m.get("aria-hidden") == "true" for m, _ in page.
 for part in ["mc-kicker", "h1", "mc-title-rule", "subtitle", "mc-authors", "mc-affiliations", "mc-author-legends", "mc-meta", "mc-abstract", "mc-keywords"]:
     report(f"title-block-{part}", part in page.title_parts, f"{part} in the title block")
 orcid = [p for p in page.title_parts if p.startswith("orcid:")]
+logos = {a.get("class", ""): a for a in page.title_logos}
+report(
+    "title-logo",
+    set(logos) in ({"mc-logo-light", "mc-logo-dark"}, {"mc-logo"})
+    and all(a.get("src", "").startswith("data:image/") and a.get("alt") for a in logos.values()),
+    f"an mc-logo-light and an mc-logo-dark image, or one mc-logo image, with a data URI and alt text in div.mc-title-logo, found {list(logos)}",
+)
+report(
+    "title-logo-pair",
+    set(logos) == {"mc-logo-light", "mc-logo-dark"}
+    and logos["mc-logo-light"].get("src") != logos["mc-logo-dark"].get("src")
+    and all(a.get("alt") == "A rectangle." for a in logos.values()),
+    f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
+)
+report("title-logo-absent", not page.title_logos, f"no image in div.mc-title-logo, found {len(page.title_logos)}")
 report("title-block-orcid-name", any(p.startswith("orcid:ORCID 0000-") for p in orcid), "an ORCID link named 'ORCID <id>'")
 PY
 }
@@ -432,6 +450,7 @@ check_title() {
 		title-block-mc-keywords title-block-orcid-name; do
 		expect "html-${name}-${preset}" "${name}, see the line above" structure_ok "${name}"
 	done
+	expect "html-title-logo-${preset}" "title-logo, see the line above" structure_ok title-logo
 	expect "html-kicker-default-${preset}" "the report kicker" has "${output}" '<p class="mc-kicker">Report</p>'
 
 	expect "html-motif-in-title-block-${preset}" "the motif in the title block" structure_ok motif-in-title-block
@@ -829,6 +848,9 @@ check_book() {
 	site="$(dirname "${output}")"
 	page="${site}/sections/01-design.html"
 	light_css="$(linked_css quarto-bootstrap 0)"
+	structure="$(output="${page}" structure_report)"
+	expect "html-book-no-title-logo" "title-logo-absent: the book chrome carries the logo, see the line above" \
+		structure_ok title-logo-absent
 
 	browser="$(find_browser)"
 	if [ -z "${browser}" ]; then
@@ -923,6 +945,30 @@ check_overlap() {
 		tap_n=$((tap_n + 1))
 		printf 'ok %d - html-toc-overlap-button # SKIP toggle not built (headless): %s\n' "${tap_n}" "${probe}"
 	fi
+}
+
+# Check that logo: false leaves the logo out of the title block.
+check_title_logo_off() {
+	structure="$(structure_report)"
+	expect "html-title-logo-off" "title-logo-absent, see the line above" structure_ok title-logo-absent
+}
+
+# Check that a front matter logo with a light and a dark image gives one image
+# for each scheme.
+check_title_logo_map() {
+	local scheme measures
+	structure="$(structure_report)"
+	expect "html-title-logo-map" "title-logo-pair, see the line above" structure_ok title-logo-pair
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	for scheme in light dark; do
+		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)")"
+		expect "html-title-logo-map-${scheme}" "only the mc-logo-${scheme} image shows in the ${scheme} scheme" \
+			measured "${measures}" "m[\"logos\"] == [\"mc-logo-${scheme}\"]" 'm["logos"]'
+	done
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
@@ -1063,6 +1109,7 @@ check_memo() {
 	expect "memo-html-${case}-${preset}" "the kind label, and the fields of the kind in order with none empty, in dl.mc-memo-fields" \
 		memo_banner_fields "${case}"
 	expect "memo-html-landmark-header-${case}-${preset}" "one banner landmark" structure_ok landmark-header
+	expect "memo-html-no-logo-${case}-${preset}" "no title logo, as in the Typst memo, see the line above" structure_ok title-logo-absent
 	expect "memo-html-landmark-main-${case}-${preset}" "one main landmark" structure_ok landmark-main
 	expect "memo-html-landmark-footer-${case}-${preset}" "one footer landmark" structure_ok landmark-footer
 	expect "memo-html-motif-${case}-${preset}" "the motif in the banner" structure_ok motif-in-title-block
@@ -1177,6 +1224,8 @@ structure=""
 browser=""
 case "${1:-}" in
 title) check_title "${2:?title needs a preset}" ;;
+title-logo-off) check_title_logo_off ;;
+title-logo-map) check_title_logo_map ;;
 components) check_components "${2:?components needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;

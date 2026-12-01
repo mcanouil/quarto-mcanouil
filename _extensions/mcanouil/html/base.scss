@@ -122,6 +122,18 @@ button.quarto-color-scheme-toggle.top-right {
   }
 }
 
+.mc-title-logo img {
+  display: block;
+  height: 2.5rem;
+  width: auto;
+  margin: 0 0 1rem;
+}
+
+body.quarto-light .mc-title-logo .mc-logo-dark,
+body.quarto-dark .mc-title-logo .mc-logo-light {
+  display: none;
+}
+
 .mc-kicker {
   margin: 0 0 0.5rem;
   color: var(--mc-accent-text);

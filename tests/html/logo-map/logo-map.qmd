@@ -1,0 +1,18 @@
+---
+title: Light and dark logo
+logo:
+  light: dark-ink.svg
+  dark: light-ink.svg
+  alt: A rectangle.
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A front matter logo with a light and a dark image gives one image for each scheme in the title block.
+        check: bash _checks/html.sh title-logo-map
+    mcanouil-html:
+      noErrorsOrWarnings: true
+---
+
+A paragraph.

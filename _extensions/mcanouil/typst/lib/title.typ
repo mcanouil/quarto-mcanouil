@@ -33,6 +33,7 @@
 }
 
 // Answer the title block of a document.
+// - logo: the logo above the kicker; auto for the document logo, or none.
 // - title, subtitle, kicker, date, abstract: content, or none.
 // - authors: array of author dictionaries, see author-line().
 // - affiliations: array of affiliation lines.
@@ -44,6 +45,7 @@
 // - motif-space: width that the shapes of the corner motif take beside the text, or none.
 // - motif-bottom: distance from the top of the page to the bottom of those shapes, or none.
 #let title-block(
+  logo: auto,
   title: none,
   subtitle: none,
   kicker: none,
@@ -63,6 +65,10 @@
   let small(content) = text(size: 0.85em, fill: colours.muted, content)
   let in-font(content) = if font != none { text(font: font, content) } else { content }
   let row(below, content) = beside-motif(below, motif-space, motif-bottom, content)
+  let logo = if logo == auto { mc-logo(height: 2.4em) } else { logo }
+  if logo != none {
+    row(1em, logo)
+  }
   if kicker != none {
     row(0.6em, text(size: 0.75em, weight: "bold", tracking: 0.14em, fill: colours.at("accent-text"), upper(kicker)))
   }

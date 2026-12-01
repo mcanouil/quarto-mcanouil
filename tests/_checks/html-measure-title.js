@@ -1,6 +1,6 @@
 // Measures of the title block of an HTML page, posted to the parent frame as
-// JSON: the motif, the scheme toggle, the text over them, and the display of
-// each decoration. Run by measure() in html.sh.
+// JSON: the motif, the scheme toggle, the text over them, the display of each
+// decoration, and the class of each title logo image that shows. Run by measure() in html.sh.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
@@ -107,6 +107,9 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     "kicker::before": show(header && header.querySelector(".mc-kicker"), "::before"),
     "kicker::after": show(header && header.querySelector(".mc-kicker"), "::after"),
   };
+  out.logos = Array.from(document.querySelectorAll(".mc-title-logo img"))
+    .filter((img) => getComputedStyle(img).display !== "none")
+    .map((img) => img.className);
   if (memoBanner) {
     out.decorations["memo banner ground"] = fill(memoBanner);
     out.decorations["memo band ground"] = memoBand ? fill(memoBand) : "missing";

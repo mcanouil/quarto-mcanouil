@@ -13,11 +13,17 @@ local motif = require('lib.motif')
 local authors = require('authors')
 local document = require('document')
 local workshop = require('workshop')
+local logo = require('logo')
 
 local M = {}
 
 --- @type table<string, string> Label key of the default kicker of each document type.
 M.KICKERS = { report = 'mcanouil-report' }
+
+--- @type table<string, boolean> Document types whose title block shows the
+--- logo, as their PDF does. A book or a website carries the logo in its own
+--- navigation instead.
+M.TITLE_LOGO_TYPES = { report = true, article = true, workshop = true }
 
 --- Answer a motif as a CSS image for a mask: a data URL of the SVG with the
 --- custom properties removed, since an image cannot read the custom properties
@@ -133,6 +139,10 @@ local function deliver(meta)
   -- the title.
   if meta.book ~= nil or meta.website ~= nil then
     meta['mcanouil-site'] = true
+  end
+  local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
+  if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
+    meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'light', 'dark' })
   end
   local collected = authors.collect(meta)
   if collected ~= nil then
