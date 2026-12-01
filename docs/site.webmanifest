@@ -1,0 +1,21 @@
+{
+  "name": "Mcanouil",
+  "description": "Three Quarto formats, four presets and six document types, sharing one style across Typst, HTML and Reveal.js.",
+  "lang": "en-GB",
+  "icons": [
+    {
+      "src": "/quarto-mcanouil/assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/quarto-mcanouil/assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ],
+  "theme_color": "#101216",
+  "background_color": "#101216",
+  "display": "standalone",
+  "start_url": "/quarto-mcanouil/"
+}
