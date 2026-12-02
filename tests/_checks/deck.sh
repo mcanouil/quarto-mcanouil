@@ -12,6 +12,7 @@ set -euo pipefail
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
+#        deck.sh print-chrome          footer and slide number of each page in the print layout of a PDF export
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -324,6 +325,19 @@ probe() {
 	[ -n "${probe_lines}" ] || printf '# probe: no output (budget expired?)\n'
 }
 
+# Answer one field of the printpage line of a slide, with "_" read as a space.
+# $1 slide id. $2 field: footer, dark, number or centre.
+print_page() {
+	awk -v id="$1" -v key="$2" '$1 == id && $2 == "printpage" {
+		for (i = 3; i <= NF; i++) { if (index($i, key "=") == 1) { value = substr($i, length(key) + 2); gsub(/_/, " ", value); print value; exit } }
+	}' <<<"${probe_lines}"
+}
+
+# Succeed when the title and closing pages of the print layout show no slide number.
+print_bare() {
+	[ "$(print_page title-slide number)" = - ] && [ "$(print_page mc-closing number)" = - ]
+}
+
 # Succeed when the text of a slide is clear of its motif: every line box and
 # image is below or left of the bounding box of every motif shape. A slide with
 # no motif or no text fails.
@@ -568,7 +582,8 @@ gold | mono | quarto | terminal)
 			expect "deck-motif-corner-${window#*:}" "motif in the top right corner of a window ${window#*:} than the slide" motif_in_corner corner "${CORNER_SLIDES[@]}"
 		done
 	fi
-	PROBE_QUERY='?print-pdf' probe brand-presets checks
+	PROBE_QUERY='?print-pdf' probe title-slide brand-presets checks mc-closing
+	expect "deck-print-bare-${1}" "no slide number on the title and closing pages of a PDF export" print_bare
 	expect "deck-motif-corner-print-${1}" "motif in the top right corner of the page in the print layout of a PDF export" motif_in_corner page-corner brand-presets
 	expect "deck-section-body-order-print-${1}" "the same order and middle line in the print layout of a PDF export" section_body_after_title checks body
 	expect "deck-section-bare-print-${1}" "the same middle line in print, with no body" section_body_after_title brand-presets bare
@@ -578,6 +593,14 @@ logo-brand)
 	probe title-slide content
 	expect "deck-no-slide-logo" "no Quarto slide logo, as the title slide carries the logo" lacks "${output}" 'class="slide-logo"'
 	expect "deck-slide-number-bottom" "a brand logo leaves the slide number in the bottom band" slide_number_at_bottom content
+	;;
+print-chrome)
+	find_browser
+	PROBE_QUERY='?print-pdf' probe title-slide content section mc-closing
+	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q ' print real$' <<<"${probe_lines}"
+	expect deck-print-bare-title "no slide number on the title page" test "$(print_page title-slide number)" = -
+	expect deck-print-bare-closing "no slide number on the closing page" test "$(print_page mc-closing number)" = -
+	expect deck-print-number-content "the slide number on a content page" test "$(print_page content number)" != -
 	;;
 footer-own)
 	expect "deck-footer-own" "the author's footer in the centre slot, and the rights on the closing and title slides" footer_own

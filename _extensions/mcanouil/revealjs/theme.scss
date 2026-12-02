@@ -35,6 +35,19 @@ $mc-callout: ".reveal .slides div.callout.callout";
 
 /*-- scss:rules --*/
 
+// Reveal.js puts the `data-state` of the current slide on the viewport, and a
+// PDF export shows every slide at once with the state of the first slide, so
+// in print the rule keys on the page of each slide.
+@mixin slide-state($state) {
+  html:not(.print-pdf) .#{$state} .reveal {
+    @content;
+  }
+
+  html.print-pdf .reveal .pdf-page:has(> section[data-state~="#{$state}"]) {
+    @content;
+  }
+}
+
 // Each slide resolves the Reveal.js and Quarto properties against its own
 // tokens, so a dark or ground slide gets its own colours.
 :root,
@@ -99,10 +112,12 @@ $mc-callout: ".reveal .slides div.callout.callout";
 
 // On a ground or dark slide, the controls outside the slide sit on the dark
 // background, so their focus ring takes the ground text colour.
-.mc-dark .reveal .footer :focus-visible,
-.mc-dark .reveal .slide-number a:focus-visible,
-.mc-dark .reveal .slide-menu-button a:focus-visible {
-  outline-color: var(--mc-on-ground-text);
+@include slide-state("mc-dark") {
+  .footer :focus-visible,
+  .slide-number a:focus-visible,
+  .slide-menu-button a:focus-visible {
+    outline-color: var(--mc-on-ground-text);
+  }
 }
 
 .reveal .slides section li::marker {
@@ -596,8 +611,10 @@ $mc-callout: ".reveal .slides div.callout.callout";
   mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="black" fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>') center / contain no-repeat;
 }
 
-.mc-dark .reveal .slide-menu-button .fas.fa-bars::before {
-  background-color: var(--mc-on-ground-text);
+@include slide-state("mc-dark") {
+  .slide-menu-button .fas.fa-bars::before {
+    background-color: var(--mc-on-ground-text);
+  }
 }
 
 // Progress bar: thin and gilded.
@@ -613,10 +630,12 @@ $mc-callout: ".reveal .slides div.callout.callout";
 // The title and closing slides have no footer, no slide number, no menu button
 // and no progress bar. Reveal.js sets the display of the slide number inline,
 // so this rule needs the priority.
-.mc-bare .reveal .slide-number,
-.mc-bare .reveal .slide-menu-button,
-.mc-bare .reveal .progress {
-  display: none !important;
+@include slide-state("mc-bare") {
+  .slide-number,
+  .slide-menu-button,
+  .progress {
+    display: none !important;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
