@@ -35,8 +35,9 @@
  *   no spaces, the text of the centre slot with "_" for each space, and
  *   whether the slide number sits in the right slot of the footer.
  *   Then "slotgap=<px>": the height of the right slot less that of the left
- *   slot, and "numbercolour=<0|1>": whether the slide number has the colour
- *   of the footer.
+ *   slot, "numbercolour=<0|1>": whether the slide number has the colour
+ *   of the footer, and "pad=<left>,<right>": the side padding of the slide,
+ *   in slide pixels.
  * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
  *   footer of the deck shows.
  * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
@@ -385,6 +386,7 @@
       "numberslot=" + (number && number.closest(".mc-slot-right") ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
       "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0),
+      "pad=" + Math.round(parseFloat(getComputedStyle(section).paddingLeft)) + "," + Math.round(parseFloat(getComputedStyle(section).paddingRight)),
     ].join(" "));
   }
 
