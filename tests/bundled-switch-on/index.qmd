@@ -1,0 +1,23 @@
+---
+title: A deck with every bundled plugin on
+author: Test Author
+date: 2026-01-01
+engine: markdown
+format:
+  mcanouil-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With no `enabled` key, the embedded veil filter and the codefrag plugin both run.
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['id="veil-config"', "'revealjsCodefrag': \\{\\}"]
+---
+
+## Slide
+
+::: {.veil group="answers"}
+Hidden text.
+:::
