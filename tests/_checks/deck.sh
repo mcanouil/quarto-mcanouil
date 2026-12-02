@@ -657,9 +657,10 @@ print-chrome)
 	expect deck-print-clean "no probe error" probe_clean
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
-	for slide in title-slide content section mc-closing; do
-		expect "deck-print-pad-${slide}" "the side padding of the slide on the ${slide} page" test "$(print_page "${slide}" pad)" = 56,56
-	done
+	expect deck-print-pad-content "the padding of a content slide on its page" test "$(print_page content pad)" = 36,56,56,56
+	expect deck-print-pad-title "the padding of the title slide on its page" test "$(print_page title-slide pad)" = 0,56,0,56
+	expect deck-print-pad-section "the padding of a section slide on its page" test "$(print_page section pad)" = 0,56,0,56
+	expect deck-print-pad-closing "the padding of the closing slide on its page, with the top below the motif" test "$(print_page mc-closing pad)" = 369,56,0,56
 	;;
 root-scope)
 	find_browser
