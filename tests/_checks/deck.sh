@@ -17,6 +17,7 @@ set -euo pipefail
 #        deck.sh scroll-state          the states of the current slide on the viewport in scroll view
 #        deck.sh author-attributes     the author's background colour and state kept on a dark slide
 #        deck.sh slide-level-one       level-1 headings as content slides with slide-level: 1
+#        deck.sh root-scope            deck tokens win over a later :root rule
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -360,6 +361,12 @@ lacks_shown_deck_footer() {
 	grep -q '^print deckfooter 0$' <<<"${probe_lines}"
 }
 
+# Succeed when no line of the probe holds a text.
+# $1 text.
+lacks_line() {
+	! grep -qF "$1" <<<"${probe_lines}"
+}
+
 # Succeed when the probe met no error on any slide.
 probe_clean() {
 	! grep -q ' error ' <<<"${probe_lines}"
@@ -642,6 +649,12 @@ print-chrome)
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
+	;;
+root-scope)
+	find_browser
+	probe content
+	expect deck-root-scope "a later plugin :root rule does not change the deck ink" lacks_line 'ink=rgb(255,0,0)'
+	expect deck-root-scope-preset "the gold preset radius still wins over the theme default" grep -q '^content root radius=5px ' <<<"${probe_lines}"
 	;;
 slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro

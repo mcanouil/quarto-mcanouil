@@ -42,6 +42,8 @@
  * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
  *   comma separated, read on the slide.
  * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
+ * - "<slide> root radius=<value> ink=<colour>": the --mc-radius of the root
+ *   element, and the colour of the first paragraph of the slide.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -321,6 +323,12 @@
     var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("mc-") === 0; }) : [];
     lines.push([slide, "states", states.length ? states.join(",") : "-"].join(" "));
     lines.push([slide, "scrollview", Reveal.isScrollView() ? 1 : 0].join(" "));
+    var paragraph = section.querySelector("p");
+    lines.push([
+      slide, "root",
+      "radius=" + getComputedStyle(document.documentElement).getPropertyValue("--mc-radius").trim(),
+      "ink=" + (paragraph ? getComputedStyle(paragraph).color.replace(/\s+/g, "") : "-"),
+    ].join(" "));
     section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });

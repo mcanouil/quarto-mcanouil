@@ -8,7 +8,7 @@
  * @author Mickaël Canouil
  */
 
-:root {
+:root:root {
   --mc-radius: 5px;
   --mc-font-ui: system-ui, sans-serif;
 }

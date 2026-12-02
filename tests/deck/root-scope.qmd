@@ -1,0 +1,22 @@
+---
+title: Root scope
+author: Test Author
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    preset: gold
+include-after-body:
+  text: '<style>:root { --mc-ink: rgb(255, 0, 0); --mc-paper: rgb(255, 0, 0); }</style>'
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The deck tokens win over a :root rule of a stylesheet that loads after them, as a Reveal.js plugin stylesheet does.
+        check: bash _checks/deck.sh root-scope
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.

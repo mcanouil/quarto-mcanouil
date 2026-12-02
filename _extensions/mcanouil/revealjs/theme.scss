@@ -49,8 +49,9 @@ $mc-callout: ".reveal .slides div.callout.callout";
 }
 
 // Each slide resolves the Reveal.js and Quarto properties against its own
-// tokens, so a dark or ground slide gets its own colours.
-:root,
+// tokens, so a dark or ground slide gets its own colours. `:root:root` wins
+// over the `:root` rules of Reveal.js plugins and of later stylesheets.
+:root:root,
 .reveal .slides section {
   --r-background-color: var(--mc-paper);
   --r-main-color: var(--mc-ink);
@@ -70,7 +71,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
   --mc-slide-pad: #{$mc-slide-pad};
 }
 
-:root {
+:root:root {
   --mc-radius: 4px;
   --mc-font-ui: var(--mc-font-base);
 }

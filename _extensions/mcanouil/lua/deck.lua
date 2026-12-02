@@ -465,7 +465,7 @@ local function arrange(doc)
   meta['title-slide-attributes'] = attributes
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
-    ':root { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
+    ':root:root { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
     data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))

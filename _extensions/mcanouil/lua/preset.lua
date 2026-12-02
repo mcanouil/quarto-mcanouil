@@ -312,7 +312,7 @@ local function deliver(meta)
     add_fonts_dependency()
     quarto.doc.include_text('in-header', table.concat({
       '<style id="mcanouil-tokens">',
-      ':root { ' .. declarations(tokens[mode], fonts[mode]) .. ' }',
+      ':root:root { ' .. declarations(tokens[mode], fonts[mode]) .. ' }',
       '.reveal .slides section.dark, .reveal .slides section.' .. M.GROUND_CLASS .. ' { '
         .. declarations(tokens.dark, fonts.dark) .. ' }',
       '</style>',
