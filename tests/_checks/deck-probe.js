@@ -35,14 +35,15 @@
  *   no spaces, the text of the centre slot with "_" for each space, and
  *   whether the slide number sits in the right slot of the footer.
  *   Then "slotgap=<px>": the height of the right slot less that of the left
- *   slot, "numbercolour=<0|1>": whether the slide number has the colour
- *   of the footer, and "pad=<top>,<right>,<bottom>,<left>": the padding of
- *   the slide, in slide pixels.
+ *   slot, and "numbercolour=<0|1>": whether the slide number has the colour
+ *   of the footer.
  * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
  *   footer of the deck shows.
  * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
  *   comma separated, read on the slide.
  * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
+ * - "<slide> pad <top>,<right>,<bottom>,<left>": the padding of the slide,
+ *   in slide pixels, in the current layout.
  * - "<slide> root radius=<value> ink=<colour>": the --mc-radius of the root
  *   element, and the colour of the first paragraph of the slide.
  * - "<slide> heading ratio=<number> decor=<0|1>": the font size of the
@@ -326,6 +327,10 @@
     var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("mc-") === 0; }) : [];
     lines.push([slide, "states", states.length ? states.join(",") : "-"].join(" "));
     lines.push([slide, "scrollview", Reveal.isScrollView() ? 1 : 0].join(" "));
+    var sectionStyle = getComputedStyle(section);
+    lines.push([slide, "pad", ["Top", "Right", "Bottom", "Left"].map(function (side) {
+      return Math.round(parseFloat(sectionStyle["padding" + side]));
+    }).join(",")].join(" "));
     var paragraph = section.querySelector("p");
     lines.push([
       slide, "root",
@@ -385,10 +390,7 @@
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
       "numberslot=" + (number && number.closest(".mc-slot-right") ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
-      "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0),
-      "pad=" + ["Top", "Right", "Bottom", "Left"].map(function (side) {
-        return Math.round(parseFloat(getComputedStyle(section)["padding" + side]));
-      }).join(","),
+      "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0)
     ].join(" "));
   }
 
