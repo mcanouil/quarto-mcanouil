@@ -350,6 +350,23 @@ print_page() {
 	}' <<<"${probe_lines}"
 }
 
+# Answer the padding of a slide in the last probe: top, right, bottom and
+# left, comma separated, in slide pixels.
+# $1 slide id.
+slide_padding() {
+	awk -v id="$1" '$1 == id && $2 == "pad" { print $3; exit }' <<<"${probe_lines}"
+}
+
+# Check the padding of the content, title, section and closing slides in the
+# last probe.
+# $1 layout name for the check names: print or screen.
+expect_padding() {
+	expect "deck-${1}-pad-content" "the padding of a content slide in the ${1} layout" test "$(slide_padding content)" = 36,56,56,56
+	expect "deck-${1}-pad-title" "the padding of the title slide in the ${1} layout" test "$(slide_padding title-slide)" = 0,56,0,56
+	expect "deck-${1}-pad-section" "the padding of a section slide in the ${1} layout" test "$(slide_padding section)" = 0,56,0,56
+	expect "deck-${1}-pad-closing" "the padding of the closing slide in the ${1} layout, with the top below the motif" test "$(slide_padding mc-closing)" = 369,56,0,56
+}
+
 # Succeed when a page of the print layout shows a slide number.
 # $1 slide id.
 print_number_shown() {
@@ -657,6 +674,9 @@ print-chrome)
 	expect deck-print-clean "no probe error" probe_clean
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
+	expect_padding print
+	probe title-slide content section mc-closing
+	expect_padding screen
 	;;
 root-scope)
 	find_browser
