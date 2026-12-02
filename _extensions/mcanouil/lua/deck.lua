@@ -182,33 +182,66 @@ local function motif_block(state)
   return pandoc.RawBlock('html', motif.svg(state.motif, tostring(state.motifs)))
 end
 
---- Answer whether the right footer slot of a deck holds the slide number.
---- Reveal.js draws the slide number in one place only, over the right slot.
+--- Answer whether the right footer slot of a deck holds the slide number,
+--- alone or in a list. Reveal.js draws the slide number in one place only, at
+--- the end of the right slot.
 --- @param furniture table Furniture from `document.furniture`
 --- @return boolean
 function M.page_on_right(furniture)
   local right = furniture.footer.right
-  return right.kind == 'field' and right.value == 'page'
+  return document.names_field({ left = { kind = 'empty' }, centre = { kind = 'empty' }, right = right }, 'page')
 end
 
---- Answer the content of the three footer slots, as spans. `page` gives an
---- empty slot; in the right slot, the slide number of Reveal.js sits over it.
+--- Answer the content of one footer field in a deck: `page` and `chapter`
+--- are empty, as the slide number of Reveal.js sits at the end of the right
+--- slot; `logo` is the light and the dark image of the logo.
+--- @param name string Field name
+--- @param meta table Document metadata
+--- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @return pandoc.Inlines Content
+local function footer_field(name, meta, resolved_logo)
+  if name == 'page' or name == 'chapter' then
+    return pandoc.Inlines({})
+  end
+  if name == 'logo' then
+    if resolved_logo == nil then
+      return pandoc.Inlines({})
+    end
+    return pandoc.Inlines({ pandoc.RawInline(
+      'html', '<span class="mc-footer-logo">' .. logo.images_html(resolved_logo, { 'light', 'dark' }) .. '</span>'
+    ) })
+  end
+  return document.resolve_slot({ kind = 'field', value = name }, meta)
+end
+
+--- Answer the content of the three footer slots, as spans. A right slot that
+--- names `page` keeps room for the slide number of Reveal.js at its end.
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
+--- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param number_on boolean Whether Reveal.js draws the slide number
 --- @return pandoc.Inlines Footer content
-local function footer_slots(meta, furniture)
+local function footer_slots(meta, furniture, resolved_logo, number_on)
   local inlines = pandoc.Inlines({})
   for _, slot in ipairs(document.SLOTS) do
     local value = furniture.footer[slot]
     local classes = { 'mc-slot', 'mc-slot-' .. slot }
-    local content
-    if value.kind == 'field' and value.value == 'page' then
-      if slot == 'right' then
-        classes[#classes + 1] = 'mc-slot-page'
+    if slot == 'right' and number_on and M.page_on_right(furniture) then
+      classes[#classes + 1] = 'mc-slot-page'
+    end
+    local content = pandoc.Inlines({})
+    if value.kind == 'field' then
+      content = footer_field(value.value, meta, resolved_logo)
+    elseif value.kind == 'fields' then
+      for _, name in ipairs(value.value) do
+        local part = footer_field(name, meta, resolved_logo)
+        if #part > 0 then
+          if #content > 0 then
+            content:insert(pandoc.Space())
+          end
+          content:extend(part)
+        end
       end
-      content = pandoc.Inlines({})
-    elseif value.kind == 'field' and value.value == 'chapter' then
-      content = pandoc.Inlines({})
     else
       content = document.resolve_slot(value, meta)
     end
@@ -220,8 +253,9 @@ end
 --- Answer the closing slide, from `extensions.mcanouil.closing`.
 --- @param closing any Closing options: `title`, `links` and `licence`, or `true`
 --- @param state table Deck state
+--- @param meta table Document metadata, for the rights when `closing.licence` is not set
 --- @return pandoc.Blocks Closing slide
-local function closing_slide(closing, state)
+local function closing_slide(closing, state, meta)
   local settings = pandoc.utils.type(closing) == 'table' and closing or {}
   local title = settings.title and pandoc.Inlines(settings.title) or pandoc.Inlines(labels.get('mcanouil-closing-thanks'))
   local header = pandoc.Header(2, title, { id = M.CLOSING_ID })
@@ -234,8 +268,9 @@ local function closing_slide(closing, state)
   if #items > 0 then
     blocks:insert(pandoc.Div({ pandoc.BulletList(items) }, { class = 'mc-closing-links' }))
   end
-  if settings.licence ~= nil then
-    blocks:insert(pandoc.Div({ pandoc.Para(pandoc.Inlines(pandoc.utils.stringify(settings.licence))) }, { class = 'mc-closing-licence' }))
+  local licence = settings.licence ~= nil and pandoc.Inlines(pandoc.utils.stringify(settings.licence)) or document.rights(meta)
+  if #licence > 0 then
+    blocks:insert(pandoc.Div({ pandoc.Para(licence) }, { class = 'mc-closing-licence' }))
   end
   return blocks
 end
@@ -259,16 +294,26 @@ local function section_slide(header, state)
   return blocks
 end
 
---- Fill the footer of the deck that Quarto adds, unless the author set a footer.
---- @param div pandoc.Div The `footer-default` division
+--- Fill a footer of the deck with the three slots. The author's own footer
+--- text, from `footer` or a slide's `.footer` division, takes the centre slot.
+--- @param div pandoc.Div The `footer-default` division, or a slide footer
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
-local function fill_footer(div, meta, furniture)
-  if pandoc.utils.stringify(div.content) ~= '' then
-    return
+--- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param number_on boolean Whether Reveal.js draws the slide number
+local function fill_footer(div, meta, furniture, resolved_logo, number_on)
+  local own = pandoc.utils.blocks_to_inlines(div.content)
+  if #own > 0 then
+    furniture = { footer = {
+      left = furniture.footer.left,
+      centre = { kind = 'text', value = own },
+      right = furniture.footer.right,
+    } }
   end
-  div.content = { pandoc.Plain(footer_slots(meta, furniture)) }
-  div.classes:insert('mc-footer')
+  div.content = { pandoc.Plain(footer_slots(meta, furniture, resolved_logo, number_on)) }
+  if not div.classes:includes('mc-footer') then
+    div.classes:insert('mc-footer')
+  end
 end
 
 --- Walk the top-level blocks and the Quarto furniture, and add the slide types.
@@ -288,6 +333,7 @@ local function arrange(doc)
   }
   local doc_type = (document.resolve(doc.meta, 'mcanouil-revealjs') or { type = 'deck' }).type
   local furniture = document.furniture(doc.meta, doc_type)
+  local resolved_logo = logo.resolve(doc.meta)
   local slide_number = doc.meta.slideNumber
   local number_off = slide_number == false or (slide_number ~= nil and pandoc.utils.stringify(slide_number) == 'false')
   if not M.page_on_right(furniture) and not number_off then
@@ -309,11 +355,14 @@ local function arrange(doc)
         ['data-state'] = M.DARK_STATE,
       })
       blocks:insert(block)
+    elseif block.t == 'Div' and block.classes:includes('footer') then
+      fill_footer(block, doc.meta, furniture, resolved_logo, not number_off)
+      blocks:insert(block)
     elseif block.t == 'Div' and block.classes:includes('quarto-auto-generated-content') then
       block = block:walk({
         Div = function(div)
           if div.classes:includes('footer-default') then
-            fill_footer(div, doc.meta, furniture)
+            fill_footer(div, doc.meta, furniture, resolved_logo, not number_off)
             return div
           end
         end,
@@ -335,7 +384,7 @@ local function arrange(doc)
     if has_cites and not has_refs then
       blocks:insert(pandoc.Div({}, { id = 'refs' }))
     end
-    blocks:extend(closing_slide(closing, state))
+    blocks:extend(closing_slide(closing, state, doc.meta))
   end
   doc.blocks = blocks
 
@@ -353,7 +402,13 @@ local function arrange(doc)
     meta['mcanouil-kicker'] = kicker
   end
   meta['mcanouil-speakers'] = speakers(meta)
-  meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'dark' })
+  if resolved_logo ~= nil then
+    meta['mcanouil-title-logo'] = logo.title_html(resolved_logo, { 'dark' })
+  end
+  local rights = document.rights(meta)
+  if #rights > 0 then
+    meta['mcanouil-title-rights'] = pandoc.MetaInlines(rights)
+  end
   if meta.title ~= nil and utf8.len(pandoc.utils.stringify(meta.title)) > M.LONG_TITLE then
     meta['mcanouil-title-long'] = true
   end

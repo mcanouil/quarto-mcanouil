@@ -122,7 +122,7 @@ end
 cases['logo-title-two-schemes'] = function()
   with_brand({}, function()
     local meta = { logo = { light = temp_svg('l.svg'), dark = temp_svg('d.svg'), alt = 'A "quoted" & logo' } }
-    local html = title_html(logo.title_meta(meta, { 'light', 'dark' }))
+    local html = title_html(logo.title_html(logo.resolve(meta), { 'light', 'dark' }))
     assert_equal(html:find('<div class="mc-title-logo"><img class="mc-logo-light" src="data:image/svg+xml;base64,QUJD"', 1, true) ~= nil, true, 'light image first')
     assert_equal(html:find('<img class="mc-logo-dark"', 1, true) ~= nil, true, 'dark image')
     assert_equal(html:find('alt="A &quot;quoted&quot; &amp; logo"', 1, true) ~= nil, true, 'escaped alt')
@@ -132,7 +132,7 @@ end
 cases['logo-title-one-scheme'] = function()
   with_brand({}, function()
     local meta = { logo = { light = temp_svg('l.svg'), dark = temp_svg('d.svg'), alt = 'X' } }
-    local html = title_html(logo.title_meta(meta, { 'dark' }))
+    local html = title_html(logo.title_html(logo.resolve(meta), { 'dark' }))
     assert_equal(select(2, html:gsub('<img ', '')), 1, 'one image')
     assert_equal(html:find('<img class="mc-logo" ', 1, true) ~= nil, true, 'no scheme class')
   end)
@@ -140,14 +140,14 @@ end
 
 cases['logo-title-same-file'] = function()
   with_brand({}, function()
-    local html = title_html(logo.title_meta({ logo = temp_svg('one.svg') }, { 'light', 'dark' }))
+    local html = title_html(logo.title_html(logo.resolve({ logo = temp_svg('one.svg') }), { 'light', 'dark' }))
     assert_equal(select(2, html:gsub('<img ', '')), 1, 'one image for one file')
   end)
 end
 
 cases['logo-title-off'] = function()
   with_brand({}, function()
-    assert_equal(logo.title_meta({ logo = false }, { 'light', 'dark' }), nil, 'no title logo')
+    assert_equal(logo.resolve({ logo = false }), nil, 'no title logo')
   end)
 end
 

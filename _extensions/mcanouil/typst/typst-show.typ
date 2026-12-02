@@ -35,19 +35,16 @@ $if(abstract)$
     abstract: [$abstract$],
     abstract-title: [$labels.abstract$],
 $endif$
-$if(version)$
-    version: [$version$],
+$if(mcanouil-licence)$
+    licence: [$mcanouil-licence$],
 $endif$
-$if(license.text)$
-    licence: [$license.text$],
-$elseif(license)$
-    licence: [$license$],
+$if(mcanouil-copyright)$
+    copyright: [$mcanouil-copyright$],
 $endif$
-$if(copyright.holder)$
-    copyright: [© $if(copyright.year)$$copyright.year$ $endif$$copyright.holder$],
-$elseif(copyright)$
-    copyright: [$copyright$],
+$if(mcanouil-rights)$
+    rights: [$mcanouil-rights$],
 $endif$
+    page-line: $if(mcanouil-page-line)$true$else$false$endif$,
 $if(toc-depth)$
     toc-depth: $toc-depth$,
 $endif$

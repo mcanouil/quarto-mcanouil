@@ -23,7 +23,7 @@
   let motif-name = meta.at("motif-name", default: none)
   let extent = if motif-name != none { mc-motif-extent(motif-name) }
   let corner = if motif-name != none { motif(motif-name, top + right, mc-first-page-motif-size) }
-  show: chrome-page.with(meta.header, meta.footer, motif: corner)
+  show: chrome-page.with(meta.header, meta.footer, motif: corner, page-line: if meta.page-line { page-number() })
   title-block(
     title: meta.at("title", default: none),
     subtitle: meta.at("subtitle", default: none),
@@ -203,22 +203,21 @@
 // - body: the content of the document.
 #let mc-report-full(meta, body) = {
   let motif-name = meta.at("motif-name", default: none)
-  let version = meta.at("version", default: none)
-  let licence = meta.at("licence", default: none)
-  let footer-of-cover = slots(left: none, centre: version, right: licence)
+  let rights = meta.at("rights", default: none)
+  let footer-of-rights = if rights != none { align(center, rights) }
   let surfaces = (
     cover: (
       header: false,
-      footer: footer-of-cover,
+      footer: footer-of-rights,
       background: if motif-name != none { motif(motif-name, top + right, mc-cover-motif-size) },
     ),
     divider: (header: false, footer: none, background: divider-ground(motif-name)),
     contents: (header: false, footer: auto, background: auto),
-    closing: (header: false, footer: auto, background: none),
+    closing: (header: false, footer: footer-of-rights, background: none),
   )
   set heading(numbering: "1.1")
   show heading.where(level: 1): it => chapter-divider(it, motif-name)
-  show: chrome-page.with(meta.header, meta.footer, surfaces: surfaces)
+  show: chrome-page.with(meta.header, meta.footer, surfaces: surfaces, page-line: if meta.page-line { page-number() })
   cover(meta)
   let abstract = meta.at("abstract", default: none)
   if abstract != none {

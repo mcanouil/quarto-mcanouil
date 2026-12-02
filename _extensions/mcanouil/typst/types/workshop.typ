@@ -89,7 +89,7 @@
     date
   }
   set heading(numbering: none)
-  show: chrome-page.with(meta.header, meta.footer, motif: corner)
+  show: chrome-page.with(meta.header, meta.footer, motif: corner, page-line: if meta.page-line { page-number() })
   title-block(
     title: meta.at("title", default: none),
     subtitle: meta.at("subtitle", default: none),

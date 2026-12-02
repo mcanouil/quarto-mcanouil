@@ -28,7 +28,7 @@ extensions:
 
 - The kicker shows "Session 2 of 7".
 - The duration shows beside the date.
-- The footer shows the event, "Session 2" and the page or slide number.
+- The footer shows the event, "Session 2", then the page or slide number and the logo.
 
 ## Blocks
 

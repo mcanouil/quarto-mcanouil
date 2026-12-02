@@ -73,6 +73,41 @@ local function inline_html(inlines)
   return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html'):gsub('%s+$', ''))
 end
 
+--- @type table<string, string|false> Fields that an HTML page footer shows in
+--- another way: `rights` shows the version only, as Quarto's appendix shows the
+--- copyright and the licence, and `logo` shows nothing, as the title block
+--- shows the logo.
+M.HTML_FIELDS = { rights = 'version', logo = false }
+
+--- Answer the field that an HTML page footer shows for a field, or nil.
+--- @param name string Field name
+--- @return string|nil
+local function html_field(name)
+  local mapped = M.HTML_FIELDS[name]
+  if mapped == nil then
+    return name
+  end
+  return mapped or nil
+end
+
+--- Answer a slot with the fields that an HTML page footer shows.
+--- @param slot table Slot from `document.furniture`
+--- @return table Slot
+local function html_slot(slot)
+  if slot.kind == 'field' then
+    local name = html_field(slot.value)
+    return name and { kind = 'field', value = name } or { kind = 'empty' }
+  end
+  if slot.kind == 'fields' then
+    local kept = {}
+    for _, field in ipairs(slot.value) do
+      kept[#kept + 1] = html_field(field)
+    end
+    return { kind = 'fields', value = kept }
+  end
+  return slot
+end
+
 --- Answer the page footer: the three footer slots of the document type, or
 --- nil when every slot is empty. A slot that only Typst can fill, such as the
 --- page number, is empty in HTML. In a memo the footer is the band, on the
@@ -83,7 +118,7 @@ function M.footer(meta)
   local slots = document.furniture(meta).footer
   local parts, filled = {}, false
   for _, slot in ipairs(document.SLOTS) do
-    local content = inline_html(document.resolve_slot(slots[slot], meta))
+    local content = inline_html(document.resolve_slot(html_slot(slots[slot]), meta))
     filled = filled or content ~= ''
     parts[#parts + 1] = '<div class="mc-slot mc-slot-' .. slot .. '">' .. content .. '</div>'
   end
@@ -142,7 +177,8 @@ local function deliver(meta)
   end
   local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
   if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
-    meta['mcanouil-title-logo'] = logo.title_meta(meta, { 'light', 'dark' })
+    local resolved_logo = logo.resolve(meta)
+    meta['mcanouil-title-logo'] = resolved_logo and logo.title_html(resolved_logo, { 'light', 'dark' }) or nil
   end
   local collected = authors.collect(meta)
   if collected ~= nil then

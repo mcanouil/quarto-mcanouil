@@ -37,7 +37,12 @@
 // - surfaces: dictionary of the page kinds that mc-surface() marks. Each kind
 //   has `header` (true or false), `footer` (content, or auto for the footer)
 //   and `background` (content, or auto for the gilded edge of body pages).
-#let chrome-page(header, footer, edge: true, motif: none, paper: "a4", margin: mc-page-margin, surfaces: (:), body) = {
+// - page-line: content of a centred line below the footer on body pages, for
+//   example page-number() when no footer slot names the page, or none.
+//
+// The header and the footer only decorate, so they are artefacts. PDF/UA-1
+// forbids a link in an artefact, so a link in their text shows as its text.
+#let chrome-page(header, footer, edge: true, motif: none, paper: "a4", margin: mc-page-margin, surfaces: (:), page-line: none, body) = {
   let colours = tokens()
   let body-page = (header: true, footer: auto, background: auto)
   let surface() = {
@@ -49,16 +54,21 @@
     }
   }
   let furniture(content) = text(size: 8pt, fill: colours.muted, content)
+  let artefact(content) = pdf.artifact({
+    show link: it => it.body
+    content
+  })
+  let body-footer = if page-line != none { stack(spacing: 7pt, footer, align(center, page-line)) } else { footer }
   set page(margin: margin) if margin != none
   set page(
     paper: paper,
     fill: colours.paper,
     header: context if surface().header {
-      block(width: 100%, inset: (bottom: 3pt), stroke: (bottom: 0.5pt + colours.line), furniture(header))
+      artefact(block(width: 100%, inset: (bottom: 3pt), stroke: (bottom: 0.5pt + colours.line), furniture(header)))
     },
     footer: context {
       let own = surface().footer
-      furniture(if own == auto { footer } else { own })
+      artefact(furniture(if own == auto { body-footer } else { own }))
     },
     background: context {
       let own = surface().background

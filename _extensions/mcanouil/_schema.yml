@@ -84,35 +84,35 @@ options:
   header:
     type: object
     additionalProperties: false
-    description: "Content of the three header slots of Typst pages. Each slot holds text, or one of the fields title, subtitle, author, date, version, chapter and page. An empty string leaves the slot empty. A slot that is not set takes the default of the document type."
+    description: "Content of the three header slots of Typst pages. Each slot holds text, one of the fields title, subtitle, author, date, version, rights, logo, chapter and page, or a list of fields shown in order with a space between them. An empty string leaves the slot empty. A slot that is not set takes the default of the document type."
     properties:
       left:
-        type: string
+        type: [string, array]
         description: "Content of the left header slot, aligned left."
       centre:
-        type: string
+        type: [string, array]
         aliases: [center]
         description: "Content of the centre header slot, centred."
       right:
-        type: string
+        type: [string, array]
         description: "Content of the right header slot, aligned right."
   footer:
     type: object
     additionalProperties: false
-    description: "Content of the three footer slots of Typst pages and Reveal.js slides. Each slot holds text, or one of the fields title, subtitle, author, date, version, chapter, page, speaker (the authors and the event), event and session (for example \"Session 2\"). An empty string leaves the slot empty. A slot that is not set takes the default of the document type; a deck shows the speaker and the event, the talk title, and the slide number; a workshop shows the event, the session and the page or slide number."
+    description: "Content of the three footer slots of Typst pages and Reveal.js slides. Each slot holds text, one of the fields title, subtitle, author, date, version, rights (the version, the copyright and the licence), logo, chapter, page, speaker (the authors and the event), event and session (for example \"Session 2\"), or a list of fields shown in order with a space between them, such as `[page, logo]`. An empty string leaves the slot empty. A slot that is not set takes the default of the document type; a report or an article shows the author, the rights and the logo, with the page number on a line below; a deck shows the talk title, the speaker and the event, then the rights, the logo and the slide number; a workshop shows the event, the session, then the page or slide number and the logo."
     properties:
       left:
-        type: string
+        type: [string, array]
         description: "Content of the left footer slot, aligned left."
       centre:
-        type: string
+        type: [string, array]
         aliases: [center]
         examples: ["Confidential"]
         description: "Content of the centre footer slot, centred."
       right:
-        type: string
+        type: [string, array]
         examples: [page]
-        description: "Content of the right footer slot, aligned right. In a Reveal.js deck, only `page` here shows the slide number."
+        description: "Content of the right footer slot, aligned right. In a Reveal.js deck, the slide number shows only when this slot names `page`, alone or in a list; it sits at the end of the slot."
   event:
     type: string
     description: "Event of a Reveal.js deck, for example `useR! 2026 · Warwick`. The title slide shows it above the title, and the left footer slot after the speaker. Set it as `extensions: { mcanouil: { event: <text> } }`."
@@ -144,7 +144,7 @@ options:
         description: "Links of the closing slide, one per line, as plain text."
       licence:
         type: string
-        description: "Licence line of the closing slide, for example `Slides: example.org/talk · CC BY 4.0`."
+        description: "Licence line of the closing slide, for example `Slides: example.org/talk · CC BY 4.0`. When it is not set, the closing slide shows the rights: the version, the copyright and the licence of the front matter."
   session:
     type: object
     additionalProperties: false

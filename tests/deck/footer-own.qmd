@@ -1,0 +1,30 @@
+---
+title: Own footer
+author: Test Author
+license: CC0
+footer: My own footer
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The author's footer text sits in the centre slot, and the closing and title slides show the rights.
+        check: bash _checks/deck.sh footer-own
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.
+
+## Own slide footer
+
+A slide with its own footer.
+
+::: footer
+Slide footer
+:::

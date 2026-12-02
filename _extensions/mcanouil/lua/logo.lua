@@ -7,7 +7,7 @@
 --- else the logo of the user brand, else the logo of the preset, with a light
 --- and a dark image. `logo: false` turns the logo off. Warns when a user logo
 --- has no alt text, and delivers the logo to Typst as the `mcanouil-logo`
---- metadata. HTML and Reveal.js take it from `title_meta`.
+--- metadata. HTML and Reveal.js draw it with `title_html`.
 
 local fail = require('lib.fail')
 local labels = require('lib.labels')
@@ -230,27 +230,31 @@ local function image_html(side, class)
   )
 end
 
---- Answer the title logo of an HTML page or a deck, as the
---- `mcanouil-title-logo` metadata: one image when one scheme shows it or both
---- sides are the same file, else a light and a dark image that the page
---- swaps with its scheme.
---- @param meta table Document metadata
---- @param schemes string[] Schemes the title shows: `{ 'light', 'dark' }`, or `{ 'dark' }` for the dark ground of a title slide
---- @return pandoc.MetaBlocks|nil Nil when the document has no logo
-function M.title_meta(meta, schemes)
-  local resolved = M.resolve(meta)
-  if resolved == nil then
-    return nil
-  end
-  local images
+--- Answer the images of a logo as HTML: one image when one scheme shows it
+--- or both sides are the same file, else a light and a dark image that the
+--- page swaps with its scheme.
+--- @param resolved { light: LogoEntry, dark: LogoEntry } Logo from `M.resolve`
+--- @param schemes string[] Schemes that show the logo: `{ 'light', 'dark' }`, or `{ 'dark' }` for the dark ground of a title slide
+--- @return string HTML
+function M.images_html(resolved, schemes)
   if #schemes == 1 then
-    images = image_html(resolved[schemes[1]], 'mc-logo')
-  elseif resolved.light.file == resolved.dark.file then
-    images = image_html(resolved.light, 'mc-logo')
-  else
-    images = image_html(resolved.light, 'mc-logo-light') .. image_html(resolved.dark, 'mc-logo-dark')
+    return image_html(resolved[schemes[1]], 'mc-logo')
   end
-  return pandoc.MetaBlocks({ pandoc.RawBlock('html', '<div class="mc-title-logo">' .. images .. '</div>') })
+  if resolved.light.file == resolved.dark.file then
+    return image_html(resolved.light, 'mc-logo')
+  end
+  return image_html(resolved.light, 'mc-logo-light') .. image_html(resolved.dark, 'mc-logo-dark')
+end
+
+--- Answer the title logo of an HTML page or a deck, as the
+--- `mcanouil-title-logo` metadata.
+--- @param resolved { light: LogoEntry, dark: LogoEntry } Logo from `M.resolve`
+--- @param schemes string[] Schemes the title shows, see `M.images_html`
+--- @return pandoc.MetaBlocks
+function M.title_html(resolved, schemes)
+  return pandoc.MetaBlocks({
+    pandoc.RawBlock('html', '<div class="mc-title-logo">' .. M.images_html(resolved, schemes) .. '</div>'),
+  })
 end
 
 --- Deliver the logo to Typst as the `mcanouil-logo` metadata.
