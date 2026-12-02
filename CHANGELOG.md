@@ -34,12 +34,13 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 
 ### Bug Fixes
 
-- fix: Warn when your copy of veil or codefrag is in only one of `filters:` and `revealjs-plugins:`, or your copy of iconify is not in `filters:`. (#163)
+- fix: Warn when your copy of veil, codefrag or tabset is in only one of `filters:` and `revealjs-plugins:`, or your copy of iconify is not in `filters:`. (#163)
 - fix: Keep the corner motif of title, section and closing slides in the corner of the window, whatever the window's aspect ratio. (#164)
 - fix: Render task lists and maths in Typst PDFs without stopping the PDF/UA-1 build. Each checkbox reads as done or not done, and each equation gets its TeX source as alternative text. (#165)
 - fix: Frame the Typst code windows of the `gold` and `mono` presets as in HTML and Reveal.js: a gilded top edge on a thin line frame for `gold`, and a thick top rule with no side edges for `mono`. (#167)
 - fix: Centre the callout label on its icon. The label text sat above the icon in the `quarto` and `terminal` presets in all three formats, and in every preset in Typst. (#171)
 - fix: Keep the slide number of a deck in the footer row when the brand has a logo. Quarto moved it to the top right.
+- fix: Check the tabset attributes and options of a deck against the tabset schema. A wrong value, such as a `tab-active` that is not a number, now gives a warning during the render. (#179)
 - build: Update the vendored Lua modules to quarto-lua-modules 2.15.1. (#175)
 
 ## 0.22.0 (2026-09-23)

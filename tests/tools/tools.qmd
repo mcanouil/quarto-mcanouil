@@ -26,11 +26,11 @@ _quarto:
     mcanouil-html:
       ensureFileRegexMatches:
         - ['<section id="offset" class="level3">', 'id="TOC"', 'class="light-content"', '<iconify-icon', 'data-prism="yes"', 'sourceCode python cw-auto', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/mobile-toc\.css']
-        - ['href="#hidden-from-contents" id="toc-', 'preview-colour', 'collapse-output', 'quarto-remember']
+        - ['href="#hidden-from-contents" id="toc-', 'class="preview-colour"', 'collapse-output', 'quarto-remember']
     mcanouil-revealjs:
       ensureFileRegexMatches:
         - ['data-veil-hidden', 'RevealVeil', 'RevealJsCodefrag', 'RevealJsTabset']
-        - ['preview-colour', 'collapse-output', 'quarto-remember']
+        - ['class="preview-colour"', 'collapse-output', 'quarto-remember']
     mcanouil-typst:
 ---
 
