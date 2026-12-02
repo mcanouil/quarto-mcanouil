@@ -636,9 +636,8 @@ logo-brand)
 print-chrome)
 	find_browser
 	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark section after-section mc-closing
-	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q ' print real$' <<<"${probe_lines}"
-	expect deck-print-bare-title "no slide number on the title page" test "$(print_page title-slide number)" = -
-	expect deck-print-bare-closing "no slide number on the closing page" test "$(print_page mc-closing number)" = -
+	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q '^print real$' <<<"${probe_lines}"
+	expect deck-print-bare "no slide number on the title and closing pages" print_bare
 	expect deck-print-number-content "the slide number on a content page" test "$(print_page content number)" != -
 	expect deck-print-footer-content "the deck footer on a content page" test "$(print_page content footer)" = 1
 	expect deck-print-footer-title "no footer on the title page" test "$(print_page title-slide footer)" = 0

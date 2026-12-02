@@ -40,12 +40,11 @@
   // current slide on the viewport.
   // Upstream: https://github.com/hakimel/reveal.js/issues/3965
   // Remove when: the minimum Quarto version bundles a Reveal.js with the fix.
-  const syncStates = () => {
+  const syncStates = (all) => {
     if (!Reveal.isScrollView()) return;
     const slide = Reveal.getCurrentSlide();
     if (!slide) return;
     const viewport = Reveal.getViewportElement();
-    const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
     const current = statesOf(slide);
     all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
   };
@@ -55,9 +54,18 @@
     Reveal.on("pdf-ready", paginate);
     if (Reveal.isPrintView() && document.querySelector(".reveal .slides .pdf-page")) paginate();
     const watch = () => {
-      syncStates();
-      Reveal.on("slidechanged", syncStates);
-      window.addEventListener("resize", () => requestAnimationFrame(syncStates));
+      const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
+      const sync = () => syncStates(all);
+      let frame = 0;
+      sync();
+      Reveal.on("slidechanged", sync);
+      window.addEventListener("resize", () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          sync();
+        });
+      });
     };
     if (Reveal.isReady()) watch();
     else Reveal.on("ready", watch);

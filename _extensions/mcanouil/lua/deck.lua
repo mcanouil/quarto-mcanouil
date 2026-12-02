@@ -158,7 +158,7 @@ end
 --- Move the `state` that the author sets on a slide into its `data-state`.
 --- Pandoc writes both as `data-state`, and the browser keeps the first one.
 --- @param attr pandoc.Attr Attribute set of the slide heading
-function M.merge_state(attr)
+local function merge_state(attr)
   local own = attr.attributes.state
   if own == nil then
     return
@@ -181,12 +181,14 @@ local function has_background(attr)
   return false
 end
 
---- Add classes and attributes to an attribute set. A background attribute is
---- left out when the author set a background on the slide.
+--- Add classes and attributes to an attribute set, after the `state` that
+--- the author set. A background attribute is left out when the author set a
+--- background on the slide.
 --- @param attr pandoc.Attr Attribute set
 --- @param classes string[] Classes
 --- @param attributes table<string, string> Attributes
 function M.extend_attr(attr, classes, attributes)
+  merge_state(attr)
   local author_background = has_background(attr)
   for _, class in ipairs(classes) do
     if not attr.classes:includes(class) then
@@ -308,7 +310,6 @@ end
 --- @param state table Deck state
 --- @return pandoc.Block[] Heading, motif and number
 local function section_slide(header, state)
-  M.merge_state(header.attr)
   M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-section', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, false))
   if utf8.len(pandoc.utils.stringify(header.content)) > M.LONG_SECTION then
     M.extend_attr(header.attr, { M.LONG_CLASS }, {})
@@ -395,7 +396,6 @@ local function arrange(doc)
     if block.t == 'Header' and M.is_section(block, slide_level) then
       blocks:extend(section_slide(block, state))
     elseif block.t == 'Header' and block.classes:includes(M.DARK_CLASS) then
-      M.merge_state(block.attr)
       M.extend_attr(block.attr, { M.DARK_BACKGROUND_CLASS }, {
         ['background-color'] = state.dark.paper,
         ['data-state'] = M.DARK_STATE,
@@ -465,7 +465,7 @@ local function arrange(doc)
   meta['title-slide-attributes'] = attributes
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
-    ':root:root { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
+    preset.ROOT_SCOPE .. ' { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
     data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))

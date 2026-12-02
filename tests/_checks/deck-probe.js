@@ -26,7 +26,7 @@
  * - "<slide> logo <class>": each image of the title logo that shows.
  * - "<slide> slidenumber <top> <bottom>": the gap from the slide number to the
  *   top and to the bottom of the window, in window pixels.
- * - "<slide> print real|fake": once, on the first slide, in the print layout:
+ * - "print real|fake": once, in the print layout:
  *   "real" when Reveal.js laid out the pages and fired pdf-ready, "fake" when
  *   the probe paged the slides itself after a wait.
  * - "<slide> printpage footer=<0|1> dark=<0|1> number=<text|-> centre=<text|-> numberslot=<0|1>":
@@ -55,7 +55,6 @@
 
   var lines = [];
   var printReady = false;
-  var printMode = null;
   if (printing() && window.Reveal) {
     Reveal.on("pdf-ready", function () { printReady = true; });
   }
@@ -356,12 +355,6 @@
   }
 
   function measurePrintPage(slide, section) {
-    if (printMode !== null) {
-      lines.push([slide, "print", printMode].join(" "));
-      printMode = null;
-      var deckFooter = document.querySelector(".reveal > .footer");
-      lines.push(["print", "deckfooter", deckFooter && shown(deckFooter) ? 1 : 0].join(" "));
-    }
     var page = section.closest(".pdf-page");
     if (!page) { return; }
     var footer = page.querySelector(":scope > .footer");
@@ -448,10 +441,12 @@
     }
     var indices = Reveal.getIndices(document.getElementById(slide));
     Reveal.slide(indices.h, indices.v);
+    // Scroll view moves to a slide by scrolling, which takes longer than a
+    // jump between slides.
     setTimeout(function () {
       measure(slide);
       next(slides.slice(1));
-    }, 300);
+    }, Reveal.isScrollView() ? 1000 : 300);
   }
 
   function measure(slide) {
@@ -494,7 +489,6 @@
     return new Promise(function (resolve) {
       (function poll() {
         if (printReady || Date.now() > deadline) {
-          printMode = printReady ? "real" : "fake";
           resolve();
         } else {
           setTimeout(poll, 100);
@@ -511,7 +505,10 @@
         }
       }).then(function () {
         if (printing()) {
+          lines.push(["print", printReady ? "real" : "fake"].join(" "));
           if (!printReady) { paginate(); }
+          var deckFooter = document.querySelector(".reveal > .footer");
+          lines.push(["print", "deckfooter", deckFooter && shown(deckFooter) ? 1 : 0].join(" "));
           // The print layout shows every slide at once, so fonts of the
           // slides load only after the first layout.
           return document.fonts.ready;

@@ -45,7 +45,6 @@ end
 
 cases['deck-merges-author-state'] = function()
   local attr = pandoc.Attr('', {}, { state = 'custom' })
-  deck.merge_state(attr)
   deck.extend_attr(attr, {}, { ['data-state'] = 'mc-dark' })
   assert_equal(attr.attributes['data-state'], 'custom mc-dark', 'author state first')
   assert_equal(attr.attributes.state, nil, 'state moved')
