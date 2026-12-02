@@ -46,7 +46,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the author's own deck `footer` text, in the centre slot, instead of losing the slot layout.
 - build: Update the vendored Lua modules to quarto-lua-modules 2.15.1. (#175)
 - fix: Show the footer and the slide number of each slide on its own page in a PDF export of a deck. The title and closing pages show neither.
-- fix: Follow the state of the current slide in the scroll view of a deck, so the title and closing slides hide the footer and the slide number, and the other slides show them.
+- fix: Follow the state of the current slide in the scroll view of a deck. The menu button and the dark colours of the deck chrome used to keep the state of the slide shown before scroll view.
 - fix: Keep the background and the `state` that the author sets on a deck slide. A dark or section slide used to replace them.
 - fix: Make a level-1 heading a content slide, not a section slide, in a deck with `slide-level: 1`.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.

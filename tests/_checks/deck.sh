@@ -350,6 +350,12 @@ print_page() {
 	}' <<<"${probe_lines}"
 }
 
+# Succeed when a page of the print layout shows a slide number.
+# $1 slide id.
+print_number_shown() {
+	[[ "$(print_page "$1" number)" =~ ^[0-9]+(/[0-9]+)?$ ]]
+}
+
 # Succeed when the slide number of a page sits in the right slot of the page footer.
 # $1 slide id.
 print_number_in_slot() {
@@ -638,7 +644,7 @@ print-chrome)
 	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark author-dark section after-section mc-closing
 	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q '^print real$' <<<"${probe_lines}"
 	expect deck-print-bare "no slide number on the title and closing pages" print_bare
-	expect deck-print-number-content "the slide number on a content page" test "$(print_page content number)" != -
+	expect deck-print-number-content "the slide number on a content page" print_number_shown content
 	expect deck-print-footer-content "the deck footer on a content page" test "$(print_page content footer)" = 1
 	expect deck-print-footer-title "no footer on the title page" test "$(print_page title-slide footer)" = 0
 	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page mc-closing footer)" = 0
@@ -648,6 +654,7 @@ print-chrome)
 	expect deck-print-footer-author-dark "the footer of a page with a dark author background in dark colours" test "$(print_page author-dark dark)" = 1
 	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
+	expect deck-print-clean "no probe error" probe_clean
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
 	;;
@@ -656,6 +663,7 @@ root-scope)
 	probe content
 	expect deck-root-scope "a later plugin :root rule does not change the deck ink" lacks_line 'ink=rgb(255,0,0)'
 	expect deck-root-scope-preset "the gold preset radius still wins over the theme default" grep -q '^content root radius=5px ' <<<"${probe_lines}"
+	expect deck-root-scope-clean "no probe error" probe_clean
 	;;
 slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
