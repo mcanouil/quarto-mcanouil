@@ -44,6 +44,9 @@
  * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
  * - "<slide> root radius=<value> ink=<colour>": the --mc-radius of the root
  *   element, and the colour of the first paragraph of the slide.
+ * - "<slide> heading ratio=<number> decor=<0|1>": the font size of the
+ *   heading of the slide over that of the slide, and whether the preset
+ *   draws a ::before or ::after on it.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -328,6 +331,18 @@
       "radius=" + getComputedStyle(document.documentElement).getPropertyValue("--mc-radius").trim(),
       "ink=" + (paragraph ? getComputedStyle(paragraph).color.replace(/\s+/g, "") : "-"),
     ].join(" "));
+    var heading = section.querySelector(":scope > :is(h1, h2)");
+    if (heading) {
+      var decorated = ["::before", "::after"].some(function (pseudo) {
+        var content = getComputedStyle(heading, pseudo).content;
+        return content !== "none" && content !== "normal";
+      });
+      lines.push([
+        slide, "heading",
+        "ratio=" + (parseFloat(getComputedStyle(heading).fontSize) / parseFloat(getComputedStyle(section).fontSize)).toFixed(2),
+        "decor=" + (decorated ? 1 : 0),
+      ].join(" "));
+    }
     section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });

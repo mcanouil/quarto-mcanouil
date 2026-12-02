@@ -66,9 +66,10 @@
   };
 
   if (!window.Reveal) return;
-  // Reveal.js queues a listener added before it starts, so the footers do
-  // not depend on the order of the load event and pdf-ready.
+  // This script loads after Reveal.initialize, so pdf-ready can fire before
+  // the listener exists. paginate skips a page that has a footer.
   Reveal.on("pdf-ready", paginate);
+  if (Reveal.isPrintView()) paginate();
   const start = () => {
     if (Reveal.isReady()) watch();
     else Reveal.on("ready", watch);

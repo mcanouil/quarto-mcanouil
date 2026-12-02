@@ -343,7 +343,7 @@ probe() {
 }
 
 # Answer one field of the printpage line of a slide, with "_" read as a space.
-# $1 slide id. $2 field: footer, dark, number or centre.
+# $1 slide id. $2 any key of the printpage line, such as footer or number.
 print_page() {
 	awk -v id="$1" -v key="$2" '$1 == id && $2 == "printpage" {
 		for (i = 3; i <= NF; i++) { if (index($i, key "=") == 1) { value = substr($i, length(key) + 2); gsub(/_/, " ", value); print value; exit } }
@@ -669,6 +669,11 @@ slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
 	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="mc-section-number"'
 	expect deck-slide-level-dark "a dark level-1 heading as a dark content slide" dark_content_slide dark
+	find_browser
+	probe intro
+	expect deck-slide-level-heading "the content slide heading style on a level-1 heading" \
+		grep -q '^intro heading ratio=1.50 decor=1$' <<<"${probe_lines}"
+	expect deck-slide-level-clean "no probe error" probe_clean
 	;;
 author-attributes)
 	expect deck-author-background "the author's background colour on the dark slide" test "$(slide_field dark 4)" = '#123456'

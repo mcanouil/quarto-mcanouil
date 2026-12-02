@@ -58,7 +58,7 @@
   -webkit-text-fill-color: currentColor;
 }
 
-.reveal .slides section:not(.mc-ground) > h2::before {
+.reveal .slides section:not(.mc-ground) > :is(h1, h2)::before {
   content: "## " / "";
   color: var(--mc-accent-text);
 }

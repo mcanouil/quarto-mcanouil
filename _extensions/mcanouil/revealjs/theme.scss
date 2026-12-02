@@ -96,6 +96,10 @@ $mc-callout: ".reveal .slides div.callout.callout";
   font-family: var(--mc-font-headings);
 }
 
+.reveal .slides section:not(.mc-ground) > h1 {
+  font-size: $presentation-h2-font-size;
+}
+
 .reveal .slides section a,
 .reveal .slides section a:hover {
   color: var(--mc-link);

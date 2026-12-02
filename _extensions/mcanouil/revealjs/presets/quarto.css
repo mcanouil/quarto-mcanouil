@@ -23,12 +23,12 @@
   background: color-mix(in srgb, var(--mc-on-ground-title) 14%, transparent);
 }
 
-.reveal .slides section:not(.mc-ground) > h2 {
+.reveal .slides section:not(.mc-ground) > :is(h1, h2) {
   position: relative;
   padding-left: 0.5em;
 }
 
-.reveal .slides section:not(.mc-ground) > h2::before {
+.reveal .slides section:not(.mc-ground) > :is(h1, h2)::before {
   content: "";
   position: absolute;
   left: 0;
@@ -198,7 +198,7 @@
 }
 
 @media (forced-colors: active) {
-  .reveal .slides section > h2::before {
+  .reveal .slides section > :is(h1, h2)::before {
     display: none;
   }
 }
