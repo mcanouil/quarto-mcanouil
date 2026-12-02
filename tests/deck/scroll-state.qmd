@@ -1,0 +1,25 @@
+---
+title: Scroll state
+author: Test Author
+format: mcanouil-revealjs
+scroll-view: true
+extensions:
+  mcanouil:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In scroll view, the viewport carries the states of the current slide, so a content slide after the title slide shows its chrome.
+        check: bash _checks/deck.sh scroll-state
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.
+
+## More
+
+Another paragraph.

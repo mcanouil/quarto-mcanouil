@@ -155,11 +155,47 @@ local function add_state(attr, states)
   attr.attributes['data-state'] = table.concat(list, ' ')
 end
 
---- Add classes and attributes to an attribute set.
+--- Move the `state` that the author sets on a slide into its `data-state`.
+--- Pandoc writes both as `data-state`, and the browser keeps the first one.
+--- @param attr pandoc.Attr Attribute set of the slide heading
+local function merge_state(attr)
+  local own = attr.attributes.state
+  if own == nil then
+    return
+  end
+  attr.attributes.state = nil
+  local added = attr.attributes['data-state']
+  attr.attributes['data-state'] = nil
+  add_state(attr, own .. ' ' .. (added or ''))
+end
+
+--- @type string[] Slide attributes that paint a background, without the `data-` prefix.
+local BACKGROUND_PAINTS = {
+  'background', 'background-color', 'background-image', 'background-gradient', 'background-video', 'background-iframe',
+}
+
+--- Answer whether the author painted the background of a slide. A modifier,
+--- such as `background-transition` or `background-opacity`, paints nothing.
+--- @param attr pandoc.Attr Attribute set
+--- @return boolean
+local function has_background(attr)
+  for _, name in ipairs(BACKGROUND_PAINTS) do
+    if attr.attributes[name] ~= nil or attr.attributes['data-' .. name] ~= nil then
+      return true
+    end
+  end
+  return false
+end
+
+--- Add classes and attributes to an attribute set, after the `state` that
+--- the author set. A background attribute is left out when the author set a
+--- background on the slide.
 --- @param attr pandoc.Attr Attribute set
 --- @param classes string[] Classes
 --- @param attributes table<string, string> Attributes
-local function extend_attr(attr, classes, attributes)
+function M.extend_attr(attr, classes, attributes)
+  merge_state(attr)
+  local author_background = has_background(attr)
   for _, class in ipairs(classes) do
     if not attr.classes:includes(class) then
       attr.classes:insert(class)
@@ -168,7 +204,7 @@ local function extend_attr(attr, classes, attributes)
   for key, value in pairs(attributes) do
     if key == 'data-state' then
       add_state(attr, value)
-    else
+    elseif not (author_background and key:match('^background')) then
       attr.attributes[key] = value
     end
   end
@@ -259,7 +295,7 @@ local function closing_slide(closing, state, meta)
   local settings = pandoc.utils.type(closing) == 'table' and closing or {}
   local title = settings.title and pandoc.Inlines(settings.title) or pandoc.Inlines(labels.get('mcanouil-closing-thanks'))
   local header = pandoc.Header(2, title, { id = M.CLOSING_ID })
-  extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
+  M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
   local blocks = pandoc.Blocks({ header, motif_block(state) })
   local items = {}
   for _, link in ipairs(settings.links or {}) do
@@ -280,9 +316,9 @@ end
 --- @param state table Deck state
 --- @return pandoc.Block[] Heading, motif and number
 local function section_slide(header, state)
-  extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-section', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, false))
+  M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-section', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, false))
   if utf8.len(pandoc.utils.stringify(header.content)) > M.LONG_SECTION then
-    extend_attr(header.attr, { M.LONG_CLASS }, {})
+    M.extend_attr(header.attr, { M.LONG_CLASS }, {})
   end
   local blocks = { header, motif_block(state) }
   if not header.classes:includes('unnumbered') then
@@ -292,6 +328,16 @@ local function section_slide(header, state)
     )
   end
   return blocks
+end
+
+--- Answer whether a heading starts a section slide: a level-1 heading, when
+--- the slides are deeper. With `slide-level: 1`, a level-1 heading starts a
+--- content slide.
+--- @param header pandoc.Header Heading
+--- @param slide_level integer Slide level of the deck
+--- @return boolean
+function M.is_section(header, slide_level)
+  return header.level == 1 and slide_level >= 2
 end
 
 --- Fill a footer of the deck with the three slots. The author's own footer
@@ -323,6 +369,11 @@ local function arrange(doc)
   if not quarto.doc.is_format('revealjs') then
     return doc
   end
+  quarto.doc.add_html_dependency({
+    name = 'mcanouil-deck',
+    version = '1.0.0',
+    scripts = { { path = EXTENSION_DIR .. '/revealjs/deck.js', afterBody = true } },
+  })
   local resolved = preset.resolve(doc.meta)
   local state = {
     preset = resolved.name,
@@ -345,12 +396,13 @@ local function arrange(doc)
     Div = function(div) has_refs = has_refs or div.identifier == 'refs' end,
     Cite = function() has_cites = true end,
   })
+  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
   local blocks = pandoc.Blocks({})
   for _, block in ipairs(doc.blocks) do
-    if block.t == 'Header' and block.level == 1 then
+    if block.t == 'Header' and M.is_section(block, slide_level) then
       blocks:extend(section_slide(block, state))
     elseif block.t == 'Header' and block.classes:includes(M.DARK_CLASS) then
-      extend_attr(block.attr, { M.DARK_BACKGROUND_CLASS }, {
+      M.extend_attr(block.attr, { M.DARK_BACKGROUND_CLASS }, {
         ['background-color'] = state.dark.paper,
         ['data-state'] = M.DARK_STATE,
       })
@@ -419,7 +471,7 @@ local function arrange(doc)
   meta['title-slide-attributes'] = attributes
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
-    ':root { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
+    preset.ROOT_SCOPE .. ' { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
     data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))

@@ -40,6 +40,9 @@ M.FONT_VARIABLES = { base = '--mc-font-base', headings = '--mc-font-headings', m
 --- @type string Class of the Reveal.js slides that use the dark ground.
 M.GROUND_CLASS = 'mc-ground'
 
+--- @type string Scope of the deck tokens: `:root:root` wins over the `:root` rules of Reveal.js plugins and of later stylesheets.
+M.ROOT_SCOPE = ':root:root'
+
 --- @type string Name of the HTML `<meta>` element that carries the preset name.
 --- The SCSS scopes the rules of a preset with `:root:has(meta[name="mcanouil-preset"][content="<preset>"])`.
 M.HTML_META = 'mcanouil-preset'
@@ -312,7 +315,7 @@ local function deliver(meta)
     add_fonts_dependency()
     quarto.doc.include_text('in-header', table.concat({
       '<style id="mcanouil-tokens">',
-      ':root { ' .. declarations(tokens[mode], fonts[mode]) .. ' }',
+      M.ROOT_SCOPE .. ' { ' .. declarations(tokens[mode], fonts[mode]) .. ' }',
       '.reveal .slides section.dark, .reveal .slides section.' .. M.GROUND_CLASS .. ' { '
         .. declarations(tokens.dark, fonts.dark) .. ' }',
       '</style>',

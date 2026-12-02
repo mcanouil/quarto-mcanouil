@@ -12,6 +12,12 @@ set -euo pipefail
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
+#        deck.sh print-chrome          footer and slide number of each page in the print layout of a PDF export
+#        deck.sh print-number-off      the footer of each page with slide-number: false
+#        deck.sh scroll-state          the states of the current slide on the viewport in scroll view
+#        deck.sh author-attributes     the author's background colour and state kept on a dark slide
+#        deck.sh slide-level-one       level-1 headings as content slides with slide-level: 1
+#        deck.sh root-scope            deck tokens win over a later :root rule
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -137,6 +143,18 @@ slide_field() {
 # $1 slide id. $2 class.
 slide_has_class() {
 	[[ " $(slide_field "$1" 2) " == *" $2 "* ]]
+}
+
+# Succeed when a slide is a content slide: no section class and no ground.
+# $1 slide id.
+content_slide() {
+	! slide_has_class "$1" mc-section && ! slide_has_class "$1" mc-ground
+}
+
+# Succeed when a slide is a dark content slide.
+# $1 slide id.
+dark_content_slide() {
+	content_slide "$1" && slide_has_class "$1" has-dark-background
 }
 
 # Succeed when a slide is on the ground: the ground class, the ground gradient
@@ -322,6 +340,47 @@ PY
 probe() {
 	probe_lines="$(probe_slides "$@")"
 	[ -n "${probe_lines}" ] || printf '# probe: no output (budget expired?)\n'
+}
+
+# Answer one field of the printpage line of a slide, with "_" read as a space.
+# $1 slide id. $2 any key of the printpage line, such as footer or number.
+print_page() {
+	awk -v id="$1" -v key="$2" '$1 == id && $2 == "printpage" {
+		for (i = 3; i <= NF; i++) { if (index($i, key "=") == 1) { value = substr($i, length(key) + 2); gsub(/_/, " ", value); print value; exit } }
+	}' <<<"${probe_lines}"
+}
+
+# Succeed when a page of the print layout shows a slide number.
+# $1 slide id.
+print_number_shown() {
+	[[ "$(print_page "$1" number)" =~ ^[0-9]+(/[0-9]+)?$ ]]
+}
+
+# Succeed when the slide number of a page sits in the right slot of the page footer.
+# $1 slide id.
+print_number_in_slot() {
+	[ "$(print_page "$1" numberslot)" = 1 ]
+}
+
+# Succeed when the fixed footer of the deck does not show over the pages of the print layout.
+lacks_shown_deck_footer() {
+	grep -q '^print deckfooter 0$' <<<"${probe_lines}"
+}
+
+# Succeed when no line of the probe holds a text.
+# $1 text.
+lacks_line() {
+	! grep -qF "$1" <<<"${probe_lines}"
+}
+
+# Succeed when the probe met no error on any slide.
+probe_clean() {
+	! grep -q ' error ' <<<"${probe_lines}"
+}
+
+# Succeed when the title and closing pages of the print layout show no slide number.
+print_bare() {
+	[ "$(print_page title-slide number)" = - ] && [ "$(print_page mc-closing number)" = - ]
 }
 
 # Succeed when the text of a slide is clear of its motif: every line box and
@@ -568,7 +627,8 @@ gold | mono | quarto | terminal)
 			expect "deck-motif-corner-${window#*:}" "motif in the top right corner of a window ${window#*:} than the slide" motif_in_corner corner "${CORNER_SLIDES[@]}"
 		done
 	fi
-	PROBE_QUERY='?print-pdf' probe brand-presets checks
+	PROBE_QUERY='?print-pdf' probe title-slide brand-presets checks mc-closing
+	expect "deck-print-bare-${1}" "no slide number on the title and closing pages of a PDF export" print_bare
 	expect "deck-motif-corner-print-${1}" "motif in the top right corner of the page in the print layout of a PDF export" motif_in_corner page-corner brand-presets
 	expect "deck-section-body-order-print-${1}" "the same order and middle line in the print layout of a PDF export" section_body_after_title checks body
 	expect "deck-section-bare-print-${1}" "the same middle line in print, with no body" section_body_after_title brand-presets bare
@@ -578,6 +638,61 @@ logo-brand)
 	probe title-slide content
 	expect "deck-no-slide-logo" "no Quarto slide logo, as the title slide carries the logo" lacks "${output}" 'class="slide-logo"'
 	expect "deck-slide-number-bottom" "a brand logo leaves the slide number in the bottom band" slide_number_at_bottom content
+	;;
+print-chrome)
+	find_browser
+	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark author-dark section after-section mc-closing
+	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q '^print real$' <<<"${probe_lines}"
+	expect deck-print-bare "no slide number on the title and closing pages" print_bare
+	expect deck-print-number-content "the slide number on a content page" print_number_shown content
+	expect deck-print-footer-content "the deck footer on a content page" test "$(print_page content footer)" = 1
+	expect deck-print-footer-title "no footer on the title page" test "$(print_page title-slide footer)" = 0
+	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page mc-closing footer)" = 0
+	expect deck-print-footer-own "the slide's own footer on its page" test "$(print_page own-footer centre)" = 'Slide footer'
+	expect deck-print-footer-dark "the dark slide's own footer, in dark colours" test "$(print_page dark centre)/$(print_page dark dark)" = 'Dark footer/1'
+	expect deck-print-footer-section-dark "the footer of a section page in dark colours" test "$(print_page section dark)" = 1
+	expect deck-print-footer-author-dark "the footer of a page with a dark author background in dark colours" test "$(print_page author-dark dark)" = 1
+	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
+	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
+	expect deck-print-clean "no probe error" probe_clean
+	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
+	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
+	;;
+root-scope)
+	find_browser
+	probe content
+	expect deck-root-scope "a later plugin :root rule does not change the deck ink" lacks_line 'ink=rgb(255,0,0)'
+	expect deck-root-scope-preset "the gold preset radius still wins over the theme default" grep -q '^content root radius=5px ' <<<"${probe_lines}"
+	expect deck-root-scope-clean "no probe error" probe_clean
+	;;
+slide-level-one)
+	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
+	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="mc-section-number"'
+	expect deck-slide-level-dark "a dark level-1 heading as a dark content slide" dark_content_slide dark
+	find_browser
+	probe intro
+	expect deck-slide-level-heading "the content slide heading style on a level-1 heading" \
+		grep -q '^intro heading ratio=1.50 decor=1$' <<<"${probe_lines}"
+	expect deck-slide-level-clean "no probe error" probe_clean
+	;;
+author-attributes)
+	expect deck-author-background "the author's background colour on the dark slide" test "$(slide_field dark 4)" = '#123456'
+	expect deck-author-state "the author's state, then the dark state, on the dark slide" test "$(slide_field dark 6)" = 'custom mc-dark'
+	;;
+scroll-state)
+	find_browser
+	probe content title-slide content
+	expect deck-scroll-view "the deck in scroll view" grep -q '^content scrollview 1$' <<<"${probe_lines}"
+	expect deck-scroll-state-content "no title-slide state on a content slide in scroll view, before and after the title slide" \
+		test "$(awk '$1 == "content" && $2 == "states" { print $3 }' <<<"${probe_lines}" | sort -u)" = -
+	expect deck-scroll-state-title "the title slide's states in scroll view" grep -qE '^title-slide states .*mc-bare' <<<"${probe_lines}"
+	;;
+print-number-off)
+	find_browser
+	PROBE_QUERY='?print-pdf' probe title-slide content
+	expect deck-print-number-off-footer "the footer and no slide number on a content page with slide-number: false" \
+		test "$(print_page content footer)/$(print_page content number)" = '1/-'
+	expect deck-print-number-off-clean "no probe error with slide-number: false" probe_clean
 	;;
 footer-own)
 	expect "deck-footer-own" "the author's footer in the centre slot, and the rights on the closing and title slides" footer_own

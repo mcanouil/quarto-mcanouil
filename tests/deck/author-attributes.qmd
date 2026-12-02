@@ -1,0 +1,17 @@
+---
+title: Author attributes
+author: Test Author
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A dark slide keeps the background colour and the state that the author sets, with the dark state after them.
+        check: bash _checks/deck.sh author-attributes
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Dark {#dark .dark background-color="#123456" state="custom"}
+
+A dark slide with its own background colour and state.

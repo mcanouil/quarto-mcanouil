@@ -26,6 +26,27 @@
  * - "<slide> logo <class>": each image of the title logo that shows.
  * - "<slide> slidenumber <top> <bottom>": the gap from the slide number to the
  *   top and to the bottom of the window, in window pixels.
+ * - "print real|fake": once, in the print layout:
+ *   "real" when Reveal.js laid out the pages and fired pdf-ready, "fake" when
+ *   the probe paged the slides itself after a wait.
+ * - "<slide> printpage footer=<0|1> dark=<0|1> number=<text|-> centre=<text|-> numberslot=<0|1>":
+ *   in the print layout, the footer of the page of the slide, shown or not,
+ *   with the dark background or not, the shown slide number of the page with
+ *   no spaces, the text of the centre slot with "_" for each space, and
+ *   whether the slide number sits in the right slot of the footer.
+ *   Then "slotgap=<px>": the height of the right slot less that of the left
+ *   slot, and "numbercolour=<0|1>": whether the slide number has the colour
+ *   of the footer.
+ * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
+ *   footer of the deck shows.
+ * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
+ *   comma separated, read on the slide.
+ * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
+ * - "<slide> root radius=<value> ink=<colour>": the --mc-radius of the root
+ *   element, and the colour of the first paragraph of the slide.
+ * - "<slide> heading ratio=<number> decor=<0|1>": the font size of the
+ *   heading of the slide over that of the slide, and whether the preset
+ *   draws a ::before or ::after on it.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -36,6 +57,10 @@
   "use strict";
 
   var lines = [];
+  var printReady = false;
+  if (printing() && window.Reveal) {
+    Reveal.on("pdf-ready", function () { printReady = true; });
+  }
 
   function parseColours(text) {
     var found = [];
@@ -296,14 +321,71 @@
   }
 
   function measureChrome(slide, section) {
+    var viewport = document.querySelector(".reveal-viewport");
+    var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("mc-") === 0; }) : [];
+    lines.push([slide, "states", states.length ? states.join(",") : "-"].join(" "));
+    lines.push([slide, "scrollview", Reveal.isScrollView() ? 1 : 0].join(" "));
+    var paragraph = section.querySelector("p");
+    lines.push([
+      slide, "root",
+      "radius=" + getComputedStyle(document.documentElement).getPropertyValue("--mc-radius").trim(),
+      "ink=" + (paragraph ? getComputedStyle(paragraph).color.replace(/\s+/g, "") : "-"),
+    ].join(" "));
+    var heading = section.querySelector(":scope > :is(h1, h2)");
+    if (heading) {
+      var decorated = ["::before", "::after"].some(function (pseudo) {
+        var content = getComputedStyle(heading, pseudo).content;
+        return content !== "none" && content !== "normal";
+      });
+      lines.push([
+        slide, "heading",
+        "ratio=" + (parseFloat(getComputedStyle(heading).fontSize) / parseFloat(getComputedStyle(section).fontSize)).toFixed(2),
+        "decor=" + (decorated ? 1 : 0),
+      ].join(" "));
+    }
     section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });
+    if (printing()) {
+      measurePrintPage(slide, section);
+      return;
+    }
     var number = document.querySelector(".reveal .slide-number");
     if (number && shown(number)) {
       var rect = number.getBoundingClientRect();
       lines.push([slide, "slidenumber", rect.top, window.innerHeight - rect.bottom].join(" "));
     }
+  }
+
+  function squash(text, joiner) {
+    var value = (text || "").trim().replace(/\s+/g, joiner);
+    return value === "" ? "-" : value;
+  }
+
+  function slotGap(footer) {
+    var left = footer.querySelector(".mc-slot-left");
+    var right = footer.querySelector(".mc-slot-right");
+    if (!left || !right) { return "-"; }
+    return Math.round(right.getBoundingClientRect().height - left.getBoundingClientRect().height);
+  }
+
+  function measurePrintPage(slide, section) {
+    var page = section.closest(".pdf-page");
+    if (!page) { return; }
+    var footer = page.querySelector(":scope > .footer");
+    var footerShown = footer !== null && shown(footer);
+    var number = page.querySelector(".slide-number");
+    var centre = footerShown ? footer.querySelector(".mc-slot-centre") : null;
+    lines.push([
+      slide, "printpage",
+      "footer=" + (footerShown ? 1 : 0),
+      "dark=" + (footerShown && footer.classList.contains("has-dark-background") ? 1 : 0),
+      "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
+      "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
+      "numberslot=" + (number && number.closest(".mc-slot-right") ? 1 : 0),
+      "slotgap=" + (footerShown ? slotGap(footer) : "-"),
+      "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0),
+    ].join(" "));
   }
 
   function measureSlide(slide) {
@@ -374,10 +456,12 @@
     }
     var indices = Reveal.getIndices(document.getElementById(slide));
     Reveal.slide(indices.h, indices.v);
+    // Scroll view moves to a slide by scrolling, which takes longer than a
+    // jump between slides.
     setTimeout(function () {
       measure(slide);
       next(slides.slice(1));
-    }, 300);
+    }, Reveal.isScrollView() ? 1000 : 300);
   }
 
   function measure(slide) {
@@ -412,11 +496,34 @@
     void document.body.offsetHeight;
   }
 
+  // Reveal.js lays out the print view in animation frames, then fires
+  // pdf-ready; a run in real time sees it. A run that never sees it pages the
+  // slides itself after the wait.
+  function waitPrint() {
+    var deadline = Date.now() + 15000;
+    return new Promise(function (resolve) {
+      (function poll() {
+        if (printReady || Date.now() > deadline) {
+          resolve();
+        } else {
+          setTimeout(poll, 100);
+        }
+      })();
+    });
+  }
+
   function wait() {
     if (window.Reveal && Reveal.isReady()) {
       document.fonts.ready.then(function () {
         if (printing()) {
-          paginate();
+          return waitPrint();
+        }
+      }).then(function () {
+        if (printing()) {
+          lines.push(["print", printReady ? "real" : "fake"].join(" "));
+          if (!printReady) { paginate(); }
+          var deckFooter = document.querySelector(".reveal > .footer");
+          lines.push(["print", "deckfooter", deckFooter && shown(deckFooter) ? 1 : 0].join(" "));
           // The print layout shows every slide at once, so fonts of the
           // slides load only after the first layout.
           return document.fonts.ready;

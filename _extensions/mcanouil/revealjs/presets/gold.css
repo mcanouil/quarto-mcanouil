@@ -8,7 +8,7 @@
  * @author Mickaël Canouil
  */
 
-:root {
+:root:root {
   --mc-radius: 5px;
   --mc-font-ui: system-ui, sans-serif;
 }
@@ -17,7 +17,7 @@
   font-variant: small-caps;
 }
 
-.reveal .slides section:not(.mc-ground) > h2::after {
+.reveal .slides section:not(.mc-ground) > :is(h1, h2)::after {
   content: "";
   display: block;
   width: 2.2em;
@@ -54,7 +54,7 @@
 }
 
 @media (forced-colors: active) {
-  .reveal .slides section > h2::after,
+  .reveal .slides section > :is(h1, h2)::after,
   .reveal figure.mc-quote::before {
     display: none;
   }

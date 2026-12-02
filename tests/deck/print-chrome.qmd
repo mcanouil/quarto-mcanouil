@@ -1,0 +1,47 @@
+---
+title: Print chrome
+author: Test Author
+license: CC0
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In the print layout of a PDF export, each page shows the footer and the slide number of its slide, and the title and closing pages show neither.
+        check: bash _checks/deck.sh print-chrome
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.
+
+## Own footer
+
+A slide with its own footer.
+
+::: footer
+Slide footer
+:::
+
+## Dark {.dark}
+
+A dark slide with its own footer.
+
+::: footer
+Dark footer
+:::
+
+## Author dark {#author-dark background-color="#101010"}
+
+A slide with a dark background colour and no dark class.
+
+# Section
+
+## After section
+
+A paragraph after the section slide.
