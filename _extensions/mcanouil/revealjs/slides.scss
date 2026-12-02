@@ -8,17 +8,19 @@ $mc-motif-section: 70% !default;
 /*-- scss:rules --*/
 
 // Every slide keeps the text off its edges; Reveal.js has no margin, so the
-// motif of a ground slide reaches the edges of the slide.
+// motif of a ground slide reaches the edges of the slide. Each slide type sets
+// its padding in --mc-slide-padding.
 .reveal .slides section:not(.stack) {
+  --mc-slide-padding: 36px var(--mc-slide-pad) 56px;
   box-sizing: border-box;
-  padding: 36px var(--mc-slide-pad) 56px;
+  padding: var(--mc-slide-padding);
 }
 
 // Reveal.js print rules, `html.reveal-print .reveal .slides section`, set a
-// padding of 0, !important. The `html.reveal-print` rules of this file add one
-// class, so a PDF export keeps the padding of each slide type.
+// padding of 0, !important. One more class gives this rule the precedence, so
+// a PDF export keeps the padding of each slide type.
 html.reveal-print .reveal .slides section:not(.stack) {
-  padding: 36px var(--mc-slide-pad) 56px !important;
+  padding: var(--mc-slide-padding) !important;
 }
 
 // Ground slides: title, section and closing slides on the gradient of the
@@ -34,14 +36,9 @@ html.reveal-print .reveal .slides section:not(.stack) {
   --mc-bleed-x: max(0px, (var(--viewport-width, 0px) / var(--slide-scale, 1) - var(--slide-width, 0px)) / 2);
   --mc-bleed-y: max(0px, (var(--viewport-height, 0px) / var(--slide-scale, 1) - var(--slide-height, 0px)) / 2);
   height: 100%;
-  box-sizing: border-box;
-  padding: 0 var(--mc-slide-pad);
+  --mc-slide-padding: 0 var(--mc-slide-pad);
   clip-path: inset(calc(-1 * var(--mc-bleed-y)) calc(-1 * var(--mc-bleed-x)) 0 0);
   color: var(--mc-on-ground-text);
-}
-
-html.reveal-print .reveal .slides section.mc-ground {
-  padding: 0 var(--mc-slide-pad) !important;
 }
 
 .reveal .slides section.mc-ground :is(h1, h2) {
@@ -185,9 +182,7 @@ html.reveal-print .reveal .slides section.mc-ground {
   align-content: start;
 }
 
-// Reveal.js print rules, `html.reveal-print .reveal .slides section`, set
-// `display: block`, !important. One more class gives this rule the
-// precedence, so a PDF export keeps the grid.
+// Reveal.js print rules also set `display: block`, !important.
 html.reveal-print .reveal .slides section.mc-section {
   display: grid !important;
 }
@@ -232,11 +227,7 @@ html.reveal-print .reveal .slides section.mc-section {
 // text, and the licence. A padding in percent follows the slide width, as the
 // motif side does; the shapes of every motif end above 62% of its side.
 .reveal .slides section.mc-closing {
-  padding-top: $mc-motif-title * 0.62 + 4%;
-}
-
-html.reveal-print .reveal .slides section.mc-closing {
-  padding-top: $mc-motif-title * 0.62 + 4% !important;
+  --mc-slide-padding: #{$mc-motif-title * 0.62 + 4%} var(--mc-slide-pad) 0;
 }
 
 .reveal .slides section.mc-closing > h2 {
