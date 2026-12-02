@@ -13,6 +13,7 @@ set -euo pipefail
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
 #        deck.sh print-chrome          footer and slide number of each page in the print layout of a PDF export
+#        deck.sh print-number-off      the footer of each page with slide-number: false
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -333,6 +334,22 @@ print_page() {
 	}' <<<"${probe_lines}"
 }
 
+# Succeed when the slide number of a page sits in the right slot of the page footer.
+# $1 slide id.
+print_number_in_slot() {
+	[ "$(print_page "$1" numberslot)" = 1 ]
+}
+
+# Succeed when the fixed footer of the deck does not show over the pages of the print layout.
+lacks_shown_deck_footer() {
+	grep -q '^print deckfooter 0$' <<<"${probe_lines}"
+}
+
+# Succeed when the probe met no error on any slide.
+probe_clean() {
+	! grep -q ' error ' <<<"${probe_lines}"
+}
+
 # Succeed when the title and closing pages of the print layout show no slide number.
 print_bare() {
 	[ "$(print_page title-slide number)" = - ] && [ "$(print_page mc-closing number)" = - ]
@@ -596,11 +613,27 @@ logo-brand)
 	;;
 print-chrome)
 	find_browser
-	PROBE_QUERY='?print-pdf' probe title-slide content section mc-closing
+	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark section after-section mc-closing
 	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q ' print real$' <<<"${probe_lines}"
 	expect deck-print-bare-title "no slide number on the title page" test "$(print_page title-slide number)" = -
 	expect deck-print-bare-closing "no slide number on the closing page" test "$(print_page mc-closing number)" = -
 	expect deck-print-number-content "the slide number on a content page" test "$(print_page content number)" != -
+	expect deck-print-footer-content "the deck footer on a content page" test "$(print_page content footer)" = 1
+	expect deck-print-footer-title "no footer on the title page" test "$(print_page title-slide footer)" = 0
+	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page mc-closing footer)" = 0
+	expect deck-print-footer-own "the slide's own footer on its page" test "$(print_page own-footer centre)" = 'Slide footer'
+	expect deck-print-footer-dark "the dark slide's own footer, in dark colours" test "$(print_page dark centre)/$(print_page dark dark)" = 'Dark footer/1'
+	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
+	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
+	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
+	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
+	;;
+print-number-off)
+	find_browser
+	PROBE_QUERY='?print-pdf' probe title-slide content
+	expect deck-print-number-off-footer "the footer and no slide number on a content page with slide-number: false" \
+		test "$(print_page content footer)/$(print_page content number)" = '1/-'
+	expect deck-print-number-off-clean "no probe error with slide-number: false" probe_clean
 	;;
 footer-own)
 	expect "deck-footer-own" "the author's footer in the centre slot, and the rights on the closing and title slides" footer_own

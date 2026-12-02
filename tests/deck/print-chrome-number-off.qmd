@@ -1,0 +1,19 @@
+---
+title: Print chrome with no slide number
+author: Test Author
+license: CC0
+format: mcanouil-revealjs
+slide-number: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In the print layout of a PDF export with slide-number false, each content page shows the footer and no slide number.
+        check: bash _checks/deck.sh print-number-off
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content
+
+A paragraph.

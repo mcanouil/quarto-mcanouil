@@ -549,6 +549,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
   display: inline-block;
   height: 1.3em;
   width: auto;
+  margin: 0;
   vertical-align: middle;
 }
 
@@ -565,6 +566,29 @@ $mc-callout: ".reveal .slides div.callout.callout";
   display: inline-block;
   max-width: 24%;
   vertical-align: bottom;
+}
+
+// A PDF export: `revealjs/deck.js` gives each page a copy of the footer of its
+// slide, with the slide number of the page at the end of the right slot, so
+// the fixed footer of the deck does not show.
+html.print-pdf .reveal > .footer {
+  display: none;
+}
+
+html.print-pdf .reveal .pdf-page > .footer.mc-footer {
+  position: absolute;
+}
+
+html.print-pdf .reveal .pdf-page .footer.mc-footer .mc-slot-page {
+  padding-right: 0;
+}
+
+html.print-pdf .reveal .pdf-page .mc-slot-page > .slide-number {
+  position: static;
+  display: inline;
+  margin-left: 0.5em;
+  font-size: inherit;
+  color: inherit;
 }
 
 .reveal .slide-number,

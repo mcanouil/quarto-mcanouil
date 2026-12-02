@@ -323,6 +323,11 @@ local function arrange(doc)
   if not quarto.doc.is_format('revealjs') then
     return doc
   end
+  quarto.doc.add_html_dependency({
+    name = 'mcanouil-deck',
+    version = '1.0.0',
+    scripts = { { path = EXTENSION_DIR .. '/revealjs/deck.js', afterBody = true } },
+  })
   local resolved = preset.resolve(doc.meta)
   local state = {
     preset = resolved.name,

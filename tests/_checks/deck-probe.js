@@ -29,10 +29,16 @@
  * - "<slide> print real|fake": once, on the first slide, in the print layout:
  *   "real" when Reveal.js laid out the pages and fired pdf-ready, "fake" when
  *   the probe paged the slides itself after a wait.
- * - "<slide> printpage footer=<0|1> dark=<0|1> number=<text|-> centre=<text|->":
+ * - "<slide> printpage footer=<0|1> dark=<0|1> number=<text|-> centre=<text|-> numberslot=<0|1>":
  *   in the print layout, the footer of the page of the slide, shown or not,
  *   with the dark background or not, the shown slide number of the page with
- *   no spaces, and the text of the centre slot with "_" for each space.
+ *   no spaces, the text of the centre slot with "_" for each space, and
+ *   whether the slide number sits in the right slot of the footer.
+ *   Then "slotgap=<px>": the height of the right slot less that of the left
+ *   slot, and "numbercolour=<0|1>": whether the slide number has the colour
+ *   of the footer.
+ * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
+ *   footer of the deck shows.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -327,10 +333,19 @@
     return value === "" ? "-" : value;
   }
 
+  function slotGap(footer) {
+    var left = footer.querySelector(".mc-slot-left");
+    var right = footer.querySelector(".mc-slot-right");
+    if (!left || !right) { return "-"; }
+    return Math.round(right.getBoundingClientRect().height - left.getBoundingClientRect().height);
+  }
+
   function measurePrintPage(slide, section) {
     if (printMode !== null) {
       lines.push([slide, "print", printMode].join(" "));
       printMode = null;
+      var deckFooter = document.querySelector(".reveal > .footer");
+      lines.push(["print", "deckfooter", deckFooter && shown(deckFooter) ? 1 : 0].join(" "));
     }
     var page = section.closest(".pdf-page");
     if (!page) { return; }
@@ -344,6 +359,9 @@
       "dark=" + (footerShown && footer.classList.contains("has-dark-background") ? 1 : 0),
       "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
+      "numberslot=" + (number && number.closest(".mc-slot-right") ? 1 : 0),
+      "slotgap=" + (footerShown ? slotGap(footer) : "-"),
+      "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0),
     ].join(" "));
   }
 
