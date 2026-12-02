@@ -51,4 +51,11 @@ cases['deck-merges-author-state'] = function()
   assert_equal(attr.attributes.state, nil, 'state moved')
 end
 
+cases['deck-section-follows-slide-level'] = function()
+  local h1 = pandoc.Header(1, 'Intro')
+  assert_equal(deck.is_section(h1, 2), true, 'level 1 under slide-level 2')
+  assert_equal(deck.is_section(h1, 1), false, 'level 1 under slide-level 1')
+  assert_equal(deck.is_section(pandoc.Header(2, 'A'), 2), false, 'level 2')
+end
+
 return cases

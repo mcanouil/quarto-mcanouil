@@ -323,6 +323,16 @@ local function section_slide(header, state)
   return blocks
 end
 
+--- Answer whether a heading starts a section slide: a level-1 heading, when
+--- the slides are deeper. With `slide-level: 1`, a level-1 heading starts a
+--- content slide.
+--- @param header pandoc.Header Heading
+--- @param slide_level integer Slide level of the deck
+--- @return boolean
+function M.is_section(header, slide_level)
+  return header.level == 1 and slide_level >= 2
+end
+
 --- Fill a footer of the deck with the three slots. The author's own footer
 --- text, from `footer` or a slide's `.footer` division, takes the centre slot.
 --- @param div pandoc.Div The `footer-default` division, or a slide footer
@@ -379,9 +389,10 @@ local function arrange(doc)
     Div = function(div) has_refs = has_refs or div.identifier == 'refs' end,
     Cite = function() has_cites = true end,
   })
+  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
   local blocks = pandoc.Blocks({})
   for _, block in ipairs(doc.blocks) do
-    if block.t == 'Header' and block.level == 1 then
+    if block.t == 'Header' and M.is_section(block, slide_level) then
       blocks:extend(section_slide(block, state))
     elseif block.t == 'Header' and block.classes:includes(M.DARK_CLASS) then
       M.merge_state(block.attr)

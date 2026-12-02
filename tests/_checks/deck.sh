@@ -16,6 +16,7 @@ set -euo pipefail
 #        deck.sh print-number-off      the footer of each page with slide-number: false
 #        deck.sh scroll-state          the states of the current slide on the viewport in scroll view
 #        deck.sh author-attributes     the author's background colour and state kept on a dark slide
+#        deck.sh slide-level-one       level-1 headings as content slides with slide-level: 1
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -141,6 +142,18 @@ slide_field() {
 # $1 slide id. $2 class.
 slide_has_class() {
 	[[ " $(slide_field "$1" 2) " == *" $2 "* ]]
+}
+
+# Succeed when a slide is a content slide: no section class and no ground.
+# $1 slide id.
+content_slide() {
+	! slide_has_class "$1" mc-section && ! slide_has_class "$1" mc-ground
+}
+
+# Succeed when a slide is a dark content slide.
+# $1 slide id.
+dark_content_slide() {
+	content_slide "$1" && slide_has_class "$1" has-dark-background
 }
 
 # Succeed when a slide is on the ground: the ground class, the ground gradient
@@ -629,6 +642,11 @@ print-chrome)
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
+	;;
+slide-level-one)
+	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
+	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="mc-section-number"'
+	expect deck-slide-level-dark "a dark level-1 heading as a dark content slide" dark_content_slide dark
 	;;
 author-attributes)
 	expect deck-author-background "the author's background colour on the dark slide" test "$(slide_field dark 4)" = '#123456'
