@@ -46,6 +46,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the author's own deck `footer` text, in the centre slot, instead of losing the slot layout.
 - build: Update the vendored Lua modules to quarto-lua-modules 2.15.1. (#175)
 - fix: Show the footer and the slide number of each slide on its own page in a PDF export of a deck. The title and closing pages show neither.
+- fix: Follow the state of the current slide in the scroll view of a deck, so the title and closing slides hide the footer and the slide number, and the other slides show them.
 
 ## 0.22.0 (2026-09-23)
 

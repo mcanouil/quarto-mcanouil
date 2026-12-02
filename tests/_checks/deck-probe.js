@@ -39,6 +39,9 @@
  *   of the footer.
  * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
  *   footer of the deck shows.
+ * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
+ *   comma separated, read on the slide.
+ * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -314,6 +317,10 @@
   }
 
   function measureChrome(slide, section) {
+    var viewport = document.querySelector(".reveal-viewport");
+    var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("mc-") === 0; }) : [];
+    lines.push([slide, "states", states.length ? states.join(",") : "-"].join(" "));
+    lines.push([slide, "scrollview", Reveal.isScrollView() ? 1 : 0].join(" "));
     section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });

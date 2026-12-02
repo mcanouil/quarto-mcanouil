@@ -30,10 +30,35 @@
     });
   };
 
+  // Reveal.js 5.1.0 to 6.0.2 never puts the `data-state` of the current
+  // slide on the viewport in scroll view, so the states of the slide shown
+  // before scroll view stay on every slide. This puts the states of the
+  // current slide on the viewport.
+  // Upstream: https://github.com/hakimel/reveal.js/issues/3965
+  // Remove when: the minimum Quarto version bundles a Reveal.js with the fix.
+  const statesOf = (element) => (element.dataset.state || "").split(" ").filter(Boolean);
+
+  const syncStates = () => {
+    if (!Reveal.isScrollView()) return;
+    const slide = Reveal.getCurrentSlide();
+    if (!slide) return;
+    const viewport = Reveal.getViewportElement();
+    const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
+    const current = statesOf(slide);
+    all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
+  };
+
   const start = () => {
     if (!window.Reveal) return;
     Reveal.on("pdf-ready", paginate);
     if (Reveal.isPrintView() && document.querySelector(".reveal .slides .pdf-page")) paginate();
+    const watch = () => {
+      syncStates();
+      Reveal.on("slidechanged", syncStates);
+      window.addEventListener("resize", () => requestAnimationFrame(syncStates));
+    };
+    if (Reveal.isReady()) watch();
+    else Reveal.on("ready", watch);
   };
 
   if (document.readyState === "complete") start();
