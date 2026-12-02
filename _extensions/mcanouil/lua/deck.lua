@@ -169,12 +169,18 @@ local function merge_state(attr)
   add_state(attr, own .. ' ' .. (added or ''))
 end
 
---- Answer whether an attribute set has a background attribute.
+--- @type string[] Slide attributes that paint a background, without the `data-` prefix.
+local BACKGROUND_PAINTS = {
+  'background', 'background-color', 'background-image', 'background-gradient', 'background-video', 'background-iframe',
+}
+
+--- Answer whether the author painted the background of a slide. A modifier,
+--- such as `background-transition` or `background-opacity`, paints nothing.
 --- @param attr pandoc.Attr Attribute set
 --- @return boolean
 local function has_background(attr)
-  for key in pairs(attr.attributes) do
-    if key:match('^background') or key:match('^data%-background') then
+  for _, name in ipairs(BACKGROUND_PAINTS) do
+    if attr.attributes[name] ~= nil or attr.attributes['data-' .. name] ~= nil then
       return true
     end
   end

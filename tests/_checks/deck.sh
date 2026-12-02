@@ -635,7 +635,7 @@ logo-brand)
 	;;
 print-chrome)
 	find_browser
-	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark section after-section mc-closing
+	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark author-dark section after-section mc-closing
 	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q '^print real$' <<<"${probe_lines}"
 	expect deck-print-bare "no slide number on the title and closing pages" print_bare
 	expect deck-print-number-content "the slide number on a content page" test "$(print_page content number)" != -
@@ -645,6 +645,7 @@ print-chrome)
 	expect deck-print-footer-own "the slide's own footer on its page" test "$(print_page own-footer centre)" = 'Slide footer'
 	expect deck-print-footer-dark "the dark slide's own footer, in dark colours" test "$(print_page dark centre)/$(print_page dark dark)" = 'Dark footer/1'
 	expect deck-print-footer-section-dark "the footer of a section page in dark colours" test "$(print_page section dark)" = 1
+	expect deck-print-footer-author-dark "the footer of a page with a dark author background in dark colours" test "$(print_page author-dark dark)" = 1
 	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4

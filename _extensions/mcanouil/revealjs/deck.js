@@ -16,7 +16,7 @@
   // or else of the deck, with the slide number of the page at the end of the
   // right slot. A slide with `data-footer="false"` gets no footer. In print,
   // Reveal.js drops `has-dark-background` from some slides, so the `mc-dark`
-  // state of the slide gives the dark colours of the footer.
+  // state of the slide also gives the dark colours of the footer.
   // Remove when: never.
   const paginate = () => {
     const deckFooter = document.querySelector(".reveal > .footer.footer-default");
@@ -26,7 +26,8 @@
       const source = slide.querySelector(".footer") || deckFooter;
       if (!source) return;
       const footer = source.cloneNode(true);
-      footer.classList.toggle("has-dark-background", statesOf(slide).includes("mc-dark"));
+      const dark = statesOf(slide).includes("mc-dark") || slide.classList.contains("has-dark-background");
+      footer.classList.toggle("has-dark-background", dark);
       const number = page.querySelector(":scope > .slide-number");
       const place = footer.querySelector(".mc-slot-page");
       if (number && place) place.appendChild(number);
@@ -49,24 +50,26 @@
     all.forEach((state) => viewport.classList.toggle(state, current.includes(state)));
   };
 
-  const start = () => {
-    if (!window.Reveal) return;
-    Reveal.on("pdf-ready", paginate);
-    if (Reveal.isPrintView() && document.querySelector(".reveal .slides .pdf-page")) paginate();
-    const watch = () => {
-      const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
-      const sync = () => syncStates(all);
-      let frame = 0;
-      sync();
-      Reveal.on("slidechanged", sync);
-      window.addEventListener("resize", () => {
-        if (frame) return;
-        frame = requestAnimationFrame(() => {
-          frame = 0;
-          sync();
-        });
+  const watch = () => {
+    const all = new Set([...Reveal.getSlidesElement().querySelectorAll("section[data-state]")].flatMap(statesOf));
+    const sync = () => syncStates(all);
+    let frame = 0;
+    sync();
+    Reveal.on("slidechanged", sync);
+    window.addEventListener("resize", () => {
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
       });
-    };
+    });
+  };
+
+  if (!window.Reveal) return;
+  // Reveal.js queues a listener added before it starts, so the footers do
+  // not depend on the order of the load event and pdf-ready.
+  Reveal.on("pdf-ready", paginate);
+  const start = () => {
     if (Reveal.isReady()) watch();
     else Reveal.on("ready", watch);
   };

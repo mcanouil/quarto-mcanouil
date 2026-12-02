@@ -36,6 +36,10 @@ A dark slide with its own footer.
 Dark footer
 :::
 
+## Author dark {#author-dark background-color="#101010"}
+
+A slide with a dark background colour and no dark class.
+
 # Section
 
 ## After section

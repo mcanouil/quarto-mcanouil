@@ -43,6 +43,12 @@ cases['deck-keeps-author-background'] = function()
   assert_equal(plain.attributes['background-color'], '#000000', 'colour set when the author set none')
 end
 
+cases['deck-ground-over-background-modifier'] = function()
+  local attr = pandoc.Attr('', {}, { ['background-transition'] = 'fade', ['background-opacity'] = '0.5' })
+  deck.extend_attr(attr, {}, { ['background-gradient'] = 'linear-gradient(red, blue)' })
+  assert_equal(attr.attributes['background-gradient'], 'linear-gradient(red, blue)', 'gradient kept over a modifier')
+end
+
 cases['deck-merges-author-state'] = function()
   local attr = pandoc.Attr('', {}, { state = 'custom' })
   deck.extend_attr(attr, {}, { ['data-state'] = 'mc-dark' })
