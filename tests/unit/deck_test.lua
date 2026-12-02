@@ -30,4 +30,25 @@ cases['deck-ground-gradient'] = function()
     'linear-gradient(135deg, #111111, #222222)', 'gradient')
 end
 
+cases['deck-keeps-author-background'] = function()
+  local attr = pandoc.Attr('', {}, { ['background-color'] = '#123456' })
+  deck.extend_attr(attr, { 'dark' }, { ['background-color'] = '#000000', ['data-state'] = 'mc-dark' })
+  assert_equal(attr.attributes['background-color'], '#123456', 'author colour kept')
+  assert_equal(attr.attributes['data-state'], 'mc-dark', 'state added')
+  local image = pandoc.Attr('', {}, { ['background-image'] = 'a.png' })
+  deck.extend_attr(image, {}, { ['background-gradient'] = 'linear-gradient(red, blue)' })
+  assert_equal(image.attributes['background-gradient'], nil, 'no gradient over an author image')
+  local plain = pandoc.Attr('', {}, {})
+  deck.extend_attr(plain, {}, { ['background-color'] = '#000000' })
+  assert_equal(plain.attributes['background-color'], '#000000', 'colour set when the author set none')
+end
+
+cases['deck-merges-author-state'] = function()
+  local attr = pandoc.Attr('', {}, { state = 'custom' })
+  deck.merge_state(attr)
+  deck.extend_attr(attr, {}, { ['data-state'] = 'mc-dark' })
+  assert_equal(attr.attributes['data-state'], 'custom mc-dark', 'author state first')
+  assert_equal(attr.attributes.state, nil, 'state moved')
+end
+
 return cases

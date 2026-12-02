@@ -155,11 +155,39 @@ local function add_state(attr, states)
   attr.attributes['data-state'] = table.concat(list, ' ')
 end
 
---- Add classes and attributes to an attribute set.
+--- Move the `state` that the author sets on a slide into its `data-state`.
+--- Pandoc writes both as `data-state`, and the browser keeps the first one.
+--- @param attr pandoc.Attr Attribute set of the slide heading
+function M.merge_state(attr)
+  local own = attr.attributes.state
+  if own == nil then
+    return
+  end
+  attr.attributes.state = nil
+  local added = attr.attributes['data-state']
+  attr.attributes['data-state'] = nil
+  add_state(attr, own .. ' ' .. (added or ''))
+end
+
+--- Answer whether an attribute set has a background attribute.
+--- @param attr pandoc.Attr Attribute set
+--- @return boolean
+local function has_background(attr)
+  for key in pairs(attr.attributes) do
+    if key:match('^background') or key:match('^data%-background') then
+      return true
+    end
+  end
+  return false
+end
+
+--- Add classes and attributes to an attribute set. A background attribute is
+--- left out when the author set a background on the slide.
 --- @param attr pandoc.Attr Attribute set
 --- @param classes string[] Classes
 --- @param attributes table<string, string> Attributes
-local function extend_attr(attr, classes, attributes)
+function M.extend_attr(attr, classes, attributes)
+  local author_background = has_background(attr)
   for _, class in ipairs(classes) do
     if not attr.classes:includes(class) then
       attr.classes:insert(class)
@@ -168,7 +196,7 @@ local function extend_attr(attr, classes, attributes)
   for key, value in pairs(attributes) do
     if key == 'data-state' then
       add_state(attr, value)
-    else
+    elseif not (author_background and key:match('^background')) then
       attr.attributes[key] = value
     end
   end
@@ -259,7 +287,7 @@ local function closing_slide(closing, state, meta)
   local settings = pandoc.utils.type(closing) == 'table' and closing or {}
   local title = settings.title and pandoc.Inlines(settings.title) or pandoc.Inlines(labels.get('mcanouil-closing-thanks'))
   local header = pandoc.Header(2, title, { id = M.CLOSING_ID })
-  extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
+  M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
   local blocks = pandoc.Blocks({ header, motif_block(state) })
   local items = {}
   for _, link in ipairs(settings.links or {}) do
@@ -280,9 +308,10 @@ end
 --- @param state table Deck state
 --- @return pandoc.Block[] Heading, motif and number
 local function section_slide(header, state)
-  extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-section', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, false))
+  M.merge_state(header.attr)
+  M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-section', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, false))
   if utf8.len(pandoc.utils.stringify(header.content)) > M.LONG_SECTION then
-    extend_attr(header.attr, { M.LONG_CLASS }, {})
+    M.extend_attr(header.attr, { M.LONG_CLASS }, {})
   end
   local blocks = { header, motif_block(state) }
   if not header.classes:includes('unnumbered') then
@@ -355,7 +384,8 @@ local function arrange(doc)
     if block.t == 'Header' and block.level == 1 then
       blocks:extend(section_slide(block, state))
     elseif block.t == 'Header' and block.classes:includes(M.DARK_CLASS) then
-      extend_attr(block.attr, { M.DARK_BACKGROUND_CLASS }, {
+      M.merge_state(block.attr)
+      M.extend_attr(block.attr, { M.DARK_BACKGROUND_CLASS }, {
         ['background-color'] = state.dark.paper,
         ['data-state'] = M.DARK_STATE,
       })
