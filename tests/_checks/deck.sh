@@ -645,6 +645,7 @@ print-chrome)
 	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page mc-closing footer)" = 0
 	expect deck-print-footer-own "the slide's own footer on its page" test "$(print_page own-footer centre)" = 'Slide footer'
 	expect deck-print-footer-dark "the dark slide's own footer, in dark colours" test "$(print_page dark centre)/$(print_page dark dark)" = 'Dark footer/1'
+	expect deck-print-footer-section-dark "the footer of a section page in dark colours" test "$(print_page section dark)" = 1
 	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4

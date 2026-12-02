@@ -8,11 +8,15 @@
 (() => {
   "use strict";
 
+  const statesOf = (element) => (element.dataset.state || "").split(" ").filter(Boolean);
+
   // A PDF export puts each slide on its own page, but Quarto draws one fixed
   // footer for the whole deck, and Reveal.js draws the slide number of each
   // page outside it. This gives each page a copy of the footer of its slide,
   // or else of the deck, with the slide number of the page at the end of the
-  // right slot. A slide with `data-footer="false"` gets no footer.
+  // right slot. A slide with `data-footer="false"` gets no footer. In print,
+  // Reveal.js drops `has-dark-background` from some slides, so the `mc-dark`
+  // state of the slide gives the dark colours of the footer.
   // Remove when: never.
   const paginate = () => {
     const deckFooter = document.querySelector(".reveal > .footer.footer-default");
@@ -22,7 +26,7 @@
       const source = slide.querySelector(".footer") || deckFooter;
       if (!source) return;
       const footer = source.cloneNode(true);
-      footer.classList.toggle("has-dark-background", slide.classList.contains("has-dark-background"));
+      footer.classList.toggle("has-dark-background", statesOf(slide).includes("mc-dark"));
       const number = page.querySelector(":scope > .slide-number");
       const place = footer.querySelector(".mc-slot-page");
       if (number && place) place.appendChild(number);
@@ -36,8 +40,6 @@
   // current slide on the viewport.
   // Upstream: https://github.com/hakimel/reveal.js/issues/3965
   // Remove when: the minimum Quarto version bundles a Reveal.js with the fix.
-  const statesOf = (element) => (element.dataset.state || "").split(" ").filter(Boolean);
-
   const syncStates = () => {
     if (!Reveal.isScrollView()) return;
     const slide = Reveal.getCurrentSlide();
