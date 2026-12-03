@@ -1,0 +1,29 @@
+---
+title: A deck with veil off and codefrag off
+author: Test Author
+date: 2026-01-01
+engine: markdown
+format:
+  mcanouil-revealjs: default
+extensions:
+  veil:
+    enabled: false
+revealjs-codefrag:
+  enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With `enabled` set to false for veil and codefrag, the veil filter leaves the deck untouched and codefrag does not start, while the other bundled extensions still run.
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['reveal-js-tabset/tabset\.js', "'revealjsCodefrag': \\{\"enabled\":false\\}"]
+        - ['id="veil-config"']
+---
+
+## Slide
+
+::: {.veil group="answers"}
+Hidden text.
+:::

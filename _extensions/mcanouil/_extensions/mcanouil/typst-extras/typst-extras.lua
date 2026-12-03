@@ -58,8 +58,8 @@ local function process_document(doc)
   return doc
 end
 
-return {
+return check.guard(checker, {
   { Meta = read_options },
   { Div = check_element, Span = check_element },
   { Pandoc = process_document }
-}
+})

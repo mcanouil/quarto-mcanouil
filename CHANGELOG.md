@@ -32,6 +32,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Style callouts, code blocks, keys, highlights, details, theorems and proofs, task lists, definition lists, tables and footnotes in every preset, the same way in HTML, Reveal.js and Typst. The `quarto` and `terminal` presets now draw callouts and code blocks as quarto-atelier does. (#165)
 - feat: Show the logo above the title in Typst reports, articles and workshop handouts, in the title block of an HTML page, and on the title slide of a deck. It comes from `logo`, then `_brand.yml`, then the preset, and `logo: false` turns it off. A deck shows it on the title slide only, not on every slide as Quarto does.
 - feat: Add the `rights` and `logo` footer fields, and let a slot hold a list of fields. Reports and articles now show the author, the rights and the logo, with the page number on a line below, and decks show the title, the speaker, the rights and the logo before the slide number.
+- feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 
 ### Bug Fixes
 

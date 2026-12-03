@@ -224,6 +224,11 @@ Some tools also give a Reveal.js plugin or a shortcode, and Quarto loads these p
 - Shortcodes: Quarto loads the shortcodes of each extension in your project, also when you do not name it.
   The shortcode of your copy of iconify always replaces the embedded shortcode, so name your copy in `filters:` too.
 
+Each embedded tool has an `enabled` option that is `true` by default.
+To turn a tool off for one page, set `enabled: false` under its options key.
+For veil, cascade and mobile-toc the key is `extensions.<name>`.
+For codefrag and tabset the key is `revealjs-codefrag` and `revealjs-tabset`.
+
 The render shows a warning that starts with `[embedded]` in two cases.
 The first case is a deck that names your copy of veil, codefrag, or tabset in only one of `filters:` and `revealjs-plugins:`.
 The second case is a project that has a copy of iconify that `filters:` does not name.
@@ -240,11 +245,11 @@ The second case is a project that has a copy of iconify that `filters:` does not
 | [toc-depth](https://github.com/mcanouil/quarto-toc-depth) | 0.7.3 | all | on |
 | [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | 0.2.0 | Typst | on |
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.22.9 | all | on |
-| [veil](https://github.com/mcanouil/quarto-veil) | 0.4.6 | all | on |
-| [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.2.5 | HTML | on |
-| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.1.4 | Reveal.js | on |
-| [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.3.0 | Reveal.js | on |
-| [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.6.0 | Reveal.js | on |
+| [veil](https://github.com/mcanouil/quarto-veil) | 0.5.0 | all | on |
+| [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.3.0 | HTML | on |
+| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.0 | Reveal.js | on |
+| [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.4.0 | Reveal.js | on |
+| [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.7.0 | Reveal.js | on |
 | [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.1.4 | all | opt-in |
 | [collapse-output](https://github.com/mcanouil/quarto-collapse-output) | 1.6.4 | HTML, Reveal.js | opt-in |
 | [remember](https://github.com/mcanouil/quarto-remember) | 2.1.4 | HTML, Reveal.js | opt-in |
