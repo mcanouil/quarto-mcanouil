@@ -14,7 +14,7 @@
 #
 # The output is moved to demos/, which _quarto.yml lists under
 # `project.resources`, so the website publishes it as it is. demos/ is ignored by
-# Git and replaced on every run.
+# Git and replaced on every run. capture.sh then captures its screenshots.
 #
 # The demo project needs its own copy of the extension, made by
 # sync-extension.sh, for the same reason as the website does.
@@ -37,17 +37,23 @@ skip_partial_render "${OUTPUT_DIR}"
 require_extension_copy "${DEMOS_DIR}"
 
 # demos.qmd has one tab for each demo file, written by hand, and every tab shows
-# the dark HTML screenshot of its demo. Stop before the render when the demo
-# files and those screenshots differ, so that no demo is published without a tab
-# and no tab points at a demo that does not exist.
+# the dark HTML screenshot of its demo. The shots of docs/shashin.yml name those
+# screenshots. Stop before the render when the demo files and those shots
+# differ, so that no demo is published without a tab and no tab points at a
+# demo that does not exist.
 GALLERY="${DOCS_DIR}/demos.qmd"
+SHOTS="${DOCS_DIR}/shashin.yml"
 demo_names="$(for source in "${DEMOS_DIR}"/[!_]*.qmd; do basename "${source}" .qmd; done | sort)"
-tab_names="$(grep -o 'demos/screenshots/[A-Za-z0-9_-]*-html-dark\.png' "${GALLERY}" |
-	sed 's|^demos/screenshots/||; s|-html-dark\.png$||' | sort -u)"
-if [[ "${demo_names}" != "${tab_names}" ]]; then
-	printf '[render-demos] The demos in docs/_demos/ and the tabs in docs/demos.qmd differ:\n' >&2
+tab_names="$(grep -oE 'assets/gallery/[A-Za-z0-9_-]*-html-dark\.png' "${GALLERY}" |
+	sed 's|^assets/gallery/||; s|-html-dark\.png$||' | sort -u)"
+shot_names="$(grep -oE '^ *- name: [A-Za-z0-9_-]+-html-dark$' "${SHOTS}" |
+	sed 's|^ *- name: ||; s|-html-dark$||' | sort -u)"
+if ! [[ "${demo_names}" == "${tab_names}" && "${demo_names}" == "${shot_names}" ]]; then
+	printf '[render-demos] The demos in docs/_demos/, the tabs in docs/demos.qmd and the shots of docs/shashin.yml differ:\n' >&2
 	diff <(printf '%s\n' "${demo_names}") <(printf '%s\n' "${tab_names}") |
 		sed -n 's/^< /  demo without a tab: /p; s/^> /  tab without a demo: /p' >&2
+	diff <(printf '%s\n' "${demo_names}") <(printf '%s\n' "${shot_names}") |
+		sed -n 's/^< /  demo without a shot: /p; s/^> /  shot without a demo: /p' >&2
 	exit 1
 fi
 

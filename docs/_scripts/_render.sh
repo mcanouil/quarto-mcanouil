@@ -10,9 +10,8 @@
 # @copyright 2026 Mickaël Canouil
 # @author Mickaël Canouil
 #
-# Sourced by render-demos.sh, render-samples.sh, screenshots.sh and
-# sample-screenshots.sh. The caller sets LOG_PREFIX, which starts every message,
-# and DOCS_DIR, the website directory.
+# Sourced by render-demos.sh and render-samples.sh. The caller sets LOG_PREFIX,
+# which starts every message, and DOCS_DIR, the website directory.
 #
 
 # skip_partial_render <output-dir>

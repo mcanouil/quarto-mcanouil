@@ -49,7 +49,7 @@ The `duration` and `format` attributes of an exercise add to its label.
 
 **The objectives and prerequisites blocks in `mcanouil-html`**
 
-![](../samples/screenshots/workshop-html.png){fig-alt="The top of a workshop page in mcanouil-html, gold preset: the kicker Session 2 of 7, the title, the duration, then the Objectives and Prerequisites blocks." loading="lazy"}
+![](../assets/gallery/workshop-html.png){fig-alt="The top of a workshop page in mcanouil-html, gold preset: the kicker Session 2 of 7, the title, the duration, then the Objectives and Prerequisites blocks." loading="lazy"}
 
 [Open the HTML page](../samples/workshop.html){target="_blank" rel="noopener"}
 
@@ -90,7 +90,7 @@ The solution fades in only when the reader has no reduced motion setting.
 
 **Reveal.js**
 
-![](../samples/screenshots/workshop-revealjs.png){fig-alt="A workshop exercise slide in the gold preset: the label Exercise 2.1, 15 min, solo, and the task text. The solution is hidden." loading="lazy"}
+![](../assets/gallery/workshop-revealjs.png){fig-alt="A workshop exercise slide in the gold preset: the label Exercise 2.1, 15 min, solo, and the task text. The solution is hidden." loading="lazy"}
 
 [Open the deck](../samples/workshop-revealjs.html#/exercise-front-matter){target="_blank" rel="noopener"}
 
@@ -100,7 +100,7 @@ The solution fades in only when the reader has no reduced motion setting.
 
 **PDF, `solutions: inline`**
 
-![](../samples/screenshots/workshop-typst.png){fig-alt="Page 2 of a workshop handout in the gold preset: exercise 2.2 with its solution inside the exercise box, then the checkpoint block." loading="lazy"}
+![](../assets/gallery/workshop-typst.png){fig-alt="Page 2 of a workshop handout in the gold preset: exercise 2.2 with its solution inside the exercise box, then the checkpoint block." loading="lazy"}
 
 [Open the PDF](../samples/workshop.pdf){target="_blank" rel="noopener"}
 

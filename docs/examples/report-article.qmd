@@ -28,7 +28,7 @@ extensions:
 
 **A compact report**
 
-![](../samples/screenshots/report-compact.png){fig-alt="Page 1 of a compact report in the gold preset: the title, the subtitle, the abstract box, then the body with a table." loading="lazy"}
+![](../assets/gallery/report-compact.png){fig-alt="Page 1 of a compact report in the gold preset: the title, the subtitle, the abstract box, then the body with a table." loading="lazy"}
 
 [Open the PDF](../samples/report-compact.pdf){target="_blank" rel="noopener"}
 
@@ -70,7 +70,7 @@ The first two pages of a full report:
 
 **Cover**
 
-![](../samples/screenshots/report-full-cover.png){fig-alt="The cover of a full report in the gold preset: a large gilded motif in the top corner, the title, the subtitle and the author near the bottom." loading="lazy"}
+![](../assets/gallery/report-full-cover.png){fig-alt="The cover of a full report in the gold preset: a large gilded motif in the top corner, the title, the subtitle and the author near the bottom." loading="lazy"}
 
 [Open the PDF](../samples/report-full.pdf){target="_blank" rel="noopener"}
 
@@ -80,7 +80,7 @@ The first two pages of a full report:
 
 **Main contents**
 
-![](../samples/screenshots/report-full-contents.png){fig-alt="The main contents page of a full report in the gold preset: the chapters and their sections with page numbers." loading="lazy"}
+![](../assets/gallery/report-full-contents.png){fig-alt="The main contents page of a full report in the gold preset: the chapters and their sections with page numbers." loading="lazy"}
 
 [Open the PDF](../samples/report-full.pdf){target="_blank" rel="noopener"}
 
@@ -139,7 +139,7 @@ The `.column-margin` div and the `reference-location: margin` option put content
 
 **An article**
 
-![](../samples/screenshots/article.png){fig-alt="Page 1 of an article in the gold preset: the title block with two authors, the abstract box, numbered sections, notes in the outer margin and a CRediT table." loading="lazy"}
+![](../assets/gallery/article.png){fig-alt="Page 1 of an article in the gold preset: the title block with two authors, the abstract box, numbered sections, notes in the outer margin and a CRediT table." loading="lazy"}
 
 [Open the PDF](../samples/article.pdf){target="_blank" rel="noopener"}
 

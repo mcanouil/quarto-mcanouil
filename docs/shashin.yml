@@ -1,0 +1,241 @@
+version: 1
+root: ..
+build: .
+output: assets/gallery
+base-path: /quarto-mcanouil
+fonts:
+  - _extensions/local/*/fonts
+inputs:
+  - _demos
+  - _samples
+  - ../_extensions/mcanouil
+  - _scripts/_render.sh
+  - _scripts/render-demos.sh
+  - _scripts/render-samples.sh
+  - _scripts/sync-extension.sh
+  - _scripts/capture.sh
+shots:
+  - name: gold-html-light
+    source: demos/gold.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
+  - name: gold-html-dark
+    source: demos/gold.html
+    kind: html
+    target: "page"
+    scheme: dark
+    viewport: {width: 1280, height: 800}
+  - name: gold-revealjs-1
+    source: demos/gold-revealjs.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: gold-revealjs-3
+    source: demos/gold-revealjs.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: gold-typst-1
+    source: _demos/gold.typ
+    kind: typst
+    target: "1"
+  - name: gold-typst-2
+    source: _demos/gold.typ
+    kind: typst
+    target: "2"
+  - name: mono-html-light
+    source: demos/mono.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
+  - name: mono-html-dark
+    source: demos/mono.html
+    kind: html
+    target: "page"
+    scheme: dark
+    viewport: {width: 1280, height: 800}
+  - name: mono-revealjs-1
+    source: demos/mono-revealjs.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: mono-revealjs-3
+    source: demos/mono-revealjs.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: mono-typst-1
+    source: _demos/mono.typ
+    kind: typst
+    target: "1"
+  - name: mono-typst-2
+    source: _demos/mono.typ
+    kind: typst
+    target: "2"
+  - name: quarto-html-light
+    source: demos/quarto.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
+  - name: quarto-html-dark
+    source: demos/quarto.html
+    kind: html
+    target: "page"
+    scheme: dark
+    viewport: {width: 1280, height: 800}
+  - name: quarto-revealjs-1
+    source: demos/quarto-revealjs.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: quarto-revealjs-3
+    source: demos/quarto-revealjs.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: quarto-typst-1
+    source: _demos/quarto.typ
+    kind: typst
+    target: "1"
+  - name: quarto-typst-2
+    source: _demos/quarto.typ
+    kind: typst
+    target: "2"
+  - name: terminal-html-dark
+    source: demos/terminal.html
+    kind: html
+    target: "page"
+    scheme: dark
+    viewport: {width: 1280, height: 800}
+  - name: terminal-revealjs-1
+    source: demos/terminal-revealjs.html
+    kind: revealjs
+    target: "#/0"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: terminal-revealjs-3
+    source: demos/terminal-revealjs.html
+    kind: revealjs
+    target: "#/1/1"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: terminal-typst-1
+    source: _demos/terminal.typ
+    kind: typst
+    target: "1"
+  - name: terminal-typst-2
+    source: _demos/terminal.typ
+    kind: typst
+    target: "2"
+  - name: memo-note
+    source: _samples/memo-note.typ
+    kind: typst
+    target: "1"
+  - name: memo-note-html
+    source: samples/memo-note.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
+  - name: memo-minutes
+    source: _samples/memo-minutes.typ
+    kind: typst
+    target: "1"
+  - name: memo-agenda
+    source: _samples/memo-agenda.typ
+    kind: typst
+    target: "1"
+  - name: memo-brief
+    source: _samples/memo-brief.typ
+    kind: typst
+    target: "1"
+  - name: report-compact
+    source: _samples/report-compact.typ
+    kind: typst
+    target: "1"
+  - name: report-full-cover
+    source: _samples/report-full.typ
+    kind: typst
+    target: "1"
+  - name: report-full-contents
+    source: _samples/report-full.typ
+    kind: typst
+    target: "2"
+  - name: article
+    source: _samples/article.typ
+    kind: typst
+    target: "1"
+  - name: letter
+    source: _samples/letter.typ
+    kind: typst
+    target: "1"
+  - name: invoice
+    source: _samples/invoice.typ
+    kind: typst
+    target: "1"
+  - name: workshop-html
+    source: samples/workshop.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
+  - name: workshop-typst
+    source: _samples/workshop.typ
+    kind: typst
+    target: "2"
+  - name: workshop-revealjs
+    source: samples/workshop-revealjs.html
+    kind: revealjs
+    target: "#/exercise-front-matter"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: slides-title
+    source: samples/slides-revealjs.html
+    kind: revealjs
+    target: "#/title-slide"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: slides-section
+    source: samples/slides-revealjs.html
+    kind: revealjs
+    target: "#/brand-presets"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: slides-content
+    source: samples/slides-revealjs.html
+    kind: revealjs
+    target: "#/why-presets"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: slides-dark
+    source: samples/slides-revealjs.html
+    kind: revealjs
+    target: "#/why-presets-after-dark"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: slides-closing
+    source: samples/slides-revealjs.html
+    kind: revealjs
+    target: "#/mc-closing"
+    scheme: light
+    viewport: {width: 1280, height: 720}
+  - name: special-sections
+    source: _samples/special-sections.typ
+    kind: typst
+    target: "1"
+  - name: code-windows
+    source: samples/code-windows.html
+    kind: html
+    target: "page"
+    scheme: light
+    viewport: {width: 1280, height: 800}
