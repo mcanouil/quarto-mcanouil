@@ -32,8 +32,10 @@ if ! command -v uvx >/dev/null; then
 	printf '[capture] failed: uvx is missing. Install uv from https://docs.astral.sh/uv/ and run again.\n' >&2
 	exit 1
 fi
-SHASHIN="git+https://github.com/mcanouil/shashin@${SHASHIN_REVISION}"
-uvx --from "${SHASHIN}" shashin check "${MANIFEST}"
+shashin() {
+	uvx --from "git+https://github.com/mcanouil/shashin@${SHASHIN_REVISION}" shashin "$@"
+}
+shashin check "${MANIFEST}"
 
 # Without this, _render.sh skips a render when its output exists, and the
 # capture reads stale files.
@@ -41,4 +43,4 @@ export QUARTO_PROJECT_RENDER_ALL=1
 "${SCRIPT_DIR}/sync-extension.sh"
 "${SCRIPT_DIR}/render-demos.sh"
 "${SCRIPT_DIR}/render-samples.sh"
-uvx --from "${SHASHIN}" shashin capture "${MANIFEST}" "$@"
+shashin capture "${MANIFEST}" "$@"
