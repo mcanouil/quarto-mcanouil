@@ -1,3 +1,5 @@
+require('lua-path')
+
 local deck = require('deck')
 
 local cases = {}

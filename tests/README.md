@@ -20,11 +20,14 @@ Run only the render layer while you work on a change:
 quarto pandoc lua tests/_extensions/mcanouil/extension-test/run.lua --root "$PWD" --layer render
 ```
 
-Run the unit tests of the Lua modules:
+Run only the unit tests of the Lua modules:
 
 ```bash
-quarto pandoc lua tests/unit/run.lua
+quarto pandoc lua tests/_extensions/mcanouil/extension-test/run.lua --root "$PWD" --layer unit
 ```
+
+The unit layer runs each `tests/unit/*_test.lua` file in a process of its own, from the root of the repository.
+Each file returns a table of named cases, and requires `lua-path` first to find the modules of the extension.
 
 The full suite takes several minutes.
 Run it in the foreground.

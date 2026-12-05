@@ -1,3 +1,5 @@
+require('lua-path')
+
 local preset = require('preset')
 
 local MODES = { 'light', 'dark' }

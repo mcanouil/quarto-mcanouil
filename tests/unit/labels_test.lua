@@ -1,3 +1,5 @@
+require('lua-path')
+
 local labels = require('lib.labels')
 
 local cases = {}

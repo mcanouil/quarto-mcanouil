@@ -1,3 +1,5 @@
+require('lua-path')
+
 local authors = require('authors')
 
 local cases = {}

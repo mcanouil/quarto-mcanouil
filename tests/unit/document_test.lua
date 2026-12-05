@@ -1,3 +1,5 @@
+require('lua-path')
+
 local document = require('document')
 
 local cases = {}

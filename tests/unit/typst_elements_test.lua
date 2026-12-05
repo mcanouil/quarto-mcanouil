@@ -1,3 +1,5 @@
+require('lua-path')
+
 local typst_elements = require('typst-elements')
 
 local cases = {}

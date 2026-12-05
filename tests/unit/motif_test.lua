@@ -1,3 +1,5 @@
+require('lua-path')
+
 local motif = require('lib.motif')
 
 local cases = {}
