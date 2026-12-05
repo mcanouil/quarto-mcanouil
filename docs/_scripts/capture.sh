@@ -17,7 +17,7 @@
 # To capture one shot from an existing render, run `shashin capture --only <name>`
 # yourself.
 #
-# The shashin revision below is the one that made the committed images, so a
+# The shashin version below is the one that made the committed images, so a
 # change to it changes the digest in docs/assets/gallery/inputs.sha256.
 #
 
@@ -26,7 +26,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MANIFEST="${SCRIPT_DIR}/../shashin.yml"
 
-SHASHIN_REVISION="c7f3e82303e7a86d5103354b5b9f9cd198f13b48"
+SHASHIN_REVISION="0.1.0"
 
 if ! command -v uvx >/dev/null; then
 	printf '[capture] failed: uvx is missing. Install uv from https://docs.astral.sh/uv/ and run again.\n' >&2
