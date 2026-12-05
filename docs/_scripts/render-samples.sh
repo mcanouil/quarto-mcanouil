@@ -115,17 +115,24 @@ done < <(
 		'\.\./samples/[A-Za-z0-9_-]+\.(pdf|html)' . || true; } |
 		sed 's|^\./||; s|\.\./samples/||' | sort -u
 )
-# A slide id is a hash such as #/title-slide. A number or a pair of numbers
-# (#/0, #/1/1) needs no id.
-while IFS=$'\t' read -r name source target; do
-	[[ "${target}" =~ ^\#/[A-Za-z][A-Za-z0-9_-]*$ ]] || continue
+# Every shot reads a rendered file, which must exist: a sample that no longer
+# lists the format of its shot has no such file. A slide id is a hash such as
+# #/title-slide. A number or a pair of numbers (#/0, #/1/1) needs no id.
+while IFS=$'\t' read -r name source kind target; do
+	if [[ ! -f "${DOCS_DIR}/${source}" ]]; then
+		printf '[render-samples] %s: the render has no %s file (%s); add the format to the sample or correct docs/shashin.yml\n' \
+			"${name}" "${kind}" "${source}" >&2
+		reference_errors=1
+		continue
+	fi
+	[[ "${kind}" == revealjs && "${target}" =~ ^\#/[A-Za-z][A-Za-z0-9_-]*$ ]] || continue
 	if ! grep -qF "id=\"${target#\#/}\"" "${DOCS_DIR}/${source}"; then
 		printf '[render-samples] %s: no slide with the id %s in %s; correct docs/shashin.yml\n' \
 			"${name}" "${target#\#/}" "${source}" >&2
 		reference_errors=1
 	fi
 done < <(awk '
-	function flush() { if (kind == "revealjs") printf "%s\t%s\t%s\n", name, source, target }
+	function flush() { if (name != "") printf "%s\t%s\t%s\t%s\n", name, source, kind, (target == "" ? "-" : target) }
 	/^ *- name: / { flush(); name = $3; source = ""; kind = ""; target = ""; next }
 	/^ *source: / { source = $2 }
 	/^ *kind: / { kind = $2 }
