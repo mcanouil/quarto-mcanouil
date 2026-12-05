@@ -92,6 +92,11 @@ while IFS=: read -r page name; do
 	fi
 done <<<"${references}"
 while read -r name; do
+	# capture.sh sets CAPTURING, because it renders to make the missing images.
+	if [[ -z "${CAPTURING:-}" && ! -s "${DOCS_DIR}/assets/gallery/${name}.png" ]]; then
+		printf '[render-samples] shot %s has no image in docs/assets/gallery/; run docs/_scripts/capture.sh and commit the result\n' "${name}" >&2
+		reference_errors=1
+	fi
 	if ! grep -qxF "${name}" <<<"${referenced_names}"; then
 		printf '[render-samples] shot %s is used by no page\n' "${name}" >&2
 		reference_errors=1

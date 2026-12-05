@@ -40,6 +40,8 @@ shashin check "${MANIFEST}"
 # Without this, _render.sh skips a render when its output exists, and the
 # capture reads stale files.
 export QUARTO_PROJECT_RENDER_ALL=1
+# Tells render-samples.sh that a shot with no image yet is expected.
+export CAPTURING=1
 "${SCRIPT_DIR}/sync-extension.sh"
 "${SCRIPT_DIR}/render-demos.sh"
 "${SCRIPT_DIR}/render-samples.sh"

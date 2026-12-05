@@ -44,9 +44,9 @@ require_extension_copy "${DEMOS_DIR}"
 GALLERY="${DOCS_DIR}/demos.qmd"
 SHOTS="${DOCS_DIR}/shashin.yml"
 demo_names="$(for source in "${DEMOS_DIR}"/[!_]*.qmd; do basename "${source}" .qmd; done | sort)"
-tab_names="$(grep -oE 'assets/gallery/[A-Za-z0-9_-]*-html-dark\.png' "${GALLERY}" |
+tab_names="$({ grep -oE 'assets/gallery/[A-Za-z0-9_-]*-html-dark\.png' "${GALLERY}" || true; } |
 	sed 's|^assets/gallery/||; s|-html-dark\.png$||' | sort -u)"
-shot_names="$(grep -oE '^ *- name: [A-Za-z0-9_-]+-html-dark$' "${SHOTS}" |
+shot_names="$({ grep -oE '^ *- name: [A-Za-z0-9_-]+-html-dark$' "${SHOTS}" || true; } |
 	sed 's|^ *- name: ||; s|-html-dark$||' | sort -u)"
 if ! [[ "${demo_names}" == "${tab_names}" && "${demo_names}" == "${shot_names}" ]]; then
 	printf '[render-demos] The demos in docs/_demos/, the tabs in docs/demos.qmd and the shots of docs/shashin.yml differ:\n' >&2
