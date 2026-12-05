@@ -26,7 +26,7 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MANIFEST="${SCRIPT_DIR}/../shashin.yml"
 
-SHASHIN_REVISION="d7f0bfe814c18b58f9b22c18cd3c1ee4d0b87c31"
+SHASHIN_REVISION="c7f3e82303e7a86d5103354b5b9f9cd198f13b48"
 
 if ! command -v uvx >/dev/null; then
 	printf '[capture] failed: uvx is missing. Install uv from https://docs.astral.sh/uv/ and run again.\n' >&2
