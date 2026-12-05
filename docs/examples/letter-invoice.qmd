@@ -60,7 +60,7 @@ The body of the document is the body of the letter.
 
 **A letter**
 
-![](../samples/screenshots/letter.png){fig-alt="A letter in the gold preset: the sender at the top left, the recipient address in the window position, the place and date, the reference, the subject and the body." loading="lazy"}
+![](../assets/gallery/letter.png){fig-alt="A letter in the gold preset: the sender at the top left, the recipient address in the window position, the place and date, the reference, the subject and the body." loading="lazy"}
 
 [Open the PDF](../samples/letter.pdf){target="_blank" rel="noopener"}
 
@@ -120,7 +120,7 @@ extensions:
 
 **An invoice**
 
-![](../samples/screenshots/invoice.png){fig-alt="An invoice in the gold preset: the sender and the recipient, the invoice number and dates, the items table with VAT and totals, and the payment details in a tinted box." loading="lazy"}
+![](../assets/gallery/invoice.png){fig-alt="An invoice in the gold preset: the sender and the recipient, the invoice number and dates, the items table with VAT and totals, and the payment details in a tinted box." loading="lazy"}
 
 [Open the PDF](../samples/invoice.pdf){target="_blank" rel="noopener"}
 

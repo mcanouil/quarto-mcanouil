@@ -13,7 +13,8 @@ subtitle: "A demo of the mcanouil extension"
 author:
   - name: "Mickaël CANOUIL"
     orcid: "0000-0002-3396-4549"
-date: last-modified
+# A fixed date keeps the screenshots the same from one build to the next.
+date: 2026-12-04
 lang: en-GB
 
 format:
@@ -21,5 +22,5 @@ format:
     toc: true
   mcanouil-revealjs: default
   mcanouil-typst:
-    # screenshots.sh compiles the kept Typst source to PNG pages.
+    # shashin compiles the kept Typst source to PNG pages.
     keep-typ: true
