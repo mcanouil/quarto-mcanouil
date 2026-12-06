@@ -1,21 +1,21 @@
 ---
 title: "Reveal.js format"
 subtitle: "Presentation decks with ground slides and a three slot footer."
-description: "What mcanouil-revealjs gives a deck: the slide size, the title, section, dark and closing slides, speakers, the footer, and the embedded Reveal.js tools."
+description: "What mcanouil-revealjs gives a deck: the slide size, the title, section, dark and closing slides, speaker photos, the footer, and the embedded Reveal.js tools."
 ---
 
 ```yaml
 title: "Quarto extensions"
 subtitle: "Build, share and maintain your own formats"
-author: Mickaël Canouil
+author:
+  - name: Mickaël Canouil
+    photo: speaker.jpg
+    photo-alt: "Portrait of Mickaël Canouil"
 date: 2026-07-08
 format: mcanouil-revealjs
 extensions:
   mcanouil:
     event: "useR! 2026 · Warwick"
-    speakers:
-      - photo: speaker.jpg
-        alt: "Portrait of Mickaël Canouil"
     closing:
       links:
         - mickael.canouil.fr
@@ -98,7 +98,7 @@ Long titles get a smaller size, so they do not touch the motif.
 
 ![](../assets/gallery/slides-closing.png){fig-alt="The closing slide in the gold preset: the title Thank you, two links and a licence line on the dark ground." loading="lazy"}
 
-[Open the deck](../samples/slides-revealjs.html#/mc-closing){target="_blank" rel="noopener"}
+[Open the deck](../samples/slides-revealjs.html#/kit-closing){target="_blank" rel="noopener"}
 
 :::
 
@@ -106,10 +106,11 @@ Long titles get a smaller size, so they do not touch the motif.
 
 ## Speakers
 
-`speakers` holds one entry for each author, in the order of the authors.
+The title slide shows each author with a photo.
+Set `photo` and `photo-alt` on the author.
 `photo` is an image file, relative to the document.
 The deck embeds the photo.
-A photo without `alt` gives a warning.
+A photo without `photo-alt` gives a warning.
 
 ## Closing slide
 
@@ -119,6 +120,8 @@ A map sets its parts:
 | Key | Content |
 | --- | --- |
 | `title` | Title of the slide. |
+| `text` | Content of the slide, as Markdown. |
+| `file` | Markdown file with the content of the slide, relative to the document. Set `text` or `file`, not both. |
 | `links` | Links, one per line. |
 | `licence` | Licence line. When it is not set, the slide shows the rights: the version, the copyright and the licence of the front matter. |
 

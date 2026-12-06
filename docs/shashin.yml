@@ -195,7 +195,7 @@ shots:
   - name: slides-closing
     source: samples/slides-revealjs.html
     kind: revealjs
-    target: "#/mc-closing"
+    target: "#/kit-closing"
     viewport: {width: 1280, height: 720}
   - name: special-sections
     source: _samples/special-sections.typ

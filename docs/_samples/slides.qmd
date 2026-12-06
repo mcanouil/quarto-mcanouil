@@ -1,6 +1,9 @@
 ---
 title: "Quarto extensions"
-author: "Mickaël Canouil"
+author:
+  - name: "Mickaël Canouil"
+    photo: speaker.png
+    photo-alt: "Portrait of Mickaël Canouil"
 subtitle: "Build, share and maintain your own formats"
 date: 2026-07-08
 format:
@@ -9,9 +12,6 @@ format:
 extensions:
   mcanouil:
     event: "useR! 2026 · Warwick"
-    speakers:
-      - photo: speaker.png
-        alt: "Portrait of Mickaël Canouil"
     closing:
       links:
         - mickael.canouil.fr
