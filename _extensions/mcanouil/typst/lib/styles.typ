@@ -17,6 +17,10 @@
 // Corner radius of the small boxes in a line of text: inline code and keys.
 #let mc-small-radius = calc.min(mc-radius, 3pt)
 
+// Size and corner radius of the task boxes of common/typst/elements.typ: the
+// radius is 2 units of a 16-unit box in gold and 3 units in quarto.
+#let mc-task-box = (size: 0.85em, radius: (gold: 0.10625em, mono: 0pt, quarto: 0.159375em, terminal: 0pt).at(mc-preset))
+
 // Highlighting: the colour of each token class from the tokens, as in the HTML
 // style sheet, so that every token reads on the tint of the code blocks in
 // every scheme.
@@ -419,5 +423,6 @@
     block(above: 0.9em, below: 0.35em, sticky: true, text(weight: "bold", fill: colours.ink, it.term))
     block(above: 0.35em, below: 0.9em, inset: (left: 0.9em, y: 0.1em), stroke: (left: 2pt + colours.line), it.description)
   }
+  kit-task-stack.update(((mc-task-box),))
   body
 }

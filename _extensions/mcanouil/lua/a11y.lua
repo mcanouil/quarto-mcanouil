@@ -8,25 +8,15 @@
 --- An HTML page gets the `#kit-labels` element, which
 --- `common/html/a11y-document.html` reads.
 --- In Typst, each task list becomes a `kit-task-list` call whose boxes give
---- their state as alternative text, with `common/lua/typst-pdfua.lua`, in the
---- size and corner radius of the preset.
+--- their state as alternative text, with `common/lua/typst-pdfua.lua`.
 
 local kit = require('kit')
-local preset = require('preset')
 
 local ctx = kit.ctx
 local typst_pdfua = kit.loader.common('typst-pdfua')
 local alt_text = kit.loader.vendor('alt-text')
 
 local M = {}
-
---- @type string Height of a task box, as a Typst length.
-local TASK_SIZE = '0.85em'
-
---- @type table<string, string> Corner radius of a task box for each preset, as a Typst length.
---- The values are those of the 16-unit box of the earlier drawing at `TASK_SIZE`:
---- 2 units in gold and 3 units in quarto.
-M.TASK_RADIUS = { gold = '0.10625em', mono = '0pt', quarto = '0.159375em', terminal = '0pt' }
 
 --- Write the labels element of an HTML page.
 --- @return nil
@@ -39,22 +29,21 @@ local function on_meta()
   return nil
 end
 
---- Rewrite the task lists of a Typst document.
---- @param doc pandoc.Pandoc
---- @return pandoc.Pandoc|nil
-local function on_pandoc(doc)
+--- Rewrite a task list of a Typst document. The size and corner radius of
+--- the boxes come from `mc-task-box` in `typst/lib/styles.typ`.
+--- @param list pandoc.BulletList
+--- @return pandoc.Blocks|nil
+local function on_bullet_list(list)
   if not quarto.doc.is_format('typst') then
     return nil
   end
-  local settings = { size = TASK_SIZE, radius = M.TASK_RADIUS[preset.name(doc.meta)] }
-  doc.blocks = typst_pdfua.task_lists(doc.blocks, settings, ctx)
-  return doc
+  return typst_pdfua.task_lists({ list }, nil, ctx)
 end
 
 --- @type table Filter step of the alt text warning.
 M.alt_text_filter = alt_text.filter(ctx.name)
 
 --- @type table Filter step of the labels element and the task lists.
-M.filter = { Meta = ctx.guard(on_meta), Pandoc = ctx.guard(on_pandoc) }
+M.filter = { Meta = ctx.guard(on_meta), BulletList = ctx.guard(on_bullet_list) }
 
 return M
