@@ -143,14 +143,16 @@ references_same_page() {
 	[ -n "${page}" ] && pdf_page_text "${output}" "${page}" | grep -qF '[1] J. Doe'
 }
 
-# Succeed when the closing page holds the contact, the ORCID, the licence and the colophon.
+# Succeed when the closing page holds the contact, the ORCID, the licence and the colophon, and no
+# running header.
 closing_page() {
 	local text
 	text="$(pdf_page_text "${output}" "$(pdf_page_count "${output}")")"
 	tr -d '[:space:]' <<<"${text}" | grep -qiF 'Contact' && grep -qF 'ana@example.org' <<<"${text}" &&
 		grep -qF '0000-0002-0724-1961' <<<"${text}" &&
-		grep -qiF 'Licence' <<<"${text}" && grep -qF 'CC BY 4.0' <<<"${text}" &&
-		grep -qiF 'Colophon' <<<"${text}"
+		tr -d '[:space:]' <<<"${text}" | grep -qiF 'Licence' && grep -qF 'CC BY 4.0' <<<"${text}" &&
+		tr -d '[:space:]' <<<"${text}" | grep -qiF 'Colophon' &&
+		! grep -qF 'Clinical study report' <<<"${text}"
 }
 
 # Answer the number of text lines of a page that are links to a page of the document, and the number
@@ -253,7 +255,7 @@ book_structure() {
 		[ "$(contents_entries 2 | grep -c 'Study objectives and design')" -eq 1 ] &&
 		pdf_page_text "${output}" $((page - 1)) | grep -qE '^[[:space:]]*1[[:space:]]*$' &&
 		pdf_page_text "${output}" $((page - 1)) | grep -qF 'Study objectives and design' &&
-		pdf_page_text "${output}" "$(pdf_page_count "${output}")" | grep -qF 'Colophon'
+		pdf_page_text "${output}" "$(pdf_page_count "${output}")" | grep -qiF 'Colophon'
 }
 
 # Succeed when the divider of a book chapter shows the description of its front matter.
