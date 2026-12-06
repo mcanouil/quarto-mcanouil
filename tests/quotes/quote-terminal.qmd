@@ -16,7 +16,7 @@ _quarto:
         check: bash _checks/quotes.sh terminal
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['mc-preset = "terminal"', 'attribution: \[']
+        - ['kit-preset = "terminal"', 'attribution: \[']
 ---
 
 {{< include _quotes.qmd >}}

@@ -306,7 +306,7 @@ typst_in_document() {
 code_window_theme() {
 	local at result
 	at='state("code-window-theme", (:)).at(query(raw.where(text: word)).first().location())'
-	result="$(typst_in_document "{ import \"${typ}\": mc-tokens; let c = mc-tokens; (\"coxph\", \"print\").map(word => { let t = ${at}; t.len() > 0 and $(code_window_theme_test "$1") }) }")" || {
+	result="$(typst_in_document "{ import \"${typ}\": kit-tokens; let c = kit-tokens; (\"coxph\", \"print\").map(word => { let t = ${at}; t.len() > 0 and $(code_window_theme_test "$1") }) }")" || {
 		printf '%s\n' "${result}"
 		return 1
 	}
