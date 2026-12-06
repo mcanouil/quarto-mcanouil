@@ -59,7 +59,10 @@ Its icon is decorative.
 
 - Landmarks for the banner, the contents, the main content and the footer.
 - A skip link as the first focusable element.
-- Focus rings at 3:1 or more, in the link colour of the preset.
+- Focus rings 3 pixels wide at 3:1 or more, in the link colour of the preset, and in the system highlight colour in forced colours mode.
+- Footnote back-links with a name, such as "Back to note 1 in the text", and a target of 24 pixels or more.
+- Keyboard support for collapsed callouts and for the "On this page" and sidebar toggles.
+- The floating colour scheme toggle comes first in the focus order.
 - No decoration under text, and no decoration in the accessibility tree.
 - Forced colours mode removes the decoration and keeps a visible marker on the current entry.
 - Animations play only when the reader has no reduced motion setting.
