@@ -84,7 +84,7 @@ local QUARTO_LABELS = {
 --- keeps its own text.
 --- @param meta table Document metadata
 --- @return table<string, string>
-function M.typst_labels(meta)
+local function typst_labels(meta)
   local all = M.labels()
   local language = quarto.doc.language or {}
   local quarto_labels = meta.labels or {}
@@ -109,7 +109,7 @@ local function deliver_labels(meta)
   if not quarto.doc.is_format('typst') then
     return meta
   end
-  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(M.typst_labels(meta)))
+  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(typst_labels(meta)))
   return meta
 end
 

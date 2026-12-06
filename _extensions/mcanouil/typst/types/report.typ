@@ -47,6 +47,7 @@
 // - body: the content of the document.
 #let mc-report-full(meta, body) = {
   let rights = meta.at("rights", default: none)
+  let title-meta = mc-title-meta(meta)
   let divider = (
     ground: "ground",
     rule: "gilded",
@@ -66,12 +67,12 @@
   ))
   v(mc-motif-clearance(mc-cover-motif-size))
   kit-cover(
-    mc-title-meta(meta) + (rights: rights),
+    title-meta + (rights: rights),
     settings: (motif: mc-corner(top + right, mc-cover-motif-size), bottom: 1fr),
     title-settings: mc-title-settings + (kicker: kit-label("mcanouil-report"), title-size: 2.6em),
   )
-  if meta.at("abstract", default: none) != none {
-    kit-abstract(mc-title-meta(meta), settings: mc-title-settings)
+  if title-meta.abstract != none {
+    kit-abstract(title-meta, settings: mc-title-settings)
     pagebreak()
   }
   kit-contents(depth: meta.at("toc-depth", default: 2), title: kit-label("mcanouil-contents"))

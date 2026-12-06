@@ -254,7 +254,7 @@ end
 --- nested, so it starts no chapter page.
 --- @param meta table Document metadata
 --- @return pandoc.Blocks Blocks, empty when the document has no closing
-function M.closing_blocks(meta)
+local function closing_blocks(meta)
   local value = kit.options(meta).closing
   if value == nil or value == false then
     return pandoc.Blocks({})
@@ -306,7 +306,7 @@ local function mark_chapters(doc)
     doc.meta['mcanouil-chapter-toc-depth'] = tostring(chapters.toc_depth({
       ['chapter-toc-depth'] = depth ~= nil and pandoc.utils.stringify(depth) or nil,
     }, ctx))
-    doc.blocks:extend(M.closing_blocks(doc.meta))
+    doc.blocks:extend(closing_blocks(doc.meta))
     doc.blocks = chapters.mark_chapters(chapters.mark_nested(chapters.mark_parts(doc.blocks)))
   else
     doc.blocks = chapters.mark_nested(doc.blocks)
