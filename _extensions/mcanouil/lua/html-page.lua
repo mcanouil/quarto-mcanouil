@@ -46,7 +46,7 @@ end
 --- @param name string Motif name, for example `facets`
 --- @return string CSS `url()` value
 function M.motif_mask(name)
-  local svg = motifs.svg(name, { paint = '#000' }, ctx)
+  local svg = motifs.svg(name, { paint = 'black' }, ctx)
   local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
     return string.format('%%%02X', char:byte())
   end)

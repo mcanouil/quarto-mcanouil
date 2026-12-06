@@ -15,7 +15,7 @@ _quarto:
         description: The label of a mono block quote follows the document language.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['kit-preset = "mono"', 'mcanouil-quote: "Citation"', 'attribution: \[']
+        - ['kit-preset = "mono"', '"mcanouil-quote": "Citation"', 'attribution: \[']
 ---
 
 {{< include _quotes.qmd >}}

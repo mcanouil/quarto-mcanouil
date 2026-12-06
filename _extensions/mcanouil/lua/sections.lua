@@ -285,6 +285,17 @@ local function arrange(doc)
   return place_bibliography(doc)
 end
 
+--- Answer the depth of the chapter contents of a full report, from
+--- `extensions.mcanouil.chapter-toc-depth`.
+--- @param meta table Document metadata
+--- @return integer Depth
+function M.chapter_toc_depth(meta)
+  local depth = kit.options(meta)['chapter-toc-depth']
+  return chapters.toc_depth({
+    ['chapter-toc-depth'] = depth ~= nil and pandoc.utils.stringify(depth) or nil,
+  }, ctx)
+end
+
 --- Mark the chapters of a Typst document, after typst-extras has moved the appendix and supplementary sections:
 --- level-1 headings inside a block are nested. The full layout of a report also gets its parts, its chapters, the
 --- depth of its chapter contents as `mcanouil-chapter-toc-depth`, and its closing.
@@ -295,11 +306,7 @@ local function mark_chapters(doc)
     return doc
   end
   if meta_text(doc.meta, 'mcanouil-type') == 'report' and meta_text(doc.meta, 'mcanouil-layout') == 'full' then
-    local options = kit.options(doc.meta)
-    local depth = options['chapter-toc-depth']
-    doc.meta['mcanouil-chapter-toc-depth'] = tostring(chapters.toc_depth({
-      ['chapter-toc-depth'] = depth ~= nil and pandoc.utils.stringify(depth) or nil,
-    }, ctx))
+    doc.meta['mcanouil-chapter-toc-depth'] = tostring(M.chapter_toc_depth(doc.meta))
     doc.blocks:extend(closing_blocks(doc.meta))
     doc.blocks = chapters.mark_chapters(chapters.mark_nested(chapters.mark_parts(doc.blocks)))
   else
