@@ -2,6 +2,8 @@
 
 // Quarto marks a stylesheet dark from the blackness of $body-bg, and sets the
 // body class from that mark. The colours themselves come from var(--mc-*).
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14084
+// Remove when: Quarto marks a dark stylesheet from the brand mode, not from $body-bg.
 $body-bg: black !default;
 $body-color: white !default;
 

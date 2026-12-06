@@ -291,8 +291,10 @@ body.quarto-dark .mc-title-logo .mc-logo-light {
   color: var(--mc-muted);
 }
 
-// Section headings of the body. Quarto fades H3 to H6 with opacity, which
-// takes the accent text of the numbers below 4.5:1.
+// Quarto fades H3 to H6 with `opacity: 0.9`, which takes the accent text of
+// the section numbers and of links below 4.5:1.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15169
+// Remove when: the minimum Quarto version includes the fix.
 main.content :is(h3, h4, h5, h6) {
   opacity: 1;
 }
