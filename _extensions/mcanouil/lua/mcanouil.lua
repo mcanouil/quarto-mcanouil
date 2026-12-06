@@ -8,7 +8,6 @@
 
 local legacy_options = require(quarto.utils.resolve_path('legacy-options.lua'):gsub('%.lua$', ''))
 local preset = require(quarto.utils.resolve_path('preset.lua'):gsub('%.lua$', ''))
-local contrast = require(quarto.utils.resolve_path('contrast.lua'):gsub('%.lua$', ''))
 local labels = require(quarto.utils.resolve_path('lib/labels.lua'):gsub('%.lua$', ''))
 local document = require(quarto.utils.resolve_path('document.lua'):gsub('%.lua$', ''))
 local authors = require(quarto.utils.resolve_path('authors.lua'):gsub('%.lua$', ''))
@@ -24,7 +23,6 @@ local typst_elements = require(quarto.utils.resolve_path('typst-elements.lua'):g
 --- @type table[] The filter steps, run in order.
 local STEPS = {
   legacy_options.filter,
-  contrast.filter,
   preset.filter,
   labels.filter,
   document.filter,

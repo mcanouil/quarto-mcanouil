@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2154 # format, output, typ, ext_dir, tests_dir and tap_n are set by lib.sh
+# shellcheck disable=SC2154 # format, output, typ, ext_dir, tests_dir, tap_n and html_dark are set by lib.sh
 set -euo pipefail
 
 # Check hook: the tokens of a preset reach the HTML, Reveal.js and Typst output.
@@ -25,6 +25,12 @@ links_use_token() {
 	local css
 	css="$(dirname "${output}")/$(grep -oE 'href="[^"]*bootstrap-[0-9a-f]+\.min\.css"' "${output}" | head -n 1 | sed -E 's/^href="(.*)"$/\1/')"
 	[ -f "${css}" ] && grep -qF 'color:var(--mc-link)' "${css}"
+}
+
+# Succeed when the `--mc-*` rule of a selector, at the start of a line, sets a font.
+# $1 selector. $2 font variable, without `--mc-`. $3 CSS value.
+font_token() {
+	grep -F -- "$1 { --mc-" "${output}" | grep -qF -- "--mc-$2: $3;"
 }
 
 # Succeed when the PDF embeds a font.
@@ -62,13 +68,13 @@ check_smoke() {
 	fi
 	case "${format}" in
 	html)
-		expect "html-dark-tokens-${preset}" "dark paper of ${preset} in body.quarto-dark" \
-			css_token 'body.quarto-dark' paper "$(preset_value "${preset}" dark paper)"
+		expect "html-dark-tokens-${preset}" "dark paper of ${preset} in the dark token rule" \
+			css_token "${html_dark}" paper "$(preset_value "${preset}" dark paper)"
 		if [ "${preset}" = terminal ]; then
-			expect "html-dark-tokens-terminal-light" "terminal dark paper in body.quarto-light" \
-				css_token 'body.quarto-light' paper "$(preset_value terminal dark paper)"
-			expect "link-token-html" "terminal --mc-link $(preset_value terminal dark link) in HTML" \
-				css_token 'body.quarto-light' link "$(preset_value terminal dark link)"
+			expect "html-dark-tokens-terminal-light" "terminal dark paper in the light token rule" \
+				css_token ':root' paper "$(preset_value terminal dark paper)"
+			expect "link-token-html" "terminal --kit-link $(preset_value terminal dark link) in HTML" \
+				css_token ':root' link "$(preset_value terminal dark link)"
 			expect "link-token-bootstrap" "links coloured by var(--mc-link)" links_use_token
 		fi
 		if [ "${preset}" = gold ]; then
@@ -76,7 +82,7 @@ check_smoke() {
 		fi
 		if [ "${preset}" = mono ]; then
 			expect "fonts-embedded-font-base" "--mc-font-base Alegreya Sans" \
-				css_token 'body.quarto-light' font-base '"Alegreya Sans", sans-serif'
+				font_token ':root' font-base '"Alegreya Sans", sans-serif'
 		fi
 		;;
 	revealjs)
@@ -112,8 +118,8 @@ check_default() {
 check_dark_deck() {
 	local token
 	for token in paper ink accent-text; do
-		expect "reveal-dark-tokens-${token}" "the gold dark ${token} in :root of the deck" \
-			css_token ':root' "${token}" "$(preset_value gold dark "${token}")"
+		expect "reveal-dark-tokens-${token}" "the gold dark ${token} in :root:root of the deck" \
+			css_token ':root:root' "${token}" "$(preset_value gold dark "${token}")"
 	done
 	expect "reveal-dark-tokens-ground" "the gold dark paper in the dark and ground slide rule" \
 		css_token '.reveal .slides section.dark, .reveal .slides section.mc-ground' paper "$(preset_value gold dark paper)"
@@ -121,10 +127,10 @@ check_dark_deck() {
 
 # Check that the dark background of a user brand reaches the dark rules.
 check_user_background() {
-	expect "user-background-dark-dark" "the user dark background in body.quarto-dark" \
-		css_token 'body.quarto-dark' paper '#202020'
-	expect "user-background-dark-light" "the user light background in body.quarto-light" \
-		css_token 'body.quarto-light' paper '#ffffff'
+	expect "user-background-dark-dark" "the user dark background in the dark token rule" \
+		css_token "${html_dark}" paper '#202020'
+	expect "user-background-dark-light" "the user light background in the light token rule" \
+		css_token ':root' paper '#ffffff'
 }
 
 # Check that a partial user brand overrides the accent, and keeps the preset ground.
@@ -142,8 +148,8 @@ check_terminal_light() {
 	if [ "${format}" = typst ]; then
 		expect "terminal-light-warns-typst-paper" "dark terminal paper ${paper} in the Typst tokens" typ_token paper "${paper}"
 	else
-		expect "terminal-light-warns-html-paper" "dark terminal paper ${paper} in body.quarto-light" \
-			css_token 'body.quarto-light' paper "${paper}"
+		expect "terminal-light-warns-html-paper" "dark terminal paper ${paper} in the light token rule" \
+			css_token ':root' paper "${paper}"
 	fi
 }
 

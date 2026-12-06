@@ -185,7 +185,7 @@ $endif$
 $if(region)$
     region: "$region$",
 $endif$
-    mode: "$mcanouil-mode$",
+    mode: mc-mode,
     tokens: tokens(),
     fonts: mc-fonts,
     header: slots(left: [$mcanouil-header.left$], centre: [$mcanouil-header.centre$], right: [$mcanouil-header.right$]),

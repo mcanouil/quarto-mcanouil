@@ -8,11 +8,11 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A user brand whose base font family is only a CSS generic family keeps the preset family in Typst, so the render does not stop on an empty font list.
+        description: A user brand whose base font family is only a CSS generic family keeps the preset family and the embedded fallback in Typst, so the render does not stop on an empty font list.
     mcanouil-typst:
       noErrorsOrWarnings: true
       ensureTypstFileRegexMatches:
-        - ['base: \("Source Serif 4", \)']
+        - ['base: \("Source Serif 4", "Libertinus Serif", \)']
 ---
 
 A paragraph.

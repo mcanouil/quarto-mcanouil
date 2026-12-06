@@ -16,6 +16,9 @@
 tests_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 repo_dir="$(dirname "${tests_dir}")"
 ext_dir="${repo_dir}/_extensions/mcanouil"
+# The selector of the dark `--kit-*` tokens of an HTML page.
+# shellcheck disable=SC2034 # read by the check scripts that source lib.sh
+html_dark=':root:has(> body.quarto-dark)'
 
 # The format name without the extension prefix: html, revealjs or typst.
 format="${EXTENSION_TEST_FORMAT##*-}"
@@ -155,19 +158,22 @@ pdf_header() {
 	pdf_page_text "$1" "$2" | grep -v '^[[:space:]]*$' | head -n 1
 }
 
-# Answer the value of a token in a preset file of the extension.
+# Answer the value of a token in a common preset file of the extension.
+# A dark only preset (`scheme: dark`) answers its dark value for both schemes.
 # $1 preset name. $2 scheme, light or dark. $3 token.
 preset_value() {
-	awk -v mode="$2:" -v token="  $3:" '
+	local file="${ext_dir}/common/presets/$1.yml" mode="$2"
+	grep -q '^scheme: dark' "${file}" && mode=dark
+	awk -v mode="${mode}:" -v token="  $3:" '
 		/^[^ #]/ { in_mode = ($1 == mode) }
 		in_mode && index($0, token) == 1 { gsub(/[" ]/, "", $2); print $2; exit }
-	' "${ext_dir}/presets/$1.yml"
+	' "${file}"
 }
 
-# Answer the one-line CSS rule of a selector in an HTML file.
-# $1 file. $2 selector, as written before the opening brace.
+# Answer the one-line rule of the `--kit-*` tokens of a selector in an HTML file.
+# $1 file. $2 selector, as written at the start of the line before the opening brace.
 css_rule() {
-	grep -F -- "$2 {" "$1" | head -n 1
+	grep -F -- "$2 { --kit-" "$1" | awk -v start="$2 {" 'index($0, start) == 1' | head -n 1
 }
 
 # Succeed when a Typst source holds a token with a colour.
@@ -179,17 +185,17 @@ typ_token() {
 # Succeed when a CSS rule of the output holds a token with a colour.
 # $1 selector. $2 token. $3 hex colour.
 css_token() {
-	css_rule "${output}" "$1" | grep -qF -- "--mc-$2: $3;"
+	css_rule "${output}" "$1" | grep -qF -- "--kit-$2: $3;"
 }
 
-# Succeed when the light rules of an HTML document, the :root rule of a
+# Succeed when the light rules of an HTML document, the :root:root rule of a
 # Reveal.js deck, or the token dictionary of a Typst file hold a token with
 # a colour.
 # $1 token. $2 hex colour.
 reaches() {
 	case "${format}" in
-	html) css_token 'body.quarto-light' "$1" "$2" ;;
-	revealjs) css_token ':root' "$1" "$2" ;;
+	html) css_token ':root' "$1" "$2" ;;
+	revealjs) css_token ':root:root' "$1" "$2" ;;
 	typst) typ_token "$1" "$2" ;;
 	esac
 }

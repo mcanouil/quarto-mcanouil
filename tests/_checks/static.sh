@@ -21,7 +21,7 @@ no_sass_colour_fns() {
 	[ -z "${found}" ]
 }
 
-# Succeed when no hex colour sits outside the presets.
+# Succeed when no hex colour sits outside the common presets.
 no_hex_outside_presets() {
 	local dir found=""
 	for dir in lua typst html revealjs; do
@@ -65,7 +65,7 @@ bundled_filters_run() {
 }
 
 expect "no-sass-colour-fns" "no Sass colour function on a preset token" no_sass_colour_fns
-expect "no-hex-outside-presets" "no hex colour outside presets/" no_hex_outside_presets
+expect "no-hex-outside-presets" "no hex colour outside common/presets/" no_hex_outside_presets
 expect "no-label-text-outside-language-files" "no label text in lua/ or typst/" no_label_text_outside_language_files
 expect "no-dashes-in-source" "no U+2013 or U+2014 in lua/, typst/, html/ or revealjs/" no_dashes_in_source
 expect "bundled-filters-run" "every filter of the embedded tools runs from a format, at its own position" bundled_filters_run

@@ -374,10 +374,10 @@ local function arrange(doc)
     version = '1.0.0',
     scripts = { { path = EXTENSION_DIR .. '/revealjs/deck.js', afterBody = true } },
   })
-  local resolved = preset.resolve(doc.meta)
+  local preset_name = preset.name(doc.meta)
   local state = {
-    preset = resolved.name,
-    motif = preset.read(resolved.name).motif,
+    preset = preset_name,
+    motif = preset.read(preset_name).motif,
     dark = preset.tokens(doc.meta).dark,
     motifs = 0,
     sections = 0,

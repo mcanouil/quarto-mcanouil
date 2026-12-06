@@ -1,0 +1,24 @@
+---
+title: Typst scheme lift
+format:
+  mcanouil-typst:
+    keep-typ: true
+brand:
+  color:
+    foreground:
+      light: "#111827"
+      dark: "#333333"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand colour that fails contrast only in the dark scheme gives no warning in a light Typst document, which paints the light scheme only.
+        warnings: exhaustive
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['\n  ink: rgb\("#111827"\),\n', 'kit-scheme = "light"']
+        - []
+---
+
+A paragraph.

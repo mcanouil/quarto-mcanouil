@@ -12,7 +12,7 @@ An option goes in one of three places:
 
 | Page | Topic |
 | --- | --- |
-| [Presets](examples/presets.qmd) | The four presets, `_brand.yml`, light and dark, and the contrast check. |
+| [Presets](examples/presets.qmd) | The four presets, `_brand.yml`, light and dark, and the contrast lift. |
 | [Report and article](examples/report-article.qmd) | Compact and full reports, Quarto books, articles, authors and block quotes. |
 | [Special sections](examples/special-sections.qmd) | References, appendices and supplementary sections in Typst. |
 | [Memo](examples/memo.qmd) | The four memo kinds and their banner fields. |

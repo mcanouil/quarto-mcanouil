@@ -1,0 +1,37 @@
+---
+title: Contrast lift
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+brand:
+  color:
+    palette:
+      accent-text: "#cccccc"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A brand colour that fails contrast on the gold preset is lifted and logged, the render goes on, and the lifted colour reaches the HTML tokens and the Typst tokens.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[mcanouil\] the colour #cccccc of "accent-text" has 1\.46:1 on "tint" in the light scheme, under 4\.5:1; it is lifted to #707070\.'
+        count: 1
+      ensureFileRegexMatches:
+        - [':root \{[^}]*--kit-accent-text: #707070;', ':root:has\(> body\.quarto-dark\) \{[^}]*--kit-accent-text: #cccccc;']
+        - [':root \{[^}]*--kit-accent-text: #cccccc;']
+    mcanouil-typst:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[mcanouil\] the colour #cccccc of "accent-text" has 1\.46:1 on "tint" in the light scheme, under 4\.5:1; it is lifted to #707070\.'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['\n  accent-text: rgb\("#707070"\),\n', 'kit-scheme = "light"', 'kit-preset = "gold"']
+        - ['\n  accent-text: rgb\("#cccccc"\),\n']
+---
+
+A paragraph with a link to [the Quarto website](https://quarto.org).

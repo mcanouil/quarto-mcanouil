@@ -128,7 +128,7 @@ motif_corner_article() {
 clear_of_article_motif() {
 	local width extent name size_pt gap_pt
 	width="$(page_width)"
-	name="$(awk '/^motif:/ { print $2 }' "${ext_dir}/presets/$1.yml")"
+	name="$(awk '/^motif:/ { print $2 }' "${ext_dir}/common/presets/$1.yml")"
 	extent="$(typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"${name}\").values().map(str).join(\" \")" | tr -d '"')"
 	size_pt="$(typst_value "${typ}" mc-article-motif-size 'mc-article-motif-size.pt()')"
 	gap_pt="$(typst_value "${typ}" mc-motif-gap 'mc-motif-gap.pt()')"

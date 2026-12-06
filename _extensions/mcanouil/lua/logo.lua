@@ -22,6 +22,9 @@ local metadata = dofile(EXTENSION_DIR .. '/_vendor/quarto-lua-modules/metadata.l
 
 local M = {}
 
+--- @type { light: string, dark: string, alt: string } Logo of every preset, relative to the extension directory.
+M.PRESET_LOGO = { light = 'logos/logo-dark-path.svg', dark = 'logos/logo-light-path.svg', alt = 'Mickaël Canouil logo' }
+
 --- @type string[] Logo sizes of a brand, in order of preference.
 M.SIZES = { 'medium', 'large', 'small' }
 
@@ -169,9 +172,8 @@ end
 --- Answer the logo of a document before the rules of its preset: the front
 --- matter `logo`, else the logo of the user brand, else the logo of the preset.
 --- @param meta table Document metadata
---- @param name string Preset name
 --- @return { light: LogoEntry, dark: LogoEntry }|nil Nil for `logo: false`
-local function source(meta, name)
+local function source(meta)
   local written = written_logo(meta)
   if written == false then
     return nil
@@ -188,7 +190,7 @@ local function source(meta, name)
   if brand ~= nil then
     return brand
   end
-  local logo = preset.read(name).logo
+  local logo = M.PRESET_LOGO
   return {
     light = entry(EXTENSION_DIR .. '/' .. logo.light, logo.alt, false),
     dark = entry(EXTENSION_DIR .. '/' .. logo.dark, logo.alt, false),
@@ -201,8 +203,7 @@ end
 --- @param meta table Document metadata
 --- @return { light: LogoEntry, dark: LogoEntry }|nil Nil for `logo: false`
 function M.resolve(meta)
-  local name = preset.resolve(meta).name
-  local resolved = source(meta, name)
+  local resolved = source(meta)
   if resolved == nil then
     return nil
   end
@@ -214,7 +215,7 @@ function M.resolve(meta)
       ))
     end
   end
-  if preset.DARK_ONLY[name] then
+  if preset.dark_only(preset.read(preset.name(meta))) then
     resolved.light = resolved.dark
   end
   return resolved
@@ -268,7 +269,7 @@ local function deliver(meta)
   if resolved == nil then
     return meta
   end
-  local logo = resolved[pandoc.utils.stringify(meta['mcanouil-mode'])]
+  local logo = resolved[pandoc.utils.stringify(meta['kit-scheme'])]
   local function raw(code)
     return pandoc.MetaInlines({ pandoc.RawInline('typst', code) })
   end
