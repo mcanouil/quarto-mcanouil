@@ -2,8 +2,8 @@
 
 // Memo: the title block becomes a banner on the ground gradient of the
 // preset, and the page footer a band on the same ground, as in the Typst memo.
-// The text on them uses the on-ground tokens, which pass 4.5:1 on both ends of
-// the gradient (see lua/contrast.lua).
+// The text on them uses the on-ground tokens, which the common palette lifts
+// to 4.5:1 on both ends of the gradient.
 $mc-memo-field-width: 9rem !default;
 
 /*-- scss:rules --*/

@@ -23,7 +23,7 @@ local metadata = dofile(EXTENSION_DIR .. '/_vendor/quarto-lua-modules/metadata.l
 local M = {}
 
 --- @type { light: string, dark: string, alt: string } Logo of every preset, relative to the extension directory.
-M.PRESET_LOGO = { light = 'logos/logo-dark-path.svg', dark = 'logos/logo-light-path.svg', alt = 'Mickaël Canouil logo' }
+local PRESET_LOGO = { light = 'logos/logo-dark-path.svg', dark = 'logos/logo-light-path.svg', alt = 'Mickaël Canouil logo' }
 
 --- @type string[] Logo sizes of a brand, in order of preference.
 M.SIZES = { 'medium', 'large', 'small' }
@@ -190,7 +190,7 @@ local function source(meta)
   if brand ~= nil then
     return brand
   end
-  local logo = M.PRESET_LOGO
+  local logo = PRESET_LOGO
   return {
     light = entry(EXTENSION_DIR .. '/' .. logo.light, logo.alt, false),
     dark = entry(EXTENSION_DIR .. '/' .. logo.dark, logo.alt, false),

@@ -59,6 +59,9 @@ local SCHEMES = { 'light', 'dark' }
 --- @type table<string, string> `_brand.yml` colour role of a token, when it is not the token name.
 local BRAND_ROLE = { accent = 'primary', paper = 'background', ink = 'foreground' }
 
+--- @type table<string, KitPreset> Preset files already read in this render, by name.
+local read_cache = {}
+
 --- Answer the preset name of a document, or the default.
 --- Stops on a name that no common preset file has.
 --- @param meta table Document metadata
@@ -68,6 +71,9 @@ function M.name(meta)
   local name = options and options.preset and pandoc.utils.stringify(options.preset)
   if name == nil or name == '' then
     return M.DEFAULT
+  end
+  if read_cache[name] ~= nil then
+    return name
   end
   local names = presets.names()
   for _, known in ipairs(names) do
@@ -84,7 +90,10 @@ end
 --- @param name string Preset name
 --- @return KitPreset Preset data: `light`, `dark`, `fonts`, `motif` and `scheme`
 function M.read(name)
-  return presets.read(name, ctx)
+  if read_cache[name] == nil then
+    read_cache[name] = presets.read(name, ctx)
+  end
+  return read_cache[name]
 end
 
 --- Answer whether a preset paints both schemes with its dark colours.
@@ -92,6 +101,14 @@ end
 --- @return boolean
 function M.dark_only(data)
   return data.scheme == 'dark'
+end
+
+--- Answer the schemes that a preset has colours for: `dark` only for a dark
+--- only preset, else `light` and `dark`.
+--- @param data KitPreset Preset data from `M.read`
+--- @return string[]
+local function own_schemes(data)
+  return M.dark_only(data) and { 'dark' } or SCHEMES
 end
 
 --- Answer the user colours of one scheme by token, from the brand colour
@@ -120,7 +137,7 @@ end
 --- @return table<string, KitLift[]> lifted Lifted preset and user colours, by scheme
 local function resolve_tokens(name, data)
   local tokens, lifted = {}, { light = {} }
-  for _, scheme in ipairs(M.dark_only(data) and { 'dark' } or SCHEMES) do
+  for _, scheme in ipairs(own_schemes(data)) do
     tokens[scheme], lifted[scheme] = palette.resolve(
       { preset = name }, scheme, M.overrides(scheme, quarto.brand.get_color_css), nil, ctx
     )
@@ -276,7 +293,7 @@ local function deliver(doc)
   local data = M.read(name)
   local tokens, lifted = resolve_tokens(name, data)
   local doc_fonts = brand_fonts(data)
-  local all_schemes = M.dark_only(data) and { 'dark' } or SCHEMES
+  local all_schemes = own_schemes(data)
   if quarto.doc.is_format('revealjs') then
     local mode = render_mode(meta, data)
     report(lifted, mode == 'dark' and { 'dark' } or all_schemes)

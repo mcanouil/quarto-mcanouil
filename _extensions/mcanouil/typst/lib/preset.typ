@@ -7,10 +7,9 @@
 // @copyright 2026 Mickaël Canouil
 // @author Mickaël Canouil
 
-#let mc-tokens = kit-tokens
 #let mc-mode = kit-scheme
 #let mc-motif = "$mcanouil-motif$"
 #let mc-preset = kit-preset
 
 // Answer the colour tokens of the render mode.
-#let tokens() = mc-tokens
+#let tokens() = kit-tokens

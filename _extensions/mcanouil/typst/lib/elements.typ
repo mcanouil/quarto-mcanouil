@@ -21,7 +21,7 @@
 // Highlighting: the colour of each token class from the tokens, as in the HTML
 // style sheet, so that every token reads on the tint of the code blocks in
 // every scheme.
-#let mc-tok(name, s, ..style) = text(fill: mc-tokens.at(name), ..style, raw(s))
+#let mc-tok(name, s, ..style) = text(fill: tokens().at(name), ..style, raw(s))
 #let AlertTok(s) = mc-tok("important-text", s)
 #let AnnotationTok(s) = mc-tok("muted", s)
 #let AttributeTok(s) = mc-tok("note-text", s)
@@ -57,11 +57,11 @@
 // Inline code on the tint, in the ink colour.
 // - body: the code.
 #let mc-inline-code(body) = box(
-  fill: mc-tokens.tint,
+  fill: tokens().tint,
   inset: (x: 3pt, y: 0pt),
   outset: (y: 3pt),
   radius: mc-small-radius,
-  text(fill: mc-tokens.ink, body),
+  text(fill: tokens().ink, body),
 )
 
 // Callouts
@@ -268,7 +268,7 @@
     icon: icon != none,
   )
   metadata((mc-callout-spec: spec))
-  mc-callout-box(spec, mc-tokens)
+  mc-callout-box(spec, tokens())
 }
 
 // Answer the specification of the callout in content, or none.
@@ -297,7 +297,7 @@
   if spec == none { return it }
   let number = it.counter.display(it.numbering)
   let title = if spec.titled and spec.title != none { [#it.supplement #number: #spec.title] } else { [#it.supplement #number] }
-  align(left, mc-callout-box(spec + (title: title, titled: true), mc-tokens))
+  align(left, mc-callout-box(spec + (title: title, titled: true), tokens()))
 }
 
 // Task lists
@@ -307,7 +307,7 @@
 // the state.
 // - done: true when the task is done.
 #let mc-task(done) = {
-  let colours = mc-tokens
+  let colours = tokens()
   let radius = (gold: 2, mono: 0, quarto: 3, terminal: 0).at(mc-preset)
   let edge = if done { colours.accent } else { colours.muted }
   let fill = if done { colours.accent.to-hex() } else { "none" }
@@ -337,7 +337,7 @@
 // bottom edge. The monospace font comes from mc-elements() by the label.
 // - body: the key.
 #let mc-kbd(body) = {
-  let colours = mc-tokens
+  let colours = tokens()
   let edge = color.mix((colours.line, 50%), (colours.muted, 50%))
   [#box(
     fill: colours.tint,
@@ -354,7 +354,7 @@
 // - summary: the summary.
 // - body: the content.
 #let mc-details(summary, body) = {
-  let colours = mc-tokens
+  let colours = tokens()
   let marker = pdf.artifact(box(
     baseline: -0.05em,
     polygon(fill: colours.at("accent-text"), stroke: none, (0pt, 0pt), (0.6em, 0pt), (0.3em, 0.5em)),
