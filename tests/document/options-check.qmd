@@ -3,18 +3,18 @@ title: Options check
 format: mcanouil-html
 extensions:
   mcanouil:
-    colour: red
+    solutions: never
 _quarto:
   tests:
     run:
       extension-test:
-        description: The options schema checks the document at render time, so an unknown option warns once by name.
+        description: The options schema checks the document at render time, so a value the schema rejects is named once and the render goes on.
         warnings: exhaustive
     mcanouil-html:
-      noErrors: true
+      shouldError: true
       printsMessage:
-        level: WARN
-        regex: '\[mcanouil\] colour: is not a recognised key and was ignored'
+        level: ERROR
+        regex: '\[mcanouil\] solutions: must be one of: end, inline, hide, got never'
         count: 1
 ---
 
