@@ -59,7 +59,7 @@ decoration_is_artefact() {
 # Succeed when every slots( call of the Typst source has left:, centre: and right: only.
 slots_three_only() {
 	local calls line
-	calls="$(grep -E '^[[:space:]]*[^/[:space:]].*slots\(' "${typ}" | grep -vF '#let slots(' || true)"
+	calls="$(grep -E '^[[:space:]]*[^/[:space:]].*slots\(' "${typ}" || true)"
 	[ "$(grep -c . <<<"${calls}")" -ge 2 ] || return 1
 	while IFS= read -r line; do
 		[ -n "${line}" ] || continue

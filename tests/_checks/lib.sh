@@ -280,6 +280,12 @@ typst_value() {
 	printf '%s\n' "${value}"
 }
 
+# Answer the extent of the shapes of the motif of the document, as "left bottom" in view box units
+# (0 to 100), from the kept Typst file.
+motif_extent() {
+	typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"'
+}
+
 # Motif sample points of each preset, in motif units: "x,y" pairs inside a
 # shape. The first pair is the shape nearest the corner, the last one is on the
 # right edge at mid motif height or the nearest shape to it.

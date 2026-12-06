@@ -4,7 +4,6 @@
   monospace: ($for(mcanouil-fonts.monospace)$"$it$", $endfor$),
 )
 
-
 #show: doc => mcanouil-document(
   "$mcanouil-type$",
   "$mcanouil-layout$",

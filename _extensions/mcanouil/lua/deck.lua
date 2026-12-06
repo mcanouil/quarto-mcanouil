@@ -262,19 +262,10 @@ end
 --- @param meta table Document metadata
 --- @return pandoc.Blocks Closing slide
 local function closing_slide(value, state, meta)
-  local settings = pandoc.utils.type(value) == 'table' and value or {}
-  local links = {}
-  for _, link in ipairs(settings.links or {}) do
-    links[#links + 1] = pandoc.Inlines(pandoc.utils.stringify(link))
-  end
-  local model = closing.model(meta, {
-    title = settings.title,
-    text = settings.text,
-    file = settings.file,
-    links = links,
-    rights = false,
-    contacts = false,
-  }, ctx)
+  local parts, settings = kit.closing_parts(value)
+  parts.rights = false
+  parts.contacts = false
+  local model = closing.model(meta, parts, ctx)
   local licence = settings.licence ~= nil and pandoc.Inlines(pandoc.utils.stringify(settings.licence)) or slots.rights(meta)
   if #licence > 0 then
     model.licence = licence

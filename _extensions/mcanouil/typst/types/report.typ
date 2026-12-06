@@ -60,7 +60,7 @@
   show: kit-chapters.with(settings: (
     dividers: true,
     chapter-contents: true,
-    depth: meta.at("chapter-toc-depth", default: 2),
+    depth: meta.chapter-toc-depth,
     rule: "gilded",
     divider: divider + (number-size: mc-chapter-number-size),
     part: divider + (kicker: none),

@@ -56,14 +56,8 @@ compact_no_gap() {
 		awk -v top="${abstract_top}" -v bottom="${author_bottom}" 'BEGIN { exit !((top - bottom) / 72 * 25.4 < 15) }'
 }
 
-# Answer the extent of the shapes of the motif of the document, as "left bottom" in view box units (0 to 100).
-motif_extent() {
-	typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"'
-}
-
 # Succeed when no word that starts above the bottom of the shapes of the corner motif reaches into them.
 # The motif is 80 mm wide, as in typst/types/report.typ.
-# $1 preset.
 clear_of_motif() {
 	local width extent
 	width="$(pdftotext -bbox -f 1 -l 1 "${output}" - | sed -nE 's/.*<page width="([0-9.]+)".*/\1/p')"
@@ -228,7 +222,6 @@ chapter_toc_flows() {
 }
 
 # Succeed when no word of the cover reaches into the shapes of the cover motif or into the footer band.
-# $1 preset.
 long_title_clear() {
 	local size width height extent
 	size="$(typst_value "${typ}" mc-cover-motif-size 'mc-cover-motif-size.pt()')"
@@ -315,10 +308,10 @@ compact)
 	expect "compact-first-page" "the title, the abstract and the first heading on page 1" compact_first_page
 	expect "compact-headings-inline" "two level 1 headings on page 1" compact_headings_inline
 	expect "compact-no-gap" "the abstract less than 15 mm below the author line" compact_no_gap
-	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact needs a preset} motif" clear_of_motif "$2"
+	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact needs a preset} motif" clear_of_motif
 	;;
 compact-short)
-	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact-short needs a preset} motif" clear_of_motif "$2"
+	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact-short needs a preset} motif" clear_of_motif
 	expect "compact-short-paragraph" "a first paragraph of several lines, so a line can reach the motif" first_paragraph_long
 	;;
 full)
@@ -338,7 +331,7 @@ full-flows)
 	expect "chapter-toc-flows-header" "the running header on both chapter contents pages" chapter_toc_flows_header
 	;;
 long-title)
-	expect "long-title-no-overlap" "no cover word inside the shapes of the ${2:?long-title needs a preset} motif or in the footer band" long_title_clear "$2"
+	expect "long-title-no-overlap" "no cover word inside the shapes of the ${2:?long-title needs a preset} motif or in the footer band" long_title_clear
 	;;
 book)
 	expect "book-structure" "cover, contents, the divider and the contents page of chapter 1, and the closing page last" book_structure

@@ -38,24 +38,19 @@
 // of its 100 by 100 view box: `left` is the least x and `bottom` the greatest
 // y of any shape.
 #let mc-motif-extent() = {
-  let xs = ()
-  let ys = ()
-  for shape in mc-motif.shapes {
-    if shape.kind == "polygon" {
-      xs += shape.points.chunks(2).map(it => it.at(0))
-      ys += shape.points.chunks(2).map(it => it.at(1))
-    } else if shape.kind == "rect" {
-      xs += (shape.x, shape.x + shape.size)
-      ys += (shape.y, shape.y + shape.size)
-    } else if shape.kind == "quarter" {
-      xs += (shape.x, shape.x + shape.r)
-      ys += (shape.y - shape.r, shape.y)
-    } else {
-      xs += (shape.x - shape.r, shape.x + shape.r)
-      ys += (shape.y - shape.r, shape.y + shape.r)
-    }
+  let bottom(shape) = if shape.kind == "polygon" {
+    calc.max(..shape.points.chunks(2).map(it => it.at(1)))
+  } else if shape.kind == "rect" {
+    shape.y + shape.size
+  } else if shape.kind == "quarter" {
+    shape.y
+  } else {
+    shape.y + shape.r
   }
-  (left: calc.min(..xs), bottom: calc.max(..ys))
+  (
+    left: kit-motif-clearance(mc-motif.shapes, ((0, 100),)).first(),
+    bottom: calc.max(..mc-motif.shapes.map(bottom)),
+  )
 }
 
 // Answer the room that the title block keeps for a corner motif in the top
@@ -74,7 +69,7 @@
 // Answer the space from the top margin to below the shapes of a corner motif
 // in the top right corner of a page.
 // - size: side of the motif.
-#let mc-motif-clearance(size) = calc.max(0pt, size * mc-motif-extent().bottom / 100 + mc-motif-gap - mc-page-margin.top)
+#let mc-motif-clearance(size) = calc.max(0pt, mc-motif-room(size).bottom - mc-page-margin.top)
 
 // Answer the space that moves the text below the corner motif, when the title
 // block ends above the bottom of the shapes of the motif. The space is a block

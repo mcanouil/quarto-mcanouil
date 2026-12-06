@@ -259,13 +259,7 @@ local function closing_blocks(meta)
   if value == nil or value == false then
     return pandoc.Blocks({})
   end
-  local settings = pandoc.utils.type(value) == 'table' and value or {}
-  local model = closing.model(meta, {
-    title = settings.title,
-    text = settings.text,
-    file = settings.file,
-    links = settings.links,
-  }, ctx)
+  local model = closing.model(meta, kit.closing_parts(value), ctx)
   if model.content ~= nil then
     model.content = model.content:walk({
       Header = function(header)

@@ -78,6 +78,21 @@ local QUARTO_LABELS = {
   ['kit-keywords'] = { field = 'keywords', language = 'title-block-keywords' },
 }
 
+--- Answer the parts of the `extensions.mcanouil.closing` option for the
+--- common `closing.model`: the title, the text or the file, and the links as
+--- plain text, and the options themselves.
+--- @param value any Closing options, or `true`
+--- @return table Parts: `title`, `text`, `file` and `links`
+--- @return table Options, empty for `true`
+function M.closing_parts(value)
+  local settings = pandoc.utils.type(value) == 'table' and value or {}
+  local links = {}
+  for _, link in ipairs(settings.links or {}) do
+    links[#links + 1] = pandoc.Inlines(pandoc.utils.stringify(link))
+  end
+  return { title = settings.title, text = settings.text, file = settings.file, links = links }, settings
+end
+
 --- Answer every label for Typst. A label of Quarto's language table wins, as
 --- in `ctx.label`; otherwise the abstract and keywords labels are Quarto's
 --- labels, so a language that Quarto translates and the common labels lack
