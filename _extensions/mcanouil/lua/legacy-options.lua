@@ -10,38 +10,26 @@
 
 local M = {}
 
---- @type table<string, string> 0.x top-level options, with the 1.0.0 option to use.
+--- @type string[][] 0.x top-level options, each with the 1.0.0 option to use, in name order.
 M.RENAMED = {
-  ['document-type'] = 'extensions.mcanouil.type',
-  ['list-of'] = 'extensions.typst-extras.list-of',
-  ['show-logo'] = 'logo',
+  { 'document-type', 'extensions.mcanouil.type' },
+  { 'list-of', 'extensions.typst-extras.list-of' },
+  { 'show-logo', 'logo' },
 }
 
---- @type table<string, string|false> 0.x `extensions.mcanouil` options, with the
---- 1.0.0 option to use, or false when 1.0.0 has none.
+--- @type table[] 0.x `extensions.mcanouil` options, each with the 1.0.0 option
+--- to use, or false when 1.0.0 has none, in name order.
 M.EXTENSION = {
-  ['code-annotation-fragments'] = false,
-  ['code-window'] = 'extensions.code-window',
-  ['date-superscript'] = false,
-  ['debug-borders'] = false,
-  ['favicon-from-logo'] = false,
-  ['grid-background'] = false,
-  ['hide-navbar-title'] = false,
-  ['hide-title-slide-chrome'] = false,
-  ['section-outline'] = false,
+  { 'code-annotation-fragments', false },
+  { 'code-window', 'extensions.code-window' },
+  { 'date-superscript', false },
+  { 'debug-borders', false },
+  { 'favicon-from-logo', false },
+  { 'grid-background', false },
+  { 'hide-navbar-title', false },
+  { 'hide-title-slide-chrome', false },
+  { 'section-outline', false },
 }
-
---- Answer the keys of a map, sorted, so the warnings come in a fixed order.
---- @param map table
---- @return string[]
-local function sorted_keys(map)
-  local keys = {}
-  for key in pairs(map) do
-    keys[#keys + 1] = key
-  end
-  table.sort(keys)
-  return keys
-end
 
 --- Answer the warning for one 0.x option.
 --- @param name string 0.x option, as the document writes it
@@ -56,19 +44,19 @@ end
 
 --- Answer the warnings for the 0.x options that a document sets.
 --- @param meta table Document metadata
---- @return string[] Warnings, top-level options first, each list sorted
+--- @return string[] Warnings, top-level options first, each list in name order
 function M.messages(meta)
   local found = {}
-  for _, name in ipairs(sorted_keys(M.RENAMED)) do
-    if meta[name] ~= nil then
-      found[#found + 1] = M.message(name, M.RENAMED[name])
+  for _, option in ipairs(M.RENAMED) do
+    if meta[option[1]] ~= nil then
+      found[#found + 1] = M.message(option[1], option[2])
     end
   end
   local options = meta.extensions and meta.extensions.mcanouil
   if type(options) == 'table' then
-    for _, name in ipairs(sorted_keys(M.EXTENSION)) do
-      if options[name] ~= nil then
-        found[#found + 1] = M.message('extensions.mcanouil.' .. name, M.EXTENSION[name])
+    for _, option in ipairs(M.EXTENSION) do
+      if options[option[1]] ~= nil then
+        found[#found + 1] = M.message('extensions.mcanouil.' .. option[1], option[2])
       end
     end
   end
