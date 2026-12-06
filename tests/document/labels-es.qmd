@@ -1,0 +1,24 @@
+---
+title: Etiquetas
+lang: es
+abstract: Un resumen corto.
+keywords: [ríos, muestreo]
+language:
+  kit-doi: Identificador
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In a language that Quarto translates and the common labels lack, the Typst abstract and keywords labels are the Quarto labels, and a language value still replaces a common label.
+        warnings: exhaustive
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['"kit-abstract": "Resumen"', '"kit-keywords": "Palabras clave"', '"kit-doi": "Identificador"']
+        - ['"kit-abstract": "Abstract"', '"kit-keywords": "Keywords"']
+---
+
+Un párrafo.

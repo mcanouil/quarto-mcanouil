@@ -1,0 +1,56 @@
+---
+title: Nested chapters
+author: Test Author
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: report
+    layout: full
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A level-1 heading inside a callout or a div starts no chapter page, so a full report builds (B01).
+        check: bash _checks/typst-parts.sh nested-heading
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#\[#set heading\(bookmarked: true\)', '#kit-chapter-end\(\)']
+        - []
+---
+
+# Alpha
+
+Alpha opens the report.
+
+## First section
+
+Text of the first section.
+
+::: {.callout-note}
+
+# Inside a callout
+
+A level-1 heading in a callout.
+:::
+
+::: {#box}
+
+# Inside a div
+
+A level-1 heading in a div with an identifier.
+:::
+
+## Second section
+
+Text of the second section.
+
+# Beta
+
+Beta closes the report.
+
+## Last section
+
+Text of the last section.

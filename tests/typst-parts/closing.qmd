@@ -1,0 +1,35 @@
+---
+title: Closing page
+author:
+  - name: Ana Author
+    email: ana@example.org
+license: CC BY 4.0
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: report
+    layout: full
+    closing:
+      title: Thank you
+      text: "Questions are *welcome*."
+      links:
+        - example.org/report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The closing page of a full report shows the closing title, its text and its links, then the contact, the licence and the colophon.
+        check: bash _checks/typst-parts.sh closing
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Methods
+
+Text.
+
+## Design
+
+Text.

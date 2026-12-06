@@ -7,6 +7,7 @@ set -euo pipefail
 # Usage: accessibility.sh math-alt
 #        accessibility.sh elements
 #        accessibility.sh tasklist-maths
+#        accessibility.sh callouts
 #        accessibility.sh logo-alt
 #        accessibility.sh logo-preset
 #        accessibility.sh logo-no-alt
@@ -81,6 +82,10 @@ tasklist-maths)
 	find_verapdf
 	expect "tasklist-maths-alts" "the task states and the equation alternative texts in the PDF" tasklist_maths_alts
 	expect "tasklist-maths-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
+	;;
+callouts)
+	find_verapdf
+	expect "callouts-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
 	;;
 logo-alt)
 	expect "logo-user-alt" "the user brand logo in the PDF with the alt text 'A grey rectangle.'" logo_drawn 'A grey rectangle.'

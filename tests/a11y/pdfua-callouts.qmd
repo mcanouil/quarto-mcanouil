@@ -1,0 +1,59 @@
+---
+title: Callout types in PDF/UA-1
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: Typed callouts carry their type and appearance to Typst, and the document passes veraPDF PDF/UA-1.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/accessibility.sh callouts
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - - '#metadata\(\(kit-callout: "note", appearance: "default", titled: true\)\)'
+          - '#metadata\(\(kit-callout: "warning", appearance: "simple", titled: false\)\)'
+          - '#metadata\(\(kit-callout: "tip", appearance: "minimal", titled: true\)\)'
+          - '#metadata\(\(kit-callout: "caution", appearance: "default", titled: true\)\)'
+        - []
+---
+
+::: {.callout-note}
+
+## Titled note
+
+A note.
+:::
+
+::: {.callout-warning appearance="simple"}
+A simple warning with no title.
+:::
+
+::: {.callout-tip appearance="minimal"}
+
+## Minimal tip
+
+A minimal tip.
+:::
+
+::: {.callout-caution collapse="true"}
+
+## Collapsed caution
+
+A collapsed caution.
+:::
+
+```{=typst}
+#context {
+  let specs = query(metadata).filter(m => type(m.value) == dictionary and "kit-callout-spec" in m.value).map(m => m.value.at("kit-callout-spec"))
+  assert.eq(specs.map(s => (s.type, s.appearance, s.titled)), (
+    ("note", "default", true),
+    ("warning", "simple", false),
+    ("tip", "minimal", true),
+    ("caution", "default", true),
+  ))
+}
+```
