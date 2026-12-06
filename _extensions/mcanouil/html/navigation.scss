@@ -46,6 +46,15 @@ body {
   font-family: var(--mc-font-ui);
 }
 
+// While Quarto shows its overlap toggle, `common/html/a11y-document.html`
+// makes the hidden contents inert, and the column keeps its scroll box: a
+// scrollable region with nothing to focus (axe scrollable-region-focusable).
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14969
+// Remove when: the minimum Quarto version includes the fix.
+#quarto-margin-sidebar:has(> [inert]) {
+  overflow: hidden;
+}
+
 #TOC > #toc-title,
 #TOC .quarto-other-links > h2,
 #quarto-margin-sidebar .toc-actions > h2 {
