@@ -1,0 +1,30 @@
+---
+title: Accessibility rules in HTML
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The HTML page has the labels element, the document script and the accessibility rules of the theme, with the skip link in the corners and the font of the preset.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/a11y-scss.sh
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - - '<script id="kit-labels" type="application/json">\{'
+          - '"kit-footnote-back":"Back to note \{n\} in the text"'
+          - '<script id="kit-a11y-document" type="text/javascript">'
+        - []
+---
+
+A note.[^1]
+
+::: {.callout-note collapse="true"}
+
+## Collapsed note
+
+Body.
+:::
+
+[^1]: The note.

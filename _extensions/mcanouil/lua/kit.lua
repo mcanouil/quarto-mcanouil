@@ -51,6 +51,17 @@ M.ctx = loader.common('context').new({
   },
 })
 
+--- Answer every label in the document language, where a value of Quarto's
+--- language table wins as in `ctx.label`.
+--- @return table<string, string>
+function M.labels()
+  local all = {}
+  for key in pairs(labels().all()) do
+    all[key] = M.ctx.label(key)
+  end
+  return all
+end
+
 --- Answer the options of the extension, `extensions.mcanouil`.
 --- @param meta table Document metadata
 --- @return table Options, empty when none is set
@@ -67,8 +78,8 @@ local function deliver_labels(meta)
     return meta
   end
   local delivered = {}
-  for key in pairs(labels().all()) do
-    delivered[key] = pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(M.ctx.label(key))) })
+  for key, value in pairs(M.labels()) do
+    delivered[key] = pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(value)) })
   end
   meta['mcanouil-labels'] = delivered
   return meta

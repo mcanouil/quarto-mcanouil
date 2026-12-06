@@ -2,8 +2,8 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Structured elements in Typst: callouts, code, task lists, keys, details and maths
---- @description Writes the Typst calls that typst/lib/elements.typ styles from
+--- @brief Structured elements in Typst: callouts, code, keys and details
+--- @description Writes the Typst calls that typst/lib/styles.typ styles from
 --- the preset tokens.
 ---
 --- Before Quarto's filters, each callout gets a marker as the first block of its
@@ -13,39 +13,18 @@
 --- Upstream: quarto-dev/quarto-cli issue 15414, pull request 15415, which pass
 --- `kind` and `appearance` to `callout`.
 --- Remove when: the minimum Quarto version passes them; then drop
---- `mark_callout`, `M.pre_filter` and the marker reading in elements.typ.
+--- `mark_callout`, `M.pre_filter` and the marker reading in styles.typ.
 ---
 --- After Quarto's filters and the embedded tools:
 --- - inline code goes in `#mc-inline-code[...]`, in place of the box of the
 ---   embedded code-window, whose fill comes from the highlighting theme;
---- - a task list goes in `#mc-task-list[...]`, and its `☐` and `☒` marks become
----   `#mc-task(false)` and `#mc-task(true)`, which draw the box with an
----   alternative text that gives the state, because the fonts of the presets
----   have no ballot box glyphs and PDF/UA-1 needs each glyph;
 --- - a `<kbd>` pair becomes `#mc-kbd[...]`, and a `<details>` with its
----   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise;
---- - maths with no alternative text gets its TeX source as the alternative
----   text, which PDF/UA-1 needs. Maths that typst-extras or Quarto already
----   wrap in `#math.equation(` keeps its call; a Quarto equation call without
----   `alt:` gets the TeX source.
+---   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise.
 
 local ctx = require('kit').ctx
 local escape = require('kit').loader.common('escape')
 
 local M = {}
-
---- @type table<string, boolean> Ballot box marks that Pandoc writes for a task, and their state.
-M.TASK_MARKS = { ['\u{2610}'] = false, ['\u{2612}'] = true }
-
---- @type string Typst text that closes an equation call opened by typst-extras or by this module.
-local CLOSE_EQUATION = '.body)'
-
---- Answer the alternative text of maths: its TeX source on one line.
---- @param tex string TeX source
---- @return string Alternative text
-function M.math_alt(tex)
-  return (tex:gsub('%s+', ' '):gsub('^ ', ''):gsub(' $', ''))
-end
 
 --- Answer the marker that the Typst `callout` function reads.
 --- @param kind string Callout type, for example `note`
@@ -76,18 +55,6 @@ local function mark_callout(callout)
   end
   callout.content = content
   return callout
-end
-
---- Answer whether an inline is raw Typst that opens an equation call, which
---- the next inline, the maths, completes.
---- @param inline pandoc.Inline|nil
---- @return boolean
-local function opens_equation(inline)
-  if inline == nil or inline.t ~= 'RawInline' or inline.format ~= 'typst' then
-    return false
-  end
-  local text = inline.text
-  return text:find('#math.equation(', 1, true) ~= nil and (text:sub(-2) == ', ' or text:sub(-2) == '[ ')
 end
 
 --- Answer whether an inline is the raw Typst box that the embedded code-window
@@ -121,11 +88,10 @@ end
 --- @return boolean
 local function rewritable(inline)
   return inline.t == 'Code'
-    or inline.t == 'Math'
     or (inline.t == 'RawInline' and (inline.format == 'html' or code_box_closing(inline) ~= nil))
 end
 
---- Rewrite the maths and the inline code of a list of inlines.
+--- Rewrite the inline code and the keys of a list of inlines.
 --- @param inlines pandoc.Inlines
 --- @return pandoc.Inlines|nil
 local function rewrite_inlines(inlines)
@@ -155,29 +121,6 @@ local function rewrite_inlines(inlines)
       insert_code(result, inline)
       changed = true
       index = index + 1
-    elseif inline.t == 'Math' then
-      local previous = result[#result]
-      if opens_equation(previous) then
-        if not previous.text:find('alt:', 1, true) then
-          local alt = escape.typst_string(M.math_alt(inline.text))
-          local text, count = previous.text:gsub('#math%.equation%(', function(call)
-            return call .. 'alt: ' .. alt .. ', '
-          end, 1)
-          if count == 0 then
-            ctx.stop('cannot add the alternative text of the equation ' .. inline.text .. ' to ' .. previous.text .. '.')
-          end
-          previous.text = text
-        end
-        result:insert(inline)
-      else
-        local alt = escape.typst_string(M.math_alt(inline.text))
-        local block = inline.mathtype == 'DisplayMath' and 'true' or 'false'
-        result:insert(pandoc.RawInline('typst', '#math.equation(block: ' .. block .. ', alt: ' .. alt .. ', '))
-        result:insert(inline)
-        result:insert(pandoc.RawInline('typst', CLOSE_EQUATION))
-      end
-      changed = true
-      index = index + 1
     elseif inline.t == 'RawInline' and inline.format == 'html' and inline.text:match('^<kbd>$') then
       result:insert(pandoc.RawInline('typst', '#mc-kbd['))
       changed = true
@@ -192,46 +135,6 @@ local function rewrite_inlines(inlines)
     end
   end
   return changed and result or nil
-end
-
---- Answer the state of a list item that starts with a task mark.
---- @param item pandoc.Blocks Item of a bullet list
---- @return boolean|nil State, or nil when the item is no task
-local function task_state(item)
-  local first = item[1]
-  if first == nil or (first.t ~= 'Plain' and first.t ~= 'Para') then
-    return nil
-  end
-  local mark = first.content[1]
-  if mark == nil or mark.t ~= 'Str' then
-    return nil
-  end
-  return M.TASK_MARKS[mark.text]
-end
-
---- Rewrite a task list: each mark becomes a drawn box, and the list goes in
---- the task list call. A list whose first item is no task stays as it is.
---- @param list pandoc.BulletList
---- @return pandoc.Blocks|nil
-local function rewrite_task_list(list)
-  if task_state(list.content[1] or {}) == nil then
-    return nil
-  end
-  for _, item in ipairs(list.content) do
-    local done = task_state(item)
-    if done ~= nil then
-      local inlines = item[1].content
-      inlines[1] = pandoc.RawInline('typst', '#mc-task(' .. tostring(done) .. ')')
-      if inlines[2] ~= nil and inlines[2].t == 'Space' then
-        inlines[2] = pandoc.RawInline('typst', ' ')
-      end
-    end
-  end
-  return pandoc.Blocks({
-    pandoc.RawBlock('typst', '#mc-task-list['),
-    list,
-    pandoc.RawBlock('typst', ']'),
-  })
 end
 
 --- @type table<string, string> Typst text for each HTML tag of a details element.
@@ -314,7 +217,6 @@ local function rewrite(doc)
   end
   return doc:walk({
     Inlines = rewrite_inlines,
-    BulletList = rewrite_task_list,
     Blocks = rewrite_details,
   })
 end

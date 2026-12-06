@@ -206,9 +206,7 @@ nav.sidebar.sidebar-navigation:not(.rollup) {
 }
 
 .sidebar-tools-main .quarto-color-scheme-toggle .bi::before {
-  background-color: currentColor;
-  background-image: none;
-  mask: url($mc-toggle-off) center / 1rem 1rem no-repeat;
+  @include kit-icon-mask(url($mc-toggle-off), 1rem 1rem);
 }
 
 .sidebar-tools-main .quarto-color-scheme-toggle.alternate .bi::before {

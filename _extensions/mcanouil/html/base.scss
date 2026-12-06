@@ -28,34 +28,10 @@ body {
   --mc-gilded: linear-gradient(90deg, var(--mc-accent-low), var(--mc-accent-high) 50%, var(--mc-accent-low));
 }
 
-// Focus rings in the link colour, which passes 4.5:1 on the paper, so the
-// ring passes the 3:1 of non-text marks.
-a:focus-visible,
-button:focus-visible,
-summary:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-[tabindex]:focus-visible {
-  outline: 2px solid var(--mc-link);
-  outline-offset: 2px;
-  box-shadow: none;
-}
-
-// Quarto writes the skip link as the first element of body. It shows on focus
-// above the page, so the page does not move.
+// The skip link of `common/scss/a11y.scss` in the corners and the font of the preset.
 #quarto-skip-link:focus {
-  position: fixed;
-  top: 0.75rem;
-  left: 0.75rem;
-  z-index: 2000;
-  padding: 0.5rem 1rem;
-  border: 2px solid var(--mc-link);
   border-radius: var(--mc-radius);
-  background-color: var(--mc-paper);
-  color: var(--mc-link);
   font-family: var(--mc-font-ui);
-  font-weight: 700;
 }
 
 // Scheme toggle: Quarto floats it in the top right corner of the page, where
@@ -77,9 +53,7 @@ button.quarto-color-scheme-toggle.top-right {
 
 .quarto-color-scheme-toggle:not(.alternate).top-right .bi::before,
 .quarto-color-scheme-toggle.alternate.top-right .bi::before {
-  background-color: currentColor;
-  background-image: none;
-  mask: url($mc-toggle-off) center / 1rem 1rem no-repeat;
+  @include kit-icon-mask(url($mc-toggle-off), 1rem 1rem);
 }
 
 .quarto-color-scheme-toggle.alternate.top-right .bi::before {
