@@ -28,17 +28,10 @@ local TASK_SIZE = '0.85em'
 --- 2 units in gold and 3 units in quarto.
 M.TASK_RADIUS = { gold = '0.10625em', mono = '0pt', quarto = '0.159375em', terminal = '0pt' }
 
---- @type table|nil Settings of the task lists, read in the metadata step.
-local task_settings = nil
-
---- Write the labels element of an HTML page, or read the task list settings
---- of a Typst document.
---- @param meta pandoc.Meta
+--- Write the labels element of an HTML page.
 --- @return nil
-local function on_meta(meta)
-  if quarto.doc.is_format('typst') then
-    task_settings = { size = TASK_SIZE, radius = M.TASK_RADIUS[preset.name(meta)] }
-  elseif quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs') then
+local function on_meta()
+  if quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs') then
     -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
     local json = quarto.json.encode(kit.labels()):gsub('<', '\\u003c')
     quarto.doc.include_text('in-header', '<script id="kit-labels" type="application/json">' .. json .. '</script>')
@@ -53,7 +46,8 @@ local function on_pandoc(doc)
   if not quarto.doc.is_format('typst') then
     return nil
   end
-  doc.blocks = typst_pdfua.task_lists(doc.blocks, task_settings, ctx)
+  local settings = { size = TASK_SIZE, radius = M.TASK_RADIUS[preset.name(doc.meta)] }
+  doc.blocks = typst_pdfua.task_lists(doc.blocks, settings, ctx)
   return doc
 end
 
