@@ -7,3 +7,5 @@ contributes:
     project:
       type: default
       output-dir: _output
+source: mcanouil/quarto-extension-test@0.7.1
+source-type: github
