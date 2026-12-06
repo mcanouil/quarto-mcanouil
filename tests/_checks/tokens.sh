@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2154 # format, output, typ, ext_dir, tests_dir, tap_n and html_dark are set by lib.sh
+# shellcheck disable=SC2154 # format, output, typ, ext_dir, tests_dir, tap_n, html_dark and deck_dark are set by lib.sh
 set -euo pipefail
 
 # Check hook: the tokens of a preset reach the HTML, Reveal.js and Typst output.
@@ -27,10 +27,10 @@ links_use_token() {
 	[ -f "${css}" ] && grep -qF 'color:var(--mc-link)' "${css}"
 }
 
-# Succeed when the `--mc-*` rule of a selector, at the start of a line, sets a font.
+# Succeed when the `--mc-*` rule of a selector sets a font.
 # $1 selector. $2 font variable, without `--mc-`. $3 CSS value.
 font_token() {
-	grep -F -- "$1 { --mc-" "${output}" | grep -qF -- "--mc-$2: $3;"
+	css_rule "${output}" "$1" --mc- | grep -qF -- "--mc-$2: $3;"
 }
 
 # Succeed when the PDF embeds a font.
@@ -122,7 +122,7 @@ check_dark_deck() {
 			css_token ':root:root' "${token}" "$(preset_value gold dark "${token}")"
 	done
 	expect "reveal-dark-tokens-ground" "the gold dark paper in the dark and ground slide rule" \
-		css_token '.reveal .slides section.dark, .reveal .slides section.mc-ground' paper "$(preset_value gold dark paper)"
+		css_token "${deck_dark}" paper "$(preset_value gold dark paper)"
 }
 
 # Check that the dark background of a user brand reaches the dark rules.

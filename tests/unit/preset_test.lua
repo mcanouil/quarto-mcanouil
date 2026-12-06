@@ -65,6 +65,40 @@ cases['preset-dark-only-paints-both-schemes-dark'] = function()
   end)
 end
 
+--- Non-text pairs that the layouts draw, which the palette does not lift:
+--- focus rings, rules, edges, callout marks and the large numbers on the grounds.
+--- WCAG 2.2 criteria 1.4.11 (non-text) and 1.4.3 (large text) ask for 3:1.
+local NON_TEXT = {
+  { 'link', { 'paper', 'tint', 'card' } },
+  { 'accent', { 'paper' } },
+  { 'muted', { 'paper' } },
+  { 'note', { 'paper' } },
+  { 'tip', { 'paper' } },
+  { 'warning', { 'paper' } },
+  { 'important', { 'paper' } },
+  { 'caution', { 'paper' } },
+  { 'on-ground-text', { 'ground-1', 'ground-2' } },
+  { 'on-ground-accent', { 'ground-1', 'ground-2' } },
+  { 'accent-high', { 'ground-1', 'ground-2' } },
+}
+
+cases['preset-non-text-pairs-reach-3'] = function()
+  local palette = helpers.loader.common('palette')
+  for _, name in ipairs(presets.names()) do
+    for _, scheme in ipairs({ 'light', 'dark' }) do
+      local tokens = palette.resolve({ preset = name }, scheme, {}, {}, helpers.ctx())
+      for _, pair in ipairs(NON_TEXT) do
+        for _, bg in ipairs(pair[2]) do
+          local ratio = palette.ratio(tokens[pair[1]], tokens[bg])
+          if ratio < 3 then
+            error(string.format('%s %s: %s on %s is %.2f:1, under 3:1', name, scheme, pair[1], bg, ratio))
+          end
+        end
+      end
+    end
+  end
+end
+
 cases['preset-fonts-have-faces'] = function()
   local dir = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') .. '../../_extensions/mcanouil/fonts/'
   for _, name in ipairs(presets.names()) do

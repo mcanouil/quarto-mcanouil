@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2154 # format, output, typ and html_dark are set by lib.sh
+# shellcheck disable=SC2154 # format, output, typ, ext_dir, html_dark and deck_dark are set by lib.sh
 set -euo pipefail
 
 # Check hook: every kit colour token has a hex colour in each scheme rule of
@@ -13,21 +13,16 @@ set -euo pipefail
 # shellcheck source=/dev/null # lib.sh is checked on its own
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-tokens=(
-	paper ink muted tint card line
-	accent accent-high accent-low accent-text link on-accent
-	ground-1 ground-2 on-ground-accent on-ground-text on-ground-title
-	chrome chrome-fg chrome-accent code-bg code-ink
-	note tip warning important caution
-	note-text tip-text warning-text important-text caution-text
-)
+# The token names of the common palette, from `palette.TOKENS`.
+mapfile -t tokens < <(awk '/^M\.TOKENS = \{/ { on = 1; next } on && /^\}/ { exit } on' "${ext_dir}/common/lua/palette.lua" | grep -oE "'[a-z0-9-]+'" | tr -d "'")
 
 # Succeed when the one-line rule of a selector declares every token.
 # $1 selector, as written before the opening brace.
 rule_has_tokens() {
 	local rule token
-	rule="$(grep -F -- "$1 { --kit-" "${output}" | head -n 1)"
+	rule="$(css_rule "${output}" "$1")"
 	[ -n "${rule}" ] || return 1
+	[ "${#tokens[@]}" -gt 0 ] || return 1
 	for token in "${tokens[@]}"; do
 		grep -qE -- "--kit-${token}: #[0-9a-f]{6};" <<<"${rule}" || {
 			printf '# %s has no --kit-%s\n' "$1" "${token}"
@@ -55,7 +50,7 @@ html)
 revealjs)
 	expect 'deck root has every token' 'every --kit- token in :root:root' rule_has_tokens ':root:root'
 	expect 'dark slides have every token' 'every --kit- token in the dark and ground slides' \
-		rule_has_tokens '.reveal .slides section.dark, .reveal .slides section.mc-ground'
+		rule_has_tokens "${deck_dark}"
 	;;
 typst)
 	expect 'Typst tokens are complete' 'every token in kit-tokens' typst_has_tokens

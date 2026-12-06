@@ -60,7 +60,7 @@ compact_no_gap() {
 # $1 preset.
 motif_extent() {
 	local name
-	name="$(awk '/^motif:/ { print $2 }' "${ext_dir}/common/presets/$1.yml")"
+	name="$(preset_motif "$1")"
 	typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"${name}\").values().map(str).join(\" \")" | tr -d '"'
 }
 

@@ -19,6 +19,9 @@ ext_dir="${repo_dir}/_extensions/mcanouil"
 # The selector of the dark `--kit-*` tokens of an HTML page.
 # shellcheck disable=SC2034 # read by the check scripts that source lib.sh
 html_dark=':root:has(> body.quarto-dark)'
+# The selector of the dark `--kit-*` tokens of a Reveal.js deck: the dark and the ground slides.
+# shellcheck disable=SC2034 # read by the check scripts that source lib.sh
+deck_dark='.reveal .slides section.dark, .reveal .slides section.mc-ground'
 
 # The format name without the extension prefix: html, revealjs or typst.
 format="${EXTENSION_TEST_FORMAT##*-}"
@@ -170,10 +173,17 @@ preset_value() {
 	' "${file}"
 }
 
-# Answer the one-line rule of the `--kit-*` tokens of a selector in an HTML file.
-# $1 file. $2 selector, as written at the start of the line before the opening brace.
+# Answer the motif name of a common preset file.
+# $1 preset name.
+preset_motif() {
+	awk '/^motif:/ { print $2 }' "${ext_dir}/common/presets/$1.yml"
+}
+
+# Answer the one-line rule of a selector that starts a line of an HTML file,
+# and whose first declaration sets a custom property with a prefix.
+# $1 file. $2 selector, as written before the opening brace. $3 prefix, `--kit-` by default.
 css_rule() {
-	grep -F -- "$2 { --kit-" "$1" | awk -v start="$2 {" 'index($0, start) == 1' | head -n 1
+	awk -v start="$2 { ${3:---kit-}" 'index($0, start) == 1' "$1" | head -n 1
 }
 
 # Succeed when a Typst source holds a token with a colour.
