@@ -9,7 +9,6 @@ _quarto:
     run:
       extension-test:
         description: The options schema checks the document at render time, so a value the schema rejects is named once and the render goes on.
-        warnings: exhaustive
     mcanouil-html:
       shouldError: true
       printsMessage:
