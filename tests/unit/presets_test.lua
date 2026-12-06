@@ -26,6 +26,14 @@ cases['presets-read-dark-only'] = function()
   equal(next(data.light), nil, 'no light colours')
 end
 
+cases['presets-motifs-exist'] = function()
+  local motifs = loader.common('motifs')
+  for _, name in ipairs(presets.names()) do
+    local data = presets.read(name, helpers.ctx())
+    equal(#motifs.shapes(data.motif) > 0, true, name .. ' motif ' .. tostring(data.motif))
+  end
+end
+
 cases['presets-unknown-stops-with-names'] = function()
   raises(function() presets.read('sepia', helpers.ctx()) end,
     'unknown preset "sepia"; use one of gold, mono, quarto, terminal.', 'unknown preset')
