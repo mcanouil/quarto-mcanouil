@@ -55,9 +55,30 @@ orcid_alt() {
 	grep -qx 'ORCID profile for Micka.\{1,4\}l Canouil' <<<"${alts}" && grep -qxF 'ORCID profile for Ana Author' <<<"${alts}"
 }
 
+# Succeed when the PDF links to both ORCID profiles.
+orcid_links() {
+	python3 -I - "${output}" <<'PY'
+import re
+import sys
+import zlib
+
+data = open(sys.argv[1], "rb").read()
+chunks = [data]
+for match in re.finditer(rb"stream\r?\n", data):
+    end = data.find(b"endstream", match.end())
+    try:
+        chunks.append(zlib.decompress(data[match.end():end]))
+    except zlib.error:
+        continue
+uris = {uri for chunk in chunks for uri in re.findall(rb"/URI\s*\((https://orcid\.org/[0-9X-]+)\)", chunk)}
+sys.exit(0 if {b"https://orcid.org/0000-0002-3396-4549", b"https://orcid.org/0000-0001-2345-6789"} <= uris else 1)
+PY
+}
+
 find_verapdf
 expect "authors-render" "eight names, degrees after the name, affiliations, and superscript numbers on page 1" authors_render
 expect "author-legends" "one legend line each for equal contribution, the corresponding author and deceased" author_legends
 expect "orcid-alt" "the alternative texts 'ORCID profile for Mickaël Canouil' and 'ORCID profile for Ana Author' in the PDF" orcid_alt
+expect "orcid-links" "a link to each ORCID profile in the PDF" orcid_links
 expect "authors-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
 tap_done

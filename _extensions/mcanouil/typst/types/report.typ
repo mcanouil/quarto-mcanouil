@@ -181,7 +181,7 @@
     part(mc-labels.at("kit-closing-contact"), stack(spacing: 0.6em, ..contacts.map(it => {
       let parts = (text(weight: "bold", it.name),)
       if it.email != "" { parts.push(link("mailto:" + it.email, it.email)) }
-      if it.orcid != "" { parts.push(link("https://orcid.org/" + it.orcid)[#orcid-badge(it.orcid, it.name) #it.orcid]) }
+      if it.orcid != "" { parts.push(link("https://orcid.org/" + it.orcid)[#orcid-badge(it.orcid, it.name, link: false) #it.orcid]) }
       parts.join(h(0.8em))
     })))
   }

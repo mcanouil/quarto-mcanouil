@@ -1,6 +1,6 @@
 // mcanouil - Typst authors
 // The display of an author: the name, the degrees in small type, the
-// affiliation numbers, an ORCID badge with alternative text, and the marks
+// affiliation numbers, an ORCID badge that links to the profile, and the marks
 // for the corresponding author, equal contribution and a deceased author.
 // Marks that only repeat a legend line are artefacts.
 //
@@ -14,7 +14,8 @@
 
 // Answer an ORCID badge: an accent disc with a paper glyph, whose alternative
 // text is "ORCID profile for <name>".
-#let orcid-badge(id, name) = {
+// - link: true to link the badge to the profile, false when the caller links it.
+#let orcid-badge(id, name, link: true) = {
   let colours = tokens()
   let svg = (
     "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 32 32\">",
@@ -22,11 +23,12 @@
     "<path fill=\"" + colours.paper.to-hex() + "\" fill-rule=\"evenodd\" d=\"" + mc-orcid-glyph + "\"/>",
     "</svg>",
   ).join()
-  box(
+  let badge = box(
     height: 0.8em,
     baseline: 0.1em,
     image(bytes(svg), format: "svg", alt: mc-labels.at("kit-author-orcid-profile").replace("{name}", name)),
   )
+  if link { std.link("https://orcid.org/" + id, badge) } else { badge }
 }
 
 // Answer the envelope mark of the corresponding author, drawn as an artefact.
