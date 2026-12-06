@@ -151,7 +151,7 @@ long_title_clear() {
 	size="$(typst_value "${typ}" mc-memo-motif-size 'mc-memo-motif-size.pt()')"
 	band="$(typst_value "${typ}" mc-memo-band-height 'mc-memo-band-height.pt()')"
 	read -r width height <<<"$(page_size)"
-	extent="$(typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"$(preset_motif "$1")\").values().map(str).join(\" \")" | tr -d '"')"
+	extent="$(typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"')"
 	[ -n "${size}" ] && [ -n "${band}" ] && [ -n "${width}" ] && [ -n "${extent}" ] || return 1
 	page_words 1 | grep -q ' stop$' || return 1
 	page_words 1 | awk -v width="${width}" -v height="${height}" -v size="${size}" -v band="${band}" -v extent="${extent}" '

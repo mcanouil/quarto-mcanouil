@@ -10,7 +10,8 @@
 --- table wins, so a document can replace a `kit-*` label as it replaces a
 --- Quarto label; the other labels come from `common/labels/`, then from the
 --- `_language*.yml` files of the extension, with an English fallback.
---- Typst gets every label as the `mcanouil-labels` dictionary.
+--- Typst gets every label as the `kit-labels` dictionary, where the abstract
+--- and keywords labels follow Quarto's labels of the document.
 
 --- @type string Directory of the extension, the parent of `lua/`.
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
@@ -69,19 +70,46 @@ function M.options(meta)
   return meta.extensions and meta.extensions.mcanouil or {}
 end
 
---- Deliver every label to Typst as the `mcanouil-labels` dictionary.
---- Each value is a Typst string literal, so the template can use it as text.
+--- @type table<string, { field: string, language: string }> Common labels that
+--- take Quarto's label: the `labels` metadata, which follows `abstract-title`
+--- and `keywords-title`, then the key of Quarto's language table.
+local QUARTO_LABELS = {
+  ['kit-abstract'] = { field = 'abstract', language = 'section-title-abstract' },
+  ['kit-keywords'] = { field = 'keywords', language = 'title-block-keywords' },
+}
+
+--- Answer every label for Typst. A label of Quarto's language table wins, as
+--- in `ctx.label`; otherwise the abstract and keywords labels are Quarto's
+--- labels, so a language that Quarto translates and the common labels lack
+--- keeps its own text.
+--- @param meta table Document metadata
+--- @return table<string, string>
+function M.typst_labels(meta)
+  local all = M.labels()
+  local language = quarto.doc.language or {}
+  local quarto_labels = meta.labels or {}
+  for key, source in pairs(QUARTO_LABELS) do
+    if type(language[key]) ~= 'string' then
+      local value = quarto_labels[source.field]
+      if value ~= nil then
+        all[key] = pandoc.utils.stringify(value)
+      elseif type(language[source.language]) == 'string' then
+        all[key] = language[source.language]
+      end
+    end
+  end
+  return all
+end
+
+--- Deliver every label to Typst as the `kit-labels` dictionary, which the
+--- template defines before the common partials.
 --- @param meta table Document metadata
 --- @return table Metadata
 local function deliver_labels(meta)
   if not quarto.doc.is_format('typst') then
     return meta
   end
-  local delivered = {}
-  for key, value in pairs(M.labels()) do
-    delivered[key] = pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(value)) })
-  end
-  meta['mcanouil-labels'] = delivered
+  meta['kit-labels'] = pandoc.RawInline('typst', escape.typst_literal(M.typst_labels(meta)))
   return meta
 end
 

@@ -126,10 +126,9 @@ motif_corner_article() {
 # document keeps clear below them, reaches into them.
 # $1 preset.
 clear_of_article_motif() {
-	local width extent name size_pt gap_pt
+	local width extent size_pt gap_pt
 	width="$(page_width)"
-	name="$(preset_motif "$1")"
-	extent="$(typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"${name}\").values().map(str).join(\" \")" | tr -d '"')"
+	extent="$(typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"')"
 	size_pt="$(typst_value "${typ}" mc-article-motif-size 'mc-article-motif-size.pt()')"
 	gap_pt="$(typst_value "${typ}" mc-motif-gap 'mc-motif-gap.pt()')"
 	[ -n "${width}" ] && [ -n "${extent}" ] && [ -n "${size_pt}" ] && [ -n "${gap_pt}" ] &&

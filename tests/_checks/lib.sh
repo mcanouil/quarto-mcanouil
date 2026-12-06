@@ -173,12 +173,6 @@ preset_value() {
 	' "${file}"
 }
 
-# Answer the motif name of a common preset file.
-# $1 preset name.
-preset_motif() {
-	awk '/^motif:/ { print $2 }' "${ext_dir}/common/presets/$1.yml"
-}
-
 # Answer the one-line rule of a selector that starts a line of an HTML file,
 # and whose first declaration sets a custom property with a prefix.
 # $1 file. $2 selector, as written before the opening brace. $3 prefix, `--kit-` by default.

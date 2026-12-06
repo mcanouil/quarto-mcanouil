@@ -15,7 +15,6 @@
 --- with the motif of the preset as the mask of the callout corner.
 
 local kit = require('kit')
-local motif = require('lib.motif')
 local preset = require('preset')
 local document = require('document')
 local workshop = require('workshop')
@@ -183,7 +182,7 @@ end
 --- @return pandoc.RawBlock Motif
 local function motif_block(state)
   state.motifs = state.motifs + 1
-  return pandoc.RawBlock('html', motif.svg(state.motif, tostring(state.motifs)))
+  return pandoc.RawBlock('html', html_page.motif_svg(state.motif, tostring(state.motifs)))
 end
 
 --- Answer whether the right footer slot of a deck holds the slide number,
@@ -425,7 +424,7 @@ local function arrange(doc)
 
   local meta = doc.meta
   meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({
-    pandoc.RawBlock('html', motif.svg(state.motif, 'title')),
+    pandoc.RawBlock('html', html_page.motif_svg(state.motif, 'title')),
   })
   local kicker = kit.options(meta).event
   if doc_type == 'workshop' then

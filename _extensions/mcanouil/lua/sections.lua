@@ -10,14 +10,19 @@
 --- `supplementary` sections after them. In a book project the appendices are
 --- the `book.appendices` chapters, kept in place and numbered A.1 here,
 --- because typst-extras leaves them to the book.
---- Places the bibliography where the `refs` div is. In the full layout, adds
---- after each numbered chapter heading the call that ends its divider page and
---- writes its chapter contents page, with the introduction line of the
---- chapter: its `description`, or else the first sentence of its first
---- paragraph. Book parts, such as the appendices, get a divider of their own.
+--- Places the bibliography where the `refs` div is. After typst-extras, marks
+--- a level-1 heading inside a callout or a div as nested with the common
+--- `chapters` module, so it starts no chapter page and no running header names
+--- it. In the full layout of a report, the common module also marks the book
+--- parts and the chapters, with the introduction line of each chapter: its
+--- `description`, or else the first sentence of its first paragraph; and the
+--- closing of `extensions.mcanouil.closing` goes to the closing page.
 
-local ctx = require('kit').ctx
-local escape = require('kit').loader.common('escape')
+local kit = require('kit')
+local ctx = kit.ctx
+local escape = kit.loader.common('escape')
+local chapters = kit.loader.common('chapters')
+local closing = kit.loader.common('closing')
 
 local M = {}
 
@@ -28,26 +33,20 @@ M.SPECIAL = { 'references' }
 --- the appendices of a book.
 M.NUMBERING = { appendix = '"A.1"' }
 
---- @type integer Default of `extensions.mcanouil.chapter-toc-depth`.
-M.DEFAULT_CHAPTER_TOC_DEPTH = 2
-
 --- @type string Class of the code block that holds the front matter of a book chapter.
 local TITLE_BLOCK_CLASS = 'quarto-title-block'
-
---- @type string Class of the block that Quarto wraps around a book part heading.
-local PART_CLASS = 'quarto-book-part'
 
 --- @type string Pattern of the marker that Quarto writes before each book item.
 local BOOK_MARKER = '^<!%-%- quarto%-file%-metadata: ([^ ]+) %-%->$'
 
 --- Answer the Typst code that starts a special section: the heading counter
---- restarts, the numbering changes, and the `mc-part` state names the kind.
+--- restarts, the numbering changes, and the `kit-part` state names the kind.
 --- @param kind string `appendix`, for the appendices of a book
 --- @return string Typst code, at the top level of the document
 function M.section_start(kind)
   return table.concat({
     '#counter(heading).update(0)',
-    string.format('#mc-part.update("%s")', kind),
+    string.format('#kit-part.update("%s")', kind),
     string.format('#set heading(numbering: %s)', M.NUMBERING[kind]),
   }, '\n')
 end
@@ -109,99 +108,13 @@ function M.reorder(blocks)
   return kept
 end
 
---- @type table<string, boolean> Abbreviations that end in a full stop but not a sentence, in lower case.
-M.ABBREVIATIONS = {
-  ['e.g.'] = true, ['i.e.'] = true, ['etc.'] = true, ['cf.'] = true, ['vs.'] = true, ['al.'] = true,
-  ['fig.'] = true, ['figs.'] = true, ['eq.'] = true, ['eqs.'] = true, ['no.'] = true, ['approx.'] = true,
-  ['dr.'] = true, ['mr.'] = true, ['mrs.'] = true, ['ms.'] = true, ['prof.'] = true, ['st.'] = true,
-}
-
---- Answer whether a string ends a sentence: it ends with a full stop, a
---- question mark or an exclamation mark, and it is not an abbreviation.
---- @param text string
---- @return boolean
-local function ends_sentence(text)
-  if not text:match('[.?!]$') then
-    return false
-  end
-  local word = text:gsub('^[%(%[\'"]+', ''):lower()
-  return not M.ABBREVIATIONS[word]
-end
-
---- Answer the inlines of the first sentence of a list of inlines: up to and
---- including the first string that ends a sentence, see `ends_sentence`.
---- @param inlines pandoc.Inlines
---- @return pandoc.Inlines First sentence
-local function first_sentence(inlines)
-  local sentence = pandoc.Inlines({})
-  for _, inline in ipairs(inlines) do
-    sentence:insert(inline)
-    if inline.t == 'Str' and ends_sentence(inline.text) then
-      break
-    end
-  end
-  return sentence
-end
-
---- Answer the introduction line of the chapter whose heading is `blocks[index]`:
---- its `description` attribute, or else the first sentence of its first
---- paragraph before the next heading. The paragraph stays in the body.
---- @param blocks pandoc.Blocks|table Document blocks
---- @param index integer Index of the chapter heading
---- @return pandoc.Inlines|nil Inlines, or nil when the chapter has neither
-function M.intro(blocks, index)
-  local description = blocks[index].attributes.description
-  if description ~= nil and description ~= '' then
-    return pandoc.Inlines(description)
-  end
-  for position = index + 1, #blocks do
-    local block = blocks[position]
-    if block.t == 'Header' then
-      return nil
-    end
-    if block.t == 'Para' then
-      local sentence = first_sentence(block.content)
-      return pandoc.utils.stringify(sentence) ~= '' and sentence or nil
-    end
-  end
-  return nil
-end
-
---- Answer inlines as Typst markup, with no surrounding white space.
---- @param inlines pandoc.Inlines
---- @return string Markup
-function M.typst_markup(inlines)
-  local markup = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'typst')
-  return (markup:gsub('^%s+', ''):gsub('%s+$', ''))
-end
-
---- Answer whether a level 1 heading opens a chapter with a divider and a
---- contents page: it is numbered, and it is not the references.
+--- Answer whether a level 1 heading opens a chapter: it is numbered, and it
+--- is not the references.
 --- @param block pandoc.Block
 --- @return boolean
 function M.opens_chapter(block)
   return block.t == 'Header' and block.level == 1
     and not block.classes:includes('unnumbered') and not block.classes:includes('references')
-end
-
---- Answer `extensions.mcanouil.chapter-toc-depth`: how many heading levels
---- under the chapter its contents page lists.
---- @param meta table Document metadata
---- @return integer Depth
-function M.chapter_toc_depth(meta)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
-  local value = options['chapter-toc-depth']
-  if value == nil then
-    return M.DEFAULT_CHAPTER_TOC_DEPTH
-  end
-  local text = pandoc.utils.stringify(value)
-  local depth = tonumber(text)
-  if depth == nil or depth < 1 or depth ~= math.floor(depth) then
-    ctx.stop(string.format(
-      'chapter-toc-depth "%s" in extensions.mcanouil is not valid; use a whole number of 1 or more.', text
-    ))
-  end
-  return depth
 end
 
 --- Answer the `description` of the front matter of a book chapter, which
@@ -327,51 +240,6 @@ local function place_bibliography(doc)
   return doc
 end
 
---- Answer the part divider of a book, from the part block that Quarto wraps
---- around its heading: the heading opens a divider with no number, and the
---- call after it ends the page.
---- @param block pandoc.Div Part block
---- @return pandoc.Div Part block
-local function open_part(block)
-  local content = pandoc.Blocks({})
-  for _, inner in ipairs(block.content) do
-    if inner.t == 'Header' and inner.level == 1 then
-      content:insert(pandoc.RawBlock('typst', '#mc-part-divider.update(true)'))
-      content:insert(inner)
-      content:insert(pandoc.RawBlock('typst', '#part-opening()'))
-    else
-      content:insert(inner)
-    end
-  end
-  block.content = content
-  return block
-end
-
---- Add, after each chapter heading that opens a chapter, the call that ends
---- its divider page and writes its chapter contents page, and turn each book
---- part into a divider.
---- @param blocks pandoc.Blocks Document blocks
---- @param depth integer Heading levels under the chapter that its contents page lists
---- @return pandoc.Blocks Blocks
-local function open_chapters(blocks, depth)
-  local result = pandoc.Blocks({})
-  for index, block in ipairs(blocks) do
-    if block.t == 'Div' and block.classes:includes(PART_CLASS) then
-      block = open_part(block)
-    end
-    result:insert(block)
-    if M.opens_chapter(block) then
-      local intro = M.intro(blocks, index)
-      local arguments = 'depth: ' .. depth
-      if intro ~= nil then
-        arguments = arguments .. ', intro: [' .. M.typst_markup(intro) .. ']'
-      end
-      result:insert(pandoc.RawBlock('typst', '#chapter-opening(' .. arguments .. ')'))
-    end
-  end
-  return result
-end
-
 --- Answer the value of a string metadata key.
 --- @param meta table Document metadata
 --- @param key string Key
@@ -380,9 +248,39 @@ local function meta_text(meta, key)
   return meta[key] ~= nil and pandoc.utils.stringify(meta[key]) or ''
 end
 
+--- Answer the Typst blocks that store the closing of
+--- `extensions.mcanouil.closing` for the closing page: the title, the content
+--- of `text` or `file`, and the links. A level-1 heading of the content is
+--- nested, so it starts no chapter page.
+--- @param meta table Document metadata
+--- @return pandoc.Blocks Blocks, empty when the document has no closing
+function M.closing_blocks(meta)
+  local value = kit.options(meta).closing
+  if value == nil or value == false then
+    return pandoc.Blocks({})
+  end
+  local settings = pandoc.utils.type(value) == 'table' and value or {}
+  local model = closing.model(meta, {
+    title = settings.title,
+    text = settings.text,
+    file = settings.file,
+    links = settings.links,
+  }, ctx)
+  if model.content ~= nil then
+    model.content = model.content:walk({
+      Header = function(header)
+        if header.level == 1 then
+          header.classes:insert(chapters.NESTED_CLASS)
+          return header
+        end
+      end,
+    })
+  end
+  return closing.typst(model, ctx)
+end
+
 --- Arrange a Typst document: the references move to the end with their headings unnumbered, in every type,
---- and the bibliography goes in the `refs` div. A book numbers its appendices instead, and the full layout of a
---- report adds its chapter openings.
+--- and the bibliography goes in the `refs` div. A book numbers its appendices instead.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function arrange(doc)
@@ -390,9 +288,28 @@ local function arrange(doc)
     return doc
   end
   doc.blocks = number_book(doc.blocks) or M.reorder(doc.blocks)
-  doc = place_bibliography(doc)
+  return place_bibliography(doc)
+end
+
+--- Mark the chapters of a Typst document, after typst-extras has moved the appendix and supplementary sections:
+--- level-1 headings inside a block are nested. The full layout of a report also gets its parts, its chapters, the
+--- depth of its chapter contents as `mcanouil-chapter-toc-depth`, and its closing.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc
+local function mark_chapters(doc)
+  if not quarto.doc.is_format('typst') then
+    return doc
+  end
   if meta_text(doc.meta, 'mcanouil-type') == 'report' and meta_text(doc.meta, 'mcanouil-layout') == 'full' then
-    doc.blocks = open_chapters(doc.blocks, M.chapter_toc_depth(doc.meta))
+    local options = kit.options(doc.meta)
+    local depth = options['chapter-toc-depth']
+    doc.meta['mcanouil-chapter-toc-depth'] = tostring(chapters.toc_depth({
+      ['chapter-toc-depth'] = depth ~= nil and pandoc.utils.stringify(depth) or nil,
+    }, ctx))
+    doc.blocks:extend(M.closing_blocks(doc.meta))
+    doc.blocks = chapters.mark_chapters(chapters.mark_nested(chapters.mark_parts(doc.blocks)))
+  else
+    doc.blocks = chapters.mark_nested(doc.blocks)
   end
   return doc
 end
@@ -427,5 +344,8 @@ M.pre_filter = { Pandoc = ctx.guard(capture_descriptions) }
 
 --- @type table Filter step of the closing filter, after Quarto's own filters.
 M.filter = { Pandoc = ctx.guard(arrange) }
+
+--- @type table Filter step of the final filter, after typst-extras.
+M.chapters_filter = { Pandoc = ctx.guard(mark_chapters) }
 
 return M

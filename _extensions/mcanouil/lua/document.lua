@@ -106,13 +106,6 @@ M.DEFAULTS = {
   },
 }
 
---- @type table<string, string> Typst call of each field that the page frame
---- of mcanouil draws, in place of the call of the common `slots` module.
-local TYPST_FIELDS = {
-  chapter = '#chapter-title()',
-  page = '#page-number()',
-}
-
 --- @type { light: string, dark: string, alt: string } Logo of every preset, relative to the extension directory.
 M.PRESET_LOGO = { light = 'logos/logo-dark-path.svg', dark = 'logos/logo-light-path.svg', alt = 'Mickaël Canouil logo' }
 
@@ -140,32 +133,16 @@ function M.session_number(meta)
   return number ~= '' and number or nil
 end
 
---- Answer the content of a slot. A field with no value gives empty inlines.
---- In Typst, `chapter`, `page` and `logo` are calls, and other formats leave
---- them empty; `event` reads `extensions.mcanouil.event`, and `session` the
---- session label and `extensions.mcanouil.session.number`, for example
---- "Session 2".
+--- Answer the content of a slot with the common `slots` module. A field with
+--- no value gives empty inlines. In Typst, `chapter`, `page` and `logo` are
+--- calls, and other formats leave them empty; `event` reads
+--- `extensions.mcanouil.event`, and `session` the session label and
+--- `extensions.mcanouil.session.number`, for example "Session 2".
 --- @param slot KitSlot Slot from `M.furniture`
 --- @param meta table Document metadata
 --- @param format string `typst`, `html` or `revealjs`
 --- @return pandoc.Inlines Content
 function M.resolve_slot(slot, meta, format)
-  if format == 'typst' and slot.kind == 'field' and TYPST_FIELDS[slot.value] then
-    return pandoc.Inlines({ pandoc.RawInline('typst', TYPST_FIELDS[slot.value]) })
-  end
-  if slot.kind == 'fields' then
-    local joined = pandoc.Inlines({})
-    for _, name in ipairs(slot.value) do
-      local part = M.resolve_slot({ kind = 'field', value = name }, meta, format)
-      if #part > 0 then
-        if #joined > 0 then
-          joined:insert(pandoc.Space())
-        end
-        joined:extend(part)
-      end
-    end
-    return joined
-  end
   local number = M.session_number(meta)
   return slots.resolve(slot, meta, {
     format = format,
@@ -225,40 +202,23 @@ function M.affiliation_line(affiliation)
   return authors.affiliation_line(affiliation, authors.ADDRESS_FIELDS)
 end
 
---- Answer the authors as the Typst dictionary that the title block and the
---- closing page read: `authors`, each with `name`, `degrees`, `affiliations`
---- (numbers), `orcid`, `email`, the marks and `roles` (`role` and `degree`);
---- `affiliations`, the numbered lines; and `email`, of the corresponding author.
+--- Answer the authors as the Typst array of the common `authors.typst`, which
+--- the title block, the closing page and the CRediT table read. The common
+--- title block shows the name, department, city and country of an
+--- affiliation; mcanouil shows its postal address too, so each affiliation
+--- carries its whole line as its name.
 --- @param list KitAuthor[] Authors from `authors.collect`
---- @return string Typst dictionary
+--- @return string Typst array
 function M.typst_authors(list)
-  local people, lines = {}, {}
-  for _, author in ipairs(list) do
-    local numbers, roles = {}, {}
-    for _, affiliation in ipairs(author.affiliations) do
-      numbers[#numbers + 1] = affiliation.number
-      lines[affiliation.number] = M.affiliation_line(affiliation)
+  local people = {}
+  for index, author in ipairs(list) do
+    local person = setmetatable({ affiliations = {} }, { __index = author })
+    for position, affiliation in ipairs(author.affiliations) do
+      person.affiliations[position] = { name = M.affiliation_line(affiliation), number = affiliation.number }
     end
-    for _, role in ipairs(author.roles) do
-      roles[#roles + 1] = { role = role.term, degree = role.degree or '' }
-    end
-    people[#people + 1] = {
-      name = author.name,
-      degrees = { author.degrees },
-      affiliations = numbers,
-      orcid = author.orcid or '',
-      email = author.email or '',
-      corresponding = author.marks.corresponding,
-      equal = author.marks.equal,
-      deceased = author.marks.deceased,
-      roles = roles,
-    }
+    people[index] = person
   end
-  return escape.typst_literal({
-    authors = people,
-    affiliations = lines,
-    email = authors.corresponding_email(list) or '',
-  })
+  return authors.typst(people, ctx)
 end
 
 --- Read a string option of the extension.
@@ -476,8 +436,8 @@ function M.deliver_strings(meta, doc_type)
   meta['mcanouil-invoice-items'] = pandoc.MetaList(items)
 end
 
---- Turn the gitlink filter off for a document, so that a reference such as `abcd1234` in the metadata of a
---- letter or an invoice prints as written instead of becoming a commit badge. A setting of the author stays.
+--- Turn the gitlink filter off for a letter or an invoice, so that a number such as `abcd1234` in its body prints
+--- as written instead of becoming a commit badge. A setting of the author stays.
 --- @param meta table Document metadata
 local function disable_gitlink(meta)
   if type(meta.extensions) ~= 'table' then

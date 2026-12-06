@@ -206,7 +206,6 @@
   let show-date(date) = date.display("[year]-[month]-[day]")
   let lines = fields.items.enumerate().map(((index, item)) => invoice-line(item, digits, index))
   let totals = invoice-totals(lines, exempted)
-  let motif-name = meta.at("motif-name", default: none)
   let subtitle = meta.at("title", default: none)
 
   set page(
@@ -215,7 +214,7 @@
     fill: colours.paper,
     background: context {
       fold-marks(standard, folds: here().page() == 1)
-      if motif-name != none and here().page() == 1 { motif(motif-name, bottom + right, mc-invoice-motif-size) }
+      if here().page() == 1 { mc-corner(bottom + right, mc-invoice-motif-size) }
     },
     footer: context if here().page() > 1 {
       text(size: 8pt, fill: colours.muted, meta.footer)
@@ -234,14 +233,14 @@
     let (sender-x, title-x) = if din { (geometry.info.x, geometry.margin.left) } else { (geometry.margin.left, geometry.window.x) }
     at-page(standard, sender-x, geometry.margin.top, width: 70mm, text(size: 9pt, sender-block(sender)))
     at-page(standard, title-x, geometry.margin.top, width: 75mm, {
-      heading(level: 1, outlined: false, mc-labels.at("mcanouil-invoice-title"))
+      heading(level: 1, outlined: false, kit-label("mcanouil-invoice-title"))
       if subtitle != none { text(fill: colours.muted, subtitle) }
     })
     address-window(standard, recipient-lines(recipient), sender-line: if din { return-line(sender) })
     let entries = (
-      (mc-labels.at("mcanouil-invoice-number"), fields.number),
-      (mc-labels.at("mcanouil-invoice-issued"), show-date(issued)),
-      (mc-labels.at("mcanouil-invoice-due"), show-date(due)),
+      (kit-label("mcanouil-invoice-number"), fields.number),
+      (kit-label("mcanouil-invoice-issued"), show-date(issued)),
+      (kit-label("mcanouil-invoice-due"), show-date(due)),
     )
     if din {
       reference-block(standard, entries)
@@ -252,11 +251,11 @@
 
   let numeric(content) = text(number-width: "tabular", content)
   let headers = (
-    (mc-labels.at("mcanouil-invoice-description"), left),
-    (mc-labels.at("mcanouil-invoice-quantity"), right),
-    (mc-labels.at("mcanouil-invoice-unit-price"), right),
-    ..if exempted { () } else { ((mc-labels.at("mcanouil-invoice-vat"), right),) },
-    (mc-labels.at("mcanouil-invoice-amount"), right),
+    (kit-label("mcanouil-invoice-description"), left),
+    (kit-label("mcanouil-invoice-quantity"), right),
+    (kit-label("mcanouil-invoice-unit-price"), right),
+    ..if exempted { () } else { ((kit-label("mcanouil-invoice-vat"), right),) },
+    (kit-label("mcanouil-invoice-amount"), right),
   )
   let columns = headers.len()
   let quantity-text(quantity) = {
@@ -277,15 +276,15 @@
   }
   let footer-rows = ()
   if not exempted {
-    footer-rows += total-row(mc-labels.at("mcanouil-invoice-subtotal"), money(totals.subtotal))
+    footer-rows += total-row(kit-label("mcanouil-invoice-subtotal"), money(totals.subtotal))
     for entry in totals.rates {
       footer-rows += total-row(
-        [#mc-labels.at("mcanouil-invoice-vat") #format-rate(entry.rate, style)],
+        [#kit-label("mcanouil-invoice-vat") #format-rate(entry.rate, style)],
         money(entry.vat),
       )
     }
   }
-  footer-rows += total-row(mc-labels.at("mcanouil-invoice-total"), money(totals.total), strong-row: true)
+  footer-rows += total-row(kit-label("mcanouil-invoice-total"), money(totals.total), strong-row: true)
 
   set table(
     columns: (1fr, auto, auto, ..if exempted { () } else { (auto,) }, auto),
@@ -311,7 +310,7 @@
     table.footer(repeat: false, ..footer-rows),
   )
   if exempted {
-    align(right, text(fill: colours.muted, emph(mc-labels.at("mcanouil-invoice-exempted"))))
+    align(right, text(fill: colours.muted, emph(kit-label("mcanouil-invoice-exempted"))))
     if exemption != [true] { align(right, text(fill: colours.muted, emph(exemption))) }
   }
 
@@ -320,18 +319,18 @@
   if "bank" in fields {
     let bank = fields.bank
     block(width: 100%, breakable: false, above: 2em, below: 0pt, fill: colours.tint, stroke: 0.5pt + colours.line, inset: 10pt, {
-      heading(level: 2, mc-labels.at("mcanouil-invoice-payment"))
+      heading(level: 2, kit-label("mcanouil-invoice-payment"))
       grid(
         columns: (auto, 1fr),
         column-gutter: 1em,
         row-gutter: 0.5em,
         align: top,
         // BIC and IBAN stay untranslated: they are international terms.
-        mc-labels.at("mcanouil-invoice-bank"), [BIC #bank.bic \ IBAN #bank.iban],
-        mc-labels.at("mcanouil-invoice-reference"), strong(fields.reference),
+        kit-label("mcanouil-invoice-bank"), [BIC #bank.bic \ IBAN #bank.iban],
+        kit-label("mcanouil-invoice-reference"), strong(fields.reference),
       )
       v(0.4em)
-      text(size: 9pt, fill: colours.muted, mc-labels.at("mcanouil-invoice-reference-note"))
+      text(size: 9pt, fill: colours.muted, kit-label("mcanouil-invoice-reference-note"))
     })
   }
 
@@ -340,8 +339,8 @@
     let penalty-text = if str(penalty).match(regex("^[\d.,]+\z")) != none {
       money(parse-decimal(penalty, digits, "penalty"))
     } else { penalty }
-    heading(level: 2, mc-labels.at("mcanouil-invoice-terms"))
-    text(size: 9pt, fill: colours.muted, fill-template(mc-labels.at("mcanouil-invoice-terms-text"), (
+    heading(level: 2, kit-label("mcanouil-invoice-terms"))
+    text(size: 9pt, fill: colours.muted, fill-template(kit-label("mcanouil-invoice-terms-text"), (
       sender: sender.name,
       date: show-date(issued),
       days: str((due - issued).days()),
@@ -351,9 +350,9 @@
   }
   let identifiers = ()
   if "registration" in sender {
-    identifiers.push([#mc-labels.at("mcanouil-invoice-registration") #sender.registration])
+    identifiers.push([#kit-label("mcanouil-invoice-registration") #sender.registration])
   }
-  if "vat" in sender { identifiers.push([#mc-labels.at("mcanouil-invoice-vat-number") #sender.vat]) }
+  if "vat" in sender { identifiers.push([#kit-label("mcanouil-invoice-vat-number") #sender.vat]) }
   if identifiers.len() > 0 {
     v(1em)
     text(size: 8pt, fill: colours.muted, identifiers.join([ #sym.dot.c ]))

@@ -16,10 +16,8 @@
 // Answer a reservation in the margin column of page 1: an invisible note, at the
 // top of the text area, as tall as the shapes of the corner motif and their gap.
 // Margin notes shift down to keep clear of it, so no note sits on the motif.
-// - motif-name: motif name, or none.
-#let motif-keep-out(motif-name) = {
-  if motif-name == none { return }
-  let height = mc-article-motif-size * mc-motif-extent(motif-name).bottom / 100 + mc-motif-gap - mc-page-margin.top
+#let motif-keep-out() = {
+  let height = mc-motif-clearance(mc-article-motif-size)
   if height > 0pt {
     marginalia.note(counter: none, alignment: "top", shift: false, keep-order: true, pdf.artifact(block(height: height)))
   }
@@ -34,29 +32,33 @@
 #let initials(name) = name.split(" ").filter(part => part != "").map(part => upper(part.first())).join()
 
 // Answer the roles of the authors, each once, in order of first appearance.
-// - authors: array of author dictionaries with a `roles` array.
-#let credit-roles(authors) = authors.map(author => author.at("roles", default: ())).flatten().map(it => it.role).dedup()
+// - authors: array of author dictionaries with a `roles` array of `term` and `degree`.
+#let credit-roles(authors) = authors.map(author => author.at("roles", default: ())).flatten().map(it => it.term).dedup()
+
+// Answer the degree of contribution of a role, or "" for a role with none.
+// - role: dictionary with `term` and `degree`.
+#let credit-degree(role) = if role.degree == none { "" } else { role.degree }
 
 // Answer the mark of an author for a role: L, E or S, a bullet for a role with
 // no degree, or an empty cell.
 // - author: author dictionary.
 // - role: role name.
 #let credit-mark(author, role) = {
-  let found = author.at("roles", default: ()).filter(it => it.role == role)
+  let found = author.at("roles", default: ()).filter(it => it.term == role)
   if found.len() == 0 { return [] }
-  mc-credit-marks.at(found.first().degree, default: mc-credit-contributed)
+  mc-credit-marks.at(credit-degree(found.first()), default: mc-credit-contributed)
 }
 
 // Answer the legend of the marks that the table uses.
 // - authors: array of author dictionaries.
 #let credit-legend(authors) = {
-  let degrees = authors.map(author => author.at("roles", default: ())).flatten().map(it => it.degree)
+  let degrees = authors.map(author => author.at("roles", default: ())).flatten().map(credit-degree)
   let entries = ()
   for (degree, mark) in mc-credit-marks {
-    if degrees.contains(degree) { entries.push(mark + " " + mc-labels.at("kit-credit-" + degree)) }
+    if degrees.contains(degree) { entries.push(mark + " " + kit-label("kit-credit-" + degree)) }
   }
   if degrees.any(degree => degree not in mc-credit-marks) {
-    entries.push(mc-credit-contributed + " " + mc-labels.at("kit-credit-contributed"))
+    entries.push(mc-credit-contributed + " " + kit-label("kit-credit-contributed"))
   }
   entries.join([ #sym.dot.c ])
 }
@@ -64,14 +66,14 @@
 // Answer the CRediT table: the roles as rows, the authors as columns, the mark
 // of each degree of contribution in the cells, and a legend line. The header
 // cells are tagged. It answers nothing when no author has a role.
-// - authors: array of author dictionaries, see author-line(), with `roles`.
+// - authors: array of author dictionaries from `authors.typst`, with `roles`.
 #let credit-table(authors) = {
   let colours = tokens()
   let roles = credit-roles(authors)
   if roles.len() == 0 { return }
   let cell(content) = table.cell(align: center, content)
   block(breakable: false, width: 100%, above: 2em, fill: colours.tint, stroke: 0.5pt + colours.line, inset: 0.8em, {
-    text(weight: "bold", mc-labels.at("kit-credit-title"))
+    text(weight: "bold", kit-label("kit-credit-title"))
     v(0.4em)
     set text(size: 0.9em)
     // Typst 0.15.1 cannot tag the first column as row headers (table.cell has no kind), so only the author columns are header cells.
@@ -80,7 +82,7 @@
       stroke: (x: none, y: 0.5pt + colours.line),
       inset: (x: 0.6em, y: 0.4em),
       table.header(
-        table.cell(align: left, mc-labels.at("kit-credit-role")),
+        table.cell(align: left, kit-label("kit-credit-role")),
         ..authors.map(author => cell(strong(initials(author.name)))),
       ),
       ..roles.map(role => (
@@ -97,27 +99,12 @@
 // - meta: the document, see mcanouil-document().
 // - body: the content of the document.
 #let mc-article(meta, body) = {
-  let fonts = meta.fonts
-  let motif-name = meta.at("motif-name", default: none)
-  let corner = if motif-name != none { motif(motif-name, top + right, mc-article-motif-size) }
   let authors = meta.at("authors", default: ())
   set heading(numbering: "1.1")
   set footnote.entry(separator: none)
-  show: chrome-page.with(meta.header, meta.footer, motif: corner, margin: none, page-line: if meta.page-line { page-number() })
-  motif-keep-out(motif-name)
-  title-block(
-    title: meta.at("title", default: none),
-    subtitle: meta.at("subtitle", default: none),
-    kicker: meta.at("kicker", default: none),
-    date: meta.at("date", default: none),
-    authors: authors,
-    affiliations: meta.at("affiliations", default: ()),
-    email: meta.at("email", default: ""),
-    abstract: meta.at("abstract", default: none),
-    abstract-title: meta.at("abstract-title", default: none),
-    keywords: meta.at("keywords", default: ()),
-    font: fonts.headings,
-  )
+  show: mc-page.with(meta, corner: mc-corner(top + right, mc-article-motif-size), margin: auto)
+  motif-keep-out()
+  mc-title-block(meta)
   body
   credit-table(authors)
 }

@@ -56,12 +56,9 @@ compact_no_gap() {
 		awk -v top="${abstract_top}" -v bottom="${author_bottom}" 'BEGIN { exit !((top - bottom) / 72 * 25.4 < 15) }'
 }
 
-# Answer the extent of the shapes of the motif of a preset, as "left bottom" in view box units (0 to 100).
-# $1 preset.
+# Answer the extent of the shapes of the motif of the document, as "left bottom" in view box units (0 to 100).
 motif_extent() {
-	local name
-	name="$(preset_motif "$1")"
-	typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"${name}\").values().map(str).join(\" \")" | tr -d '"'
+	typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"'
 }
 
 # Succeed when no word that starts above the bottom of the shapes of the corner motif reaches into them.
@@ -70,7 +67,7 @@ motif_extent() {
 clear_of_motif() {
 	local width extent
 	width="$(pdftotext -bbox -f 1 -l 1 "${output}" - | sed -nE 's/.*<page width="([0-9.]+)".*/\1/p')"
-	extent="$(motif_extent "$1")"
+	extent="$(motif_extent)"
 	[ -n "${width}" ] && [ -n "${extent}" ] &&
 		page1_words | awk -v width="${width}" -v extent="${extent}" '
 			BEGIN {
@@ -101,12 +98,12 @@ page_matching() {
 	done
 }
 
-# Answer the lines of a page that are entries of a contents list: a title, dot leaders and a page
-# number. A few characters may sit between the leaders and the number: the outline of Typst puts a
-# word joiner there.
+# Answer the lines of a page that are entries of a contents list: a title, dot leaders, spaced or
+# not, and a page number. A few characters may sit between the leaders and the number: the outline
+# of Typst puts a word joiner there.
 # $1 page number.
 contents_entries() {
-	pdf_page_text "${output}" "$1" | grep -E '[^.][[:space:]]*\.{3,}[^.0-9]{0,6}[0-9]+[[:space:]]*$' || true
+	pdf_page_text "${output}" "$1" | grep -E '[^.[:space:]][[:space:]]*(\.[[:space:]]?){3,}[^.0-9]{0,6}[0-9]+[[:space:]]*$' || true
 }
 
 # Succeed when the pages come in the order cover, contents, divider, chapter contents, body, and the
@@ -124,7 +121,7 @@ full_structure() {
 		pdf_page_text "${output}" 4 | grep -qF 'In this chapter' &&
 		[ "$(contents_entries 4 | grep -c 'Background')" -eq 1 ] &&
 		pdf_page_text "${output}" 5 | grep -qF 'The study followed a cohort' &&
-		pdf_page_text "${output}" "${total}" | grep -qF 'Colophon'
+		pdf_page_text "${output}" "${total}" | grep -qiF 'Colophon'
 }
 
 # Succeed when the divider of the second chapter takes its introduction from the first paragraph.
@@ -156,10 +153,10 @@ references_same_page() {
 closing_page() {
 	local text
 	text="$(pdf_page_text "${output}" "$(pdf_page_count "${output}")")"
-	grep -qF 'Contact' <<<"${text}" && grep -qF 'ana@example.org' <<<"${text}" &&
+	tr -d '[:space:]' <<<"${text}" | grep -qiF 'Contact' && grep -qF 'ana@example.org' <<<"${text}" &&
 		grep -qF '0000-0002-0724-1961' <<<"${text}" &&
-		grep -qF 'Licence' <<<"${text}" && grep -qF 'CC BY 4.0' <<<"${text}" &&
-		grep -qF 'Colophon' <<<"${text}"
+		grep -qiF 'Licence' <<<"${text}" && grep -qF 'CC BY 4.0' <<<"${text}" &&
+		grep -qiF 'Colophon' <<<"${text}"
 }
 
 # Answer the number of text lines of a page that are links to a page of the document, and the number
@@ -211,11 +208,13 @@ chapter_toc_depth_one() {
 	grep -qF 'Background' <<<"${entries}" && grep -qF 'Objectives' <<<"${entries}" && ! grep -qF 'History' <<<"${entries}"
 }
 
-# Succeed when the second page of the chapter contents has no running header, as its first page.
-chapter_toc_flows_no_header() {
+# Succeed when both pages of the chapter contents have the running header.
+chapter_toc_flows_header() {
 	local page
 	page="$(page_matching 'In this chapter')"
-	[ -n "${page}" ] && ! pdf_page_text "${output}" $((page + 1)) | grep -qF 'Clinical study report'
+	[ -n "${page}" ] &&
+		pdf_header "${output}" "${page}" | grep -qF 'Clinical study report' &&
+		pdf_header "${output}" $((page + 1)) | grep -qF 'Clinical study report'
 }
 
 # Succeed when the 40 entries of the chapter contents run over two pages.
@@ -235,7 +234,7 @@ long_title_clear() {
 	size="$(typst_value "${typ}" mc-cover-motif-size 'mc-cover-motif-size.pt()')"
 	width="$(pdftotext -bbox -f 1 -l 1 "${output}" - | sed -nE 's/.*<page width="([0-9.]+)" height="([0-9.]+)".*/\1/p')"
 	height="$(pdftotext -bbox -f 1 -l 1 "${output}" - | sed -nE 's/.*<page width="([0-9.]+)" height="([0-9.]+)".*/\2/p')"
-	extent="$(motif_extent "$1")"
+	extent="$(motif_extent)"
 	[ -n "${size}" ] && [ -n "${width}" ] && [ -n "${extent}" ] &&
 		page1_words | grep -q ' clinical$' &&
 		page1_words | awk -v width="${width}" -v height="${height}" -v size="${size}" -v extent="${extent}" '
@@ -336,7 +335,7 @@ full-depth)
 	;;
 full-flows)
 	expect "chapter-toc-flows" "the 40 entries of the chapter contents over two pages" chapter_toc_flows
-	expect "chapter-toc-flows-no-header" "no running header on the second chapter contents page" chapter_toc_flows_no_header
+	expect "chapter-toc-flows-header" "the running header on both chapter contents pages" chapter_toc_flows_header
 	;;
 long-title)
 	expect "long-title-no-overlap" "no cover word inside the shapes of the ${2:?long-title needs a preset} motif or in the footer band" long_title_clear "$2"

@@ -213,7 +213,7 @@
       fill: if gold { color.mix((edge, 7%), (colours.paper, 93%)) } else { none },
       stroke: if gold { (left: 3pt + edge) } else { (top: 3pt + edge) },
       {
-        motif(mc-motif, top + right, room, dx: inset.right, dy: -inset.top, paint: edge, strength: if gold { 0.6 } else { 0.9 })
+        mc-corner(top + right, room, dx: inset.right, dy: -inset.top, paint: edge, strength: if gold { 0.6 } else { 0.9 })
         if label != none {
           block(above: 0pt, below: 0.6em, label)
         }
@@ -223,80 +223,15 @@
   }
 }
 
-// Answer whether content is a callout marker that lua/typst-elements.lua
-// writes as the first block of the body.
-#let mc-is-callout-marker(it) = it.func() == metadata and type(it.value) == dictionary and "mc-callout" in it.value
-
-// Answer the marker of a callout body and the body without it, with no
-// leading space or paragraph break. The body is none when nothing is left.
-// - body: the body as Quarto passes it.
-#let mc-callout-split(body) = {
-  let children = if body.has("children") { body.children } else { (body,) }
-  let marker = children.find(mc-is-callout-marker)
-  let rest = children.filter(child => not mc-is-callout-marker(child))
-  let blank = ([ ].func(), parbreak)
-  while rest.len() > 0 and rest.first().func() in blank {
-    rest = rest.slice(1)
-  }
-  while rest.len() > 0 and rest.last().func() in blank {
-    rest = rest.slice(0, -1)
-  }
-  (marker: if marker == none { none } else { marker.value }, body: if rest.len() == 0 { none } else { rest.join() })
-}
-
-// Quarto's callout call, in the style of the preset. Quarto passes no type,
-// so the type, the appearance and whether the title is the callout's own
-// come from the marker in the body; a body with no marker is a note. The
-// colours that Quarto passes are not used. The specification of the callout
-// goes in front of it as metadata, for the cross-reference show rule.
-// - body, title, icon: as Quarto passes them; icon is none for no icon.
-// - ..args: any other argument a later Quarto passes, such as the type and
-//   the appearance asked for in issue 15414 of quarto-dev/quarto-cli. They are not
-//   used yet, so the call keeps working when Quarto adds them.
-// Upstream: quarto-dev/quarto-cli issue 15414, pull request 15415.
-// Remove when: the minimum Quarto version passes kind and appearance; then
-// read them from args in place of the marker.
-#let callout(body: [], title: none, background_color: none, icon: none, icon_color: none, body_background_color: none, ..args) = {
-  let parts = mc-callout-split(body)
-  let marker = if parts.marker == none { (mc-callout: "note", appearance: "default", titled: true) } else { parts.marker }
-  // Quarto turns a minimal callout into a simple one with no icon, as the
-  // HTML classes callout-style-simple and no-icon do.
-  let minimal = marker.appearance == "minimal" or (marker.appearance == "simple" and icon == none)
-  let spec = (
-    type: marker.at("mc-callout"),
-    appearance: if minimal { "minimal" } else { marker.appearance },
-    titled: marker.titled,
-    title: if title == none { upper(marker.at("mc-callout").first()) + marker.at("mc-callout").slice(1) } else { title },
-    body: parts.body,
-    icon: icon != none,
-  )
-  metadata((mc-callout-spec: spec))
-  mc-callout-box(spec, tokens())
-}
-
-// Answer the specification of the callout in content, or none.
-// - it: content.
-#let mc-find-callout(it) = {
-  if type(it) != content { return none }
-  if it.func() == metadata and type(it.value) == dictionary and "mc-callout-spec" in it.value {
-    return it.value.at("mc-callout-spec")
-  }
-  if it.has("children") {
-    for child in it.children {
-      let found = mc-find-callout(child)
-      if found != none { return found }
-    }
-  }
-  if it.has("body") { return mc-find-callout(it.body) }
-  if it.has("child") { return mc-find-callout(it.child) }
-  none
-}
+// Quarto's callout call, in the style of the preset, from the specification
+// that the common callout reader takes from the marker in the body.
+#let callout = kit-callout-with(spec => mc-callout-box(spec, tokens()))
 
 // Answer a cross-referenced callout: the callout with the supplement and the
 // number before its title, as Quarto's own show rule does.
 // - it: the figure of the callout.
 #let mc-callout-figure(it) = {
-  let spec = mc-find-callout(it.body)
+  let spec = kit-find-callout(it.body)
   if spec == none { return it }
   let number = it.counter.display(it.numbering)
   let title = if spec.titled and spec.title != none { [#it.supplement #number: #spec.title] } else { [#it.supplement #number] }

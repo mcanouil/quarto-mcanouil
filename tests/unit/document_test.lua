@@ -52,9 +52,11 @@ cases['furniture-resolve-et-al'] = function()
 end
 
 cases['furniture-resolve-page'] = function()
-  local inlines = document.resolve_slot({ kind = 'field', value = 'page' }, {}, 'typst')
-  assert_equal(inlines[1].format, 'typst', 'raw Typst')
-  assert_equal(inlines[1].text, '#page-number()', 'page number call')
+  in_english(function()
+    local inlines = document.resolve_slot({ kind = 'field', value = 'page' }, {}, 'typst')
+    assert_equal(inlines[1].format, 'typst', 'raw Typst')
+    assert_equal(inlines[1].text, '#kit-page-number()', 'page number call')
+  end)
 end
 
 local function type_options(values)
@@ -322,10 +324,12 @@ cases['furniture-slot-list'] = function()
 end
 
 cases['resolve-slot-fields'] = function()
-  local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {}, 'typst')
-  assert_equal(#inlines, 3, 'two calls and a space')
-  assert_equal(inlines[1].text, '#page-number()', 'page first')
-  assert_equal(inlines[3].text, '#box((mc-logo)(height: 12pt))', 'logo last')
+  in_english(function()
+    local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {}, 'typst')
+    assert_equal(#inlines, 3, 'two calls and a space')
+    assert_equal(inlines[1].text, '#kit-page-number()', 'page first')
+    assert_equal(inlines[3].text, '#box((mc-logo)(height: 12pt))', 'logo last')
+  end)
 end
 
 cases['resolve-slot-fields-drops-empty'] = function()
@@ -349,19 +353,22 @@ local function has(text, part, what)
 end
 
 cases['typst-authors-title-block-shape'] = function()
-  local lab = { name = 'Lab', address = '1 Rue Test', city = 'Lille', postal_code = '59000', number = 1 }
-  local code = document.typst_authors({
-    {
-      name = 'Ana', degrees = 'PhD', orcid = '0000-0001', email = 'a@example.org', affiliations = { lab },
-      marks = { corresponding = true, equal = false, deceased = false }, roles = { { term = 'software', degree = 'lead' } },
-    },
-    { name = 'Bo', affiliations = { lab }, marks = { corresponding = false, equal = true, deceased = false }, roles = {} },
-  })
-  has(code, '"affiliations": ("Lab, 1 Rue Test, Lille, 59000",)', 'affiliation lines with the postal address, each once')
-  has(code, '"degrees": ("PhD",)', 'degrees as an array')
-  has(code, '"degrees": (), "email": "", "equal": true', 'no degrees, no email')
-  has(code, '"roles": (("degree": "lead", "role": "software"),)', 'roles with their degree')
-  has(code, '"email": "a@example.org")', 'email of the corresponding author')
+  in_english(function()
+    local lab = { name = 'Lab', address = '1 Rue Test', city = 'Lille', postal_code = '59000', number = 1 }
+    local code = document.typst_authors({
+      {
+        name = 'Ana', degrees = 'PhD', orcid = '0000-0001', email = 'a@example.org', affiliations = { lab },
+        marks = { corresponding = true, equal = false, deceased = false }, roles = { { term = 'software', degree = 'lead' } },
+      },
+      { name = 'Bo', affiliations = { lab }, marks = { corresponding = false, equal = true, deceased = false }, roles = {} },
+    })
+    has(code, '"affiliations": (("name": "Lab, 1 Rue Test, Lille, 59000", "department": none, "city": none, "country": none, "url": none, "number": 1),)', 'affiliation line with the postal address as its name')
+    has(code, '"degrees": "PhD"', 'degrees')
+    has(code, '"name": "Bo", "orcid": none, "email": none', 'no ORCID, no email')
+    has(code, '"marks": ("corresponding": none, "equal": "Equal contribution", "deceased": none)', 'equal mark')
+    has(code, '"roles": (("term": "software", "degree": "lead"),)', 'roles with their degree')
+    assert_equal(lab.name, 'Lab', 'the affiliation of the author is left as it is')
+  end)
 end
 
 cases['logo-html-classes'] = function()

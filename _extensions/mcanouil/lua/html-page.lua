@@ -12,13 +12,13 @@
 --- moves into its appendix.
 
 local kit = require('kit')
-local motif = require('lib.motif')
 local document = require('document')
 local workshop = require('workshop')
 local ctx = kit.ctx
 local slots = kit.loader.common('slots')
 local authors = kit.loader.common('authors')
 local end_matter = kit.loader.common('end-matter')
+local motifs = kit.loader.common('motifs')
 
 local M = {}
 
@@ -30,17 +30,23 @@ M.KICKERS = { report = 'mcanouil-report' }
 --- navigation instead.
 M.TITLE_LOGO_TYPES = { report = true, article = true, workshop = true }
 
---- Answer a motif as a CSS image for a mask: a data URL of the SVG with the
---- custom properties removed, since an image cannot read the custom properties
---- of the page. A mask reads only the alpha channel, so the shapes keep their
+--- Answer a motif as inline SVG, with the `mc-motif` class that the style
+--- sheets place.
+--- @param name string Motif name, for example `facets`
+--- @param suffix string|nil Suffix of the SVG identifiers, for a page with more than one copy
+--- @return string SVG markup
+function M.motif_svg(name, suffix)
+  return motifs.svg(name, { class = 'mc-motif', suffix = suffix }, ctx)
+end
+
+--- Answer a motif as a CSS image for a mask: a data URL of the SVG with every
+--- shape in black, since an image cannot read the custom properties of the
+--- page. A mask reads only the alpha channel, so the shapes keep their
 --- opacity and the page paints them in the colour it chooses.
 --- @param name string Motif name, for example `facets`
 --- @return string CSS `url()` value
 function M.motif_mask(name)
-  local svg = motif.svg(name)
-    :gsub('var%(%-%-[%w%-]+,%s*([^)]+)%)', '%1')
-    :gsub('currentColor', 'black')
-    :gsub('%s+', ' ')
+  local svg = motifs.svg(name, { paint = '#000' }, ctx)
   local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
     return string.format('%%%02X', char:byte())
   end)
@@ -155,7 +161,7 @@ local function deliver(meta)
     return meta
   end
   if meta['mcanouil-motif'] ~= nil then
-    local svg = motif.svg(pandoc.utils.stringify(meta['mcanouil-motif']))
+    local svg = M.motif_svg(pandoc.utils.stringify(meta['mcanouil-motif']))
     meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({ pandoc.RawBlock('html', svg) })
     quarto.doc.include_text('in-header', '<style id="mcanouil-motif-mask">:root { --mc-motif-mask: '
       .. M.motif_mask(pandoc.utils.stringify(meta['mcanouil-motif'])) .. '; }</style>')

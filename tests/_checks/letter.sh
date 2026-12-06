@@ -62,7 +62,8 @@ hex)
 	expect "letter-hex-no-badge" "no commit badge" page_lacks GitHub
 	;;
 hex-enabled)
-	expect "letter-hex-enabled-badge" "gitlink enabled by the author turns the reference into a badge" page_has GitHub
+	expect "letter-hex-enabled-badge" "gitlink enabled by the author turns the hash of the body into a badge" page_has GitHub
+	expect "letter-hex-enabled-reference" "the reference prints as written" page_has "Reference: abcd1234"
 	;;
 fields)
 	find_verapdf
