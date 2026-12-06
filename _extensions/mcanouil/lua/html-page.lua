@@ -2,18 +2,23 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Title block data and page footer of the HTML format
+--- @brief Title block data, page footer and end matter of the HTML format
 --- @description Delivers to the title block partial the corner motif of the
---- preset, the kicker and the author display, and adds the page footer with
---- its three slots. Runs for `mcanouil-html` only, after the preset step.
+--- preset, the kicker, the logo and the author display of the common
+--- `authors` module, and adds the page footer with its three slots. Runs for
+--- `mcanouil-html` only, after the preset step. After Quarto's own filters, a
+--- page that is not part of a website or a book gets the end matter of the
+--- common `end-matter` module: the funding and the CRediT table, which Quarto
+--- moves into its appendix.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local kit = require('kit')
 local motif = require('lib.motif')
-local authors = require('authors')
 local document = require('document')
 local workshop = require('workshop')
-local logo = require('logo')
+local ctx = kit.ctx
+local slots = kit.loader.common('slots')
+local authors = kit.loader.common('authors')
+local end_matter = kit.loader.common('end-matter')
 
 local M = {}
 
@@ -51,7 +56,7 @@ end
 --- @return any|nil Kicker inlines, or nil
 local function kicker(meta, resolved)
   if resolved ~= nil and resolved.type == 'memo' then
-    return pandoc.MetaInlines({ pandoc.Str(labels.get('mcanouil-memo-' .. resolved.kind)) })
+    return pandoc.MetaInlines({ pandoc.Str(ctx.label('mcanouil-memo-' .. resolved.kind)) })
   end
   local session = resolved ~= nil and resolved.type == 'workshop' and workshop.session_text(meta)
   if session then
@@ -60,10 +65,10 @@ local function kicker(meta, resolved)
   if meta.kicker ~= nil then
     return meta.kicker
   end
-  local options = meta.extensions and meta.extensions.mcanouil or {}
+  local options = kit.options(meta)
   local doc_type = options.type and pandoc.utils.stringify(options.type) or document.DEFAULT_TYPE
   local key = M.KICKERS[doc_type]
-  return key and pandoc.MetaInlines({ pandoc.Str(labels.get(key)) }) or nil
+  return key and pandoc.MetaInlines({ pandoc.Str(ctx.label(key)) }) or nil
 end
 
 --- Answer the HTML of some inlines.
@@ -115,10 +120,10 @@ end
 --- @param meta table Document metadata
 --- @return string|nil HTML
 function M.footer(meta)
-  local slots = document.furniture(meta).footer
+  local footer = document.furniture(meta).footer
   local parts, filled = {}, false
-  for _, slot in ipairs(document.SLOTS) do
-    local content = inline_html(document.resolve_slot(html_slot(slots[slot]), meta))
+  for _, slot in ipairs(slots.SLOTS) do
+    local content = inline_html(document.resolve_slot(html_slot(footer[slot]), meta))
     filled = filled or content ~= ''
     parts[#parts + 1] = '<div class="mc-slot mc-slot-' .. slot .. '">' .. content .. '</div>'
   end
@@ -140,11 +145,19 @@ local function memo_fields(meta, kind)
   local fields = pandoc.List()
   for _, field in ipairs(document.memo_fields(meta, kind)) do
     fields:insert({
-      label = pandoc.MetaInlines({ pandoc.Str(labels.get('mcanouil-memo-' .. field.key)) }),
+      label = pandoc.MetaInlines({ pandoc.Str(ctx.label('mcanouil-memo-' .. field.key)) }),
       value = pandoc.MetaInlines(field.value),
     })
   end
   return pandoc.MetaList(fields)
+end
+
+--- Answer whether a page is part of a website or a book, whose pages share
+--- Quarto's header, their authors and their funding.
+--- @param meta table Document metadata
+--- @return boolean
+local function in_site(meta)
+  return meta.book ~= nil or meta.website ~= nil
 end
 
 --- Deliver the title block data and add the page footer.
@@ -172,17 +185,19 @@ local function deliver(meta)
   -- A book or a website page has Quarto's header as its banner landmark, so
   -- the title block is not a second banner: its text is a region named by
   -- the title.
-  if meta.book ~= nil or meta.website ~= nil then
+  if in_site(meta) then
     meta['mcanouil-site'] = true
   end
   local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
   if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
-    local resolved_logo = logo.resolve(meta)
-    meta['mcanouil-title-logo'] = resolved_logo and logo.title_html(resolved_logo, { 'light', 'dark' }) or nil
+    local resolved_logo = document.logo(meta)
+    meta['mcanouil-title-logo'] = resolved_logo and document.title_logo(resolved_logo, { 'light', 'dark' }) or nil
   end
-  local collected = authors.collect(meta)
-  if collected ~= nil then
-    meta['mcanouil-authors-html'] = pandoc.MetaBlocks({ pandoc.RawBlock('html', authors.html(collected, labels.get)) })
+  local list = authors.collect(meta, ctx)
+  if #list > 0 then
+    meta['mcanouil-authors-html'] = pandoc.MetaBlocks({
+      pandoc.RawBlock('html', authors.html(list, { photos = false, marks = true, grouped = false }, ctx)),
+    })
   end
   local footer = M.footer(meta)
   if footer ~= nil then
@@ -191,7 +206,26 @@ local function deliver(meta)
   return meta
 end
 
+--- Add the end matter of a page after its references: the funding, then the
+--- CRediT table. A page of a website or a book has none.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc|nil
+local function finish(doc)
+  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') or in_site(doc.meta) then
+    return nil
+  end
+  local matter = end_matter.blocks(doc.meta, 'html', nil, ctx)
+  if #matter == 0 then
+    return nil
+  end
+  doc.blocks = end_matter.place(doc.blocks, matter)
+  return doc
+end
+
 --- @type table Filter step of the entry filter.
-M.filter = { Meta = fail.guard(deliver) }
+M.filter = { Meta = ctx.guard(deliver) }
+
+--- @type table Filter step of the closing filter, after Quarto's own filters.
+M.post_filter = { Pandoc = ctx.guard(finish) }
 
 return M

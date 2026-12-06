@@ -155,7 +155,7 @@ report(
 in_header = [m for m, parent in page.motifs if parent == "title-block-header"]
 report("motif-in-title-block", len(in_header) == 1, "one svg.mc-motif as a child of header#title-block-header")
 report("motif-aria-hidden", all(m.get("aria-hidden") == "true" for m, _ in page.motifs) and page.motifs, "every svg.mc-motif has aria-hidden=true")
-for part in ["mc-kicker", "h1", "mc-title-rule", "subtitle", "mc-authors", "mc-affiliations", "mc-author-legends", "mc-meta", "mc-abstract", "mc-keywords"]:
+for part in ["mc-kicker", "h1", "mc-title-rule", "subtitle", "kit-authors", "kit-affiliations", "kit-author-legends", "mc-meta", "mc-abstract", "mc-keywords"]:
     report(f"title-block-{part}", part in page.title_parts, f"{part} in the title block")
 orcid = [p for p in page.title_parts if p.startswith("orcid:")]
 logos = {a.get("class", ""): a for a in page.title_logos}
@@ -173,7 +173,7 @@ report(
     f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
 )
 report("title-logo-absent", not page.title_logos, f"no image in div.mc-title-logo, found {len(page.title_logos)}")
-report("title-block-orcid-name", any(p.startswith("orcid:ORCID 0000-") for p in orcid), "an ORCID link named 'ORCID <id>'")
+report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
 PY
 }
 
@@ -445,8 +445,8 @@ check_title() {
 	expect "html-focus-ring-${preset}" "focus rings in the link colour" \
 		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--mc-link\)'
 
-	for name in title-block-mc-kicker title-block-h1 title-block-mc-title-rule title-block-subtitle title-block-mc-authors \
-		title-block-mc-affiliations title-block-mc-author-legends title-block-mc-meta title-block-mc-abstract \
+	for name in title-block-mc-kicker title-block-h1 title-block-mc-title-rule title-block-subtitle title-block-kit-authors \
+		title-block-kit-affiliations title-block-kit-author-legends title-block-mc-meta title-block-mc-abstract \
 		title-block-mc-keywords title-block-orcid-name; do
 		expect "html-${name}-${preset}" "${name}, see the line above" structure_ok "${name}"
 	done

@@ -178,23 +178,23 @@
   gilded(30%, 2.5pt)
   let contacts = meta.at("authors", default: ()).filter(it => it.email != "" or it.orcid != "")
   if contacts.len() > 0 {
-    part(mc-labels.at("mcanouil-closing-contact"), stack(spacing: 0.6em, ..contacts.map(it => {
+    part(mc-labels.at("kit-closing-contact"), stack(spacing: 0.6em, ..contacts.map(it => {
       let parts = (text(weight: "bold", it.name),)
       if it.email != "" { parts.push(link("mailto:" + it.email, it.email)) }
-      if it.orcid != "" { parts.push(link("https://orcid.org/" + it.orcid)[#orcid-badge(it.orcid) #it.orcid]) }
+      if it.orcid != "" { parts.push(link("https://orcid.org/" + it.orcid)[#orcid-badge(it.orcid, it.name) #it.orcid]) }
       parts.join(h(0.8em))
     })))
   }
   let licence = meta.at("licence", default: none)
   let copyright = meta.at("copyright", default: none)
   if licence != none or copyright != none {
-    part(mc-labels.at("mcanouil-closing-licence"), (copyright, licence).filter(it => it != none).join(linebreak()))
+    part(mc-labels.at("kit-closing-licence"), (copyright, licence).filter(it => it != none).join(linebreak()))
   }
   let fonts = meta.fonts
-  part(mc-labels.at("mcanouil-closing-colophon"), [
-    #mc-labels.at("mcanouil-closing-typeset")
+  part(mc-labels.at("kit-closing-colophon"), [
+    #mc-labels.at("kit-closing-typeset")
     #linebreak()
-    #mc-labels.at("mcanouil-closing-fonts"): #(fonts.base.first(), fonts.headings.first(), fonts.monospace.first()).dedup().join(", ").
+    #mc-labels.at("kit-closing-fonts"): #(fonts.base.first(), fonts.headings.first(), fonts.monospace.first()).dedup().join(", ").
   ])
 }
 

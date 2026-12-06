@@ -37,7 +37,7 @@ readonly SPEAKER_EVENT='Mickaël Canouil · useR! 2026 · Warwick'
 readonly TALK_TITLE='Quarto extensions'
 readonly CLOSING_LINKS=('mickael.canouil.fr' '@mickael.canouil.fr' 'github.com/mcanouil')
 readonly LICENCE='Slides: m.canouil.dev/user2026 · CC BY 4.0'
-readonly CORNER_SLIDES=(title-slide brand-presets mc-closing)
+readonly CORNER_SLIDES=(title-slide brand-presets kit-closing)
 
 # Answer one line per slide of the deck, tab separated: id, classes,
 # data-background-gradient, data-background-color, data-footer, data-state,
@@ -173,7 +173,7 @@ on_ground() {
 # $1 preset.
 ground_slides() {
 	local id
-	for id in title-slide brand-presets checks mc-closing; do
+	for id in title-slide brand-presets checks kit-closing; do
 		on_ground "${id}" "$1" || return 1
 	done
 	[ "$(awk -F '\t' '$2 ~ /(^| )mc-ground( |$)/' <<<"${slides}" | wc -l | tr -d ' ')" = 4 ]
@@ -183,7 +183,7 @@ ground_slides() {
 # and the menu button, and a section slide keeps them.
 bare_slides() {
 	local id
-	for id in title-slide mc-closing; do
+	for id in title-slide kit-closing; do
 		[ "$(slide_field "${id}" 5)" = false ] && [[ " $(slide_field "${id}" 6) " == *" mc-bare "* ]] || return 1
 	done
 	[ -z "$(slide_field brand-presets 5)" ]
@@ -232,7 +232,7 @@ footer_own() {
 	centres="$(grep -oE '<span class="mc-slot mc-slot-centre">[^<]*</span>' "${output}")"
 	[ "$(footer_slot left)" = 'Own footer' ] &&
 		grep -qF '>My own footer<' <<<"${centres}" && grep -qF '>Slide footer<' <<<"${centres}" &&
-		tr -d '\n' <"${output}" | grep -qE 'class="mc-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
+		tr -d '\n' <"${output}" | grep -qE 'class="kit-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
 		grep -qE 'class="mc-title-rights">CC0<' "${output}"
 }
 
@@ -248,11 +248,11 @@ motif_hidden() {
 # Succeed when the closing slide shows each link and the licence as text, with no link element.
 closing_links_text() {
 	local text link
-	text="$(slide_field mc-closing 10)"
+	text="$(slide_field kit-closing 10)"
 	for link in "${CLOSING_LINKS[@]}"; do
 		[[ "${text}" == *"${link}"* ]] || return 1
 	done
-	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field mc-closing 9)" = 0 ]
+	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field kit-closing 9)" = 0 ]
 }
 
 # Succeed when the title slide shows the event, the subtitle and the speaker.
@@ -286,8 +286,8 @@ quote_attribution() {
 
 # Succeed when the bibliography is in the deck, and the closing slide holds none of it.
 closing_without_refs() {
-	has "${output}" 'id="refs"' && [[ "$(slide_field mc-closing 10)" != *'cohort study'* ]] &&
-		[ "$(slide_field mc-closing 10)" = 'Thank you mickael.canouil.fr' ]
+	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 10)" != *'cohort study'* ]] &&
+		[ "$(slide_field kit-closing 10)" = 'Thank you mickael.canouil.fr' ]
 }
 
 # Set browser_bin to a Chromium-based browser: CHROME_PATH, QUARTO_CHROMIUM,
@@ -364,7 +364,7 @@ expect_padding() {
 	expect "deck-${1}-pad-content" "the padding of a content slide in the ${1} layout" test "$(slide_padding content)" = 36,56,56,56
 	expect "deck-${1}-pad-title" "the padding of the title slide in the ${1} layout" test "$(slide_padding title-slide)" = 0,56,0,56
 	expect "deck-${1}-pad-section" "the padding of a section slide in the ${1} layout" test "$(slide_padding section)" = 0,56,0,56
-	expect "deck-${1}-pad-closing" "the padding of the closing slide in the ${1} layout, with the top below the motif" test "$(slide_padding mc-closing)" = 369,56,0,56
+	expect "deck-${1}-pad-closing" "the padding of the closing slide in the ${1} layout, with the top below the motif" test "$(slide_padding kit-closing)" = 369,56,0,56
 }
 
 # Succeed when a page of the print layout shows a slide number.
@@ -397,7 +397,7 @@ probe_clean() {
 
 # Succeed when the title and closing pages of the print layout show no slide number.
 print_bare() {
-	[ "$(print_page title-slide number)" = - ] && [ "$(print_page mc-closing number)" = - ]
+	[ "$(print_page title-slide number)" = - ] && [ "$(print_page kit-closing number)" = - ]
 }
 
 # Succeed when the text of a slide is clear of its motif: every line box and
@@ -623,7 +623,7 @@ gold | mono | quarto | terminal)
 	expect "deck-quote-attribution-${1}" "the attribution of the quote without its dash" quote_attribution
 	expect "deck-axe-light-${1}" "no axe-core violation in the ${1} deck" axe_clean
 	find_browser
-	probe title-slide brand-presets why-presets pick-a-preset checks one-rule why-presets-after-dark mc-closing
+	probe title-slide brand-presets why-presets pick-a-preset checks one-rule why-presets-after-dark kit-closing
 	expect "deck-title-logo-${1}" "one logo image on the title slide, as a data URI" title_logo_shown
 	expect "deck-section-body-order-${1}" "section slide body below the number, the title and its rule" section_body_after_title checks body
 	expect "deck-section-bare-${1}" "section slide with no body: the number ends and the title starts on the middle line" section_body_after_title brand-presets bare
@@ -644,7 +644,7 @@ gold | mono | quarto | terminal)
 			expect "deck-motif-corner-${window#*:}" "motif in the top right corner of a window ${window#*:} than the slide" motif_in_corner corner "${CORNER_SLIDES[@]}"
 		done
 	fi
-	PROBE_QUERY='?print-pdf' probe title-slide brand-presets checks mc-closing
+	PROBE_QUERY='?print-pdf' probe title-slide brand-presets checks kit-closing
 	expect "deck-print-bare-${1}" "no slide number on the title and closing pages of a PDF export" print_bare
 	expect "deck-motif-corner-print-${1}" "motif in the top right corner of the page in the print layout of a PDF export" motif_in_corner page-corner brand-presets
 	expect "deck-section-body-order-print-${1}" "the same order and middle line in the print layout of a PDF export" section_body_after_title checks body
@@ -658,13 +658,13 @@ logo-brand)
 	;;
 print-chrome)
 	find_browser
-	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark author-dark section after-section mc-closing
+	PROBE_QUERY='?print-pdf' probe title-slide content own-footer dark author-dark section after-section kit-closing
 	expect deck-print-real "Reveal.js laid out the PDF pages itself" grep -q '^print real$' <<<"${probe_lines}"
 	expect deck-print-bare "no slide number on the title and closing pages" print_bare
 	expect deck-print-number-content "the slide number on a content page" print_number_shown content
 	expect deck-print-footer-content "the deck footer on a content page" test "$(print_page content footer)" = 1
 	expect deck-print-footer-title "no footer on the title page" test "$(print_page title-slide footer)" = 0
-	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page mc-closing footer)" = 0
+	expect deck-print-footer-closing "no footer on the closing page" test "$(print_page kit-closing footer)" = 0
 	expect deck-print-footer-own "the slide's own footer on its page" test "$(print_page own-footer centre)" = 'Slide footer'
 	expect deck-print-footer-dark "the dark slide's own footer, in dark colours" test "$(print_page dark centre)/$(print_page dark dark)" = 'Dark footer/1'
 	expect deck-print-footer-section-dark "the footer of a section page in dark colours" test "$(print_page section dark)" = 1
@@ -675,7 +675,7 @@ print-chrome)
 	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
 	expect_padding print
-	probe title-slide content section mc-closing
+	probe title-slide content section kit-closing
 	expect_padding screen
 	;;
 root-scope)
@@ -722,10 +722,10 @@ logo-off)
 	;;
 long-title)
 	find_browser
-	probe title-slide a-section-title-long-enough-to-wrap-over-several-lines-of-the-slide mc-closing
+	probe title-slide a-section-title-long-enough-to-wrap-over-several-lines-of-the-slide kit-closing
 	expect "long-title-no-overlap-title-${2:?long-title needs a preset}" "title slide text clear of the ${2} motif" text_clear_of_motif title-slide
 	expect "long-title-no-overlap-section-${2}" "section slide text clear of the ${2} motif" text_clear_of_motif a-section-title-long-enough-to-wrap-over-several-lines-of-the-slide
-	expect "long-title-no-overlap-closing-${2}" "closing slide text clear of the ${2} motif" text_clear_of_motif mc-closing
+	expect "long-title-no-overlap-closing-${2}" "closing slide text clear of the ${2} motif" text_clear_of_motif kit-closing
 	;;
 closing-refs)
 	expect "deck-closing-no-refs" "the bibliography in the deck, and not on the closing slide" closing_without_refs

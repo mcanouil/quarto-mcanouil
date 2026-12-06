@@ -18,8 +18,8 @@
 --- (`hide`). A reference to a solution identifier, such as `@sol-a`, links to
 --- the solution with its label, "Solution 2.1".
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local ctx = require('kit').ctx
+local escape = require('kit').loader.common('escape')
 local document = require('document')
 
 local M = {}
@@ -39,7 +39,7 @@ M.LABELS = {
 
 --- @type string Warning for a citation that mixes workshop solutions with
 --- other identifiers; `%s` is the citation.
-M.MIXED_CITATION_WARNING = 'mcanouil: the citation %s mixes workshop solutions with other references, so it is left to Quarto, '
+M.MIXED_CITATION_WARNING = 'the citation %s mixes workshop solutions with other references, so it is left to Quarto, '
   .. 'which cannot resolve the solutions; cite the solutions in a citation of their own.'
 
 --- @type string Separator between the parts of an exercise label.
@@ -77,9 +77,9 @@ function M.session_text(meta)
   local session = meta.extensions.mcanouil.session
   local total = session.total and pandoc.utils.stringify(session.total) or ''
   if total == '' then
-    return labels.get('mcanouil-session') .. ' ' .. number
+    return ctx.label('mcanouil-session') .. ' ' .. number
   end
-  return (labels.get('mcanouil-session-of'):gsub('{number}', number):gsub('{total}', total))
+  return (ctx.label('mcanouil-session-of'):gsub('{number}', number):gsub('{total}', total))
 end
 
 --- Answer the duration of a session, `extensions.mcanouil.duration`.
@@ -99,7 +99,7 @@ function M.duration_field(meta)
     return nil
   end
   return {
-    label = pandoc.MetaInlines(pandoc.Inlines(labels.get('mcanouil-duration'))),
+    label = pandoc.MetaInlines(pandoc.Inlines(ctx.label('mcanouil-duration'))),
     value = pandoc.MetaInlines(pandoc.Inlines(duration)),
   }
 end
@@ -119,7 +119,7 @@ end
 --- @param format string|nil Format attribute, for example `pairs`
 --- @return string Label
 function M.exercise_label(index, session, duration, format)
-  local parts = { labels.get('mcanouil-exercise') .. ' ' .. exercise_number(index, session) }
+  local parts = { ctx.label('mcanouil-exercise') .. ' ' .. exercise_number(index, session) }
   parts[#parts + 1] = duration
   parts[#parts + 1] = format
   return table.concat(parts, SEPARATOR)
@@ -132,7 +132,7 @@ end
 --- @param number string|nil Number of its exercise
 --- @return string Label
 function M.solution_label(name, number)
-  local parts = { labels.get('mcanouil-solution') .. (number and (' ' .. number) or '') }
+  local parts = { ctx.label('mcanouil-solution') .. (number and (' ' .. number) or '') }
   parts[#parts + 1] = name
   return table.concat(parts, SEPARATOR)
 end
@@ -148,7 +148,7 @@ function M.solutions_mode(meta)
       return mode
     end
   end
-  return nil, string.format('mcanouil: unknown solutions "%s"; use %s.', mode, table.concat(M.MODES, ', '))
+  return nil, string.format('unknown solutions "%s"; use %s.', mode, table.concat(M.MODES, ', '))
 end
 
 --- Escape text for HTML.
@@ -206,7 +206,7 @@ end
 --- @return pandoc.Blocks Blocks
 local function typst_block(kind, label, content)
   local blocks = pandoc.Blocks({
-    pandoc.RawBlock('typst', '#mc-ws-block("' .. kind .. '", ' .. labels.typst_string(label) .. ')['),
+    pandoc.RawBlock('typst', '#mc-ws-block("' .. kind .. '", ' .. escape.typst_string(label) .. ')['),
   })
   blocks:extend(content)
   blocks:insert(pandoc.RawBlock('typst', ']'))
@@ -289,10 +289,10 @@ local function solutions_at_end(state)
   if #state.solutions == 0 then
     return blocks
   end
-  blocks:insert(pandoc.RawBlock('typst', '#mc-ws-solutions-heading(' .. labels.typst_string(labels.get('mcanouil-solutions')) .. ')'))
+  blocks:insert(pandoc.RawBlock('typst', '#mc-ws-solutions-heading(' .. escape.typst_string(ctx.label('mcanouil-solutions')) .. ')'))
   for _, entry in ipairs(state.solutions) do
     local title = M.solution_label(entry.name, entry.number)
-    blocks:insert(pandoc.RawBlock('typst', '#mc-ws-solution-heading(' .. labels.typst_string(title) .. ') ' .. entry.target))
+    blocks:insert(pandoc.RawBlock('typst', '#mc-ws-solution-heading(' .. escape.typst_string(title) .. ') ' .. entry.target))
     blocks:extend(entry.content)
   end
   return blocks
@@ -319,7 +319,7 @@ local function declare_group(meta)
   groups:insert(pandoc.MetaMap({
     name = pandoc.MetaString(M.GROUP),
     shown = false,
-    label = pandoc.MetaString(labels.get('mcanouil-solutions')),
+    label = pandoc.MetaString(ctx.label('mcanouil-solutions')),
   }))
   veil.groups = groups
 end
@@ -442,7 +442,7 @@ local function resolve_references(blocks, state)
         return nil
       end
       if solutions < #cite.citations then
-        quarto.log.warning(string.format(M.MIXED_CITATION_WARNING, citation_text(cite)))
+        ctx.warn(string.format(M.MIXED_CITATION_WARNING, citation_text(cite)))
         return nil
       end
       local inlines = pandoc.Inlines({})
@@ -467,7 +467,7 @@ local function arrange(doc)
   local format = output_format()
   local mode, message = M.solutions_mode(doc.meta)
   if not mode then
-    fail.raise(message)
+    ctx.stop(message)
   end
   local state = {
     format = format,
@@ -486,12 +486,12 @@ local function arrange(doc)
         return nil
       end
       if kind == 'solution' then
-        fail.raise('mcanouil: a .solution block must sit inside an .exercise block; move it into the exercise it solves.')
+        ctx.stop('a .solution block must sit inside an .exercise block; move it into the exercise it solves.')
       end
       if kind == 'exercise' then
         return exercise(div, state), false
       end
-      local label = labels.get(M.LABELS[kind])
+      local label = ctx.label(M.LABELS[kind])
       if format == 'typst' then
         return typst_block(kind, label, div.content), false
       end
@@ -515,9 +515,9 @@ end
 --- @type table[] Filter steps of the entry filter, in order: note the type,
 --- turn Quarto's solution proofs into divisions, then rewrite the blocks.
 M.filters = {
-  { Meta = fail.guard(detect) },
-  { Proof = fail.guard(from_proof) },
-  { Pandoc = fail.guard(arrange) },
+  { Meta = ctx.guard(detect) },
+  { Proof = ctx.guard(from_proof) },
+  { Pandoc = ctx.guard(arrange) },
 }
 
 return M

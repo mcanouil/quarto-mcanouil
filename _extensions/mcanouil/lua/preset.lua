@@ -14,11 +14,12 @@
 --- @type string Directory of the extension, the parent of `lua/`.
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
 
-local loader = dofile(EXTENSION_DIR .. '/common/lua/loader.lua')
+local kit = require('kit')
+local loader = kit.loader
 local presets = loader.common('presets')
 local palette = loader.common('palette')
 local fonts = loader.common('fonts')
-local ctx = loader.common('context').new({ name = 'mcanouil' })
+local ctx = kit.ctx
 
 local M = {}
 

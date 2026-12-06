@@ -1,184 +1,129 @@
-require('lua-path')
+local helpers = require('helpers')
+local document = require('document_helpers')
+local loader = helpers.loader
+local equal, contains = helpers.equal, helpers.contains
 
-local authors = require('authors')
+document.stub()
+local authors = loader.common('authors')
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
+--- Answer a metadata table with authors.
+--- @param list table[]
+--- @return table
+local function meta(list)
+  return { ['by-author'] = list }
 end
-
-local function meta_of(yaml)
-  return pandoc.read('---\n' .. yaml .. '\n---\n', 'markdown').meta
-end
-
-local NORMALISED = [[
-authors:
-  - name:
-      literal: Mickaël Canouil
-    degrees: [Ph.D., M.Sc.]
-    orcid: 0000-0002-3396-4549
-    email: contact@example.org
-    attributes: { corresponding: true, equal-contributor: true }
-    affiliations: [{ ref: inserm }, { ref: imperial }]
-  - name:
-      literal: Gus Elder
-    attributes: { deceased: true }
-    affiliations: [{ ref: imperial }]
-affiliations:
-  - id: inserm
-    number: 1
-    name: Inserm U1283
-    department: Department of Genomics
-    city: Lille
-    country: France
-  - id: imperial
-    number: 2
-    name: Imperial College London
-    country: UK
-]]
 
 cases['authors-collect-fields'] = function()
-  local people = authors.collect(meta_of(NORMALISED)).authors
-  assert_equal(#people, 2, 'author count')
-  assert_equal(people[1].name, 'Mickaël Canouil', 'name')
-  assert_equal(table.concat(people[1].degrees, '|'), 'Ph.D.|M.Sc.', 'degrees')
-  assert_equal(table.concat(people[1].affiliations, ','), '1,2', 'affiliation numbers')
-  assert_equal(people[1].orcid, '0000-0002-3396-4549', 'orcid')
-  assert_equal(people[1].corresponding, true, 'corresponding')
-  assert_equal(people[1].equal, true, 'equal contribution')
-  assert_equal(people[1].deceased, false, 'deceased')
-  assert_equal(people[2].deceased, true, 'deceased author')
-  assert_equal(people[2].corresponding, false, 'not corresponding')
+  local ctx, warnings = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({
+      name = 'Ana Author',
+      orcid = '0000-0002-1825-0097',
+      email = 'ana@example.org',
+      degrees = { 'PhD', 'MD' },
+      attributes = { corresponding = true, ['equal-contributor'] = 'true' },
+      affiliations = { { id = 'a1', name = 'Lab', city = 'Lille' }, { id = 'a2', name = 'Uni' } },
+      roles = { { ['vocab-term'] = 'formal analysis', ['degree-of-contribution'] = 'Lead' } },
+    }),
+    document.author({ name = 'Bo Builder', affiliations = { { id = 'a2', name = 'Uni' } } }),
+    document.author({ email = 'nameless@example.org' }),
+  }), ctx)
+  equal(#list, 2, 'authors without a name are left out')
+  equal(list[1].degrees, 'PhD, MD', 'degrees joined')
+  equal(list[1].marks.corresponding, true, 'corresponding mark')
+  equal(list[1].marks.equal, true, 'equal mark from a string')
+  equal(list[1].marks.deceased, false, 'deceased mark')
+  equal(list[1].roles[1].degree, 'lead', 'degree in lower case')
+  equal(list[2].affiliations[1].number, 2, 'shared affiliation keeps its number')
+  equal(#warnings, 0, 'no warning')
 end
 
-cases['authors-collect-affiliation-line'] = function()
-  local result = authors.collect(meta_of(NORMALISED))
-  assert_equal(result.affiliations[1], 'Inserm U1283, Department of Genomics, Lille, France', 'full line')
-  assert_equal(result.affiliations[2], 'Imperial College London, UK', 'short line')
+cases['authors-photo-without-alt-warns-once'] = function()
+  local ctx, warnings = helpers.ctx(document.LABELS)
+  local photo = document.file('photo.png')
+  local list = authors.collect(meta({
+    document.author({ name = 'Ana', metadata = { photo = photo } }),
+    document.author({ name = 'Bo', metadata = { photo = photo, ['photo-alt'] = 'Bo smiling' } }),
+  }), ctx)
+  equal(#warnings, 1, 'one warning')
+  contains(warnings[1], 'the photo of the author Ana has no alt text', 'warning names the author')
+  equal(list[1].photo, 'data:image/png;base64,UE5H', 'photo is a data URI')
+  equal(list[2].photo_alt, 'Bo smiling', 'photo alt')
 end
 
-cases['authors-collect-email-of-corresponding'] = function()
-  assert_equal(authors.collect(meta_of(NORMALISED)).email, 'contact@example.org', 'corresponding email')
+cases['authors-photo-missing-file-warns'] = function()
+  local ctx, warnings = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({ document.author({ name = 'Ana', metadata = { photo = '/nowhere/photo.png' } }) }), ctx)
+  equal(list[1].photo, nil, 'no photo')
+  contains(warnings[1], 'cannot open the photo of the author Ana', 'warning')
 end
 
-cases['authors-collect-none'] = function()
-  assert_equal(authors.collect(meta_of('title: x')), nil, 'no authors')
+cases['authors-typst-literal'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({ name = 'Ana "A"', orcid = '0000-0002-1825-0097', attributes = { deceased = true } }),
+  }), ctx)
+  local code = authors.typst(list, ctx)
+  contains(code, '"name": "Ana \\"A\\""', 'escaped name')
+  contains(code, '"deceased": "Deceased"', 'mark as its label')
+  contains(code, '"corresponding": none', 'absent mark')
+  contains(code, '"photo": none', 'no photo')
+  equal(code:sub(-2), ',)', 'one author array keeps the comma')
 end
 
-cases['authors-typst-literal-escapes'] = function()
-  local literal = authors.typst({
-    authors = { { name = 'A "B" \\ C', degrees = {}, affiliations = { 1 }, orcid = '', corresponding = false, equal = false, deceased = false } },
-    affiliations = { 'X' },
-    email = '',
-  })
-  assert_equal(literal:find('name: "A \\"B\\" \\\\ C"', 1, true) ~= nil, true, 'escaped name')
-  assert_equal(literal:find('affiliations: (1,)', 1, true) ~= nil, true, 'one element array keeps its comma')
+cases['authors-typst-photo-bytes'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({ name = 'Ana', metadata = { photo = document.file('a.png', 'AB'), ['photo-alt'] = 'Ana' } }),
+  }), ctx)
+  contains(authors.typst(list, ctx), '"data": bytes((65,66,))', 'bytes')
 end
 
-local ROLES = [[
-authors:
-  - name:
-      literal: Ana Author
-    roles:
-      - { role: conceptualization, degree-of-contribution: lead, vocab-term: conceptualization }
-      - { role: Writing, degree-of-contribution: Equal }
-      - supervision
-      - { role: writing, vocab-term: "writing \u2013 original draft" }
-  - name:
-      literal: Ben Writer
-]]
-
-cases['authors-collect-roles'] = function()
-  local people = authors.collect(meta_of(ROLES)).authors
-  assert_equal(#people[1].roles, 4, 'role count')
-  assert_equal(people[1].roles[1].role, 'conceptualization', 'role name')
-  assert_equal(people[1].roles[1].degree, 'lead', 'degree')
-  assert_equal(people[1].roles[2].degree, 'equal', 'degree is lower case')
-  assert_equal(people[1].roles[3].degree, '', 'no degree')
-  assert_equal(people[1].roles[4].role, 'writing, original draft', 'the dash of a CRediT term becomes a comma')
-  assert_equal(#people[2].roles, 0, 'no roles')
+cases['authors-html-grouped-and-line'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({
+      name = 'Ana', orcid = '0000-0002-1825-0097', email = 'ana@example.org',
+      attributes = { corresponding = true }, affiliations = { { name = 'Lab' } },
+    }),
+  }), ctx)
+  local grouped = authors.html(list, nil, ctx)
+  contains(grouped, 'role="list"', 'grouped list')
+  contains(grouped, 'aria-label="ORCID profile for Ana"', 'ORCID name')
+  contains(grouped, 'mailto:ana@example.org', 'legend email')
+  local line = authors.html(list, { grouped = false, marks = false }, ctx)
+  contains(line, '<sup class="kit-author-affiliations">1</sup>', 'affiliation number')
+  equal(line:find('kit-author-legends', 1, true), nil, 'no legend without marks')
+  equal(authors.html({}, nil, ctx), '', 'empty list')
 end
 
-cases['authors-typst-roles'] = function()
-  local literal = authors.typst(authors.collect(meta_of(ROLES)))
-  assert_equal(literal:find('roles: ((role: "conceptualization", degree: "lead"),', 1, true) ~= nil, true, 'roles array')
-  assert_equal(literal:find('roles: ())', 1, true) ~= nil, true, 'empty roles array')
+cases['authors-credit-table'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({ name = 'Ana', roles = { { role = 'conceptualization', ['degree-of-contribution'] = 'lead' } } }),
+    document.author({ name = 'Bo', roles = { { role = 'conceptualization' }, { role = 'software' } } }),
+  }), ctx)
+  local table_block = authors.credit_table(list, ctx)
+  equal(#table_block.bodies[1].body, 2, 'two roles')
+  equal(pandoc.utils.stringify(table_block.bodies[1].body[1].cells[1].contents), 'Conceptualization', 'capital')
+  equal(pandoc.utils.stringify(table_block.bodies[1].body[1].cells[2].contents), 'Lead', 'lead')
+  equal(pandoc.utils.stringify(table_block.bodies[1].body[1].cells[3].contents), 'Contributed', 'no degree')
+  equal(authors.credit_table({ { name = 'X', roles = {} } }, ctx), nil, 'no roles')
 end
 
-local CREDIT = [[
-authors:
-  - name:
-      literal: Ana Author
-    roles:
-      - { role: conceptualization, degree-of-contribution: lead }
-      - { role: writing, degree-of-contribution: equal }
-  - name:
-      literal: Ben Writer
-    roles:
-      - { role: writing, degree-of-contribution: supporting }
-      - supervision
-]]
-
-local TEXT = { ['mcanouil-credit-lead'] = 'Lead', ['mcanouil-credit-equal'] = 'Equal',
-  ['mcanouil-credit-supporting'] = 'Supporting', ['mcanouil-credit-contributed'] = 'Contributed' }
-
-local function label(key) return TEXT[key] end
-
-cases['credit-matrix-rows-and-marks'] = function()
-  local matrix = authors.credit_matrix(authors.collect(meta_of(CREDIT)), label)
-  assert_equal(table.concat(matrix.columns, '|'), 'AA|BW', 'initials of the authors')
-  assert_equal(#matrix.rows, 3, 'each role once, in order of first appearance')
-  assert_equal(matrix.rows[1].role, 'Conceptualization', 'role is capitalised')
-  assert_equal(table.concat(matrix.rows[1].marks, '|'), 'L|', 'lead and no role')
-  assert_equal(table.concat(matrix.rows[2].marks, '|'), 'E|S', 'equal and supporting')
-  assert_equal(table.concat(matrix.rows[3].marks, '|'), '|\u{2022}', 'a role with no degree')
-end
-
-cases['credit-matrix-legend'] = function()
-  local matrix = authors.credit_matrix(authors.collect(meta_of(CREDIT)), label)
-  assert_equal(matrix.legend, 'L Lead \u{b7} E Equal \u{b7} S Supporting \u{b7} \u{2022} Contributed', 'legend of the marks in use')
-end
-
-cases['credit-matrix-none'] = function()
-  assert_equal(authors.credit_matrix(authors.collect(meta_of(NORMALISED)), label), nil, 'no roles, no table')
-end
-
-local AUTHOR_TEXT = { ['mcanouil-author-corresponding'] = 'Corresponding author', ['mcanouil-author-equal'] = 'Equal contribution',
-  ['mcanouil-author-deceased'] = 'Deceased', ['mcanouil-author-orcid'] = 'ORCID' }
-
-local function author_label(key) return AUTHOR_TEXT[key] end
-
-cases['authors-html-names-and-marks'] = function()
-  local html = authors.html(authors.collect(meta_of(NORMALISED)), author_label)
-  assert_equal(html:find('<p class="mc-authors">', 1, true) ~= nil, true, 'authors paragraph')
-  assert_equal(html:find('<span class="mc-author-name">Mickaël Canouil</span>', 1, true) ~= nil, true, 'name')
-  assert_equal(html:find('<span class="mc-author-degrees">Ph.D., M.Sc.</span>', 1, true) ~= nil, true, 'degrees')
-  assert_equal(html:find('<sup class="mc-author-affiliations">1,2</sup>', 1, true) ~= nil, true, 'affiliation numbers')
-  assert_equal(html:find('<a class="mc-orcid" href="https://orcid.org/0000-0002-3396-4549" aria-label="ORCID 0000-0002-3396-4549">', 1, true) ~= nil, true, 'ORCID link with a name')
-  assert_equal(html:find('<span class="visually-hidden">Corresponding author</span>', 1, true) ~= nil, true, 'corresponding mark read as text')
-  assert_equal(html:find('<span class="visually-hidden">Deceased</span>', 1, true) ~= nil, true, 'deceased mark read as text')
-end
-
-cases['authors-html-affiliations-and-legends'] = function()
-  local html = authors.html(authors.collect(meta_of(NORMALISED)), author_label)
-  assert_equal(html:find('<li><sup>1</sup> Inserm U1283, Department of Genomics, Lille, France</li>', 1, true) ~= nil, true, 'numbered affiliation')
-  assert_equal(html:find('<a href="mailto:contact@example.org">contact@example.org</a>', 1, true) ~= nil, true, 'email in the legend')
-  assert_equal(html:find('Equal contribution', 1, true) ~= nil, true, 'equal legend')
-end
-
-cases['authors-html-escapes'] = function()
-  local collected = authors.collect(meta_of([[
-authors:
-  - name:
-      literal: Ann & Bo < Cy
-]]))
-  local html = authors.html(collected, author_label)
-  assert_equal(html:find('Ann &amp; Bo &lt; Cy', 1, true) ~= nil, true, 'escaped name')
-  assert_equal(html:find('mc-affiliations', 1, true), nil, 'no affiliation list without affiliations')
-  assert_equal(html:find('mc-author-legends', 1, true), nil, 'no legend without marks')
+cases['authors-credit-matrix-compact'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({ name = 'Ana Author', roles = { { role = 'software', ['degree-of-contribution'] = 'lead' } } }),
+    document.author({ name = 'Bo', roles = { { role = 'software' } } }),
+  }), ctx)
+  local matrix = authors.credit_matrix(list, ctx, true)
+  equal(table.concat(matrix.head, ','), 'Role,AA,B', 'initials')
+  equal(table.concat(matrix.rows[1], ','), 'Software,L,\u{2022}', 'marks')
+  equal(matrix.legend, 'L Lead \u{B7} \u{2022} Contributed', 'legend of the marks used')
+  equal(authors.credit_matrix(list, ctx, false).legend, nil, 'no legend when full')
 end
 
 return cases

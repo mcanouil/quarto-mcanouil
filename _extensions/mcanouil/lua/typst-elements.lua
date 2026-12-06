@@ -29,8 +29,8 @@
 ---   wrap in `#math.equation(` keeps its call; a Quarto equation call without
 ---   `alt:` gets the TeX source.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local ctx = require('kit').ctx
+local escape = require('kit').loader.common('escape')
 
 local M = {}
 
@@ -55,8 +55,8 @@ end
 function M.callout_marker(kind, appearance, titled)
   return string.format(
     '#metadata((mc-callout: %s, appearance: %s, titled: %s))',
-    labels.typst_string(kind),
-    labels.typst_string(appearance or 'default'),
+    escape.typst_string(kind),
+    escape.typst_string(appearance or 'default'),
     tostring(titled)
   )
 end
@@ -159,18 +159,18 @@ local function rewrite_inlines(inlines)
       local previous = result[#result]
       if opens_equation(previous) then
         if not previous.text:find('alt:', 1, true) then
-          local alt = labels.typst_string(M.math_alt(inline.text))
+          local alt = escape.typst_string(M.math_alt(inline.text))
           local text, count = previous.text:gsub('#math%.equation%(', function(call)
             return call .. 'alt: ' .. alt .. ', '
           end, 1)
           if count == 0 then
-            fail.raise('mcanouil: cannot add the alternative text of the equation ' .. inline.text .. ' to ' .. previous.text .. '.')
+            ctx.stop('cannot add the alternative text of the equation ' .. inline.text .. ' to ' .. previous.text .. '.')
           end
           previous.text = text
         end
         result:insert(inline)
       else
-        local alt = labels.typst_string(M.math_alt(inline.text))
+        local alt = escape.typst_string(M.math_alt(inline.text))
         local block = inline.mathtype == 'DisplayMath' and 'true' or 'false'
         result:insert(pandoc.RawInline('typst', '#math.equation(block: ' .. block .. ', alt: ' .. alt .. ', '))
         result:insert(inline)
@@ -320,9 +320,9 @@ local function rewrite(doc)
 end
 
 --- @type table Filter step that marks callouts, before Quarto's filters.
-M.pre_filter = { Callout = fail.guard(mark_callout) }
+M.pre_filter = { Callout = ctx.guard(mark_callout) }
 
 --- @type table Filter step that rewrites the elements, after the embedded tools.
-M.post_filter = { Pandoc = fail.guard(rewrite) }
+M.post_filter = { Pandoc = ctx.guard(rewrite) }
 
 return M

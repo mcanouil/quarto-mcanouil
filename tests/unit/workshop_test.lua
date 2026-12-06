@@ -14,7 +14,7 @@ end
 -- not have: run a function with an empty language table, so labels are English.
 local function in_english(fn)
   local saved = quarto
-  quarto = { doc = { language = {} } }
+  quarto = { doc = { language = {} }, metadata = { get = function() return nil end } }
   local ok, err = pcall(fn)
   quarto = saved
   if not ok then
@@ -47,7 +47,7 @@ cases['workshop-solutions-mode'] = function()
   assert_equal(workshop.solutions_mode(meta({ solutions = 'inline' })), 'inline', 'inline')
   local mode, message = workshop.solutions_mode(meta({ solutions = 'appendix' }))
   assert_equal(mode, nil, 'unknown mode')
-  assert_equal(message, 'mcanouil: unknown solutions "appendix"; use end, inline, hide.', 'message')
+  assert_equal(message, 'unknown solutions "appendix"; use end, inline, hide.', 'message')
 end
 
 cases['workshop-solution-label'] = function()

@@ -1,0 +1,24 @@
+---
+title: Label override
+language:
+  kit-closing-thanks: "Cheers"
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A kit label in the language metadata of a document replaces the common label.
+        warnings: exhaustive
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<h2>Cheers</h2>']
+        - ['<h2>Thank you</h2>']
+---
+
+## A slide
+
+A paragraph.

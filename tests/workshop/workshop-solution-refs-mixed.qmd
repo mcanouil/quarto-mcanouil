@@ -19,7 +19,7 @@ _quarto:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: 'mcanouil: the citation \[@sol-a; @sec-intro\] mixes workshop solutions with other references, so it is left to Quarto, which cannot resolve the solutions; cite the solutions in a citation of their own\.'
+          regex: '\[mcanouil\] the citation \[@sol-a; @sec-intro\] mixes workshop solutions with other references, so it is left to Quarto, which cannot resolve the solutions; cite the solutions in a citation of their own\.'
           count: 1
         - level: WARN
           regex: 'Unable to resolve crossref @sol-a'
@@ -30,7 +30,7 @@ _quarto:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: 'mcanouil: the citation \[@sol-a; @sec-intro\] mixes workshop solutions with other references, so it is left to Quarto, which cannot resolve the solutions; cite the solutions in a citation of their own\.'
+          regex: '\[mcanouil\] the citation \[@sol-a; @sec-intro\] mixes workshop solutions with other references, so it is left to Quarto, which cannot resolve the solutions; cite the solutions in a citation of their own\.'
           count: 1
         - level: WARN
           regex: 'Unable to resolve crossref @sol-a'

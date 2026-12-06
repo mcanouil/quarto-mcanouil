@@ -20,15 +20,15 @@ cases['legacy-options-renamed'] = function()
     extensions = { mcanouil = { ['code-window'] = { style = 'macos' } } },
   })
   assert_equal(#messages, 2, 'one warning for each 0.x option')
-  assert_equal(messages[1], 'mcanouil: the 0.x option "document-type" is gone; use "extensions.mcanouil.type".',
+  assert_equal(messages[1], 'the 0.x option "document-type" is gone; use "extensions.mcanouil.type".',
     'top-level option first')
-  assert_equal(messages[2], 'mcanouil: the 0.x option "extensions.mcanouil.code-window" is gone; use "extensions.code-window".',
+  assert_equal(messages[2], 'the 0.x option "extensions.mcanouil.code-window" is gone; use "extensions.code-window".',
     'extension option')
 end
 
 cases['legacy-options-removed'] = function()
   local messages = legacy_options.messages({ extensions = { mcanouil = { ['grid-background'] = true } } })
-  assert_equal(messages[1], 'mcanouil: the 0.x option "extensions.mcanouil.grid-background" is gone, with no replacement in 1.0.0.',
+  assert_equal(messages[1], 'the 0.x option "extensions.mcanouil.grid-background" is gone, with no replacement in 1.0.0.',
     'no replacement')
 end
 

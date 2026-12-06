@@ -1,6 +1,7 @@
 require('lua-path')
 
 local document = require('document')
+local doc_helpers = require('document_helpers')
 
 local cases = {}
 
@@ -14,7 +15,7 @@ end
 -- not have: run a function with an empty language table, so labels are English.
 local function in_english(fn)
   local saved = quarto
-  quarto = { doc = { language = {} } }
+  quarto = { doc = { language = {} }, metadata = { get = function() return nil end } }
   local ok, err = pcall(fn)
   quarto = saved
   if not ok then
@@ -26,10 +27,6 @@ local function options(furniture)
   return { extensions = { mcanouil = furniture } }
 end
 
-local function slot_text(slot)
-  return slot.kind == 'text' and pandoc.utils.stringify(slot.value) or slot.kind
-end
-
 cases['furniture-report-default'] = function()
   local furniture = document.furniture({})
   assert_equal(furniture.header.left.value, 'title', 'header left')
@@ -38,96 +35,20 @@ cases['furniture-report-default'] = function()
   assert_equal(furniture.footer.left.value, 'author', 'footer left')
   assert_equal(furniture.footer.centre.value, 'rights', 'footer centre')
   assert_equal(furniture.footer.right.value, 'logo', 'footer right')
-  assert_equal(document.names_field(furniture.footer, 'page'), false, 'the page number goes on its own line')
-end
-
-cases['page-line-header-page'] = function()
-  assert_equal(document.page_line(document.furniture({})), true, 'default report: page line')
-  local header_page = document.furniture(options({ header = { right = pandoc.MetaInlines({ pandoc.Str('page') }) } }))
-  assert_equal(document.page_line(header_page), false, 'page in the header: no second page number')
-end
-
-cases['page-line-empty-footer'] = function()
-  local empty = pandoc.MetaInlines({})
-  local cleared = document.furniture(options({ footer = { left = empty, centre = empty, right = empty } }))
-  assert_equal(document.page_line(cleared), false, 'an empty footer has no page number')
-end
-
-cases['names-field-in-a-list'] = function()
-  local footer = { left = { kind = 'empty' }, centre = { kind = 'field', value = 'session' }, right = { kind = 'fields', value = { 'page', 'logo' } } }
-  assert_equal(document.names_field(footer, 'page'), true, 'page inside a list')
-  assert_equal(document.names_field(footer, 'rights'), false, 'rights absent')
-end
-
-cases['furniture-user-slot'] = function()
-  local furniture = document.furniture(options({ footer = { left = pandoc.MetaInlines({ pandoc.Str('Confidential') }) } }))
-  assert_equal(slot_text(furniture.footer.left), 'Confidential', 'literal text')
-  assert_equal(furniture.footer.right.value, 'logo', 'other slots keep the default')
-end
-
-cases['furniture-user-field'] = function()
-  local furniture = document.furniture(options({ header = { left = pandoc.MetaInlines({ pandoc.Str('date') }) } }))
-  assert_equal(furniture.header.left.kind, 'field', 'keyword is a field')
-  assert_equal(furniture.header.left.value, 'date', 'field name')
-end
-
-cases['furniture-empty-slot'] = function()
-  local furniture = document.furniture(options({ footer = { centre = pandoc.MetaInlines({}) } }))
-  assert_equal(furniture.footer.centre.kind, 'empty', 'empty string empties the slot')
-end
-
-cases['furniture-center-alias'] = function()
-  local furniture = document.furniture(options({ header = { center = pandoc.MetaInlines({ pandoc.Str('Middle') }) } }))
-  assert_equal(slot_text(furniture.header.centre), 'Middle', 'center is centre')
-end
-
-cases['furniture-centre-and-center'] = function()
-  local ok, err = pcall(document.furniture, options({
-    header = { centre = pandoc.MetaInlines({ pandoc.Str('A') }), center = pandoc.MetaInlines({ pandoc.Str('B') }) },
-  }))
-  assert_equal(ok, false, 'both spellings fail')
-  assert_equal(tostring(err):find('header.centre', 1, true) ~= nil, true, 'message names the slot')
-end
-
-cases['furniture-unknown-slot'] = function()
-  local ok, err = pcall(document.furniture, options({ footer = { middle = pandoc.MetaInlines({ pandoc.Str('A') }) } }))
-  assert_equal(ok, false, 'unknown slot fails')
-  assert_equal(tostring(err):find('footer.middle', 1, true) ~= nil, true, 'message names the key')
-end
-
-cases['furniture-resolve-missing-author'] = function()
-  local furniture = document.furniture({})
-  local inlines = document.resolve_slot(furniture.footer.left, { title = pandoc.MetaInlines({ pandoc.Str('T') }) })
-  assert_equal(#inlines, 0, 'no author gives an empty slot')
-end
-
-cases['furniture-resolve-authors'] = function()
-  local meta = {
-    author = pandoc.MetaList({
-      pandoc.MetaMap({ name = pandoc.MetaInlines({ pandoc.Str('Ana') }) }),
-      pandoc.MetaInlines({ pandoc.Str('Ben') }),
-    }),
-  }
-  local inlines = document.resolve_slot({ kind = 'field', value = 'author' }, meta)
-  assert_equal(pandoc.utils.stringify(inlines), 'Ana, Ben', 'author names')
-end
-
-cases['furniture-resolve-two-authors'] = function()
-  local meta = { author = pandoc.MetaList({ pandoc.MetaInlines({ pandoc.Str('Ana') }), pandoc.MetaInlines({ pandoc.Str('Ben') }) }) }
-  local inlines = document.resolve_slot({ kind = 'field', value = 'author' }, meta, 'et al.')
-  assert_equal(pandoc.utils.stringify(inlines), 'Ana, Ben', 'two authors are both named')
 end
 
 cases['furniture-resolve-et-al'] = function()
-  local meta = {
-    author = pandoc.MetaList({
-      pandoc.MetaInlines({ pandoc.Str('Ana') }),
-      pandoc.MetaInlines({ pandoc.Str('Ben') }),
-      pandoc.MetaInlines({ pandoc.Str('Cleo') }),
-    }),
-  }
-  local inlines = document.resolve_slot({ kind = 'field', value = 'author' }, meta, 'et al.')
-  assert_equal(pandoc.utils.stringify(inlines), 'Ana et al.', 'first author and the et al. label')
+  in_english(function()
+    local meta = {
+      author = pandoc.MetaList({
+        pandoc.MetaInlines({ pandoc.Str('Ana') }),
+        pandoc.MetaInlines({ pandoc.Str('Ben') }),
+        pandoc.MetaInlines({ pandoc.Str('Cleo') }),
+      }),
+    }
+    local inlines = document.resolve_slot({ kind = 'field', value = 'author' }, meta)
+    assert_equal(pandoc.utils.stringify(inlines), 'Ana et al.', 'first author and the et al. label')
+  end)
 end
 
 cases['furniture-resolve-page'] = function()
@@ -166,7 +87,7 @@ end
 
 cases['resolve-unknown-type'] = function()
   fails_with(
-    type_options({ type = 'poster' }), 'mcanouil-typst', 'mcanouil: unknown type "poster"; use article, invoice, letter, memo, report, workshop.', 'unknown type'
+    type_options({ type = 'poster' }), 'mcanouil-typst', 'unknown type "poster"; use article, invoice, letter, memo, report, workshop.', 'unknown type'
   )
 end
 
@@ -174,14 +95,14 @@ cases['resolve-unknown-layout'] = function()
   fails_with(
     type_options({ layout = 'wide' }),
     'mcanouil-typst',
-    'mcanouil: unknown layout "wide" for type "report"; use compact, full.',
+    'unknown layout "wide" for type "report"; use compact, full.',
     'unknown layout'
   )
 end
 
 cases['resolve-pdf-only-html'] = function()
   for _, name in ipairs({ 'letter', 'invoice' }) do
-    local expected = string.format('mcanouil: type "%s" supports mcanouil-typst only, not mcanouil-html.', name)
+    local expected = string.format('type "%s" supports mcanouil-typst only, not mcanouil-html.', name)
     fails_with(type_options({ type = name }), 'mcanouil-html', expected, name)
   end
 end
@@ -190,7 +111,7 @@ cases['resolve-pdf-only-revealjs'] = function()
   fails_with(
     type_options({ type = 'invoice' }),
     'mcanouil-revealjs',
-    'mcanouil: type "invoice" supports mcanouil-typst only, not mcanouil-revealjs.',
+    'type "invoice" supports mcanouil-typst only, not mcanouil-revealjs.',
     'invoice on revealjs'
   )
 end
@@ -214,14 +135,16 @@ cases['furniture-deck-default'] = function()
 end
 
 cases['slot-speaker-event'] = function()
-  local meta = {
-    author = pandoc.MetaInlines({ pandoc.Str('Ada') }),
-    extensions = { mcanouil = { event = pandoc.MetaInlines({ pandoc.Str('useR!'), pandoc.Space(), pandoc.Str('2026') }) } },
-  }
-  local text = pandoc.utils.stringify(document.resolve_slot({ kind = 'field', value = 'speaker' }, meta))
-  assert_equal(text, 'Ada · useR! 2026', 'speaker and event')
-  meta.extensions = nil
-  assert_equal(pandoc.utils.stringify(document.resolve_slot({ kind = 'field', value = 'speaker' }, meta)), 'Ada', 'speaker only')
+  in_english(function()
+    local meta = {
+      author = pandoc.MetaInlines({ pandoc.Str('Ada') }),
+      extensions = { mcanouil = { event = pandoc.MetaInlines({ pandoc.Str('useR!'), pandoc.Space(), pandoc.Str('2026') }) } },
+    }
+    local text = pandoc.utils.stringify(document.resolve_slot({ kind = 'field', value = 'speaker' }, meta))
+    assert_equal(text, 'Ada · useR! 2026', 'speaker and event')
+    meta.extensions = nil
+    assert_equal(pandoc.utils.stringify(document.resolve_slot({ kind = 'field', value = 'speaker' }, meta)), 'Ada', 'speaker only')
+  end)
 end
 
 cases['resolve-memo-default-kind'] = function()
@@ -239,7 +162,7 @@ cases['resolve-memo-unknown-kind'] = function()
   fails_with(
     type_options({ type = 'memo', kind = 'poster' }),
     'mcanouil-typst',
-    'mcanouil: unknown kind "poster" for type "memo"; use agenda, brief, minutes, note.',
+    'unknown kind "poster" for type "memo"; use agenda, brief, minutes, note.',
     'unknown memo kind'
   )
 end
@@ -326,7 +249,7 @@ end
 cases['letter-standard-unknown'] = function()
   local standard, message = document.letter_standard(letter_meta('fr', 'iso'))
   assert_equal(standard, nil, 'result')
-  assert_equal(message, 'mcanouil: unknown letter-standard "iso"; use din, nf.', 'message')
+  assert_equal(message, 'unknown letter-standard "iso"; use din, nf.', 'message')
 end
 
 cases['furniture-workshop-default'] = function()
@@ -391,48 +314,11 @@ local function str(text)
   return pandoc.MetaInlines({ pandoc.Str(text) })
 end
 
-cases['rights-all-parts'] = function()
-  local meta = {
-    version = str('Version 1.2'),
-    copyright = { holder = str('Ana'), year = str('2026') },
-    license = { text = str('CC BY 4.0') },
-  }
-  assert_equal(pandoc.utils.stringify(document.rights(meta)), 'Version 1.2 · © 2026 Ana · CC BY 4.0', 'version, copyright, licence')
-end
-
-cases['rights-forms'] = function()
-  assert_equal(pandoc.utils.stringify(document.rights({ copyright = { statement = str('All rights reserved.') } })),
-    'All rights reserved.', 'copyright statement')
-  assert_equal(pandoc.utils.stringify(document.rights({ copyright = { holder = str('Ana') } })), '© Ana', 'holder without year')
-  assert_equal(pandoc.utils.stringify(document.rights({ copyright = str('© Ana') })), '© Ana', 'plain copyright')
-  assert_equal(pandoc.utils.stringify(document.rights({ license = { type = str('MIT') } })), 'MIT', 'licence type')
-  assert_equal(pandoc.utils.stringify(document.rights({ license = str('CC0') })), 'CC0', 'plain licence')
-end
-
-cases['rights-other-shapes'] = function()
-  local meta = {
-    copyright = pandoc.MetaBlocks({ pandoc.Para({ pandoc.Str('Ana') }) }),
-    license = pandoc.MetaList({ str('MIT'), str('CC0') }),
-  }
-  assert_equal(pandoc.utils.stringify(document.rights(meta)), 'Ana · MIT, CC0', 'block copyright and list licence')
-end
-
-cases['rights-empty'] = function()
-  assert_equal(#document.rights({}), 0, 'no rights metadata gives no inlines')
-end
-
 cases['furniture-slot-list'] = function()
   local list = pandoc.MetaList({ str('page'), str('logo') })
   local furniture = document.furniture(options({ footer = { right = list } }))
   assert_equal(furniture.footer.right.kind, 'fields', 'a list is a list of fields')
   assert_equal(table.concat(furniture.footer.right.value, ','), 'page,logo', 'fields in order')
-end
-
-cases['furniture-slot-list-unknown'] = function()
-  local list = pandoc.MetaList({ str('page'), str('nope') })
-  local ok, err = pcall(document.furniture, options({ footer = { right = list } }))
-  assert_equal(ok, false, 'unknown field in a list fails')
-  assert_equal(tostring(err):find('"nope"', 1, true) ~= nil, true, 'message names the field')
 end
 
 cases['resolve-slot-fields'] = function()
@@ -443,13 +329,54 @@ cases['resolve-slot-fields'] = function()
 end
 
 cases['resolve-slot-fields-drops-empty'] = function()
-  local inlines = document.resolve_slot({ kind = 'fields', value = { 'rights', 'page' } }, {})
-  assert_equal(#inlines, 1, 'empty rights leaves no space')
+  in_english(function()
+    local inlines = document.resolve_slot({ kind = 'fields', value = { 'rights', 'page' } }, {})
+    assert_equal(#inlines, 1, 'empty rights leaves no space')
+  end)
 end
 
 cases['resolve-slot-rights'] = function()
-  local inlines = document.resolve_slot({ kind = 'field', value = 'rights' }, { license = str('CC0') })
-  assert_equal(pandoc.utils.stringify(inlines), 'CC0', 'rights field')
+  in_english(function()
+    local inlines = document.resolve_slot({ kind = 'field', value = 'rights' }, { license = str('CC0') })
+    assert_equal(pandoc.utils.stringify(inlines), 'CC0', 'rights field')
+  end)
+end
+
+local function has(text, part, what)
+  if not text:find(part, 1, true) then
+    error(string.format('%s: expected "%s" in "%s"', what, part, text), 2)
+  end
+end
+
+cases['typst-authors-title-block-shape'] = function()
+  local lab = { name = 'Lab', city = 'Lille', number = 1 }
+  local code = document.typst_authors({
+    {
+      name = 'Ana', degrees = 'PhD', orcid = '0000-0001', email = 'a@example.org', affiliations = { lab },
+      marks = { corresponding = true, equal = false, deceased = false }, roles = { { term = 'software', degree = 'lead' } },
+    },
+    { name = 'Bo', affiliations = { lab }, marks = { corresponding = false, equal = true, deceased = false }, roles = {} },
+  })
+  has(code, '"affiliations": ("Lab, Lille",)', 'affiliation lines, each once')
+  has(code, '"degrees": ("PhD",)', 'degrees as an array')
+  has(code, '"degrees": (), "email": "", "equal": true', 'no degrees, no email')
+  has(code, '"roles": (("degree": "lead", "role": "software"),)', 'roles with their degree')
+  has(code, '"email": "a@example.org")', 'email of the corresponding author')
+end
+
+cases['logo-html-classes'] = function()
+  doc_helpers.stub()
+  local light = doc_helpers.file('l.svg', '<svg/>')
+  local dark = doc_helpers.file('d.svg', '<svg/>')
+  local both = document.logo_html({ light = light, dark = dark, alt = 'Mark' }, { 'light', 'dark' })
+  has(both, '<img class="mc-logo-light" src="data:image/svg+xml;base64,', 'light image')
+  has(both, '<img class="mc-logo-dark" src="data:image/svg+xml;base64,', 'dark image')
+  local ground = document.logo_html({ light = light, dark = dark, alt = 'Mark' }, { 'dark' })
+  assert_equal(select(2, ground:gsub('<img', '')), 1, 'one image on the dark ground')
+  has(ground, '<img class="mc-logo" ', 'one mc-logo image')
+  local same = document.logo_html({ light = light, dark = light, alt = 'Mark' }, { 'light', 'dark' })
+  assert_equal(select(2, same:gsub('<img', '')), 1, 'one image for one file')
+  has(same, 'class="mc-logo" ', 'one mc-logo image for one file')
 end
 
 return cases

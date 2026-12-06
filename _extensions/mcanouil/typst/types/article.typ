@@ -53,10 +53,10 @@
   let degrees = authors.map(author => author.at("roles", default: ())).flatten().map(it => it.degree)
   let entries = ()
   for (degree, mark) in mc-credit-marks {
-    if degrees.contains(degree) { entries.push(mark + " " + mc-labels.at("mcanouil-credit-" + degree)) }
+    if degrees.contains(degree) { entries.push(mark + " " + mc-labels.at("kit-credit-" + degree)) }
   }
   if degrees.any(degree => degree not in mc-credit-marks) {
-    entries.push(mc-credit-contributed + " " + mc-labels.at("mcanouil-credit-contributed"))
+    entries.push(mc-credit-contributed + " " + mc-labels.at("kit-credit-contributed"))
   }
   entries.join([ #sym.dot.c ])
 }
@@ -71,7 +71,7 @@
   if roles.len() == 0 { return }
   let cell(content) = table.cell(align: center, content)
   block(breakable: false, width: 100%, above: 2em, fill: colours.tint, stroke: 0.5pt + colours.line, inset: 0.8em, {
-    text(weight: "bold", mc-labels.at("mcanouil-credit-title"))
+    text(weight: "bold", mc-labels.at("kit-credit-title"))
     v(0.4em)
     set text(size: 0.9em)
     // Typst 0.15.1 cannot tag the first column as row headers (table.cell has no kind), so only the author columns are header cells.
@@ -80,7 +80,7 @@
       stroke: (x: none, y: 0.5pt + colours.line),
       inset: (x: 0.6em, y: 0.4em),
       table.header(
-        table.cell(align: left, mc-labels.at("mcanouil-credit-role")),
+        table.cell(align: left, mc-labels.at("kit-credit-role")),
         ..authors.map(author => cell(strong(initials(author.name)))),
       ),
       ..roles.map(role => (
