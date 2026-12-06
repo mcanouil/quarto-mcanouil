@@ -89,6 +89,9 @@ language: my-labels.yml
 
 The other labels keep their values.
 
+The labels that all formats share start with `kit-`, for example `kit-keywords` and `kit-chapter`.
+The abstract and keyword labels follow the Quarto labels of the language, `section-title-abstract` and `title-block-keywords`, when the extension has no label in that language.
+
 The format shows dates in the long form, in the order of the language:
 
 - `lang: en` gives the United States order: "November 11, 2026".
