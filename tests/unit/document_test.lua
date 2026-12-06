@@ -349,7 +349,7 @@ local function has(text, part, what)
 end
 
 cases['typst-authors-title-block-shape'] = function()
-  local lab = { name = 'Lab', city = 'Lille', number = 1 }
+  local lab = { name = 'Lab', address = '1 Rue Test', city = 'Lille', postal_code = '59000', number = 1 }
   local code = document.typst_authors({
     {
       name = 'Ana', degrees = 'PhD', orcid = '0000-0001', email = 'a@example.org', affiliations = { lab },
@@ -357,7 +357,7 @@ cases['typst-authors-title-block-shape'] = function()
     },
     { name = 'Bo', affiliations = { lab }, marks = { corresponding = false, equal = true, deceased = false }, roles = {} },
   })
-  has(code, '"affiliations": ("Lab, Lille",)', 'affiliation lines, each once')
+  has(code, '"affiliations": ("Lab, 1 Rue Test, Lille, 59000",)', 'affiliation lines with the postal address, each once')
   has(code, '"degrees": ("PhD",)', 'degrees as an array')
   has(code, '"degrees": (), "email": "", "equal": true', 'no degrees, no email')
   has(code, '"roles": (("degree": "lead", "role": "software"),)', 'roles with their degree')

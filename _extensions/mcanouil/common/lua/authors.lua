@@ -18,7 +18,10 @@ local M = {}
 --- @class KitAffiliation
 --- @field name string
 --- @field department string|nil
+--- @field address string|nil
 --- @field city string|nil
+--- @field region string|nil
+--- @field postal_code string|nil
 --- @field country string|nil
 --- @field url string|nil
 --- @field number integer Position of the affiliation in the document, from 1, the same for every author who shares it.
@@ -143,7 +146,10 @@ local function affiliations_of(author, numbers)
       local entry = {
         name = name,
         department = text(affiliation.department),
+        address = text(affiliation.address),
         city = text(affiliation.city),
+        region = text(affiliation.region),
+        postal_code = text(affiliation['postal-code']),
         country = text(affiliation.country),
         url = text(affiliation.url),
       }
@@ -435,20 +441,36 @@ local function html_legends(list, ctx)
   return lines
 end
 
+--- @type string[] Fields of the one line description of an affiliation.
+M.AFFILIATION_FIELDS = { 'name', 'department', 'city', 'country' }
+
+--- @type string[] Fields of the description of an affiliation with its postal address.
+M.ADDRESS_FIELDS = { 'name', 'department', 'address', 'city', 'region', 'postal_code', 'country' }
+
+--- Answer the one line description of an affiliation: its fields that are
+--- set, joined with commas.
+--- @param affiliation KitAffiliation
+--- @param fields string[]|nil `M.AFFILIATION_FIELDS` (default) or `M.ADDRESS_FIELDS`
+--- @return string Line, for example `Lab, Department of Genomics, Lille, France`
+function M.affiliation_line(affiliation, fields)
+  local parts = {}
+  for _, field in ipairs(fields or M.AFFILIATION_FIELDS) do
+    parts[#parts + 1] = affiliation[field]
+  end
+  return table.concat(parts, ', ')
+end
+
 --- Answer the numbered affiliation lines of all authors, each once.
 --- @param list KitAuthor[]
+--- @param fields string[] Fields of each line
 --- @return string[] Lines, as HTML list items
-local function html_affiliations(list)
+local function html_affiliations(list, fields)
   local lines = {}
   for _, author in ipairs(list) do
     for _, affiliation in ipairs(author.affiliations) do
       if lines[affiliation.number] == nil then
-        local parts = {}
-        for _, field in ipairs({ 'name', 'department', 'city', 'country' }) do
-          parts[#parts + 1] = affiliation[field]
-        end
         lines[affiliation.number] = '<li><sup>' .. affiliation.number .. '</sup> '
-          .. str.escape_html(table.concat(parts, ', ')) .. '</li>'
+          .. str.escape_html(M.affiliation_line(affiliation, fields)) .. '</li>'
       end
     end
   end
@@ -460,7 +482,7 @@ end
 --- note. Not grouped: one line of names with affiliation numbers, then the
 --- numbered affiliations. Both end with the legend of the marks used.
 --- @param list KitAuthor[]
---- @param settings { photos: boolean, marks: boolean, grouped: boolean }|nil Each defaults to true.
+--- @param settings { photos: boolean, marks: boolean, grouped: boolean, address: boolean }|nil `photos`, `marks` and `grouped` default to true; `address` (default false) adds the postal address to each affiliation line.
 --- @param ctx KitContext
 --- @return string HTML, empty when the list is empty
 function M.html(list, settings, ctx)
@@ -473,6 +495,7 @@ function M.html(list, settings, ctx)
     marks = settings.marks ~= false,
     grouped = settings.grouped ~= false,
   }
+  local fields = settings.address and M.ADDRESS_FIELDS or M.AFFILIATION_FIELDS
   local people = {}
   for _, author in ipairs(list) do
     people[#people + 1] = html_author(author, resolved, ctx)
@@ -482,7 +505,7 @@ function M.html(list, settings, ctx)
     blocks[1] = '<div class="kit-authors" role="list">' .. table.concat(people) .. '</div>'
   else
     blocks[1] = '<p class="kit-authors">' .. table.concat(people, '<span class="kit-author-separator">, </span>') .. '</p>'
-    local affiliations = html_affiliations(list)
+    local affiliations = html_affiliations(list, fields)
     if #affiliations > 0 then
       blocks[#blocks + 1] = '<ol class="kit-affiliations">' .. table.concat(affiliations) .. '</ol>'
     end

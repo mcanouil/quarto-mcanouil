@@ -216,15 +216,12 @@ function M.title_logo(resolved, schemes)
   })
 end
 
---- Answer the one line description of an affiliation.
+--- Answer the one line description of an affiliation, with its postal
+--- address: name, department, address, city, region, postal code and country.
 --- @param affiliation KitAffiliation
 --- @return string Line, for example `Inserm U1283, Department of Genomics, Lille, France`
 function M.affiliation_line(affiliation)
-  local parts = {}
-  for _, field in ipairs({ 'name', 'department', 'city', 'country' }) do
-    parts[#parts + 1] = affiliation[field]
-  end
-  return table.concat(parts, ', ')
+  return authors.affiliation_line(affiliation, authors.ADDRESS_FIELDS)
 end
 
 --- Answer the authors as the Typst dictionary that the title block and the

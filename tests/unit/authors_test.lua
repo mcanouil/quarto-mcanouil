@@ -99,6 +99,28 @@ cases['authors-html-grouped-and-line'] = function()
   equal(authors.html({}, nil, ctx), '', 'empty list')
 end
 
+cases['authors-affiliation-address'] = function()
+  local ctx = helpers.ctx(document.LABELS)
+  local list = authors.collect(meta({
+    document.author({
+      name = 'Ana',
+      affiliations = { {
+        name = 'Lab', department = 'Genomics', address = '1 Rue Test', city = 'Lille',
+        region = 'Hauts-de-France', ['postal-code'] = '59000', country = 'France',
+      } },
+    }),
+  }), ctx)
+  local affiliation = list[1].affiliations[1]
+  equal(affiliation.postal_code, '59000', 'postal code read from postal-code')
+  equal(authors.affiliation_line(affiliation), 'Lab, Genomics, Lille, France', 'default line has no postal address')
+  equal(authors.affiliation_line(affiliation, authors.ADDRESS_FIELDS),
+    'Lab, Genomics, 1 Rue Test, Lille, Hauts-de-France, 59000, France', 'address line in postal order')
+  local line = authors.html(list, { grouped = false, marks = false }, ctx)
+  contains(line, '<li><sup>1</sup> Lab, Genomics, Lille, France</li>', 'HTML line without the address by default')
+  local full = authors.html(list, { grouped = false, marks = false, address = true }, ctx)
+  contains(full, '<li><sup>1</sup> Lab, Genomics, 1 Rue Test, Lille, Hauts-de-France, 59000, France</li>', 'HTML line with the address')
+end
+
 cases['authors-credit-table'] = function()
   local ctx = helpers.ctx(document.LABELS)
   local list = authors.collect(meta({

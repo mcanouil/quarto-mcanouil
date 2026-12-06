@@ -183,7 +183,7 @@ local function deliver(meta)
   local list = authors.collect(meta, ctx)
   if #list > 0 then
     meta['mcanouil-authors-html'] = pandoc.MetaBlocks({
-      pandoc.RawBlock('html', authors.html(list, { photos = false, marks = true, grouped = false }, ctx)),
+      pandoc.RawBlock('html', authors.html(list, { photos = false, marks = true, grouped = false, address = true }, ctx)),
     })
   end
   local footer = M.footer(meta)
