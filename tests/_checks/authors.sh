@@ -57,22 +57,9 @@ orcid_alt() {
 
 # Succeed when the PDF links to both ORCID profiles.
 orcid_links() {
-	python3 -I - "${output}" <<'PY'
-import re
-import sys
-import zlib
-
-data = open(sys.argv[1], "rb").read()
-chunks = [data]
-for match in re.finditer(rb"stream\r?\n", data):
-    end = data.find(b"endstream", match.end())
-    try:
-        chunks.append(zlib.decompress(data[match.end():end]))
-    except zlib.error:
-        continue
-uris = {uri for chunk in chunks for uri in re.findall(rb"/URI\s*\((https://orcid\.org/[0-9X-]+)\)", chunk)}
-sys.exit(0 if {b"https://orcid.org/0000-0002-3396-4549", b"https://orcid.org/0000-0001-2345-6789"} <= uris else 1)
-PY
+	local uris
+	uris="$(pdf_uris "${output}")"
+	grep -qxF 'https://orcid.org/0000-0002-3396-4549' <<<"${uris}" && grep -qxF 'https://orcid.org/0000-0001-2345-6789' <<<"${uris}"
 }
 
 find_verapdf

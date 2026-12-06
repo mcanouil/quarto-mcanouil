@@ -78,35 +78,22 @@ local function inline_html(inlines)
   return (pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'html'):gsub('%s+$', ''))
 end
 
---- @type table<string, string|false> Fields that an HTML page footer shows in
---- another way: `rights` shows the version only, as Quarto's appendix shows the
---- copyright and the licence, and `logo` shows nothing, as the title block
---- shows the logo.
-M.HTML_FIELDS = { rights = 'version', logo = false }
-
---- Answer the field that an HTML page footer shows for a field, or nil.
---- @param name string Field name
---- @return string|nil
-local function html_field(name)
-  local mapped = M.HTML_FIELDS[name]
-  if mapped == nil then
-    return name
-  end
-  return mapped or nil
-end
+--- @type table<string, string> Fields that an HTML page footer shows in
+--- another way: `rights` shows the version only, as Quarto's appendix shows
+--- the copyright and the licence.
+M.HTML_FIELDS = { rights = 'version' }
 
 --- Answer a slot with the fields that an HTML page footer shows.
 --- @param slot table Slot from `document.furniture`
 --- @return table Slot
 local function html_slot(slot)
   if slot.kind == 'field' then
-    local name = html_field(slot.value)
-    return name and { kind = 'field', value = name } or { kind = 'empty' }
+    return { kind = 'field', value = M.HTML_FIELDS[slot.value] or slot.value }
   end
   if slot.kind == 'fields' then
     local kept = {}
     for _, field in ipairs(slot.value) do
-      kept[#kept + 1] = html_field(field)
+      kept[#kept + 1] = M.HTML_FIELDS[field] or field
     end
     return { kind = 'fields', value = kept }
   end
@@ -123,7 +110,7 @@ function M.footer(meta)
   local footer = document.furniture(meta).footer
   local parts, filled = {}, false
   for _, slot in ipairs(slots.SLOTS) do
-    local content = inline_html(document.resolve_slot(html_slot(footer[slot]), meta))
+    local content = inline_html(document.resolve_slot(html_slot(footer[slot]), meta, 'html'))
     filled = filled or content ~= ''
     parts[#parts + 1] = '<div class="mc-slot mc-slot-' .. slot .. '">' .. content .. '</div>'
   end

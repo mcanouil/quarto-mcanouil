@@ -27,9 +27,6 @@ local authors = kit.loader.common('authors')
 local closing = kit.loader.common('closing')
 local end_matter = kit.loader.common('end-matter')
 
---- @type string Directory of the extension, the parent of `lua/`.
-local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
-
 local M = {}
 
 --- @type string Class of a slide that the author sets to the dark scheme.
@@ -73,14 +70,6 @@ end
 --- @return string Number, padded for the presets that pad it
 function M.section_number(number, preset_name)
   return string.format('%0' .. (M.NUMBER_DIGITS[preset_name] or 1) .. 'd', number)
-end
-
---- Answer an option of `extensions.mcanouil`.
---- @param meta table Document metadata
---- @param key string Option name
---- @return any|nil Value
-local function option(meta, key)
-  return kit.options(meta)[key]
 end
 
 --- Answer the speakers of the title slide: name, degrees, first affiliation,
@@ -226,7 +215,7 @@ local function footer_field(name, meta, resolved_logo)
       'html', '<span class="mc-footer-logo">' .. document.logo_html(resolved_logo, { 'light', 'dark' }) .. '</span>'
     ) })
   end
-  return document.resolve_slot({ kind = 'field', value = name }, meta)
+  return document.resolve_slot({ kind = 'field', value = name }, meta, 'revealjs')
 end
 
 --- Answer the content of the three footer slots, as spans. A right slot that
@@ -258,7 +247,7 @@ local function footer_slots(meta, furniture, resolved_logo, number_on)
         end
       end
     else
-      content = document.resolve_slot(value, meta)
+      content = document.resolve_slot(value, meta, 'revealjs')
     end
     inlines:insert(pandoc.Span(content, { class = table.concat(classes, ' ') }))
   end
@@ -291,8 +280,10 @@ local function closing_slide(value, state, meta)
   if #licence > 0 then
     model.licence = licence
   end
-  local blocks = closing.deck(model)
-  M.extend_attr(blocks[1].attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
+  local blocks = closing.deck(model, {
+    classes = { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS },
+    attributes = ground_attributes(state, true),
+  })
   blocks:insert(2, motif_block(state))
   return blocks
 end
@@ -358,7 +349,7 @@ local function arrange(doc)
   quarto.doc.add_html_dependency({
     name = 'mcanouil-deck',
     version = '1.0.0',
-    scripts = { { path = EXTENSION_DIR .. '/revealjs/deck.js', afterBody = true } },
+    scripts = { { path = kit.dir .. '/revealjs/deck.js', afterBody = true } },
   })
   local preset_name = preset.name(doc.meta)
   local state = {
@@ -418,7 +409,7 @@ local function arrange(doc)
     end
   end
   local list = authors.collect(doc.meta, ctx)
-  local closing_value = option(doc.meta, 'closing')
+  local closing_value = kit.options(doc.meta).closing
   local has_closing = closing_value ~= nil and closing_value ~= false
   local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
   if has_closing or #matter > 0 then
@@ -436,7 +427,7 @@ local function arrange(doc)
   meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({
     pandoc.RawBlock('html', motif.svg(state.motif, 'title')),
   })
-  local kicker = option(meta, 'event')
+  local kicker = kit.options(meta).event
   if doc_type == 'workshop' then
     local session = workshop.session_text(meta)
     kicker = session and pandoc.MetaInlines(pandoc.Inlines(session)) or kicker
@@ -464,7 +455,7 @@ local function arrange(doc)
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
     preset.ROOT_SCOPE .. ' { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
-    data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
+    data_uri.read(kit.dir .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))
   return doc

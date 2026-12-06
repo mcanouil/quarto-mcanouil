@@ -379,6 +379,29 @@ for chunk in chunks:
 PY
 }
 
+# Answer the link targets (/URI entries) of a PDF, one per line, read from its
+# objects and inflated streams.
+# $1 PDF file.
+pdf_uris() {
+	python3 -I - "$1" <<'PY'
+import re
+import sys
+import zlib
+
+data = open(sys.argv[1], "rb").read()
+chunks = [data]
+for match in re.finditer(rb"stream\r?\n", data):
+    end = data.find(b"endstream", match.end())
+    try:
+        chunks.append(zlib.decompress(data[match.end():end]))
+    except zlib.error:
+        continue
+for chunk in chunks:
+    for uri in re.findall(rb"/URI\s*\(((?:[^()\\]|\\.)*)\)", chunk):
+        print(uri.decode("latin-1"))
+PY
+}
+
 # Succeed when a stylesheet animates the workshop blocks (selectors with
 # "mc-ws") only inside @media (prefers-reduced-motion: no-preference), and
 # has at least one such rule. A declaration of animation or transition with

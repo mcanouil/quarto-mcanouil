@@ -52,7 +52,7 @@ cases['furniture-resolve-et-al'] = function()
 end
 
 cases['furniture-resolve-page'] = function()
-  local inlines = document.resolve_slot({ kind = 'field', value = 'page' }, {})
+  local inlines = document.resolve_slot({ kind = 'field', value = 'page' }, {}, 'typst')
   assert_equal(inlines[1].format, 'typst', 'raw Typst')
   assert_equal(inlines[1].text, '#page-number()', 'page number call')
 end
@@ -322,15 +322,15 @@ cases['furniture-slot-list'] = function()
 end
 
 cases['resolve-slot-fields'] = function()
-  local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {})
+  local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {}, 'typst')
   assert_equal(#inlines, 3, 'two calls and a space')
   assert_equal(inlines[1].text, '#page-number()', 'page first')
-  assert_equal(inlines[3].text, '#box(mc-logo(height: 12pt))', 'logo last')
+  assert_equal(inlines[3].text, '#box((mc-logo)(height: 12pt))', 'logo last')
 end
 
 cases['resolve-slot-fields-drops-empty'] = function()
   in_english(function()
-    local inlines = document.resolve_slot({ kind = 'fields', value = { 'rights', 'page' } }, {})
+    local inlines = document.resolve_slot({ kind = 'fields', value = { 'rights', 'page' } }, {}, 'typst')
     assert_equal(#inlines, 1, 'empty rights leaves no space')
   end)
 end

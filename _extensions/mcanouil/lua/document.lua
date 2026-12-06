@@ -110,7 +110,6 @@ M.DEFAULTS = {
 local TYPST_FIELDS = {
   chapter = '#chapter-title()',
   page = '#page-number()',
-  logo = '#box(mc-logo(height: 12pt))',
 }
 
 --- @type { light: string, dark: string, alt: string } Logo of every preset, relative to the extension directory.
@@ -141,20 +140,22 @@ function M.session_number(meta)
 end
 
 --- Answer the content of a slot. A field with no value gives empty inlines.
---- `chapter`, `page` and `logo` are Typst calls; `event` reads
---- `extensions.mcanouil.event`, and `session` the session label and
---- `extensions.mcanouil.session.number`, for example "Session 2".
+--- In Typst, `chapter`, `page` and `logo` are calls, and other formats leave
+--- them empty; `event` reads `extensions.mcanouil.event`, and `session` the
+--- session label and `extensions.mcanouil.session.number`, for example
+--- "Session 2".
 --- @param slot KitSlot Slot from `M.furniture`
 --- @param meta table Document metadata
+--- @param format string `typst`, `html` or `revealjs`
 --- @return pandoc.Inlines Content
-function M.resolve_slot(slot, meta)
-  if slot.kind == 'field' and TYPST_FIELDS[slot.value] then
+function M.resolve_slot(slot, meta, format)
+  if format == 'typst' and slot.kind == 'field' and TYPST_FIELDS[slot.value] then
     return pandoc.Inlines({ pandoc.RawInline('typst', TYPST_FIELDS[slot.value]) })
   end
   if slot.kind == 'fields' then
     local joined = pandoc.Inlines({})
     for _, name in ipairs(slot.value) do
-      local part = M.resolve_slot({ kind = 'field', value = name }, meta)
+      local part = M.resolve_slot({ kind = 'field', value = name }, meta, format)
       if #part > 0 then
         if #joined > 0 then
           joined:insert(pandoc.Space())
@@ -166,6 +167,8 @@ function M.resolve_slot(slot, meta)
   end
   local number = M.session_number(meta)
   return slots.resolve(slot, meta, {
+    format = format,
+    logo = 'mc-logo',
     et_al = ctx.label('kit-et-al'),
     event = kit.options(meta).event,
     session = number and (ctx.label('mcanouil-session') .. ' ' .. number) or nil,
@@ -579,7 +582,7 @@ local function deliver(meta)
   for _, part in ipairs(slots.PARTS) do
     local delivered = {}
     for _, slot in ipairs(slots.SLOTS) do
-      delivered[slot] = pandoc.MetaInlines(M.resolve_slot(furniture[part][slot], meta))
+      delivered[slot] = pandoc.MetaInlines(M.resolve_slot(furniture[part][slot], meta, 'typst'))
     end
     meta['mcanouil-' .. part] = delivered
   end
