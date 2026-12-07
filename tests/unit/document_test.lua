@@ -5,11 +5,7 @@ local doc_helpers = require('document_helpers')
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
-end
+local assert_equal = require('helpers').equal
 
 -- Labels read the document language from Quarto, which the unit runner does
 -- not have: run a function with an empty language table, so labels are English.

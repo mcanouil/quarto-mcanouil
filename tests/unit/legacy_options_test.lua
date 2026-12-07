@@ -4,11 +4,7 @@ local legacy_options = require('legacy-options')
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
-end
+local assert_equal = require('helpers').equal
 
 cases['legacy-options-none'] = function()
   assert_equal(#legacy_options.messages({ extensions = { mcanouil = { preset = 'gold' } } }), 0, 'no 0.x option')

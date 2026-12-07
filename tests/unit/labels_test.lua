@@ -16,11 +16,7 @@ end
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
-end
+local assert_equal = helpers.equal
 
 cases['labels-files-same-keys'] = function()
   local english, french = labels.read('_language.yml'), labels.read('_language-fr.yml')

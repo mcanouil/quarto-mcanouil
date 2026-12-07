@@ -4,11 +4,7 @@ local quote = require('quote')
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
-end
+local assert_equal = require('helpers').equal
 
 local function attribution_of(text)
   local inlines = pandoc.read(text, 'markdown+smart').blocks[1].content
