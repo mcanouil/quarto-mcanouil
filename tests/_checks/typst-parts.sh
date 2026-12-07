@@ -58,7 +58,7 @@ no_header_names() {
 
 # Succeed when the text of the whole PDF has a line that matches a pattern.
 # $1 extended regular expression.
-pdf_has() {
+pdf_matches() {
 	printf '%s' "${text}" | grep -qE -- "$1"
 }
 
@@ -67,7 +67,7 @@ pdf_has() {
 # leader of a contents entry.
 # $1 heading text.
 unnumbered_unlisted() {
-	! pdf_has "^[[:space:]]*[0-9A-Z]+ $1" && ! pdf_has "$1 \\. \\."
+	! pdf_matches "^[[:space:]]*[0-9A-Z]+ $1" && ! pdf_matches "$1 \\. \\."
 }
 
 # Succeed when the contents page of the first chapter lists the section after
@@ -118,7 +118,7 @@ closing_parts() {
 case "${1:-}" in
 nested-heading)
 	expect "nested-callout-kept" "the level-1 heading of the callout in the body" \
-		pdf_has 'A level-1 heading in a callout\.'
+		pdf_matches 'A level-1 heading in a callout\.'
 	expect "nested-contents-span" "the chapter contents to list the section after the nested heading" \
 		nested_contents_span
 	expect "nested-not-running" "no running header that names a nested heading" \
@@ -126,7 +126,7 @@ nested-heading)
 	expect "nested-unnumbered" "the nested headings without a chapter number or a contents entry" \
 		unnumbered_unlisted 'Inside a'
 	expect "nested-numbering-kept" "Beta numbered 2 in the contents" \
-		pdf_has '^[[:space:]]*2 Beta \. \.'
+		pdf_matches '^[[:space:]]*2 Beta \. \.'
 	;;
 running-header)
 	expect "running-lower-start" "Alpha on the page where Beta starts below the top, Beta on the next page" \
