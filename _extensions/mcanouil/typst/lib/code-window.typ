@@ -57,6 +57,6 @@
 // - meta: the document, see mcanouil-document().
 // - body: the content of the document.
 #let mc-code-windows(meta, body) = {
-  state("code-window-theme").update(theme => theme + mc-code-window-theme(mc-preset, meta.tokens))
+  state("code-window-theme").update(theme => theme + mc-code-window-theme(kit-preset, meta.tokens))
   body
 }

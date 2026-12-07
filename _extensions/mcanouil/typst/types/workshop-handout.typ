@@ -21,7 +21,7 @@
 // square corners in the mono preset, square duration pills in the mono and
 // terminal presets, and dashed edges in the terminal preset.
 #let mc-ws-theme = {
-  let colours = tokens()
+  let colours = kit-tokens
   (
     style: (
       objectives: (fill: colours.tint, ink: colours.at("accent-text"), edge: colours.line),
@@ -31,13 +31,13 @@
     ),
     time: (time, ink) => box(
       inset: (x: 0.45em, y: 0.2em),
-      radius: if mc-preset in ("mono", "terminal") { 0pt } else { 99pt },
+      radius: if kit-preset in ("mono", "terminal") { 0pt } else { 99pt },
       stroke: 0.75pt + ink,
       text(fill: ink, size: 0.85em, time),
     ),
-    radius: if mc-preset == "mono" { 0pt } else { 2pt },
-    dashed: mc-preset == "terminal",
-    objective-radius: if mc-preset == "mono" { 0pt } else { 2pt },
+    radius: if kit-preset == "mono" { 0pt } else { 2pt },
+    dashed: kit-preset == "terminal",
+    objective-radius: if kit-preset == "mono" { 0pt } else { 2pt },
   )
 }
 

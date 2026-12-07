@@ -56,7 +56,7 @@
   let fields = meta.letter
   let standard = fields.standard
   let geometry = mc-letter-standards.at(standard)
-  let colours = tokens()
+  let colours = kit-tokens
   let authors = meta.at("authors", default: ())
   let sender = fields.at("sender", default: none)
   if sender == none and authors.len() > 0 { sender = (name: authors.first().name) }
