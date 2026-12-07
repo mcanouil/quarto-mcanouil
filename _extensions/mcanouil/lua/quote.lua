@@ -16,7 +16,9 @@
 --- text. A GitHub alert (`> [!NOTE]`) is left to Quarto, which makes it a
 --- callout. Reveal.js decks use the same figure.
 
-local ctx = require('kit').ctx
+local kit = require('kit')
+local ctx = kit.ctx
+local str = kit.loader.vendor('string')
 
 local M = {}
 
@@ -81,13 +83,6 @@ local function convert(quote)
   return blocks
 end
 
---- Escape a string for an HTML attribute value.
---- @param text string
---- @return string
-local function escape_attribute(text)
-  return (text:gsub('&', '&amp;'):gsub('"', '&quot;'):gsub('<', '&lt;'):gsub('>', '&gt;'))
-end
-
 --- Answer whether a block quote is a GitHub alert, such as `> [!NOTE]`.
 --- @param quote pandoc.BlockQuote Block quote
 --- @return boolean
@@ -109,7 +104,7 @@ function M.html(quote, label)
   if not quote.content or #quote.content == 0 or is_alert(quote) then
     return nil
   end
-  local data = ' data-mc-label="' .. escape_attribute(label) .. '"'
+  local data = ' data-mc-label="' .. str.escape_attribute(label) .. '"'
   local last = quote.content[#quote.content]
   local attribution = nil
   if #quote.content >= 2 and last.t == 'Para' then
