@@ -317,7 +317,9 @@ if mode in QUERIES:
         return match.group(0).replace(href, os.path.join(os.path.dirname(href), ".forced-" + os.path.basename(href)))
     html = re.sub(r'<link\b[^>]*href="([^"]+)"[^>]*>', media_copy, html)
 if mode == "early":
-    html = re.sub(r'<script id="kit-toc-card".*?</script>', "", html, count=1, flags=re.S)
+    html, removed = re.subn(r'<script id="kit-toc-card".*?</script>', "", html, count=1, flags=re.S)
+    if removed == 0:
+        sys.exit("measure early: the page has no #kit-toc-card script to remove")
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
