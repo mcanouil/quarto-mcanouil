@@ -88,6 +88,16 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
       }
     }
   }
+  // Edges of the page footer slots and of the body column.
+  const slots = document.querySelector(".mc-page-footer > .mc-slots");
+  const body = document.querySelector("main.content");
+  if (slots && body) {
+    const edges = (el) => {
+      const rect = el.getBoundingClientRect();
+      return [Math.round(rect.left * 10) / 10, Math.round(rect.right * 10) / 10];
+    };
+    out.footerSlots = { slots: edges(slots), body: edges(body) };
+  }
   const fill = (el) => (el ? (getComputedStyle(el).backgroundImage === "none" ? "none" : "gradient") : "missing");
 
   const h2 = document.querySelector("main.content h2");

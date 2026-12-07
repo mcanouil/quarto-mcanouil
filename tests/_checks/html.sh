@@ -1137,6 +1137,8 @@ check_memo() {
 		measures="$(measure "${size%,*}" "${size#*,}")"
 		expect "memo-html-motif-flush-${case}-${preset}-${size%,*}" "the motif flush in the top right corner, no text over it or the toggle" \
 			flush_corner "${measures}"
+		expect "memo-html-footer-aligned-${case}-${preset}-${size%,*}" "the footer slots on the edges of the body column" \
+			measured "${measures}" 'm.get("footerSlots") and all(abs(a - b) <= 0.5 for a, b in zip(m["footerSlots"]["slots"], m["footerSlots"]["body"]))' 'm.get("footerSlots")'
 	done
 	for scheme in light dark; do
 		mode="${scheme}"
