@@ -14,9 +14,6 @@ $presentation-heading-line-height: 1.15;
 $presentation-h1-font-size: 2.5em;
 $presentation-h2-font-size: 1.5em;
 $presentation-h3-font-size: 1.15em;
-$presentation-title-slide-text-align: left;
-
-$mc-slide-pad: 56px;
 
 // The glyph of the icon of each callout type, as in HTML. The icon is
 // decoration: its generated text has an empty alternative, and the title
@@ -34,19 +31,6 @@ $mc-callout-glyphs: (
 $mc-callout: ".reveal .slides div.callout.callout";
 
 /*-- scss:rules --*/
-
-// Reveal.js puts the `data-state` of the current slide on the viewport, and a
-// PDF export shows every slide at once with the state of the first slide, so
-// in print the rule keys on the page of each slide.
-@mixin slide-state($state) {
-  html:not(.print-pdf) .#{$state} .reveal {
-    @content;
-  }
-
-  html.print-pdf .reveal .pdf-page:has(> section[data-state~="#{$state}"]) {
-    @content;
-  }
-}
 
 // Each slide resolves the Reveal.js and Quarto properties against its own
 // tokens, so a dark or ground slide gets its own colours. `:root:root` wins
@@ -68,7 +52,6 @@ $mc-callout: ".reveal .slides div.callout.callout";
   --quarto-hl-co-color: var(--mc-muted);
   --quarto-hl-normal-color: var(--mc-accent-text);
   --mc-gilded: linear-gradient(90deg, var(--mc-accent-low), var(--mc-accent-high) 50%, var(--mc-accent-low));
-  --mc-slide-pad: #{$mc-slide-pad};
 }
 
 :root:root {
@@ -96,7 +79,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
   font-family: var(--mc-font-headings);
 }
 
-.reveal .slides section:not(.mc-ground) > h1 {
+.reveal .slides section:not(.kit-ground) > h1 {
   font-size: $presentation-h2-font-size;
 }
 
@@ -117,7 +100,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
 
 // On a ground or dark slide, the controls outside the slide sit on the dark
 // background, so their focus ring takes the ground text colour.
-@include slide-state("mc-dark") {
+@include kit-slide-state("kit-dark") {
   .footer :focus-visible,
   .slide-number a:focus-visible,
   .slide-menu-button a:focus-visible {
@@ -338,7 +321,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
   width: var(--mc-callout-room);
   height: var(--mc-callout-room);
   background-color: var(--mc-callout);
-  mask: var(--mc-motif-mask, linear-gradient(transparent, transparent)) no-repeat top right / contain;
+  mask: var(--kit-motif, linear-gradient(transparent, transparent)) no-repeat top right / contain;
   opacity: 0.6;
   pointer-events: none;
 }
@@ -496,8 +479,8 @@ $mc-callout: ".reveal .slides div.callout.callout";
 // Slide footnotes: on the paper, under a rule, in the ink, and above the
 // footer so that its slots stay clear.
 .reveal .slides section aside:has(> .aside-footnotes) {
-  left: var(--mc-slide-pad);
-  right: var(--mc-slide-pad);
+  left: var(--kit-slide-pad);
+  right: var(--kit-slide-pad);
   bottom: 40px;
   padding-top: 0.3em;
   border-top: 1px solid var(--mc-line);
@@ -509,141 +492,49 @@ $mc-callout: ".reveal .slides div.callout.callout";
   color: var(--mc-muted);
 }
 
-// Footer: three slots on one line, the centre slot in the flow and the side
-// slots at the edges (Quarto sets the display of the footer inline). The slide
-// number of Reveal.js sits in the right slot, aligned right.
-.reveal .footer.mc-footer {
-  left: var(--mc-slide-pad);
-  right: var(--mc-slide-pad);
-  width: auto;
-  bottom: 14px;
+// Footer row: the menu button, the three footer slots, the slide number and
+// the logo share one centre line, as in the Atelier deck. Each item is a box
+// of the row height at the same bottom, and its text, figures and images sit
+// on the middle of that box. The plugin stylesheets of Quarto load after the
+// theme, so the menu button rule repeats `.reveal` to win over them.
+:root {
+  --mc-row-height: 40px;
+  --mc-row-bottom: 12px;
+}
+
+.reveal :is(.footer.kit-footer, .slide-number) {
   font-family: var(--mc-font-ui);
-  font-size: 15px;
-  line-height: 1.2;
-  color: var(--mc-muted);
-  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
 }
 
-.reveal .footer.mc-footer .mc-slot {
-  max-width: 36%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.reveal .footer.mc-footer :is(.mc-slot-left, .mc-slot-right) {
-  position: absolute;
-  bottom: 0;
-}
-
-.reveal .footer.mc-footer .mc-slot-left {
-  left: 0;
-  text-align: left;
-}
-
-.reveal .footer.mc-footer .mc-slot-right {
-  right: 0;
-  text-align: right;
-}
-
-.reveal .footer.mc-footer .mc-slot-page {
-  padding-right: 4.5em;
-}
-
-.reveal .footer.mc-footer .mc-footer-logo img {
-  display: inline-block;
-  height: 1.3em;
-  width: auto;
-  margin: 0;
-  vertical-align: middle;
-}
-
-.reveal .footer.mc-footer .mc-footer-logo .mc-logo-dark,
-.reveal .footer.mc-footer.has-dark-background .mc-footer-logo .mc-logo-light {
-  display: none;
-}
-
-.reveal .footer.mc-footer.has-dark-background .mc-footer-logo .mc-logo-dark {
-  display: inline-block;
-}
-
-.reveal .footer.mc-footer .mc-slot-centre {
-  display: inline-block;
-  max-width: 24%;
-  vertical-align: bottom;
-}
-
-// A PDF export: `revealjs/deck.js` gives each page a copy of the footer of its
-// slide, with the slide number of the page at the end of the right slot, so
-// the fixed footer of the deck does not show.
-html.print-pdf .reveal > .footer {
-  display: none;
-}
-
-html.print-pdf .reveal .pdf-page > .footer.mc-footer {
-  position: absolute;
-}
-
-html.print-pdf .reveal .pdf-page .footer.mc-footer .mc-slot-page {
-  padding-right: 0;
-}
-
-html.print-pdf .reveal .pdf-page .mc-slot-page > .slide-number {
-  position: static;
-  display: inline;
-  margin-left: 0.5em;
-  font-size: inherit;
-  color: inherit;
-}
-
+.reveal .footer.kit-footer,
 .reveal .slide-number,
-.reveal .slide-number.has-light-background {
-  right: var(--mc-slide-pad);
-  bottom: 14px;
-  padding: 0;
-  font-family: var(--mc-font-ui);
-  font-size: 15px;
-  line-height: 1.2;
-  font-variant-numeric: tabular-nums;
-  color: var(--mc-muted);
-  background: transparent;
+.reveal .slide-number.has-light-background,
+.reveal.has-logo .slide-number.slide-number {
+  bottom: var(--mc-row-bottom);
+  height: var(--mc-row-height);
+  line-height: var(--mc-row-height);
 }
 
-.reveal .mc-title-logo {
-  margin-bottom: 0.6em;
-
-  img {
-    display: block;
-    height: 2.2em;
-    width: auto;
-  }
+.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-right) {
+  height: var(--mc-row-height);
 }
 
-.reveal .slide-number a {
-  color: inherit;
+.reveal .footer.kit-footer .kit-slot-centre {
+  vertical-align: top;
 }
 
-.reveal .slide-number .slide-number-delimiter {
-  margin: 0 0.25em;
+.reveal.reveal .slide-menu-button {
+  bottom: var(--mc-row-bottom);
+  display: flex;
+  align-items: center;
+  height: var(--mc-row-height);
+  margin: 0;
+  line-height: 0;
 }
 
-.reveal .footer.mc-footer.has-dark-background,
-.reveal .slide-number.has-dark-background {
-  color: var(--mc-on-ground-text);
-}
-
-// Menu button: the icon of Quarto, drawn as a mask in the muted colour, or in
-// the ground text colour on a slide with a dark background.
-.reveal .slide-menu-button .fas.fa-bars::before {
-  background-image: none;
-  background-color: var(--mc-muted);
-  mask: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="black" fill-rule="evenodd" d="M2.5 12a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5zm0-4a.5.5 0 0 1 .5-.5h10a.5.5 0 0 1 0 1H3a.5.5 0 0 1-.5-.5z"/></svg>') center / contain no-repeat;
-}
-
-@include slide-state("mc-dark") {
-  .slide-menu-button .fas.fa-bars::before {
-    background-color: var(--mc-on-ground-text);
-  }
+html.print-pdf .reveal .pdf-page .footer.kit-footer {
+  bottom: var(--mc-row-bottom);
 }
 
 // Progress bar: thin and gilded.
@@ -654,24 +545,4 @@ html.print-pdf .reveal .pdf-page .mc-slot-page > .slide-number {
 
 .reveal .progress span {
   background: var(--mc-gilded);
-}
-
-// The title and closing slides have no footer, no slide number, no menu button
-// and no progress bar. Reveal.js sets the display of the slide number inline,
-// so this rule needs the priority.
-@include slide-state("mc-bare") {
-  .slide-number,
-  .slide-menu-button,
-  .progress {
-    display: none !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal .slides section,
-  .reveal .slides section .fragment,
-  .reveal .progress span {
-    transition: none !important;
-    animation: none !important;
-  }
 }

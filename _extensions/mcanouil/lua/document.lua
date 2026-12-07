@@ -183,17 +183,6 @@ function M.logo_html(resolved, schemes)
   return logo.images_html(resolved, { light = 'mc-logo-light', dark = 'mc-logo-dark' })
 end
 
---- Answer the title logo of an HTML page or a deck, as the
---- `mcanouil-title-logo` metadata.
---- @param resolved KitLogo Logo from `M.logo`
---- @param schemes string[] Schemes the title shows, see `M.logo_html`
---- @return pandoc.MetaBlocks
-function M.title_logo(resolved, schemes)
-  return pandoc.MetaBlocks({
-    pandoc.RawBlock('html', '<div class="mc-title-logo">' .. M.logo_html(resolved, schemes) .. '</div>'),
-  })
-end
-
 --- Answer the one line description of an affiliation, with its postal
 --- address: name, department, address, city, region, postal code and country.
 --- @param affiliation KitAffiliation

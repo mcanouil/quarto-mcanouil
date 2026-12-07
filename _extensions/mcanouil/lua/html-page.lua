@@ -42,13 +42,14 @@ M.KICKERS = { report = 'mcanouil-report' }
 --- navigation instead.
 M.TITLE_LOGO_TYPES = { report = true, article = true, workshop = true }
 
---- Answer a motif as inline SVG, with the `mc-motif` class that the style
---- sheets place.
---- @param name string Motif name, for example `facets`
---- @param suffix string|nil Suffix of the SVG identifiers, for a page with more than one copy
---- @return string SVG markup
-function M.motif_svg(name, suffix)
-  return motifs.svg(name, { class = 'mc-motif', suffix = suffix }, ctx)
+--- Answer an SVG as a CSS `url()` value, a data URL.
+--- @param svg string SVG markup
+--- @return string CSS `url()` value
+function M.svg_url(svg)
+  local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
+    return string.format('%%%02X', char:byte())
+  end)
+  return 'url("data:image/svg+xml,' .. encoded .. '")'
 end
 
 --- Answer a motif as a CSS image for a mask: a data URL of the SVG with every
@@ -58,11 +59,7 @@ end
 --- @param name string Motif name, for example `facets`
 --- @return string CSS `url()` value
 function M.motif_mask(name)
-  local svg = motifs.svg(name, { paint = 'black' }, ctx)
-  local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
-    return string.format('%%%02X', char:byte())
-  end)
-  return 'url("data:image/svg+xml,' .. encoded .. '")'
+  return M.svg_url(motifs.svg(name, { paint = 'black' }, ctx))
 end
 
 --- Answer the kicker of a document: the label of the memo kind in a memo, as

@@ -12,8 +12,8 @@ _quarto:
     mcanouil-revealjs:
       noErrorsOrWarnings: true
       ensureFileRegexMatches:
-        - ['class="mc-slot mc-slot-right"']
-        - ['mc-slot-page']
+        - ['class="kit-slot kit-slot-right"']
+        - ['kit-slot-page']
 ---
 
 ## Content

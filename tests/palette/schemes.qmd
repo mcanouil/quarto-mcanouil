@@ -21,7 +21,7 @@ _quarto:
     mcanouil-revealjs:
       noErrors: true
       ensureFileRegexMatches:
-        - [':root:root \{ --kit-paper: #161616;', '\.reveal \.slides section\.dark, \.reveal \.slides section\.mc-ground \{ --kit-paper: #161616;']
+        - [':root:root \{ --kit-paper: #161616;', '\.reveal \.slides section\.dark, \.reveal \.slides section\.kit-ground \{ --kit-paper: #161616;']
         - []
     mcanouil-typst:
       noErrors: true

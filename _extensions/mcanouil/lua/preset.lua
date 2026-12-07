@@ -33,8 +33,8 @@ M.FONT_ROLES = { 'base', 'headings', 'monospace' }
 --- @type table<string, string> CSS custom property of each font role.
 M.FONT_VARIABLES = { base = '--mc-font-base', headings = '--mc-font-headings', monospace = '--mc-font-mono' }
 
---- @type string Class of the Reveal.js slides that use the dark ground.
-M.GROUND_CLASS = 'mc-ground'
+--- @type string Class of the Reveal.js slides that use the dark ground, as `common/lua/deck.lua` sets it.
+M.GROUND_CLASS = 'kit-ground'
 
 --- @type string Scope of the deck tokens: `:root:root` wins over the `:root` rules of Reveal.js plugins and of later stylesheets.
 M.ROOT_SCOPE = ':root:root'

@@ -150,7 +150,8 @@ contributes:
         - tabset
         - codefrag
       template-partials:
-        - revealjs/partials/title-slide.html
+        - common/revealjs/title-slide.html
+      code-annotations: select
       slide-number: c/t
       progress: true
       width: 1280
@@ -160,6 +161,7 @@ contributes:
       theme:
         - common/scss/mixins.scss
         - common/scss/a11y.scss
+        - common/scss/deck.scss
         - revealjs/theme.scss
         - revealjs/slides.scss
         - revealjs/workshop.scss

@@ -17,7 +17,7 @@ _quarto:
         regex: '\[mcanouil\] the photo of the author Mickaël Canouil has no alt text'
         count: 1
       ensureFileRegexMatches:
-        - ['class="mc-speaker-photo" src="data:image/svg\+xml;base64,[^"]+" alt=""']
+        - ['class="kit-author-photo" src="data:image/svg\+xml;base64,[^"]+" alt=""']
 ---
 
 ## A slide

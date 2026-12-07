@@ -13,7 +13,7 @@
   --mc-radius: 9px;
 }
 
-.reveal .mc-kicker {
+.reveal .slides section.kit-ground .kit-kicker {
   display: inline-block;
   padding: 0.15em 0.7em;
   border-radius: 999px;
@@ -23,12 +23,12 @@
   background: color-mix(in srgb, var(--mc-on-ground-title) 14%, transparent);
 }
 
-.reveal .slides section:not(.mc-ground) > :is(h1, h2) {
+.reveal .slides section:not(.kit-ground) > :is(h1, h2) {
   position: relative;
   padding-left: 0.5em;
 }
 
-.reveal .slides section:not(.mc-ground) > :is(h1, h2)::before {
+.reveal .slides section:not(.kit-ground) > :is(h1, h2)::before {
   content: "";
   position: absolute;
   left: 0;

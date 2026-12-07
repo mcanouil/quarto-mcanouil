@@ -69,13 +69,13 @@ $mc-ws-mark-size: 0.5em !default;
 }
 
 // The duration of the session on the title slide, as the date.
-.reveal .slides section.mc-title-slide .mc-duration {
+.reveal .slides section.kit-title-slide .kit-duration {
   margin: 0.3em 0 0;
   color: var(--mc-on-ground-text);
   font-size: 0.55em;
 }
 
-.reveal .slides section.mc-title-slide .mc-duration-label {
+.reveal .slides section.kit-title-slide .kit-duration-label {
   color: var(--mc-on-ground-accent);
   font-family: var(--mc-font-ui);
   font-weight: 700;
