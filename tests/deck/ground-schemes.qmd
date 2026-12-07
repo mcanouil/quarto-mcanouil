@@ -3,6 +3,10 @@ title: Ground schemes
 subtitle: A brand with a ground for each scheme
 author: Test Author
 format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing:
+      text: "Questions are welcome."
 brand:
   light:
     color:
@@ -22,7 +26,11 @@ _quarto:
         check: bash _checks/deck.sh ground-schemes
     mcanouil-revealjs:
       noErrorsOrWarnings: true
+      ensureFileRegexMatches:
+        - ['\.reveal \.slide-background\.kit-ground \{ --kit-ground-1: #102030; --kit-ground-2: #203040; \}']
 ---
+
+# Section
 
 ## Content
 

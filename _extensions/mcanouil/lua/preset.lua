@@ -39,11 +39,13 @@ M.GROUND_CLASS = 'kit-ground'
 --- @type string Scope of the deck tokens: `:root:root` wins over the `:root` rules of Reveal.js plugins and of later stylesheets.
 M.ROOT_SCOPE = ':root:root'
 
---- @type string Scope of the dark tokens of a deck: the slides with the `dark` class, the slides on the ground,
---- and the backgrounds of the ground slides, which Reveal.js keeps outside the slides.
+--- @type string Scope of the dark tokens of a deck: the slides with the `dark` class and the slides on the ground.
 --- The title, section and closing slides are on the ground, so every deck paints the dark scheme.
 M.DARK_SLIDES = '.reveal .slides section.dark, .reveal .slides section.' .. M.GROUND_CLASS
-  .. ', .reveal .slide-background.' .. M.GROUND_CLASS
+
+--- @type string Backgrounds of the ground slides, which Reveal.js keeps outside the slides. They take the
+--- dark ground colours only, so the ground under the text is the dark one, and the motif keeps its colour.
+M.GROUND_BACKGROUND = '.reveal .slide-background.' .. M.GROUND_CLASS
 
 --- @type string Scope of the dark tokens of an HTML page. The `--mc-*` names
 --- are mapped on `:root`, so the dark tokens must apply to `:root` too, and
@@ -302,7 +304,9 @@ local function deliver(doc)
     local mode = render_mode(meta, data)
     report(lifted, mode == 'dark' and { 'dark' } or all_schemes)
     add_fonts_dependency({})
-    add_tokens(palette.css(tokens[mode], tokens.dark, { light = M.ROOT_SCOPE, dark = M.DARK_SLIDES }))
+    add_tokens(palette.css(tokens[mode], tokens.dark, { light = M.ROOT_SCOPE, dark = M.DARK_SLIDES }) .. '\n'
+      .. palette.css({ ['ground-1'] = tokens.dark['ground-1'], ['ground-2'] = tokens.dark['ground-2'] }, nil,
+        { light = M.GROUND_BACKGROUND }))
     quarto.doc.include_text('in-header', table.concat({
       '<style id="mcanouil-tokens">',
       M.ROOT_SCOPE .. ', ' .. M.DARK_SLIDES .. ' { ' .. mapping() .. ' }',

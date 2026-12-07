@@ -18,6 +18,7 @@ set -euo pipefail
 #        deck.sh author-attributes     the author's background colour and state kept on a dark slide
 #        deck.sh slide-level-one       level-1 headings as content slides with slide-level: 1
 #        deck.sh root-scope            deck tokens win over a later :root rule
+#        deck.sh ground-schemes        ground slides take the dark ground of a brand with one ground per scheme
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -683,9 +684,11 @@ root-scope)
 	;;
 ground-schemes)
 	find_browser
-	probe title-slide
-	expect deck-ground-schemes "the dark ground colours of the brand on the title slide, under its dark text" \
-		grep -q '^title-slide ground linear-gradient(135deg,rgb(16,32,48),rgb(32,48,64))$' <<<"${probe_lines}"
+	probe title-slide section kit-closing
+	for slide in title-slide section kit-closing; do
+		expect "deck-ground-schemes-${slide}" "the dark ground colours of the brand under the dark text of ${slide}" \
+			grep -q "^${slide} ground linear-gradient(135deg,rgb(16,32,48),rgb(32,48,64))$" <<<"${probe_lines}"
+	done
 	expect deck-ground-schemes-clean "no probe error" probe_clean
 	;;
 slide-level-one)
