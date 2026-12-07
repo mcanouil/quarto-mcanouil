@@ -62,6 +62,14 @@ pdf_has() {
 	printf '%s' "${text}" | grep -qE -- "$1"
 }
 
+# Succeed when a heading has no number and no contents entry: no line starts
+# with a number before the text, and no line follows the text with the dot
+# leader of a contents entry.
+# $1 heading text.
+unnumbered_unlisted() {
+	! pdf_has "^[[:space:]]*[0-9A-Z]+ $1" && ! pdf_has "$1 \\. \\."
+}
+
 # Succeed when the contents page of the first chapter lists the section after
 # the nested heading.
 nested_contents_span() {
@@ -115,6 +123,10 @@ nested-heading)
 		nested_contents_span
 	expect "nested-not-running" "no running header that names a nested heading" \
 		no_header_names 'Inside a'
+	expect "nested-unnumbered" "the nested headings without a chapter number or a contents entry" \
+		unnumbered_unlisted 'Inside a'
+	expect "nested-numbering-kept" "Beta numbered 2 in the contents" \
+		pdf_has '^[[:space:]]*2 Beta \. \.'
 	;;
 running-header)
 	expect "running-lower-start" "Alpha on the page where Beta starts below the top, Beta on the next page" \
@@ -127,6 +139,8 @@ running-header)
 closing)
 	expect "closing-parts" "the closing title, text and link, the contact and the licence on the last page" \
 		closing_parts
+	expect "closing-heading-unnumbered" "the heading of the closing text without a chapter number or a contents entry" \
+		unnumbered_unlisted 'Last words'
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"

@@ -20,13 +20,13 @@ local cases = {}
 cases['chapters-mark-nested-in-div'] = function()
   local blocks = chapters.mark_nested(doc('# Top\n\n::: {#box}\n# Inside\n:::\n'))
   local text = typst(blocks)
-  contains(text, '#[#set heading(bookmarked: true)\n= Inside', 'nested heading marked')
+  contains(text, '#[#set heading(bookmarked: true, numbering: none, outlined: false)\n= Inside', 'nested heading marked')
   equal(select(2, text:gsub('bookmarked: true', '')), 1, 'top-level heading not marked')
 end
 
 cases['chapters-mark-nested-in-quote'] = function()
   local text = typst(chapters.mark_nested(doc('> # Quoted\n')))
-  contains(text, '#[#set heading(bookmarked: true)', 'heading in a quote marked')
+  contains(text, '#[#set heading(bookmarked: true, numbering: none, outlined: false)', 'heading in a quote marked')
 end
 
 cases['chapters-mark-nested-class'] = function()

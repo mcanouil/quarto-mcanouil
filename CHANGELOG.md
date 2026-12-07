@@ -78,7 +78,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep a hidden code block of an HTML page hidden, with no copy button, and drop the empty tab stop of the lightbox link of the other scheme's image.
 - fix: Show the colour scheme toggle icon of the sidebar in forced colours mode.
 - fix: Give every task of a Typst task list its box, also in a list that mixes tasks and plain items. Such a list keeps its bullets.
-- fix: Build a full Typst report that has a level-1 heading inside a callout or a div. Such a heading no longer starts a chapter.
+- fix: Build a full Typst report that has a level-1 heading inside a callout, a div or the closing text. Such a heading no longer starts a chapter, takes a chapter number or gets a contents entry.
 - fix: Name the chapter at the top of the page in the running header of a Typst PDF. Nested and unlisted headings no longer count, and an article with its own top margin gets the right chapter.
 - fix: Pass the type and the appearance of each callout to Typst, so a `callout` function of your own can style it.
 - fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Resumen" in Spanish.
