@@ -15,7 +15,7 @@ _quarto:
       shouldError: true
       printsMessage:
         level: ERROR
-        regex: 'mcanouil: unknown letter-standard "iso"; use din, nf\.'
+        regex: '\[mcanouil\] unknown letter-standard "iso"; use din, nf\.'
 ---
 
 A paragraph.

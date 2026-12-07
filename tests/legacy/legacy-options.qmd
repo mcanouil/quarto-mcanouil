@@ -16,37 +16,37 @@ _quarto:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
+          regex: '\[mcanouil\] the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
+          regex: '\[mcanouil\] the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "show-logo" is gone; use "logo"\.'
+          regex: '\[mcanouil\] the 0\.x option "show-logo" is gone; use "logo"\.'
           count: 1
     mcanouil-typst:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
+          regex: '\[mcanouil\] the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
+          regex: '\[mcanouil\] the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "show-logo" is gone; use "logo"\.'
+          regex: '\[mcanouil\] the 0\.x option "show-logo" is gone; use "logo"\.'
           count: 1
     mcanouil-revealjs:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
+          regex: '\[mcanouil\] the 0\.x option "document-type" is gone; use "extensions\.mcanouil\.type"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
+          regex: '\[mcanouil\] the 0\.x option "list-of" is gone; use "extensions\.typst-extras\.list-of"\.'
           count: 1
         - level: WARN
-          regex: 'mcanouil: the 0\.x option "show-logo" is gone; use "logo"\.'
+          regex: '\[mcanouil\] the 0\.x option "show-logo" is gone; use "logo"\.'
           count: 1
 ---
 

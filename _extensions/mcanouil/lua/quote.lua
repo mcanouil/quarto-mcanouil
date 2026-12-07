@@ -16,8 +16,7 @@
 --- text. A GitHub alert (`> [!NOTE]`) is left to Quarto, which makes it a
 --- callout. Reveal.js decks use the same figure.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local ctx = require('kit').ctx
 
 local M = {}
 
@@ -45,8 +44,8 @@ function M.attribution(inlines)
         rest:remove(1)
       end
       if #rest == 0 then
-        fail.raise(
-          'mcanouil: a block quote has a closing paragraph that holds only a dash; '
+        ctx.stop(
+          'a block quote has a closing paragraph that holds only a dash; '
             .. 'write the source after the dash, for example "-- Name, 2026".'
         )
       end
@@ -140,7 +139,7 @@ local function rewrite(quote)
     return convert(quote)
   end
   if quarto.doc.is_format('html') then
-    return M.html(quote, labels.get('mcanouil-quote'))
+    return M.html(quote, ctx.label('mcanouil-quote'))
   end
   return nil
 end
@@ -148,6 +147,6 @@ end
 M.convert = convert
 
 --- @type table Filter step of the entry filter.
-M.filter = { BlockQuote = fail.guard(rewrite) }
+M.filter = { BlockQuote = ctx.guard(rewrite) }
 
 return M

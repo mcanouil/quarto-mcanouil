@@ -29,7 +29,7 @@ end
 
 cases['html-footer-rights-keeps-version'] = function()
   local saved = quarto
-  quarto = { doc = { language = {} } }
+  quarto = { doc = { language = {} }, metadata = { get = function() return nil end } }
   local ok, err = pcall(function()
     local meta = {
       version = pandoc.MetaInlines({ pandoc.Str('1.2') }),
@@ -47,7 +47,7 @@ end
 
 cases['html-footer-no-rights'] = function()
   local saved = quarto
-  quarto = { doc = { language = {} } }
+  quarto = { doc = { language = {} }, metadata = { get = function() return nil end } }
   local ok, err = pcall(function()
     local meta = {
       license = pandoc.MetaInlines({ pandoc.Str('CC0') }),

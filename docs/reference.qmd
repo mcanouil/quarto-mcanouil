@@ -150,8 +150,7 @@ An unknown slot name, an unknown field in a list, or both `centre` and `center` 
 | Option | Type | Description |
 | --- | --- | --- |
 | `event` | text | Event of a deck or a workshop, for example `useR! 2026 · Warwick`. It shows above the title and in the `speaker` and `event` fields. |
-| `speakers` | list of `photo` and `alt` | Speaker photos on the title slide, one entry per author, in the order of the authors. A photo without `alt` gives a warning. |
-| `closing` | `true`, or a map of `title`, `links` and `licence` | Closing slide of a deck. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
+| `closing` | `true`, or a map of `title`, `text`, `file`, `links` and `licence` | Closing slide of a deck. `text` or `file` gives the content of the slide, as Markdown. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
 | `session` | map of `number` and `total` | Session of a workshop. The kicker shows "Session 2 of 7" and exercises are numbered 2.1, 2.2. |
 | `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date. |
 | `solutions` | `end`, `inline`, `hide` | Place of the solutions in the PDF handout of a workshop. Default `end`. |
@@ -167,7 +166,7 @@ The extension also reads these Quarto and Pandoc keys.
 | Key | Used by | Description |
 | --- | --- | --- |
 | `title`, `subtitle`, `date` | all | Title block. A Typst document needs a `title`, which is also the PDF title. A letter without a `title` uses its `subject`. An invoice without a `title` uses "Invoice" and its number. Any other type without a `title` stops the render. |
-| `author`, `affiliations` | all | Authors, as Quarto normalises them. See [Authors](examples/report-article.qmd#authors). |
+| `author`, `affiliations` | all | Authors, as Quarto normalises them. The `photo` and `photo-alt` of an author show on the title slide of a deck. See [Authors](examples/report-article.qmd#authors). |
 | `abstract`, `keywords` | report, article | Abstract box and keywords. |
 | `kicker` | report, article | Small line above the title. A report shows "Report" when it is not set. |
 | `version` | all | `version` field of the slots. |

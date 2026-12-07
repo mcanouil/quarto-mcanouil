@@ -15,7 +15,7 @@ _quarto:
       shouldError: true
       printsMessage:
         level: ERROR
-        regex: 'mcanouil: unknown solutions "appendix"; use end, inline, hide\.'
+        regex: '\[mcanouil\] unknown solutions "appendix"; use end, inline, hide\.'
 ---
 
 ::: {.exercise}

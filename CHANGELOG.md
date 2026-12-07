@@ -35,6 +35,8 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - feat: Warn for each 0.x option that a document still sets, and name the 1.0.0 option to use when there is one, such as `extensions.mcanouil.type` for `document-type`.
 - feat: Preload the regular and bold faces of the preset fonts on HTML pages, and the monospace faces on a page with code, so the text does not move when the fonts arrive.
+- feat: Show the funding and the CRediT roles in the end matter of every HTML page and deck, after the references.
+- feat: Add `text` and `file` to the deck `closing` option, for Markdown content on the closing slide.
 
 ### Bug Fixes
 
@@ -55,6 +57,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.
 - fix: Keep the padding of every slide in a PDF export of a deck, so text no longer starts at the page edge.
 - build: Update the embedded typst-extras to 0.4.0, which keeps the `fig-alt` text of a Typst image that Quarto drops, and the vendored Lua modules to 2.19.0.
+- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option or a value of the wrong type now gives a warning that names it.
+- fix: Link the ORCID badge of the Typst title block to the profile of the author.
+- build: Vendor only the Lua modules that a filter loads.
 
 ## 0.22.0 (2026-09-23)
 

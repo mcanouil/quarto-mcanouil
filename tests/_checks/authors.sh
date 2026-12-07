@@ -48,16 +48,24 @@ author_legends() {
 		[ "$(pdftotext -raw -f 1 -l 1 "${output}" - | grep -c 'Equal contribution')" -eq 1 ]
 }
 
-# Succeed when both ORCID badges carry the alternative text 'ORCID <id>'.
+# Succeed when both ORCID badges carry the alternative text 'ORCID profile for <name>'.
 orcid_alt() {
 	local alts
 	alts="$(pdf_alt_texts "${output}")"
-	grep -qxF 'ORCID 0000-0002-3396-4549' <<<"${alts}" && grep -qxF 'ORCID 0000-0001-2345-6789' <<<"${alts}"
+	grep -qx 'ORCID profile for Micka.\{1,4\}l Canouil' <<<"${alts}" && grep -qxF 'ORCID profile for Ana Author' <<<"${alts}"
+}
+
+# Succeed when the PDF links to both ORCID profiles.
+orcid_links() {
+	local uris
+	uris="$(pdf_uris "${output}")"
+	grep -qxF 'https://orcid.org/0000-0002-3396-4549' <<<"${uris}" && grep -qxF 'https://orcid.org/0000-0001-2345-6789' <<<"${uris}"
 }
 
 find_verapdf
 expect "authors-render" "eight names, degrees after the name, affiliations, and superscript numbers on page 1" authors_render
 expect "author-legends" "one legend line each for equal contribution, the corresponding author and deceased" author_legends
-expect "orcid-alt" "the alternative texts 'ORCID 0000-0002-3396-4549' and 'ORCID 0000-0001-2345-6789' in the PDF" orcid_alt
+expect "orcid-alt" "the alternative texts 'ORCID profile for Mickaël Canouil' and 'ORCID profile for Ana Author' in the PDF" orcid_alt
+expect "orcid-links" "a link to each ORCID profile in the PDF" orcid_links
 expect "authors-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
 tap_done

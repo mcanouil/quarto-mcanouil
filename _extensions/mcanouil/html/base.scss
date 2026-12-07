@@ -111,7 +111,7 @@ button.quarto-color-scheme-toggle.top-right {
 
   // Quarto removes the underline of title block links, so a link in the
   // muted text shows by colour alone.
-  a:not(.mc-orcid) {
+  a:not(.kit-orcid) {
     text-decoration: underline;
   }
 
@@ -175,32 +175,32 @@ body.quarto-dark .mc-title-logo .mc-logo-light {
 .mc-byline {
   margin-top: 1rem;
 
-  .mc-authors {
+  .kit-authors {
     margin: 0;
   }
 
-  .mc-author-name {
+  .kit-author-name {
     font-weight: 700;
   }
 
-  .mc-author-degrees {
+  .kit-author-degrees {
     margin-inline-start: 0.3em;
     color: var(--mc-muted);
     font-family: var(--mc-font-ui);
     font-size: 0.75em;
   }
 
-  .mc-author-affiliations {
+  .kit-author-affiliations {
     margin-inline-start: 0.1em;
     color: var(--mc-accent-text);
   }
 
-  .mc-author-mark {
+  .kit-author-mark {
     margin-inline-start: 0.2em;
     color: var(--mc-muted);
   }
 
-  .mc-orcid {
+  .kit-orcid {
     display: inline-block;
     margin-inline-start: 0.3em;
     line-height: 1;
@@ -213,16 +213,16 @@ body.quarto-dark .mc-title-logo .mc-logo-light {
     }
   }
 
-  .mc-orcid-disc {
+  .kit-orcid-disc {
     fill: var(--mc-accent);
   }
 
-  .mc-orcid-glyph {
+  .kit-orcid-glyph {
     fill: var(--mc-paper);
   }
 
-  .mc-affiliations,
-  .mc-author-legends {
+  .kit-affiliations,
+  .kit-author-legends {
     margin: 0.35rem 0 0;
     padding: 0;
     color: var(--mc-muted);

@@ -9,7 +9,7 @@
 --- that each copy keeps its own gradient: in a deck, a slide that Reveal.js
 --- hides would otherwise hide the gradient of the next copies.
 
-local fail = require('lib.fail')
+local ctx = require('kit').ctx
 
 --- @type string Directory of the extension, the parent of `lua/`.
 local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\]lib[/\\][^/\\]+$')
@@ -23,7 +23,7 @@ local function read(name)
   local path = EXTENSION_DIR .. '/html/motifs/' .. name .. '.svg'
   local file = io.open(path, 'r')
   if not file then
-    fail.raise('mcanouil: cannot open the motif file ' .. path .. '.')
+    ctx.stop('cannot open the motif file ' .. path .. '.')
   end
   local svg = file:read('a')
   file:close()

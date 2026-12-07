@@ -1,0 +1,38 @@
+---
+title: CRediT and funding
+author:
+  - name: Ana Author
+    roles:
+      - conceptualization: lead
+      - software
+  - name: Bo Builder
+    roles: software
+funding:
+  - statement: "Funded by the Agency."
+citation:
+  type: report
+  issued: 2026-03-04
+format:
+  mcanouil-html: default
+  mcanouil-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The funding then the CRediT table show at the end of an HTML page and of a deck, with the citation last in the deck.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['kit-funding[^>]*>[\s\S]*Funding[\s\S]*kit-credit', 'Author contributions \(CRediT\)', '<th[^>]*scope="row"[^>]*>Conceptualization</th>']
+        - ['class="[^"]*kit-citation']
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<section id="kit-funding"[\s\S]*<section id="kit-credit"[\s\S]*<h2>Author contributions \(CRediT\)</h2>[\s\S]*Conceptualization[\s\S]*class="kit-citation-entry"']
+        - []
+---
+
+## A slide
+
+A paragraph.

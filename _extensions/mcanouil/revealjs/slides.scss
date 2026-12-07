@@ -223,9 +223,10 @@ html.reveal-print .reveal .slides section.mc-section {
   -webkit-text-fill-color: transparent;
 }
 
-// Closing slide: below the motif, the title, the links one per line as plain
-// text, and the licence. A padding in percent follows the slide width, as the
-// motif side does; the shapes of every motif end above 62% of its side.
+// Closing slide: below the motif, the title, the content of `text` or
+// `file`, the links one per line as plain text, and the licence. A padding in
+// percent follows the slide width, as the motif side does; the shapes of every
+// motif end above 62% of its side.
 .reveal .slides section.mc-closing {
   --mc-slide-padding: #{$mc-motif-title * 0.62 + 4%} var(--mc-slide-pad) 0;
 }
@@ -234,18 +235,18 @@ html.reveal-print .reveal .slides section.mc-section {
   font-size: 1.9em;
 }
 
-.reveal .slides section.mc-closing .mc-closing-links ul {
+.reveal .slides section.mc-closing .kit-closing-links ul {
   margin: 0.6em 0 0;
   padding: 0;
   list-style: none;
   font-size: 0.75em;
 }
 
-.reveal .slides section.mc-closing .mc-closing-links li {
+.reveal .slides section.mc-closing .kit-closing-links li {
   margin: 0.1em 0;
 }
 
-.reveal .slides section.mc-closing .mc-closing-licence p {
+.reveal .slides section.mc-closing .kit-closing-licence p {
   margin: 0.8em 0 0;
   font-size: 0.6em;
   color: var(--mc-on-ground-text);

@@ -8,6 +8,8 @@
 --- document sets gets one warning, with the 1.0.0 option to use when there is
 --- one.
 
+local ctx = require('kit').ctx
+
 local M = {}
 
 --- @type string[][] 0.x top-level options, each with the 1.0.0 option to use, in name order.
@@ -37,9 +39,9 @@ M.EXTENSION = {
 --- @return string Warning
 function M.message(name, replacement)
   if replacement then
-    return string.format('mcanouil: the 0.x option "%s" is gone; use "%s".', name, replacement)
+    return string.format('the 0.x option "%s" is gone; use "%s".', name, replacement)
   end
-  return string.format('mcanouil: the 0.x option "%s" is gone, with no replacement in 1.0.0.', name)
+  return string.format('the 0.x option "%s" is gone, with no replacement in 1.0.0.', name)
 end
 
 --- Answer the warnings for the 0.x options that a document sets.
@@ -67,7 +69,7 @@ end
 M.filter = {
   Meta = function(meta)
     for _, message in ipairs(M.messages(meta)) do
-      quarto.log.warning(message)
+      ctx.warn(message)
     end
   end,
 }

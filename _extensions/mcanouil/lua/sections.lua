@@ -16,8 +16,8 @@
 --- chapter: its `description`, or else the first sentence of its first
 --- paragraph. Book parts, such as the appendices, get a divider of their own.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local ctx = require('kit').ctx
+local escape = require('kit').loader.common('escape')
 
 local M = {}
 
@@ -197,8 +197,8 @@ function M.chapter_toc_depth(meta)
   local text = pandoc.utils.stringify(value)
   local depth = tonumber(text)
   if depth == nil or depth < 1 or depth ~= math.floor(depth) then
-    fail.raise(string.format(
-      'mcanouil: chapter-toc-depth "%s" in extensions.mcanouil is not valid; use a whole number of 1 or more.', text
+    ctx.stop(string.format(
+      'chapter-toc-depth "%s" in extensions.mcanouil is not valid; use a whole number of 1 or more.', text
     ))
   end
   return depth
@@ -294,7 +294,7 @@ local function bibliography_files(value)
   local files = pandoc.utils.type(value) == 'List' and value or { value }
   local quoted = {}
   for _, file in ipairs(files) do
-    quoted[#quoted + 1] = labels.typst_string(raw_text(file))
+    quoted[#quoted + 1] = escape.typst_string(raw_text(file))
   end
   return '(' .. table.concat(quoted, ', ') .. ',)'
 end
@@ -310,7 +310,7 @@ local function place_bibliography(doc)
   local placed = false
   local call = '#bibliography(' .. bibliography_files(doc.meta.bibliography) .. ', title: none'
   if doc.meta.csl ~= nil then
-    call = call .. ', style: ' .. labels.typst_string(raw_text(doc.meta.csl))
+    call = call .. ', style: ' .. escape.typst_string(raw_text(doc.meta.csl))
   end
   call = call .. ')'
   doc.blocks = doc.blocks:walk({
@@ -423,9 +423,9 @@ local function capture_descriptions(doc)
 end
 
 --- @type table Filter step of the entry filter, before Quarto's own filters.
-M.pre_filter = { Pandoc = fail.guard(capture_descriptions) }
+M.pre_filter = { Pandoc = ctx.guard(capture_descriptions) }
 
 --- @type table Filter step of the closing filter, after Quarto's own filters.
-M.filter = { Pandoc = fail.guard(arrange) }
+M.filter = { Pandoc = ctx.guard(arrange) }
 
 return M

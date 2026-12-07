@@ -1,0 +1,33 @@
+---
+title: Closing
+author:
+  - name: Ana Author
+    email: ana@example.org
+version: Version 1.2
+copyright:
+  holder: Ana Author
+  year: 2026
+license: CC BY 4.0
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing:
+      text: "Questions are *welcome*."
+      links:
+        - example.org/slides
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The closing slide is the last slide, on the ground, with its title, its text, its links as plain text and the rights on one line.
+        warnings: exhaustive
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<section id="kit-closing" class="[^"]*mc-ground[^"]*"[^>]*>\s*<h2>Thank you</h2>', 'Questions are <em>welcome</em>', '<ul role="list">\s*<li>example\.org/slides</li>', 'class="kit-closing-licence">\s*<p>Version 1\.2 · © 2026 Ana Author · CC BY 4\.0</p>']
+        - ['class="kit-closing-copyright"', 'href="[^"]*example\.org/slides']
+---
+
+## A slide
+
+A paragraph.

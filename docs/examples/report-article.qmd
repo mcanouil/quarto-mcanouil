@@ -168,10 +168,11 @@ author:
 - Degrees show in small type after the name.
 - Affiliations get numbers.
 - A corresponding author gets an envelope mark, and an equal contributor an asterisk, each with a legend line.
-- An ORCID shows as a badge with a text alternative.
+- An ORCID shows as a badge that links to the profile, with a text alternative.
 
 In an article, the CRediT roles give a table at the end: one row per role, one column per author.
 The marks are L (lead), E (equal) and S (supporting), with a legend.
+In `mcanouil-html` and in decks, every type shows the Quarto `funding` key and the CRediT roles in the end matter, after the references.
 
 ## Block quotes
 

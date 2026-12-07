@@ -5,26 +5,27 @@
 --- @brief Slide types of a Reveal.js deck
 --- @description Puts the title, section and closing slides on the dark ground
 --- of the preset with its corner motif, gives a slide with the `dark` class the
---- dark paper, numbers the section slides, fills the three footer slots, builds
---- the closing slide from `extensions.mcanouil.closing`, delivers to the
---- title slide partial the kicker (the event, or the session of a workshop),
---- the duration of a workshop, the speakers and the motif, and adds the
+--- dark paper, numbers the section slides, fills the three footer slots, adds
+--- the end matter slides (funding, CRediT table, citation) and the closing
+--- slide of `extensions.mcanouil.closing` with the common `end-matter` and
+--- `closing` modules, delivers to the title slide partial the kicker (the
+--- event, or the session of a workshop), the duration of a workshop, the
+--- speakers of the common `authors` module and the motif, and adds the
 --- style layer of the preset after the theme, so that it wins over the theme,
 --- with the motif of the preset as the mask of the callout corner.
 
-local fail = require('lib.fail')
-local data_uri = require('lib.data-uri')
-local labels = require('lib.labels')
+local kit = require('kit')
 local motif = require('lib.motif')
 local preset = require('preset')
 local document = require('document')
-local authors = require('authors')
 local workshop = require('workshop')
 local html_page = require('html-page')
-local logo = require('logo')
-
---- @type string Directory of the extension, the parent of `lua/`.
-local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
+local ctx = kit.ctx
+local data_uri = kit.loader.common('data-uri')
+local slots = kit.loader.common('slots')
+local authors = kit.loader.common('authors')
+local closing = kit.loader.common('closing')
+local end_matter = kit.loader.common('end-matter')
 
 local M = {}
 
@@ -41,14 +42,8 @@ M.BARE_STATE = 'mc-bare'
 M.DARK_STATE = 'mc-dark'
 
 --- @type string Warning when the footer has no slide number in its right slot.
-M.SLIDE_NUMBER_WARNING = 'mcanouil: the deck footer has no "page" in its right slot, so the slide number is off; '
+M.SLIDE_NUMBER_WARNING = 'the deck footer has no "page" in its right slot, so the slide number is off; '
   .. 'set extensions.mcanouil.footer.right to page to show it.'
-
---- @type string Warning for a speaker photo without alt text.
-M.PHOTO_ALT_WARNING = 'mcanouil: the speaker photo "%s" has no alt text; add alt next to photo in extensions.mcanouil.speakers.'
-
---- @type string Identifier of the closing slide.
-M.CLOSING_ID = 'mc-closing'
 
 --- @type integer Length of a title, in characters, above which the title slide sets it smaller.
 M.LONG_TITLE = 48
@@ -77,55 +72,28 @@ function M.section_number(number, preset_name)
   return string.format('%0' .. (M.NUMBER_DIGITS[preset_name] or 1) .. 'd', number)
 end
 
---- Answer an option of `extensions.mcanouil`.
---- @param meta table Document metadata
---- @param key string Option name
---- @return any|nil Value
-local function option(meta, key)
-  local options = meta.extensions and meta.extensions.mcanouil
-  return options and options[key]
-end
-
---- Answer the photo of a speaker as a data URI, so that the deck carries it.
---- @param path string Photo file, relative to the document
---- @return string Data URI
-local function photo_uri(path)
-  return data_uri.encode(data_uri.from_document(path), 'speaker photo')
-end
-
 --- Answer the speakers of the title slide: name, degrees, first affiliation,
---- and the photo and its alt text from `extensions.mcanouil.speakers`, matched
---- to the authors by order. A photo without alt text warns.
---- @param meta table Document metadata
+--- and the `photo` and `photo-alt` of each author. The common `authors`
+--- module embeds the photo and warns when it has no alt text.
+--- @param list KitAuthor[] Authors from `authors.collect`
 --- @return table List of speaker maps
-local function speakers(meta)
-  local collected = authors.collect(meta)
-  if collected == nil then
-    return {}
+local function speakers(list)
+  local result = {}
+  for _, author in ipairs(list) do
+    local speaker = { name = pandoc.MetaString(author.name) }
+    if author.degrees ~= nil then
+      speaker.degrees = pandoc.MetaString(author.degrees)
+    end
+    if author.affiliations[1] ~= nil then
+      speaker.affiliation = pandoc.MetaString(document.affiliation_line(author.affiliations[1]))
+    end
+    if author.photo ~= nil then
+      speaker.photo = pandoc.MetaString(author.photo)
+      speaker['photo-alt'] = pandoc.MetaString(author.photo_alt or '')
+    end
+    result[#result + 1] = speaker
   end
-  local extras = option(meta, 'speakers') or {}
-  local list = {}
-  for index, record in ipairs(collected.authors) do
-    local extra = extras[index] or {}
-    local speaker = { name = pandoc.MetaString(record.name) }
-    if #record.degrees > 0 then
-      speaker.degrees = pandoc.MetaString(table.concat(record.degrees, ', '))
-    end
-    if record.affiliations[1] ~= nil and collected.affiliations[record.affiliations[1]] ~= nil then
-      speaker.affiliation = pandoc.MetaString(collected.affiliations[record.affiliations[1]])
-    end
-    if extra.photo ~= nil then
-      local path = pandoc.utils.stringify(extra.photo)
-      local alt = extra.alt and pandoc.utils.stringify(extra.alt) or ''
-      if alt == '' then
-        quarto.log.warning(string.format(M.PHOTO_ALT_WARNING, path))
-      end
-      speaker.photo = pandoc.MetaString(photo_uri(path))
-      speaker['photo-alt'] = pandoc.MetaString(alt)
-    end
-    list[#list + 1] = speaker
-  end
-  return list
+  return result
 end
 
 --- Answer the attributes of a slide on the ground.
@@ -225,7 +193,7 @@ end
 --- @return boolean
 function M.page_on_right(furniture)
   local right = furniture.footer.right
-  return document.names_field({ left = { kind = 'empty' }, centre = { kind = 'empty' }, right = right }, 'page')
+  return slots.names_field({ left = { kind = 'empty' }, centre = { kind = 'empty' }, right = right }, 'page')
 end
 
 --- Answer the content of one footer field in a deck: `page` and `chapter`
@@ -233,7 +201,7 @@ end
 --- slot; `logo` is the light and the dark image of the logo.
 --- @param name string Field name
 --- @param meta table Document metadata
---- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param resolved_logo KitLogo|nil Logo from `document.logo`
 --- @return pandoc.Inlines Content
 local function footer_field(name, meta, resolved_logo)
   if name == 'page' or name == 'chapter' then
@@ -244,22 +212,22 @@ local function footer_field(name, meta, resolved_logo)
       return pandoc.Inlines({})
     end
     return pandoc.Inlines({ pandoc.RawInline(
-      'html', '<span class="mc-footer-logo">' .. logo.images_html(resolved_logo, { 'light', 'dark' }) .. '</span>'
+      'html', '<span class="mc-footer-logo">' .. document.logo_html(resolved_logo, { 'light', 'dark' }) .. '</span>'
     ) })
   end
-  return document.resolve_slot({ kind = 'field', value = name }, meta)
+  return document.resolve_slot({ kind = 'field', value = name }, meta, 'revealjs')
 end
 
 --- Answer the content of the three footer slots, as spans. A right slot that
 --- names `page` keeps room for the slide number of Reveal.js at its end.
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
---- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param resolved_logo KitLogo|nil Logo from `document.logo`
 --- @param number_on boolean Whether Reveal.js draws the slide number
 --- @return pandoc.Inlines Footer content
 local function footer_slots(meta, furniture, resolved_logo, number_on)
   local inlines = pandoc.Inlines({})
-  for _, slot in ipairs(document.SLOTS) do
+  for _, slot in ipairs(slots.SLOTS) do
     local value = furniture.footer[slot]
     local classes = { 'mc-slot', 'mc-slot-' .. slot }
     if slot == 'right' and number_on and M.page_on_right(furniture) then
@@ -279,35 +247,44 @@ local function footer_slots(meta, furniture, resolved_logo, number_on)
         end
       end
     else
-      content = document.resolve_slot(value, meta)
+      content = document.resolve_slot(value, meta, 'revealjs')
     end
     inlines:insert(pandoc.Span(content, { class = table.concat(classes, ' ') }))
   end
   return inlines
 end
 
---- Answer the closing slide, from `extensions.mcanouil.closing`.
---- @param closing any Closing options: `title`, `links` and `licence`, or `true`
+--- Answer the closing slide, from `extensions.mcanouil.closing`, on the
+--- ground: the title, the content of `text` or `file`, the links as plain
+--- text, so they read in a PDF export too, and one licence line: `licence`,
+--- or else the rights (the version, the copyright and the licence).
+--- @param value any Closing options: `title`, `text` or `file`, `links` and `licence`, or `true`
 --- @param state table Deck state
---- @param meta table Document metadata, for the rights when `closing.licence` is not set
+--- @param meta table Document metadata
 --- @return pandoc.Blocks Closing slide
-local function closing_slide(closing, state, meta)
-  local settings = pandoc.utils.type(closing) == 'table' and closing or {}
-  local title = settings.title and pandoc.Inlines(settings.title) or pandoc.Inlines(labels.get('mcanouil-closing-thanks'))
-  local header = pandoc.Header(2, title, { id = M.CLOSING_ID })
-  M.extend_attr(header.attr, { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS }, ground_attributes(state, true))
-  local blocks = pandoc.Blocks({ header, motif_block(state) })
-  local items = {}
+local function closing_slide(value, state, meta)
+  local settings = pandoc.utils.type(value) == 'table' and value or {}
+  local links = {}
   for _, link in ipairs(settings.links or {}) do
-    items[#items + 1] = { pandoc.Plain(pandoc.Inlines(pandoc.utils.stringify(link))) }
+    links[#links + 1] = pandoc.Inlines(pandoc.utils.stringify(link))
   end
-  if #items > 0 then
-    blocks:insert(pandoc.Div({ pandoc.BulletList(items) }, { class = 'mc-closing-links' }))
-  end
-  local licence = settings.licence ~= nil and pandoc.Inlines(pandoc.utils.stringify(settings.licence)) or document.rights(meta)
+  local model = closing.model(meta, {
+    title = settings.title,
+    text = settings.text,
+    file = settings.file,
+    links = links,
+    rights = false,
+    contacts = false,
+  }, ctx)
+  local licence = settings.licence ~= nil and pandoc.Inlines(pandoc.utils.stringify(settings.licence)) or slots.rights(meta)
   if #licence > 0 then
-    blocks:insert(pandoc.Div({ pandoc.Para(licence) }, { class = 'mc-closing-licence' }))
+    model.licence = licence
   end
+  local blocks = closing.deck(model, {
+    classes = { preset.GROUND_CLASS, 'mc-closing', M.DARK_BACKGROUND_CLASS },
+    attributes = ground_attributes(state, true),
+  })
+  blocks:insert(2, motif_block(state))
   return blocks
 end
 
@@ -345,7 +322,7 @@ end
 --- @param div pandoc.Div The `footer-default` division, or a slide footer
 --- @param meta table Document metadata
 --- @param furniture table Furniture from `document.furniture`
---- @param resolved_logo table|nil Logo from `logo.resolve`
+--- @param resolved_logo KitLogo|nil Logo from `document.logo`
 --- @param number_on boolean Whether Reveal.js draws the slide number
 local function fill_footer(div, meta, furniture, resolved_logo, number_on)
   local own = pandoc.utils.blocks_to_inlines(div.content)
@@ -372,7 +349,7 @@ local function arrange(doc)
   quarto.doc.add_html_dependency({
     name = 'mcanouil-deck',
     version = '1.0.0',
-    scripts = { { path = EXTENSION_DIR .. '/revealjs/deck.js', afterBody = true } },
+    scripts = { { path = kit.dir .. '/revealjs/deck.js', afterBody = true } },
   })
   local preset_name = preset.name(doc.meta)
   local state = {
@@ -384,11 +361,11 @@ local function arrange(doc)
   }
   local doc_type = (document.resolve(doc.meta, 'mcanouil-revealjs') or { type = 'deck' }).type
   local furniture = document.furniture(doc.meta, doc_type)
-  local resolved_logo = logo.resolve(doc.meta)
+  local resolved_logo = document.logo(doc.meta)
   local slide_number = doc.meta.slideNumber
   local number_off = slide_number == false or (slide_number ~= nil and pandoc.utils.stringify(slide_number) == 'false')
   if not M.page_on_right(furniture) and not number_off then
-    quarto.log.warning(M.SLIDE_NUMBER_WARNING)
+    ctx.warn(M.SLIDE_NUMBER_WARNING)
     doc.meta.slideNumber = false
   end
   local has_refs, has_cites = false, false
@@ -431,12 +408,18 @@ local function arrange(doc)
       blocks:insert(block)
     end
   end
-  local closing = option(doc.meta, 'closing')
-  if closing ~= nil and closing ~= false then
+  local list = authors.collect(doc.meta, ctx)
+  local closing_value = kit.options(doc.meta).closing
+  local has_closing = closing_value ~= nil and closing_value ~= false
+  local matter = end_matter.blocks(doc.meta, 'revealjs', { authors = list }, ctx)
+  if has_closing or #matter > 0 then
     if has_cites and not has_refs then
       blocks:insert(pandoc.Div({}, { id = 'refs' }))
     end
-    blocks:extend(closing_slide(closing, state, doc.meta))
+    blocks = end_matter.place(blocks, matter)
+  end
+  if has_closing then
+    blocks:extend(closing_slide(closing_value, state, doc.meta))
   end
   doc.blocks = blocks
 
@@ -444,7 +427,7 @@ local function arrange(doc)
   meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({
     pandoc.RawBlock('html', motif.svg(state.motif, 'title')),
   })
-  local kicker = option(meta, 'event')
+  local kicker = kit.options(meta).event
   if doc_type == 'workshop' then
     local session = workshop.session_text(meta)
     kicker = session and pandoc.MetaInlines(pandoc.Inlines(session)) or kicker
@@ -453,11 +436,11 @@ local function arrange(doc)
   if kicker ~= nil then
     meta['mcanouil-kicker'] = kicker
   end
-  meta['mcanouil-speakers'] = speakers(meta)
+  meta['mcanouil-speakers'] = speakers(list)
   if resolved_logo ~= nil then
-    meta['mcanouil-title-logo'] = logo.title_html(resolved_logo, { 'dark' })
+    meta['mcanouil-title-logo'] = document.title_logo(resolved_logo, { 'dark' })
   end
-  local rights = document.rights(meta)
+  local rights = slots.rights(meta)
   if #rights > 0 then
     meta['mcanouil-title-rights'] = pandoc.MetaInlines(rights)
   end
@@ -472,13 +455,13 @@ local function arrange(doc)
   quarto.doc.include_text('in-header', table.concat({
     '<style id="mcanouil-deck-preset">',
     preset.ROOT_SCOPE .. ' { --mc-motif-mask: ' .. html_page.motif_mask(state.motif) .. '; }',
-    data_uri.read(EXTENSION_DIR .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
+    data_uri.read(kit.dir .. '/revealjs/presets/' .. state.preset .. '.css', 'preset style file'),
     '</style>',
   }, '\n'))
   return doc
 end
 
 --- @type table Filter step of the entry filter.
-M.filter = { Pandoc = fail.guard(arrange) }
+M.filter = { Pandoc = ctx.guard(arrange) }
 
 return M

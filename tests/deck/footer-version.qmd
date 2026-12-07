@@ -17,7 +17,7 @@ _quarto:
       noErrors: true
       printsMessage:
         level: WARN
-        regex: 'mcanouil: the deck footer has no "page" in its right slot, so the slide number is off'
+        regex: '\[mcanouil\] the deck footer has no "page" in its right slot, so the slide number is off'
         count: 1
       ensureFileRegexMatches:
         - ['slideNumber: false', '<span class="mc-slot mc-slot-right">1\.0\.0</span>']

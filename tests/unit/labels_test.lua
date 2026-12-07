@@ -1,6 +1,18 @@
-require('lua-path')
+local helpers = require('helpers')
 
-local labels = require('lib.labels')
+local common_labels = helpers.loader.common('labels')
+
+--- @type string Directory of the extension, with its local language files.
+local EXTENSION_DIR = (debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './') .. '../../_extensions/mcanouil/'
+
+local labels = {}
+
+--- Read a local language file of the extension.
+--- @param filename string File name, for example `_language.yml`
+--- @return table<string, string>
+function labels.read(filename)
+  return assert(common_labels.read(EXTENSION_DIR .. filename), 'cannot open ' .. filename)
+end
 
 local cases = {}
 
@@ -8,20 +20,6 @@ local function assert_equal(actual, expected, what)
   if actual ~= expected then
     error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
   end
-end
-
-cases['labels-lookup-language'] = function()
-  assert_equal(labels.lookup('mcanouil-exercise', { ['mcanouil-exercise'] = 'Exercice' }), 'Exercice', 'document language')
-end
-
-cases['labels-lookup-fallback'] = function()
-  assert_equal(labels.lookup('mcanouil-exercise', {}), 'Exercise', 'English fallback')
-end
-
-cases['labels-lookup-unknown'] = function()
-  local ok, err = pcall(labels.lookup, 'mcanouil-nothing', {})
-  assert_equal(ok, false, 'unknown key fails')
-  assert_equal(tostring(err):find('mcanouil-nothing', 1, true) ~= nil, true, 'message names the key')
 end
 
 cases['labels-files-same-keys'] = function()
@@ -53,11 +51,6 @@ cases['labels-german-letter-terms'] = function()
     if english[key] == nil then error('missing in _language.yml: ' .. key) end
     if not key:find('^mcanouil%-letter%-') then error('_language-de.yml holds only the letter terms: ' .. key) end
   end
-end
-
-cases['labels-typst-string'] = function()
-  assert_equal(labels.typst_string('a "b" \\c'), '"a \\"b\\" \\\\c"', 'escaped literal')
-  assert_equal(labels.typst_string('a\nb'), '"a\\nb"', 'escaped new line')
 end
 
 return cases

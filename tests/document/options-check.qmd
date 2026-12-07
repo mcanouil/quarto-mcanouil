@@ -1,0 +1,20 @@
+---
+title: Options check
+format: mcanouil-html
+extensions:
+  mcanouil:
+    solutions: never
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The options schema checks the document at render time, so a value the schema rejects is named once and the render goes on.
+    mcanouil-html:
+      shouldError: true
+      printsMessage:
+        level: ERROR
+        regex: '\[mcanouil\] solutions: must be one of: end, inline, hide, got never'
+        count: 1
+---
+
+A paragraph.

@@ -11,14 +11,12 @@
 --- names mapped to them; Typst gets the `kit-tokens`, `kit-scheme` and
 --- `kit-preset` metadata, which `common/typst/tokens.typ` reads.
 
---- @type string Directory of the extension, the parent of `lua/`.
-local EXTENSION_DIR = debug.getinfo(1, 'S').source:match('^@(.*)[/\\]lua[/\\][^/\\]+$')
-
-local loader = dofile(EXTENSION_DIR .. '/common/lua/loader.lua')
+local kit = require('kit')
+local loader = kit.loader
 local presets = loader.common('presets')
 local palette = loader.common('palette')
 local fonts = loader.common('fonts')
-local ctx = loader.common('context').new({ name = 'mcanouil' })
+local ctx = kit.ctx
 
 local M = {}
 
@@ -231,14 +229,14 @@ local function preloads(doc_fonts, has_code)
       monospace = not set.monospace.user and set.monospace.family or nil,
     }
   end
-  return fonts.preload(EXTENSION_DIR .. '/fonts/', families, has_code, ctx)
+  return fonts.preload(kit.dir .. '/fonts/', families, has_code, ctx)
 end
 
 --- Add the local font files, their `@font-face` rules and the preloads to
 --- an HTML output.
 --- @param stylesheets table[] Preload entries, written before `fonts.css`
 local function add_fonts_dependency(stylesheets)
-  local fonts_dir = EXTENSION_DIR .. '/fonts'
+  local fonts_dir = kit.dir .. '/fonts'
   local resources = {}
   for _, file in ipairs(pandoc.system.list_directory(fonts_dir)) do
     if file:match('%.woff2$') then

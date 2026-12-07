@@ -2,29 +2,24 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Document type and page furniture
+--- @brief Document type, page furniture, authors and logo
 --- @description Reads `extensions.mcanouil.type`, `layout` and `kind`, stops the
 --- render for a type that the format cannot render, and delivers the choice to
---- Typst. Reads `extensions.mcanouil.header` and `extensions.mcanouil.footer`,
---- fills the slots the user leaves out from the defaults of the document type,
---- and delivers the resolved content of each slot to Typst.
+--- Typst. Fills the header and footer slots with the common `slots` module, from
+--- `extensions.mcanouil.header` and `footer` and the defaults of the document
+--- type. Resolves the logo with the common `logo` module, with the preset logo
+--- as the fallback, and delivers to Typst the slots, the authors of the common
+--- `authors` module and the logo.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local kit = require('kit')
+local preset = require('preset')
+local ctx = kit.ctx
+local slots = kit.loader.common('slots')
+local authors = kit.loader.common('authors')
+local logo = kit.loader.common('logo')
+local escape = kit.loader.common('escape')
 
 local M = {}
-
---- @type string[] Slot names, in output order.
-M.SLOTS = { 'left', 'centre', 'right' }
-
---- @type table<string, boolean> Slot names, as a set.
-local SLOT_NAMES = { left = true, centre = true, right = true }
-
---- @type string[] Furniture parts.
-M.PARTS = { 'header', 'footer' }
-
---- @type table<string, string> Other spellings of a slot name.
-local ALIASES = { center = 'centre' }
 
 --- @type string Document type used when `extensions.mcanouil.type` is not set.
 M.DEFAULT_TYPE = 'report'
@@ -110,132 +105,15 @@ M.DEFAULTS = {
   },
 }
 
---- @type table<string, string|false> Fields a slot can name. A string is the
---- Typst call that renders the field; `false` means the value comes from the
---- metadata key of the same name, except `author`; `speaker`: the authors
---- and `extensions.mcanouil.event`, joined by a middle dot; `event`:
---- `extensions.mcanouil.event`; and `session`: the session label and
---- `extensions.mcanouil.session.number`, for example "Session 2"; `rights`:
---- see `M.rights`; and `logo`: the logo of the document, in Typst.
-M.FIELDS = {
-  title = false,
-  subtitle = false,
-  author = false,
-  date = false,
-  version = false,
+--- @type table<string, string> Typst call of each field that the page frame
+--- of mcanouil draws, in place of the call of the common `slots` module.
+local TYPST_FIELDS = {
   chapter = '#chapter-title()',
   page = '#page-number()',
-  speaker = false,
-  event = false,
-  session = false,
-  rights = false,
-  logo = '#box(mc-logo(height: 12pt))',
 }
 
---- Answer whether a metadata value is a list of values, not inlines.
---- @param value any Metadata value
---- @return boolean
-local function is_list(value)
-  local kind = pandoc.utils.type(value)
-  return kind == 'List' or (kind == 'table' and value[1] ~= nil)
-end
-
---- Read a slot value from the metadata.
---- @param value any Metadata value, a field name from the defaults, or a list of field names
---- @return table Slot: `kind` is `field`, `fields`, `text` or `empty`, and `value` the field name, the field names or the inlines
-local function read_slot(value)
-  if is_list(value) then
-    local names = {}
-    for _, item in ipairs(value) do
-      local name = type(item) == 'string' and item or pandoc.utils.stringify(item)
-      if M.FIELDS[name] == nil then
-        local known = {}
-        for field in pairs(M.FIELDS) do
-          known[#known + 1] = field
-        end
-        table.sort(known)
-        fail.raise(string.format(
-          'mcanouil: unknown field "%s" in a slot list in extensions.mcanouil; use %s.', name, table.concat(known, ', ')
-        ))
-      end
-      names[#names + 1] = name
-    end
-    return { kind = 'fields', value = names }
-  end
-  local text = type(value) == 'string' and value or pandoc.utils.stringify(value)
-  if text == '' then
-    return { kind = 'empty' }
-  end
-  if M.FIELDS[text] ~= nil then
-    return { kind = 'field', value = text }
-  end
-  local inlines = pandoc.utils.type(value) == 'Inlines' and value or pandoc.Inlines(value)
-  return { kind = 'text', value = inlines }
-end
-
---- Answer whether a header or footer names a field in one of its slots,
---- alone or in a list.
---- @param part table<string, table> Slots of the part, from `M.furniture`
---- @param name string Field name
---- @return boolean
-function M.names_field(part, name)
-  for _, slot in ipairs(M.SLOTS) do
-    local value = part[slot]
-    if value.kind == 'field' and value.value == name then
-      return true
-    end
-    if value.kind == 'fields' then
-      for _, field in ipairs(value.value) do
-        if field == name then
-          return true
-        end
-      end
-    end
-  end
-  return false
-end
-
---- Answer whether Typst puts the page number on its own line below the
---- footer: when neither the header nor the footer names `page`, and the
---- footer has at least one slot that is not empty. An empty footer asks for
---- no page number at all.
---- @param furniture table Furniture from `M.furniture`
---- @return boolean
-function M.page_line(furniture)
-  local footer = furniture.footer
-  if footer.left.kind == 'empty' and footer.centre.kind == 'empty' and footer.right.kind == 'empty' then
-    return false
-  end
-  return not (M.names_field(furniture.header, 'page') or M.names_field(footer, 'page'))
-end
-
---- Read the user slots of one part, with the `center` alias.
---- @param part string `header` or `footer`
---- @param options table|nil User value of `extensions.mcanouil.<part>`
---- @return table<string, any> Metadata value of each slot the user sets
-local function user_slots(part, options)
-  local slots = {}
-  if options == nil then
-    return slots
-  end
-  for key, value in pairs(options) do
-    local slot = ALIASES[key] or key
-    if not SLOT_NAMES[slot] then
-      fail.raise(string.format(
-        'mcanouil: unknown slot "%s.%s" in extensions.mcanouil; use left, centre (or center) and right.',
-        part, key
-      ))
-    end
-    if slots[slot] ~= nil then
-      fail.raise(string.format(
-        'mcanouil: both "%s.centre" and "%s.center" are set in extensions.mcanouil; keep one.',
-        part, part
-      ))
-    end
-    slots[slot] = value
-  end
-  return slots
-end
+--- @type { light: string, dark: string, alt: string } Logo of every preset, relative to the extension directory.
+M.PRESET_LOGO = { light = 'logos/logo-dark-path.svg', dark = 'logos/logo-light-path.svg', alt = 'Mickaël Canouil logo' }
 
 --- Answer the header and footer slots of a document: the user value of each
 --- slot, or the default of the document type.
@@ -243,96 +121,17 @@ end
 --- @param doc_type string|nil Document type; nil reads `extensions.mcanouil.type`
 --- @return table `header` and `footer`, each with `left`, `centre` and `right` slots
 function M.furniture(meta, doc_type)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
+  local options = kit.options(meta)
   doc_type = doc_type or (options.type and pandoc.utils.stringify(options.type)) or M.DEFAULT_TYPE
   local defaults = M.DEFAULTS[doc_type] or M.DEFAULTS[M.DEFAULT_TYPE]
-  local furniture = {}
-  for _, part in ipairs(M.PARTS) do
-    local user = user_slots(part, options[part])
-    furniture[part] = {}
-    for _, slot in ipairs(M.SLOTS) do
-      local value = user[slot]
-      if value == nil then
-        value = defaults[part][slot]
-      end
-      furniture[part][slot] = read_slot(value)
-    end
-  end
-  return furniture
-end
-
---- Answer the display name of one author entry.
---- @param entry any Author metadata: inlines, or a map with `name`
---- @return string|any Name inlines, or nil
-local function author_name(entry)
-  if pandoc.utils.type(entry) == 'table' and entry.name ~= nil then
-    local name = entry.name
-    if pandoc.utils.type(name) == 'table' and name.literal ~= nil then
-      return name.literal
-    end
-    return name
-  end
-  return entry
-end
-
---- @type integer Most authors that a slot names; with more, it names the first one and "et al.".
-M.MAX_SLOT_AUTHORS = 2
-
---- Answer the author names of a document, joined by commas. With more than
---- `M.MAX_SLOT_AUTHORS` authors, answer the first name and the "et al." label,
---- so the slot stays on one line.
---- @param meta table Document metadata
---- @param et_al string|nil Label that follows the first name; nil reads it in the document language
---- @return pandoc.Inlines Names
-local function authors(meta, et_al)
-  local value = meta.author
-  if value == nil then
-    return pandoc.Inlines({})
-  end
-  local entries = pandoc.utils.type(value) == 'List' and value or { value }
-  local names = {}
-  for _, entry in ipairs(entries) do
-    local name = author_name(entry)
-    if name ~= nil and pandoc.utils.stringify(name) ~= '' then
-      names[#names + 1] = pandoc.Inlines(name)
-    end
-  end
-  local inlines = pandoc.Inlines({})
-  if #names > M.MAX_SLOT_AUTHORS then
-    inlines:extend(names[1])
-    inlines:extend({ pandoc.Space(), pandoc.Str(et_al or labels.get('mcanouil-et-al')) })
-    return inlines
-  end
-  for index, name in ipairs(names) do
-    if index > 1 then
-      inlines:extend({ pandoc.Str(','), pandoc.Space() })
-    end
-    inlines:extend(name)
-  end
-  return inlines
-end
-
---- Answer the speaker and the event, joined by a middle dot.
---- @param names pandoc.Inlines Author names
---- @param event any|nil Event, as metadata inlines or text
---- @return pandoc.Inlines Content of the slot
-function M.speaker_event(names, event)
-  local inlines = pandoc.Inlines(names)
-  if event ~= nil and pandoc.utils.stringify(event) ~= '' then
-    if #inlines > 0 then
-      inlines:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
-    end
-    inlines:extend(pandoc.Inlines(event))
-  end
-  return inlines
+  return slots.furniture({ header = options.header, footer = options.footer }, defaults, ctx)
 end
 
 --- Answer the number of the session of a workshop, `extensions.mcanouil.session.number`.
 --- @param meta table Document metadata
 --- @return string|nil Number, or nil when it is not set
 function M.session_number(meta)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
-  local session = options.session
+  local session = kit.options(meta).session
   if type(session) ~= 'table' or session.number == nil then
     return nil
   end
@@ -340,107 +139,23 @@ function M.session_number(meta)
   return number ~= '' and number or nil
 end
 
---- Answer a metadata value as inlines, or nil when it is unset or empty:
---- inlines as they are, blocks as their inlines, and a list as its items
---- joined by a comma.
---- @param value any Metadata value
---- @return pandoc.Inlines|nil
-local function inlines_of(value)
-  if value == nil then
-    return nil
-  end
-  local kind = pandoc.utils.type(value)
-  local inlines
-  if kind == 'Blocks' then
-    inlines = pandoc.utils.blocks_to_inlines(value)
-  elseif kind == 'List' then
-    inlines = pandoc.Inlines({})
-    for _, item in ipairs(value) do
-      local part = inlines_of(item)
-      if part ~= nil then
-        if #inlines > 0 then
-          inlines:extend({ pandoc.Str(','), pandoc.Space() })
-        end
-        inlines:extend(part)
-      end
-    end
-  else
-    inlines = pandoc.Inlines(value)
-  end
-  return #inlines > 0 and inlines or nil
-end
-
---- Answer whether a metadata value is a map of named values.
---- @param value any Metadata value
---- @return boolean
-local function is_map(value)
-  return pandoc.utils.type(value) == 'table' and value[1] == nil
-end
-
---- Answer the copyright and licence of a document: the copyright from
---- `copyright.statement`, or "© year holder", or a plain `copyright`; the
---- licence from `license.text`, or `license.type`, or a plain `license`.
---- @param meta table Document metadata
---- @return pandoc.Inlines|nil copyright
---- @return pandoc.Inlines|nil licence
-function M.copyright_licence(meta)
-  local copyright, licence
-  local c = meta.copyright
-  if is_map(c) then
-    copyright = inlines_of(c.statement)
-    if copyright == nil and c.holder ~= nil then
-      copyright = pandoc.Inlines({ pandoc.Str('©'), pandoc.Space() })
-      if c.year ~= nil then
-        copyright:extend(pandoc.Inlines(c.year))
-        copyright:insert(pandoc.Space())
-      end
-      copyright:extend(pandoc.Inlines(c.holder))
-    end
-  else
-    copyright = inlines_of(c)
-  end
-  local l = meta.license
-  if is_map(l) then
-    licence = inlines_of(l.text) or inlines_of(l.type)
-  else
-    licence = inlines_of(l)
-  end
-  return copyright, licence
-end
-
---- Answer the rights of a document: the version, the copyright and the
---- licence that are set, joined by a middle dot.
---- @param meta table Document metadata
---- @return pandoc.Inlines Rights, empty when none is set
-function M.rights(meta)
-  local copyright, licence = M.copyright_licence(meta)
-  local rights = pandoc.Inlines({})
-  local parts = { inlines_of(meta.version), copyright, licence }
-  for index = 1, 3 do
-    local part = parts[index]
-    if part ~= nil then
-      if #rights > 0 then
-        rights:extend({ pandoc.Space(), pandoc.Str('·'), pandoc.Space() })
-      end
-      rights:extend(part)
-    end
-  end
-  return rights
-end
-
 --- Answer the content of a slot. A field with no value gives empty inlines.
---- @param slot table Slot from `M.furniture`
+--- In Typst, `chapter`, `page` and `logo` are calls, and other formats leave
+--- them empty; `event` reads `extensions.mcanouil.event`, and `session` the
+--- session label and `extensions.mcanouil.session.number`, for example
+--- "Session 2".
+--- @param slot KitSlot Slot from `M.furniture`
 --- @param meta table Document metadata
---- @param et_al string|nil Label that follows the first of many authors; nil reads it in the document language
+--- @param format string `typst`, `html` or `revealjs`
 --- @return pandoc.Inlines Content
-function M.resolve_slot(slot, meta, et_al)
-  if slot.kind == 'empty' then
-    return pandoc.Inlines({})
+function M.resolve_slot(slot, meta, format)
+  if format == 'typst' and slot.kind == 'field' and TYPST_FIELDS[slot.value] then
+    return pandoc.Inlines({ pandoc.RawInline('typst', TYPST_FIELDS[slot.value]) })
   end
   if slot.kind == 'fields' then
     local joined = pandoc.Inlines({})
     for _, name in ipairs(slot.value) do
-      local part = M.resolve_slot({ kind = 'field', value = name }, meta, et_al)
+      local part = M.resolve_slot({ kind = 'field', value = name }, meta, format)
       if #part > 0 then
         if #joined > 0 then
           joined:insert(pandoc.Space())
@@ -450,35 +165,99 @@ function M.resolve_slot(slot, meta, et_al)
     end
     return joined
   end
-  if slot.kind == 'text' then
-    return slot.value
+  local number = M.session_number(meta)
+  return slots.resolve(slot, meta, {
+    format = format,
+    logo = 'mc-logo',
+    et_al = ctx.label('kit-et-al'),
+    event = kit.options(meta).event,
+    session = number and (ctx.label('mcanouil-session') .. ' ' .. number) or nil,
+  })
+end
+
+--- Resolve the logo of a document: the front matter `logo`, else the logo
+--- of the user brand, else the logo of the preset. A dark only preset paints
+--- both schemes dark, so both sides take the dark logo.
+--- @param meta table Document metadata
+--- @return KitLogo|nil Nil for `logo: false`
+function M.logo(meta)
+  return logo.resolve(meta, {
+    fallback = {
+      light = kit.dir .. '/' .. M.PRESET_LOGO.light,
+      dark = kit.dir .. '/' .. M.PRESET_LOGO.dark,
+      alt = M.PRESET_LOGO.alt,
+    },
+    dark_only = preset.dark_only(preset.read(preset.name(meta))),
+  }, ctx)
+end
+
+--- Answer the images of a logo as HTML: one `mc-logo` image when one scheme
+--- shows it or both sides are the same file, else an `mc-logo-light` and an
+--- `mc-logo-dark` image that the page swaps with its scheme.
+--- @param resolved KitLogo Logo from `M.logo`
+--- @param schemes string[] Schemes that show the logo: `{ 'light', 'dark' }`, or `{ 'dark' }` for the dark ground of a title slide
+--- @return string HTML
+function M.logo_html(resolved, schemes)
+  if #schemes == 1 or resolved.light == resolved.dark then
+    local side = resolved[schemes[1]]
+    return logo.images_html({ light = side, dark = side, alt = resolved.alt, width = resolved.width }, 'mc-logo')
   end
-  local call = M.FIELDS[slot.value]
-  if call then
-    return pandoc.Inlines({ pandoc.RawInline('typst', call) })
+  return logo.images_html(resolved, { light = 'mc-logo-light', dark = 'mc-logo-dark' })
+end
+
+--- Answer the title logo of an HTML page or a deck, as the
+--- `mcanouil-title-logo` metadata.
+--- @param resolved KitLogo Logo from `M.logo`
+--- @param schemes string[] Schemes the title shows, see `M.logo_html`
+--- @return pandoc.MetaBlocks
+function M.title_logo(resolved, schemes)
+  return pandoc.MetaBlocks({
+    pandoc.RawBlock('html', '<div class="mc-title-logo">' .. M.logo_html(resolved, schemes) .. '</div>'),
+  })
+end
+
+--- Answer the one line description of an affiliation, with its postal
+--- address: name, department, address, city, region, postal code and country.
+--- @param affiliation KitAffiliation
+--- @return string Line, for example `Inserm U1283, Department of Genomics, Lille, France`
+function M.affiliation_line(affiliation)
+  return authors.affiliation_line(affiliation, authors.ADDRESS_FIELDS)
+end
+
+--- Answer the authors as the Typst dictionary that the title block and the
+--- closing page read: `authors`, each with `name`, `degrees`, `affiliations`
+--- (numbers), `orcid`, `email`, the marks and `roles` (`role` and `degree`);
+--- `affiliations`, the numbered lines; and `email`, of the corresponding author.
+--- @param list KitAuthor[] Authors from `authors.collect`
+--- @return string Typst dictionary
+function M.typst_authors(list)
+  local people, lines = {}, {}
+  for _, author in ipairs(list) do
+    local numbers, roles = {}, {}
+    for _, affiliation in ipairs(author.affiliations) do
+      numbers[#numbers + 1] = affiliation.number
+      lines[affiliation.number] = M.affiliation_line(affiliation)
+    end
+    for _, role in ipairs(author.roles) do
+      roles[#roles + 1] = { role = role.term, degree = role.degree or '' }
+    end
+    people[#people + 1] = {
+      name = author.name,
+      degrees = { author.degrees },
+      affiliations = numbers,
+      orcid = author.orcid or '',
+      email = author.email or '',
+      corresponding = author.marks.corresponding,
+      equal = author.marks.equal,
+      deceased = author.marks.deceased,
+      roles = roles,
+    }
   end
-  if slot.value == 'author' then
-    return authors(meta, et_al)
-  end
-  local options = meta.extensions and meta.extensions.mcanouil or {}
-  if slot.value == 'speaker' then
-    return M.speaker_event(authors(meta, et_al), options.event)
-  end
-  if slot.value == 'event' then
-    return options.event ~= nil and pandoc.Inlines(options.event) or pandoc.Inlines({})
-  end
-  if slot.value == 'rights' then
-    return M.rights(meta)
-  end
-  if slot.value == 'session' then
-    local number = M.session_number(meta)
-    return number and pandoc.Inlines(labels.get('mcanouil-session') .. ' ' .. number) or pandoc.Inlines({})
-  end
-  local value = meta[slot.value]
-  if value == nil then
-    return pandoc.Inlines({})
-  end
-  return pandoc.Inlines(value)
+  return escape.typst_literal({
+    authors = people,
+    affiliations = lines,
+    email = authors.corresponding_email(list) or '',
+  })
 end
 
 --- Read a string option of the extension.
@@ -525,10 +304,10 @@ end
 --- @return table|nil `type`, `layout` and `kind`; `layout` and `kind` are nil when unset or unused
 --- @return string|nil Message, when the format cannot render the type or the type or layout is not known
 function M.resolve(meta, format)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
+  local options = kit.options(meta)
   local doc_type = option(options, 'type')
   if doc_type and format ~= PDF_FORMAT and contains(M.PDF_ONLY, doc_type) then
-    return nil, string.format('mcanouil: type "%s" supports %s only, not %s.', doc_type, PDF_FORMAT, format)
+    return nil, string.format('type "%s" supports %s only, not %s.', doc_type, PDF_FORMAT, format)
   end
   if format == 'mcanouil-revealjs' then
     return { type = doc_type == 'workshop' and 'workshop' or 'deck' }
@@ -536,12 +315,12 @@ function M.resolve(meta, format)
   doc_type = doc_type or M.DEFAULT_TYPE
   local layouts = M.TYPES[doc_type]
   if not layouts then
-    return nil, string.format('mcanouil: unknown type "%s"; use %s.', doc_type, table.concat(sorted_keys(M.TYPES), ', '))
+    return nil, string.format('unknown type "%s"; use %s.', doc_type, table.concat(sorted_keys(M.TYPES), ', '))
   end
   local layout = option(options, 'layout') or layouts[1]
   if not contains(layouts, layout) then
     return nil, string.format(
-      'mcanouil: unknown layout "%s" for type "%s"; use %s.', layout, doc_type, table.concat(layouts, ', ')
+      'unknown layout "%s" for type "%s"; use %s.', layout, doc_type, table.concat(layouts, ', ')
     )
   end
   local kind = option(options, 'kind')
@@ -552,7 +331,7 @@ function M.resolve(meta, format)
       local sorted = { table.unpack(kinds) }
       table.sort(sorted)
       return nil, string.format(
-        'mcanouil: unknown kind "%s" for type "%s"; use %s.', kind, doc_type, table.concat(sorted, ', ')
+        'unknown kind "%s" for type "%s"; use %s.', kind, doc_type, table.concat(sorted, ', ')
       )
     end
   end
@@ -564,7 +343,7 @@ end
 --- @param key string Field key
 --- @return any|nil Value, or nil when the field is not set or is empty
 local function memo_value(meta, key)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
+  local options = kit.options(meta)
   local memo = options.memo or {}
   local sources = {}
   local function add(value)
@@ -619,12 +398,12 @@ M.LETTER_STANDARD_DEFAULT = 'nf'
 --- @return string|nil Standard, `din` or `nf`
 --- @return string|nil Message, when the option names an unknown standard
 function M.letter_standard(meta)
-  local options = meta.extensions and meta.extensions.mcanouil or {}
+  local options = kit.options(meta)
   local chosen = option(options, 'letter-standard')
   if chosen then
     if not contains(M.LETTER_STANDARDS, chosen) then
       return nil, string.format(
-        'mcanouil: unknown letter-standard "%s"; use %s.', chosen, table.concat(M.LETTER_STANDARDS, ', ')
+        'unknown letter-standard "%s"; use %s.', chosen, table.concat(M.LETTER_STANDARDS, ', ')
       )
     end
     return chosen
@@ -663,7 +442,7 @@ function M.typst_literal(value)
   if pandoc.utils.type(value) == 'Inlines' then
     value = value:walk({ RawInline = function(raw) return pandoc.Str(raw.text) end })
   end
-  return pandoc.MetaInlines({ pandoc.RawInline('typst', labels.typst_string(pandoc.utils.stringify(value))) })
+  return pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(pandoc.utils.stringify(value))) })
 end
 
 --- Deliver the metadata that the letter and invoice templates read as strings, as escaped Typst string literals,
@@ -712,7 +491,7 @@ local function disable_gitlink(meta)
 end
 
 --- @type string Message when a document that needs a title has none.
-M.NO_TITLE_MESSAGE = 'mcanouil: the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter.'
+M.NO_TITLE_MESSAGE = 'the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter.'
 
 --- Answer the text of a metadata value, or nil when it is unset or empty.
 --- @param value any Metadata value
@@ -735,7 +514,7 @@ function M.fallback_title(meta, doc_type)
     return text_of(meta.subject)
   end
   if doc_type == 'invoice' then
-    local label = labels.get('mcanouil-invoice-title')
+    local label = ctx.label('mcanouil-invoice-title')
     local number = type(meta.invoice) == 'table' and text_of(meta.invoice.number)
     return number and (label .. ' ' .. number) or label
   end
@@ -752,14 +531,15 @@ local function deliver_document_title(meta, doc_type)
   end
   local title = M.fallback_title(meta, doc_type)
   if title then
-    meta['mcanouil-document-title'] = pandoc.MetaInlines({ pandoc.RawInline('typst', labels.typst_string(title)) })
+    meta['mcanouil-document-title'] = pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(title)) })
   else
-    fail.stop(M.NO_TITLE_MESSAGE)
+    ctx.stop(M.NO_TITLE_MESSAGE)
   end
 end
 
---- Deliver the type and the resolved slots to Typst as `mcanouil-type`,
---- `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header` and `mcanouil-footer`.
+--- Deliver the type, the resolved slots, the authors and the logo to Typst as
+--- `mcanouil-type`, `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header`,
+--- `mcanouil-footer`, `mcanouil-authors` and `mcanouil-logo`.
 --- Stops the render, with a message, when the type cannot be rendered.
 --- @param meta table Document metadata
 --- @return table Metadata
@@ -769,7 +549,7 @@ local function deliver(meta)
     or FORMAT_NAMES.html
   local resolved, message = M.resolve(meta, format)
   if not resolved then
-    fail.stop(message)
+    ctx.stop(message)
   end
   if format ~= FORMAT_NAMES.typst then
     return meta
@@ -789,32 +569,41 @@ local function deliver(meta)
   if resolved.type == 'letter' or resolved.type == 'invoice' then
     local standard, standard_message = M.letter_standard(meta)
     if not standard then
-      fail.stop(standard_message)
+      ctx.stop(standard_message)
     end
     meta['mcanouil-' .. resolved.type .. '-standard'] = standard
     M.deliver_strings(meta, resolved.type)
     disable_gitlink(meta)
   end
   local furniture = M.furniture(meta)
-  for _, part in ipairs(M.PARTS) do
+  for _, part in ipairs(slots.PARTS) do
     local delivered = {}
-    for _, slot in ipairs(M.SLOTS) do
-      delivered[slot] = pandoc.MetaInlines(M.resolve_slot(furniture[part][slot], meta))
+    for _, slot in ipairs(slots.SLOTS) do
+      delivered[slot] = pandoc.MetaInlines(M.resolve_slot(furniture[part][slot], meta, 'typst'))
     end
     meta['mcanouil-' .. part] = delivered
   end
-  meta['mcanouil-page-line'] = M.page_line(furniture)
-  local rights = M.rights(meta)
+  meta['mcanouil-page-line'] = slots.page_line(furniture)
+  local rights = slots.rights(meta)
   if #rights > 0 then
     meta['mcanouil-rights'] = pandoc.MetaInlines(rights)
   end
-  local copyright, licence = M.copyright_licence(meta)
+  local copyright, licence = slots.copyright_licence(meta)
   meta['mcanouil-copyright'] = copyright and pandoc.MetaInlines(copyright) or nil
   meta['mcanouil-licence'] = licence and pandoc.MetaInlines(licence) or nil
+  local list = authors.collect(meta, ctx)
+  if #list > 0 then
+    meta['mcanouil-authors'] = pandoc.MetaInlines({ pandoc.RawInline('typst', M.typst_authors(list)) })
+  end
+  local resolved_logo = M.logo(meta)
+  if resolved_logo ~= nil then
+    local scheme = pandoc.utils.stringify(meta['kit-scheme'])
+    meta['mcanouil-logo'] = pandoc.MetaInlines({ pandoc.RawInline('typst', logo.typst(resolved_logo, scheme)) })
+  end
   return meta
 end
 
 --- @type table Filter step of the entry filter.
-M.filter = { Meta = fail.guard(deliver) }
+M.filter = { Meta = ctx.guard(deliver) }
 
 return M

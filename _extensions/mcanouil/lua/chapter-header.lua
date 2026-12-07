@@ -12,8 +12,7 @@
 --- title block partial as `mcanouil-chapter-contents` and `mcanouil-kicker`.
 --- Runs after Quarto's filters, when the headings carry their numbers.
 
-local fail = require('lib.fail')
-local labels = require('lib.labels')
+local ctx = require('kit').ctx
 local sections = require('sections')
 local document = require('document')
 
@@ -162,7 +161,7 @@ local function chapter_headers(doc)
     return doc
   end
   local depth = sections.chapter_toc_depth(meta)
-  local label = labels.get('mcanouil-in-this-chapter')
+  local label = ctx.label('mcanouil-in-this-chapter')
   if meta.book == nil then
     doc.blocks = M.insert(doc.blocks, label, depth)
     return doc
@@ -175,12 +174,12 @@ local function chapter_headers(doc)
   if html ~= nil then
     meta['mcanouil-chapter-contents'] = pandoc.MetaBlocks({ pandoc.RawBlock('html', html) })
   end
-  meta['mcanouil-kicker'] = pandoc.MetaInlines({ pandoc.Str(labels.get(M.KICKERS[kind])) })
+  meta['mcanouil-kicker'] = pandoc.MetaInlines({ pandoc.Str(ctx.label(M.KICKERS[kind])) })
   doc.meta = meta
   return doc
 end
 
 --- @type table Filter step of the closing filter, after Quarto's own filters.
-M.filter = { Pandoc = fail.guard(chapter_headers) }
+M.filter = { Pandoc = ctx.guard(chapter_headers) }
 
 return M

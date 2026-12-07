@@ -15,7 +15,7 @@ _quarto:
       shouldError: true
       printsMessage:
         level: ERROR
-        regex: 'mcanouil: unknown slot "footer\.middle" in extensions\.mcanouil; use left, centre \(or center\) and right\.'
+        regex: '\[mcanouil\] unknown slot "footer\.middle"; use left, centre \(or center\) and right\.'
 ---
 
 A paragraph.

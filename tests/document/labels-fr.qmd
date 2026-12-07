@@ -1,0 +1,35 @@
+---
+title: Étiquettes
+lang: fr
+author:
+  - name: Ana Author
+    roles: software
+funding:
+  - statement: "Financé par l'Agence."
+format:
+  mcanouil-html: default
+  mcanouil-revealjs: default
+extensions:
+  mcanouil:
+    closing: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The common labels follow the document language in the end matter and on the closing slide.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['>Financement</h2>', '>Contributions des auteurs \(CRediT\)</h2>']
+        - []
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<h2>Merci</h2>', '<h2>Financement</h2>']
+        - []
+---
+
+## Une diapositive
+
+Un paragraphe.

@@ -14,7 +14,7 @@ _quarto:
       shouldError: true
       printsMessage:
         level: ERROR
-        regex: 'mcanouil: the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter\.'
+        regex: '\[mcanouil\] the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter\.'
 ---
 
 A paragraph.

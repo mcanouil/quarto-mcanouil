@@ -7,6 +7,8 @@
 --- attribute nor a description. The warning names the figure by its identifier,
 --- or by its source when it has none.
 
+local ctx = require('kit').ctx
+
 local M = {}
 
 --- Answer whether an image has alt text.
@@ -26,7 +28,7 @@ end
 --- @param name string Identifier of the figure, or the source of the image
 --- @return string Warning
 function M.message(name)
-  return string.format('mcanouil: figure "%s" has no alt text. Add fig-alt.', name)
+  return string.format('figure "%s" has no alt text. Add fig-alt.', name)
 end
 
 --- @type table<string, boolean> Figures already reported.
@@ -43,7 +45,7 @@ local function check(image, name)
     return
   end
   reported[name] = true
-  quarto.log.warning(M.message(name))
+  ctx.warn(M.message(name))
 end
 
 --- Check the images of a figure under the identifier of the figure.
