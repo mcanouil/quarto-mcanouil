@@ -1178,8 +1178,8 @@ for ident, _ in heads:
 kicker = re.search(r'<p class="kit-kicker">(.*?)</p>', html, re.S)
 if not kicker or kicker.group(1).strip() != "Session 2 of 7":
     problems.append("kicker %r, expected 'Session 2 of 7'" % (kicker.group(1) if kicker else None))
-if not re.search(r'id="kit-meta-duration">Duration</div>\s*<div class="quarto-title-meta-contents"><p class="kit-meta-duration">1 h 30 min</p>', html):
-    problems.append("no Duration 1 h 30 min in the title block metadata")
+if not re.search(r'id="kit-meta-duration">Duration</div>\s*<div class="quarto-title-meta-contents"><p class="kit-meta-duration">90 min</p>', html):
+    problems.append("no Duration 90 min in the title block metadata")
 footer = re.search(r'<footer class="mc-page-footer[^"]*".*?</footer>', html, re.S)
 text = re.sub(r"<[^>]+>", "|", footer.group(0)) if footer else ""
 if "Mastering Quarto CLI" not in text or "Session 2" not in text:

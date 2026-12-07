@@ -578,7 +578,7 @@ workshop_deck_labels() {
 		}
 	done
 	text="$(slide_field title-slide 9)"
-	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" =~ 1.{1,3}h.{1,3}30.{1,3}min ]] &&
+	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" == *'90 min'* ]] &&
 		[ "$(footer_slot left)" = 'Mastering Quarto CLI' ] && [ "$(footer_slot centre)" = 'Session 2' ] &&
 		has "${output}" 'class="kit-slot kit-slot-right kit-slot-page"'
 }

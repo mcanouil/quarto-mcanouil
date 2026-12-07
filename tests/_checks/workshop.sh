@@ -206,7 +206,7 @@ session_shown() {
 	local first footer
 	first="$(pdf_page_text "${output}" 1 | tr -s '[:space:]' ' ')"
 	footer="$(pdf_footer "${output}" 1)"
-	if grep -qiF 'Session 2 of 7' <<<"${first}" && grep -qE '1.{1,3}h.{1,3}30.{1,3}min' <<<"${first}" &&
+	if grep -qiF 'Session 2 of 7' <<<"${first}" && grep -qF '90 min' <<<"${first}" &&
 		grep -qF 'Mastering Quarto CLI' <<<"${footer}" && grep -qF 'Session 2' <<<"${footer}"; then
 		return 0
 	fi

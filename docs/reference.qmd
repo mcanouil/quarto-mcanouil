@@ -152,7 +152,7 @@ An unknown slot name, an unknown field in a list, or both `centre` and `center` 
 | `event` | text | Event of a deck or a workshop, for example `useR! 2026 · Warwick`. It shows above the title and in the `speaker` and `event` fields. |
 | `closing` | `true`, or a map of `title`, `text`, `file`, `links` and `licence` | Closing slide of a deck. `text` or `file` gives the content of the slide, as Markdown. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
 | `session` | map of `number` and `total` | Session of a workshop. The kicker shows "Session 2 of 7" and exercises are numbered 2.1, 2.2. |
-| `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date as `1 h 30 min`. Text that is not a duration, such as `Half a day`, shows as written. |
+| `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date as written. |
 | `solutions` | `end`, `inline`, `hide` | Place of the solutions in the PDF handout of a workshop. Default `end`. |
 
 : Options for decks and workshops. {.striped .hover tbl-colwidths="[16,26,58]"}

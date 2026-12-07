@@ -43,30 +43,32 @@ local terminals = 0
 --- @type string[] Style of the prompts of the terminal blocks, for the page head.
 local terminal_css = {}
 
---- Read the session of a workshop with the common `workshop.session`.
---- @param meta table Document metadata
---- @return table Session: `text` ("Session 2 of 7") and `duration`, each when it is set
-local function session(meta)
-  local options = kit.options(meta)
-  local value = options.session
-  local settings = {
-    duration = options.duration ~= nil and pandoc.utils.stringify(options.duration) or nil,
-  }
-  if type(value) == 'table' then
-    settings.session = {
-      number = document.session_number(meta),
-      total = value.total ~= nil and pandoc.utils.stringify(value.total) or nil,
-    }
-  end
-  return workshop.session(settings, ctx)
-end
-
---- Answer the session of a workshop as text: "Session 2 of 7", or "Session 2"
---- when the total is not set.
+--- Answer the session of a workshop as text, with the common
+--- `workshop.session`: "Session 2 of 7", or "Session 2" when the total is not
+--- set.
 --- @param meta table Document metadata
 --- @return string|nil Text, or nil when the session number is not set
 function M.session_text(meta)
-  return session(meta).text
+  local value = kit.options(meta).session
+  if type(value) ~= 'table' then
+    return nil
+  end
+  return workshop.session({
+    session = {
+      number = document.session_number(meta),
+      total = value.total ~= nil and pandoc.utils.stringify(value.total) or nil,
+    },
+  }, ctx).text
+end
+
+--- Answer the duration of a session, `extensions.mcanouil.duration`, as the
+--- author wrote it.
+--- @param meta table Document metadata
+--- @return string|nil Duration, or nil when it is not set
+local function session_duration(meta)
+  local value = kit.options(meta).duration
+  local text = value ~= nil and pandoc.utils.stringify(value) or ''
+  return text ~= '' and text or nil
 end
 
 --- Answer the duration of a session for the title block partials of HTML and
@@ -74,7 +76,7 @@ end
 --- @param meta table Document metadata
 --- @return table|nil Duration, or nil when it is not set
 function M.duration_field(meta)
-  local duration = session(meta).duration
+  local duration = session_duration(meta)
   if duration == nil then
     return nil
   end
@@ -170,9 +172,8 @@ local function arrange(doc)
     workshop.veil_group(doc.meta, M.GROUP, ctx.label('kit-ws-answers'))
   end
   if format == 'typst' then
-    local current = session(doc.meta)
-    doc.meta['mcanouil-session'] = current.text
-    doc.meta['mcanouil-duration'] = current.duration
+    doc.meta['mcanouil-session'] = M.session_text(doc.meta)
+    doc.meta['mcanouil-duration'] = session_duration(doc.meta)
   end
   return doc
 end
