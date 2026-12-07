@@ -41,8 +41,7 @@ readonly CORNER_SLIDES=(title-slide brand-presets kit-closing)
 
 # Answer one line per slide of the deck, tab separated: id, classes,
 # data-background-gradient, data-background-color, data-footer, data-state,
-# 1 for a slide with the kit-motif class else 0, 0 (no motif element), link
-# count, text.
+# 1 for a slide with the kit-motif class else 0, link count, text.
 slide_table() {
 	python3 -I - "${output}" <<'PY'
 import sys
@@ -86,7 +85,6 @@ class Slides(HTMLParser):
                 "footer": attrs.get("data-footer") or "",
                 "state": attrs.get("data-state") or "",
                 "motifs": 1 if "kit-motif" in classes else 0,
-                "exposed": 0,
                 "links": 0,
                 "text": [],
             }
@@ -120,7 +118,7 @@ with open(sys.argv[1], encoding="utf-8") as handle:
 for slide in parser.slides:
     text = " ".join(" ".join(slide["text"]).split())
     print("\t".join([slide["id"], slide["classes"], slide["gradient"], slide["colour"], slide["footer"],
-                     slide["state"], str(slide["motifs"]), str(slide["exposed"]), str(slide["links"]), text]))
+                     slide["state"], str(slide["motifs"]), str(slide["links"]), text]))
 PY
 }
 
@@ -245,17 +243,17 @@ motif_hidden() {
 # Succeed when the closing slide shows each link and the licence as text, with no link element.
 closing_links_text() {
 	local text link
-	text="$(slide_field kit-closing 10)"
+	text="$(slide_field kit-closing 9)"
 	for link in "${CLOSING_LINKS[@]}"; do
 		[[ "${text}" == *"${link}"* ]] || return 1
 	done
-	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field kit-closing 9)" = 0 ]
+	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field kit-closing 8)" = 0 ]
 }
 
 # Succeed when the title slide shows the event, the subtitle and the speaker.
 title_slide() {
 	local text
-	text="$(slide_field title-slide 10)"
+	text="$(slide_field title-slide 9)"
 	[[ "${text}" == *'useR! 2026 · Warwick'* ]] && [[ "${text}" == *'Build, share and maintain your own formats'* ]] &&
 		[[ "${text}" == *'Mickaël Canouil'* ]] && grep -qE 'class="kit-author-photo" src="data:image/svg\+xml;base64,[^"]+" alt="Portrait of Mickaël Canouil"' "${output}"
 }
@@ -283,8 +281,8 @@ quote_attribution() {
 
 # Succeed when the bibliography is in the deck, and the closing slide holds none of it.
 closing_without_refs() {
-	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 10)" != *'cohort study'* ]] &&
-		[ "$(slide_field kit-closing 10)" = 'Thank you mickael.canouil.fr' ]
+	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 9)" != *'cohort study'* ]] &&
+		[ "$(slide_field kit-closing 9)" = 'Thank you mickael.canouil.fr' ]
 }
 
 # Set browser_bin to a Chromium-based browser: CHROME_PATH, QUARTO_CHROMIUM,
@@ -578,7 +576,7 @@ workshop_deck_labels() {
 			return 1
 		}
 	done
-	text="$(slide_field title-slide 10)"
+	text="$(slide_field title-slide 9)"
 	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" == *'90 min'* ]] &&
 		[ "$(footer_slot left)" = 'Mastering Quarto CLI' ] && [ "$(footer_slot centre)" = 'Session 2' ] &&
 		has "${output}" 'class="kit-slot kit-slot-right kit-slot-page"'
