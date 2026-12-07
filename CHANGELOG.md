@@ -40,11 +40,13 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts and the "On this page" and sidebar toggles. The names come from the `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.
 - feat: Show the `closing` title, text or file, and links at the top of the closing page of a full Typst report, above the contact, the licence and the colophon.
-- feat: Draw the corner motifs of HTML pages and decks with the `kit-motif` class and a `data-motif` attribute that names the motif.
+- feat: Draw the corner motifs of HTML pages with the `kit-motif` class and a `data-motif` attribute that names the motif, and the motif of a deck slide on its background, out of the accessibility tree.
 - style: Draw the leaders of the Typst contents as spaced dots, show the labels of the closing page as uppercase kickers, and keep the ORCID id of the title block in the text colour.
 - feat: Show the contents of an HTML page as a card, with the reading time and a button that copies the link of the page.
 - feat: Draw the code annotation markers of an HTML page on the accent colour, show the copy button of each code block in the accent colour, and highlight the lines that `code-line-numbers` or `code-window-lines` select.
 - feat: Show the `doi` of a page in the title block of an HTML page.
+- feat: Link each affiliation that has a `url` on the title slide of a deck.
+- feat: Put the menu button, the footer text, the logo and the slide number of a deck on one centre line.
 
 ### Bug Fixes
 
@@ -80,6 +82,10 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Give an HTML page with `title-block-style: none` the plain title block of Pandoc, as Quarto does.
 - fix: Print a dark HTML page, or a page of the `terminal` preset, in dark ink on white paper.
 - fix: Break long links and words on a phone, so the HTML page is no wider than the screen, and paint Mermaid subgraphs from the page surface.
+- fix: Show the code annotations of a deck when you select a marker, as codefrag gives them no tooltip.
+- fix: Show the dark scheme logo in the footer of a `brand-mode: dark` deck, where the light scheme logo was hard to see.
+- fix: Hide the section number of a deck section slide from screen readers, which read the section title.
+- fix: Let the keyboard reach the chalkboard buttons of a deck, announced as buttons.
 
 ## 0.22.0 (2026-09-23)
 

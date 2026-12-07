@@ -6,11 +6,13 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A dark slide keeps the background colour and the state that the author sets, with the dark state after them.
+        description: A dark slide keeps the background colour and the state that the author sets, with the dark state after them, and a section slide keeps the background colour of its author over the ground gradient.
         check: bash _checks/deck.sh author-attributes
     mcanouil-revealjs:
       noErrorsOrWarnings: true
 ---
+
+# Own {#own background-color="#654321"}
 
 ## Dark {#dark .dark background-color="#123456" state="custom"}
 

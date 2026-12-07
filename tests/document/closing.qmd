@@ -24,7 +24,7 @@ _quarto:
     mcanouil-revealjs:
       noErrors: true
       ensureFileRegexMatches:
-        - ['<section id="kit-closing" class="[^"]*mc-ground[^"]*"[^>]*>\s*<h2>Thank you</h2>', 'Questions are <em>welcome</em>', '<ul role="list">\s*<li>example\.org/slides</li>', 'class="kit-closing-licence">\s*<p>Version 1\.2 · © 2026 Ana Author · CC BY 4\.0</p>']
+        - ['<section id="kit-closing" class="[^"]*kit-ground[^"]*"[^>]*>\s*<h2>Thank you</h2>', 'Questions are <em>welcome</em>', '<ul role="list">\s*<li>example\.org/slides</li>', 'class="kit-closing-licence">\s*<p>Version 1\.2 · © 2026 Ana Author · CC BY 4\.0</p>']
         - ['class="kit-closing-copyright"', 'href="[^"]*example\.org/slides']
 ---
 

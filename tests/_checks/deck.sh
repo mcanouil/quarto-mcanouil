@@ -41,7 +41,7 @@ readonly CORNER_SLIDES=(title-slide brand-presets kit-closing)
 
 # Answer one line per slide of the deck, tab separated: id, classes,
 # data-background-gradient, data-background-color, data-footer, data-state,
-# motif count, count of motifs without aria-hidden="true", link count, text.
+# 1 for a slide with the kit-motif class else 0, link count, text.
 slide_table() {
 	python3 -I - "${output}" <<'PY'
 import sys
@@ -84,8 +84,7 @@ class Slides(HTMLParser):
                 "colour": attrs.get("data-background-color") or "",
                 "footer": attrs.get("data-footer") or "",
                 "state": attrs.get("data-state") or "",
-                "motifs": 0,
-                "exposed": 0,
+                "motifs": 1 if "kit-motif" in classes else 0,
                 "links": 0,
                 "text": [],
             }
@@ -93,10 +92,6 @@ class Slides(HTMLParser):
         self.stack.append(slide)
         owner = self.current()
         if owner is not None:
-            if tag == "svg" and "mc-motif" in classes:
-                owner["motifs"] += 1
-                if attrs.get("aria-hidden") != "true":
-                    owner["exposed"] += 1
             if tag == "a":
                 owner["links"] += 1
 
@@ -123,7 +118,7 @@ with open(sys.argv[1], encoding="utf-8") as handle:
 for slide in parser.slides:
     text = " ".join(" ".join(slide["text"]).split())
     print("\t".join([slide["id"], slide["classes"], slide["gradient"], slide["colour"], slide["footer"],
-                     slide["state"], str(slide["motifs"]), str(slide["exposed"]), str(slide["links"]), text]))
+                     slide["state"], str(slide["motifs"]), str(slide["links"]), text]))
 PY
 }
 
@@ -148,7 +143,7 @@ slide_has_class() {
 # Succeed when a slide is a content slide: no section class and no ground.
 # $1 slide id.
 content_slide() {
-	! slide_has_class "$1" mc-section && ! slide_has_class "$1" mc-ground
+	! slide_has_class "$1" kit-section && ! slide_has_class "$1" kit-ground
 }
 
 # Succeed when a slide is a dark content slide.
@@ -157,15 +152,13 @@ dark_content_slide() {
 	content_slide "$1" && slide_has_class "$1" has-dark-background
 }
 
-# Succeed when a slide is on the ground: the ground class, the ground gradient
-# of the preset, no footer and no slide number.
-# $1 slide id. $2 preset.
+# Succeed when a slide is on the ground: the ground and motif classes, the
+# dark background class and the dark state. `common/scss/deck.scss` paints the
+# ground gradient of the preset on the background of these slides.
+# $1 slide id.
 on_ground() {
-	local gradient
-	gradient="$(slide_field "$1" 3)"
-	slide_has_class "$1" mc-ground &&
-		[[ "${gradient}" == *"$(preset_value "$2" dark ground-1)"* ]] &&
-		[[ "${gradient}" == *"$(preset_value "$2" dark ground-2)"* ]]
+	slide_has_class "$1" kit-ground && slide_has_class "$1" kit-motif && slide_has_class "$1" has-dark-background &&
+		[[ " $(slide_field "$1" 6) " == *" kit-dark "* ]] && [ -z "$(slide_field "$1" 3)" ]
 }
 
 # Succeed when the title slide, both section slides and the closing slide are
@@ -174,9 +167,9 @@ on_ground() {
 ground_slides() {
 	local id
 	for id in title-slide brand-presets checks kit-closing; do
-		on_ground "${id}" "$1" || return 1
+		on_ground "${id}" || return 1
 	done
-	[ "$(awk -F '\t' '$2 ~ /(^| )mc-ground( |$)/' <<<"${slides}" | wc -l | tr -d ' ')" = 4 ]
+	[ "$(awk -F '\t' '$2 ~ /(^| )kit-ground( |$)/' <<<"${slides}" | wc -l | tr -d ' ')" = 4 ]
 }
 
 # Succeed when the title and closing slides hide the footer, the slide number
@@ -184,7 +177,7 @@ ground_slides() {
 bare_slides() {
 	local id
 	for id in title-slide kit-closing; do
-		[ "$(slide_field "${id}" 5)" = false ] && [[ " $(slide_field "${id}" 6) " == *" mc-bare "* ]] || return 1
+		[ "$(slide_field "${id}" 5)" = false ] && [[ " $(slide_field "${id}" 6) " == *" kit-bare "* ]] || return 1
 	done
 	[ -z "$(slide_field brand-presets 5)" ]
 }
@@ -194,10 +187,11 @@ bare_slides() {
 dark_slide() {
 	slide_has_class why-presets-after-dark dark &&
 		[ "$(slide_field why-presets-after-dark 4)" = "$(preset_value "$1" dark paper)" ] &&
-		! slide_has_class why-presets-after-dark mc-ground
+		! slide_has_class why-presets-after-dark kit-ground
 }
 
-# Succeed when the section slides carry their number, two digits for terminal.
+# Succeed when the section slides carry their number, hidden from assistive
+# technology as the heading reads the section, two digits for terminal.
 # $1 preset.
 section_numbers() {
 	local first=1 second=2
@@ -205,23 +199,24 @@ section_numbers() {
 		first=01
 		second=02
 	fi
-	has "${output}" "<p class=\"mc-section-number\">${first}</p>" &&
-		has "${output}" "<p class=\"mc-section-number\">${second}</p>"
+	local numbers
+	numbers="$(tr -d '\n' <"${output}" | grep -oE '<div class="kit-section-number" aria-hidden="true">[0-9]+</div>' | sed -E 's/<[^>]+>//g' | tr '\n' ' ')"
+	[ "${numbers}" = "${first} ${second} " ]
 }
 
 # Answer the text of a footer slot of the deck.
 # $1 slot: left, centre or right.
 footer_slot() {
-	grep -oE "<span class=\"mc-slot mc-slot-$1[^\"]*\">[^<]*</span>" "${output}" | head -n 1 | sed -E 's/<[^>]+>//g'
+	grep -oE "<span class=\"kit-slot kit-slot-$1[^\"]*\">[^<]*</span>" "${output}" | head -n 1 | sed -E 's/<[^>]+>//g'
 }
 
 # Succeed when the footer holds the three slots: talk title, speaker and
 # event, then the logo before the slide number as "n / total".
 footer_slots() {
-	[ "$(grep -o 'class="mc-slot mc-slot-' "${output}" | wc -l | tr -d ' ')" = 3 ] &&
+	[ "$(grep -o 'class="kit-slot kit-slot-' "${output}" | wc -l | tr -d ' ')" = 3 ] &&
 		[ "$(footer_slot left)" = "${TALK_TITLE}" ] &&
 		[ "$(footer_slot centre)" = "${SPEAKER_EVENT}" ] &&
-		grep -qE 'class="mc-slot mc-slot-right mc-slot-page"><span class="mc-footer-logo"><img class="mc-logo' "${output}" &&
+		grep -qE 'class="kit-slot kit-slot-right kit-slot-page"><span class="kit-footer-logo"><img class="kit-logo' "${output}" &&
 		has "${output}" "slideNumber: 'c/t'"
 }
 
@@ -229,44 +224,44 @@ footer_slots() {
 # centre slot, and the closing slide and the title slide show the rights.
 footer_own() {
 	local centres
-	centres="$(grep -oE '<span class="mc-slot mc-slot-centre">[^<]*</span>' "${output}")"
+	centres="$(grep -oE '<span class="kit-slot kit-slot-centre">[^<]*</span>' "${output}")"
 	[ "$(footer_slot left)" = 'Own footer' ] &&
 		grep -qF '>My own footer<' <<<"${centres}" && grep -qF '>Slide footer<' <<<"${centres}" &&
 		tr -d '\n' <"${output}" | grep -qE 'class="kit-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
-		grep -qE 'class="mc-title-rights">CC0<' "${output}"
+		grep -qE 'class="kit-title-rights">CC0<' "${output}"
 }
 
-# Succeed when every motif is hidden from assistive technology, and only the
-# ground slides carry one.
+# Succeed when only the four ground slides carry the motif, and the motif is
+# no element of the page: `common/scss/deck.scss` draws it on the slide
+# background, out of the accessibility tree.
 motif_hidden() {
 	[ "$(awk -F '\t' '{ n += $7 } END { print n + 0 }' <<<"${slides}")" = 4 ] &&
-		[ "$(awk -F '\t' '{ n += $8 } END { print n + 0 }' <<<"${slides}")" = 0 ] &&
-		[ -z "$(awk -F '\t' '$7 > 0 && $2 !~ /(^| )mc-ground( |$)/' <<<"${slides}")" ] &&
-		[ "$(grep -o '<svg[^>]*class="mc-motif[^>]*>' "${output}" | grep -vc 'focusable="false"')" = 0 ]
+		[ -z "$(awk -F '\t' '$7 > 0 && $2 !~ /(^| )kit-ground( |$)/' <<<"${slides}")" ] &&
+		lacks "${output}" 'class="kit-motif kit-motif-'
 }
 
 # Succeed when the closing slide shows each link and the licence as text, with no link element.
 closing_links_text() {
 	local text link
-	text="$(slide_field kit-closing 10)"
+	text="$(slide_field kit-closing 9)"
 	for link in "${CLOSING_LINKS[@]}"; do
 		[[ "${text}" == *"${link}"* ]] || return 1
 	done
-	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field kit-closing 9)" = 0 ]
+	[[ "${text}" == *"${LICENCE}"* ]] && [ "$(slide_field kit-closing 8)" = 0 ]
 }
 
 # Succeed when the title slide shows the event, the subtitle and the speaker.
 title_slide() {
 	local text
-	text="$(slide_field title-slide 10)"
+	text="$(slide_field title-slide 9)"
 	[[ "${text}" == *'useR! 2026 · Warwick'* ]] && [[ "${text}" == *'Build, share and maintain your own formats'* ]] &&
-		[[ "${text}" == *'Mickaël Canouil'* ]] && grep -qE 'class="mc-speaker-photo" src="data:image/svg\+xml;base64,[^"]+" alt="Portrait of Mickaël Canouil"' "${output}"
+		[[ "${text}" == *'Mickaël Canouil'* ]] && grep -qE 'class="kit-author-photo" src="data:image/svg\+xml;base64,[^"]+" alt="Portrait of Mickaël Canouil"' "${output}"
 }
 
 # Succeed when the title slide shows one logo image, as a data URI, and the
 # probe sees it.
 title_logo_shown() {
-	grep -qE '<div class="mc-title-logo"><img class="mc-logo" src="data:image/[^"]+" alt="[^"]+"></div>' "${output}" &&
+	grep -qE '<div class="kit-title-logo"><img class="mc-logo" src="data:image/[^"]+" alt="[^"]+"></div>' "${output}" &&
 		[ "$(awk '$1 == "title-slide" && $2 == "logo" { print $3 }' <<<"${probe_lines}")" = mc-logo ]
 }
 
@@ -286,8 +281,8 @@ quote_attribution() {
 
 # Succeed when the bibliography is in the deck, and the closing slide holds none of it.
 closing_without_refs() {
-	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 10)" != *'cohort study'* ]] &&
-		[ "$(slide_field kit-closing 10)" = 'Thank you mickael.canouil.fr' ]
+	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 9)" != *'cohort study'* ]] &&
+		[ "$(slide_field kit-closing 9)" = 'Thank you mickael.canouil.fr' ]
 }
 
 # Set browser_bin to a Chromium-based browser: CHROME_PATH, QUARTO_CHROMIUM,
@@ -470,8 +465,8 @@ section_body_after_title() {
 # $1 preset.
 expected_colours() {
 	local slide
-	printf 'title-slide .mc-kicker\n'
-	printf 'brand-presets .mc-section-number\n'
+	printf 'title-slide .kit-kicker\n'
+	printf 'brand-presets .kit-section-number\n'
 	case "$1" in
 	mono) printf 'one-rule figcaption.mc-quote-attribution::before\n' ;;
 	quarto | terminal) printf 'one-rule figure.mc-quote::before\n' ;;
@@ -581,10 +576,10 @@ workshop_deck_labels() {
 			return 1
 		}
 	done
-	text="$(slide_field title-slide 10)"
+	text="$(slide_field title-slide 9)"
 	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" == *'90 min'* ]] &&
 		[ "$(footer_slot left)" = 'Mastering Quarto CLI' ] && [ "$(footer_slot centre)" = 'Session 2' ] &&
-		has "${output}" 'class="mc-slot mc-slot-right mc-slot-page"'
+		has "${output}" 'class="kit-slot kit-slot-right kit-slot-page"'
 }
 
 # Succeed when the theme turns ligatures and contextual alternates off in code.
@@ -618,7 +613,7 @@ gold | mono | quarto | terminal)
 	expect "deck-section-number-${1}" "the number of each section slide" section_numbers "$1"
 	expect "deck-title-slide-${1}" "event, subtitle, speaker and photo on the title slide" title_slide
 	expect "deck-footer-slots-${1}" "talk title | speaker · event | logo and slide n / total" footer_slots
-	expect "deck-motif-hidden-${1}" "four motifs, on the ground slides only, all aria-hidden and not focusable" motif_hidden
+	expect "deck-motif-hidden-${1}" "four motifs, on the ground slides only, drawn on the slide background with no element" motif_hidden
 	expect "deck-closing-links-text-${1}" "closing links and licence as text, no link element" closing_links_text
 	expect "deck-quote-attribution-${1}" "the attribution of the quote without its dash" quote_attribution
 	expect "deck-axe-light-${1}" "no axe-core violation in the ${1} deck" axe_clean
@@ -687,7 +682,7 @@ root-scope)
 	;;
 slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
-	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="mc-section-number"'
+	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="kit-section-number"'
 	expect deck-slide-level-dark "a dark level-1 heading as a dark content slide" dark_content_slide dark
 	find_browser
 	probe intro
@@ -697,7 +692,9 @@ slide-level-one)
 	;;
 author-attributes)
 	expect deck-author-background "the author's background colour on the dark slide" test "$(slide_field dark 4)" = '#123456'
-	expect deck-author-state "the author's state, then the dark state, on the dark slide" test "$(slide_field dark 6)" = 'custom mc-dark'
+	expect deck-author-state "the author's state, then the dark state, on the dark slide" test "$(slide_field dark 6)" = 'custom kit-dark'
+	expect deck-author-section-background "the author's background colour on the section slide, with no ground gradient over it" \
+		test "$(slide_field own 4)/$(slide_has_class own mc-own-background && echo own)" = '#654321/own'
 	;;
 scroll-state)
 	find_browser
@@ -705,7 +702,7 @@ scroll-state)
 	expect deck-scroll-view "the deck in scroll view" grep -q '^content scrollview 1$' <<<"${probe_lines}"
 	expect deck-scroll-state-content "no title-slide state on a content slide in scroll view, before and after the title slide" \
 		test "$(awk '$1 == "content" && $2 == "states" { print $3 }' <<<"${probe_lines}" | sort -u)" = -
-	expect deck-scroll-state-title "the title slide's states in scroll view" grep -qE '^title-slide states .*mc-bare' <<<"${probe_lines}"
+	expect deck-scroll-state-title "the title slide's states in scroll view" grep -qE '^title-slide states .*kit-bare' <<<"${probe_lines}"
 	;;
 print-number-off)
 	find_browser
@@ -718,7 +715,7 @@ footer-own)
 	expect "deck-footer-own" "the author's footer in the centre slot, and the rights on the closing and title slides" footer_own
 	;;
 logo-off)
-	expect "deck-logo-off" "logo: false leaves the title slide with no logo" lacks "${output}" 'class="mc-title-logo"'
+	expect "deck-logo-off" "logo: false leaves the title slide with no logo" lacks "${output}" 'class="kit-title-logo"'
 	;;
 long-title)
 	find_browser

@@ -1,0 +1,27 @@
+---
+title: Quarto extensions
+author:
+  - name: Mickaël Canouil
+    affiliations:
+      - name: Inserm U1283
+        city: Lille
+        country: France
+        url: https://example.org/lab
+      - name: Second lab
+        url: https://example.org/second
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The title slide links the first affiliation of a speaker to its url, with the postal address in the link text, and leaves out the other affiliations.
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+      ensureFileRegexMatches:
+        - ['<p class="affiliation kit-author-affiliation"><a href="https://example.org/lab">Inserm U1283, Lille, France</a></p>']
+        - ['Second lab']
+---
+
+## A slide
+
+A paragraph.

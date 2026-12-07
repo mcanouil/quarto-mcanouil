@@ -2,11 +2,12 @@
  * mcanouil - deck probe for the check hooks
  * Visits the slides named in window.MC_PROBE_SLIDES, after the fonts load, and
  * writes one line per measure into a pre element with the id mc-probe:
- * - "<slide> shape x0 y0 x1 y1": the box of a motif shape, in slide pixels.
+ * - "<slide> shape x0 y0 x1 y1": the box of a motif shape, in slide pixels,
+ *   from the motif image on the background of the slide.
  * - "<slide> text x0 y0 x1 y1": a line box of text, or an image, in slide pixels.
  * - "<slide> slide|number|title|body x0 y0 x1 y1": on a section slide, the box
  *   of the slide, of the number, of the title with its rule, and of each other
- *   child that is not the motif, in slide pixels.
+ *   child, in slide pixels.
  * - "<slide> colour <name> <ratio> <threshold>": the lowest contrast ratio of
  *   an element on its effective background, and the ratio it needs. A name
  *   that ends in "-ring" is the focus ring of a control, read with the control
@@ -39,7 +40,7 @@
  *   of the footer.
  * - "print deckfooter <0|1>": once, in the print layout, whether the fixed
  *   footer of the deck shows.
- * - "<slide> states <list|->": the mc-* classes on the Reveal.js viewport,
+ * - "<slide> states <list|->": the kit-* classes on the Reveal.js viewport,
  *   comma separated, read on the slide.
  * - "<slide> scrollview <0|1>": whether Reveal.js shows the deck in scroll view.
  * - "<slide> pad <top>,<right>,<bottom>,<left>": the padding of the slide,
@@ -186,6 +187,49 @@
     lines.push([slide, "colour", name, lowest.toFixed(2), threshold].join(" "));
   }
 
+  // The background of a slide: in the print layout of a PDF export, Reveal.js
+  // moves it into the page of the slide.
+  function slideBackground(section) {
+    var page = section.closest(".pdf-page");
+    return page ? page.querySelector(".slide-background") : Reveal.getSlideBackground(section);
+  }
+
+  // The box of the motif that common/scss/deck.scss draws in the ::after of
+  // the background of a slide with the kit-motif class, in window pixels,
+  // and the motif image.
+  function motifBox(section) {
+    var background = slideBackground(section);
+    if (!background || !background.classList.contains("kit-motif")) { return null; }
+    var style = getComputedStyle(background, "::after");
+    if (style.content === "none") { return null; }
+    var rect = background.getBoundingClientRect();
+    var size = parseFloat(style.width);
+    var top = rect.top + parseFloat(style.top);
+    var right = rect.right - parseFloat(style.right);
+    return { top: top, right: right, left: right - size, bottom: top + size, image: style.backgroundImage };
+  }
+
+  // The boxes of the shapes of the motif, in window pixels: the SVG of the
+  // motif image laid over the motif box, measured, then removed.
+  function motifShapes(section) {
+    var box = motifBox(section);
+    var match = box && /url\("data:image\/svg\+xml,(.*)"\)/.exec(box.image);
+    if (!match) { return []; }
+    var holder = document.createElement("div");
+    holder.style.cssText = "position:fixed;margin:0;padding:0;pointer-events:none;left:" + box.left + "px;top:" +
+      box.top + "px;width:" + (box.right - box.left) + "px;height:" + (box.bottom - box.top) + "px";
+    holder.innerHTML = decodeURIComponent(match[1]);
+    var svg = holder.firstElementChild;
+    svg.setAttribute("width", "100%");
+    svg.setAttribute("height", "100%");
+    document.body.appendChild(holder);
+    var rects = [].map.call(svg.querySelectorAll("path, rect, circle"), function (shape) {
+      return shape.getBoundingClientRect();
+    });
+    holder.remove();
+    return rects;
+  }
+
   function measureBoxes(slide, section) {
     var scale = printing() ? 1 : Reveal.getScale();
     var origin = section.getBoundingClientRect();
@@ -193,9 +237,7 @@
       lines.push([slide, name, (rect.left - origin.left) / scale, (rect.top - origin.top) / scale,
         (rect.right - origin.left) / scale, (rect.bottom - origin.top) / scale].join(" "));
     }
-    section.querySelectorAll(".mc-motif path, .mc-motif rect, .mc-motif circle").forEach(function (shape) {
-      add("shape", shape.getBoundingClientRect());
-    });
+    motifShapes(section).forEach(function (rect) { add("shape", rect); });
     var walker = document.createTreeWalker(section, NodeFilter.SHOW_TEXT);
     for (var node = walker.nextNode(); node; node = walker.nextNode()) {
       if (!node.textContent.trim() || node.parentElement.closest("svg")) { continue; }
@@ -206,11 +248,10 @@
       });
     }
     section.querySelectorAll("img").forEach(function (image) { add("text", image.getBoundingClientRect()); });
-    if (section.classList.contains("mc-section")) {
+    if (section.classList.contains("kit-section")) {
       add("slide", section.getBoundingClientRect());
       Array.prototype.forEach.call(section.children, function (child) {
-        if (child.classList.contains("mc-motif")) { return; }
-        var role = child.classList.contains("mc-section-number") ? "number" : child.tagName === "H1" ? "title" : "body";
+        var role = child.classList.contains("kit-section-number") ? "number" : child.tagName === "H1" ? "title" : "body";
         add(role, child.getBoundingClientRect());
       });
     }
@@ -274,9 +315,8 @@
   }
 
   function measureCorner(slide, section) {
-    var motif = section.querySelector(":scope > .mc-motif");
-    if (!motif) { return; }
-    var rect = motif.getBoundingClientRect();
+    var rect = motifBox(section);
+    if (!rect) { return; }
     var box = (section.closest(".pdf-page") || section).getBoundingClientRect();
     lines.push([slide, "corner", rect.top, window.innerWidth - rect.right].join(" "));
     lines.push([slide, "page-corner", rect.top - box.top, box.right - rect.right].join(" "));
@@ -324,7 +364,7 @@
 
   function measureChrome(slide, section) {
     var viewport = document.querySelector(".reveal-viewport");
-    var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("mc-") === 0; }) : [];
+    var states = viewport ? [].slice.call(viewport.classList).filter(function (name) { return name.indexOf("kit-") === 0; }) : [];
     lines.push([slide, "states", states.length ? states.join(",") : "-"].join(" "));
     lines.push([slide, "scrollview", Reveal.isScrollView() ? 1 : 0].join(" "));
     var sectionStyle = getComputedStyle(section);
@@ -349,7 +389,7 @@
         "decor=" + (decorated ? 1 : 0),
       ].join(" "));
     }
-    section.querySelectorAll(".mc-title-logo img").forEach(function (image) {
+    section.querySelectorAll(".kit-title-logo img").forEach(function (image) {
       if (shown(image)) { lines.push([slide, "logo", image.className].join(" ")); }
     });
     if (printing()) {
@@ -369,8 +409,8 @@
   }
 
   function slotGap(footer) {
-    var left = footer.querySelector(".mc-slot-left");
-    var right = footer.querySelector(".mc-slot-right");
+    var left = footer.querySelector(".kit-slot-left");
+    var right = footer.querySelector(".kit-slot-right");
     if (!left || !right) { return "-"; }
     return Math.round(right.getBoundingClientRect().height - left.getBoundingClientRect().height);
   }
@@ -381,14 +421,14 @@
     var footer = page.querySelector(":scope > .footer");
     var footerShown = footer !== null && shown(footer);
     var number = page.querySelector(".slide-number");
-    var centre = footerShown ? footer.querySelector(".mc-slot-centre") : null;
+    var centre = footerShown ? footer.querySelector(".kit-slot-centre") : null;
     lines.push([
       slide, "printpage",
       "footer=" + (footerShown ? 1 : 0),
       "dark=" + (footerShown && footer.classList.contains("has-dark-background") ? 1 : 0),
       "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
-      "numberslot=" + (number && number.closest(".mc-slot-right") ? 1 : 0),
+      "numberslot=" + (number && number.closest(".kit-slot-right") ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
       "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0)
     ].join(" "));
@@ -401,8 +441,8 @@
     measureChrome(slide, section);
     measureCalloutLabels(slide, section);
     var targets = [
-      [".mc-kicker", null, "text"],
-      [".mc-section-number", null, "text"],
+      [".kit-kicker", null, "text"],
+      [".kit-section-number", null, "text"],
       ["figure.mc-quote", "::before", "text"],
       ["figcaption.mc-quote-attribution", "::before", "text"],
       ["figcaption.mc-quote-attribution", null, "text"],
@@ -415,10 +455,10 @@
         measureColour(slide, target[0] + (target[1] || ""), element, target[1], target[2]);
       });
     });
-    var footer = document.querySelector(".reveal > .footer.mc-footer");
+    var footer = document.querySelector(".reveal > .footer.kit-footer");
     if (footer && getComputedStyle(footer).display !== "none") {
-      footer.querySelectorAll(".mc-slot").forEach(function (slot) {
-        var position = (slot.className.match(/mc-slot-(left|centre|right)/) || [null, "slot"])[1];
+      footer.querySelectorAll(".kit-slot").forEach(function (slot) {
+        var position = (slot.className.match(/kit-slot-(left|centre|right)/) || [null, "slot"])[1];
         if (slot.textContent.trim()) { measureColour(slide, "footer-" + position, slot, null, "text"); }
       });
     }

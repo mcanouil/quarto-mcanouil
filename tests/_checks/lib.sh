@@ -21,7 +21,7 @@ ext_dir="${repo_dir}/_extensions/mcanouil"
 html_dark=':root:has(> body.quarto-dark)'
 # The selector of the dark `--kit-*` tokens of a Reveal.js deck: the dark and the ground slides.
 # shellcheck disable=SC2034 # read by the check scripts that source lib.sh
-deck_dark='.reveal .slides section.dark, .reveal .slides section.mc-ground'
+deck_dark='.reveal .slides section.dark, .reveal .slides section.kit-ground'
 
 # The format name without the extension prefix: html, revealjs or typst.
 format="${EXTENSION_TEST_FORMAT##*-}"

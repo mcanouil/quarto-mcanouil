@@ -13,11 +13,11 @@
   --mc-font-ui: system-ui, sans-serif;
 }
 
-.reveal .mc-kicker {
+.reveal .kit-kicker {
   font-variant: small-caps;
 }
 
-.reveal .slides section:not(.mc-ground) > :is(h1, h2)::after {
+.reveal .slides section:not(.kit-ground) > :is(h1, h2)::after {
   content: "";
   display: block;
   width: 2.2em;
