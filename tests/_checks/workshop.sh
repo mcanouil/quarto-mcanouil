@@ -22,7 +22,9 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # Succeed when the HTML solution keeps its identifier, its extra class, its
-# data attribute and its leading heading, and its name joins its label.
+# data attribute and its leading heading, and its name joins its title. On
+# the page, the extra class and the data attribute sit on a division around
+# the disclosure.
 # $1 the element of the solution: details (page) or div (deck).
 attrs_kept_html() {
 	python3 -I - "${output}" "$1" <<'PY'
@@ -31,36 +33,39 @@ import sys
 
 html = open(sys.argv[1], encoding="utf-8").read()
 tag = sys.argv[2]
-found = re.search(r"<%s\b([^>]*\bmc-ws-solution\b[^>]*)>(.*?)</%s>" % (tag, tag), html, re.S)
+wrapper = r"(?:<div\b([^>]*)>\s*)?" if tag == "details" else "()"
+found = re.search(wrapper + r"<%s\b([^>]*\bkit-ws-answer\b[^>]*)>(.*?)</%s>" % (tag, tag), html, re.S)
 problems = []
 if not found:
-    sys.exit("# no %s.mc-ws-solution" % tag)
-attrs, body = found.groups()
+    sys.exit("# no %s.kit-ws-answer" % tag)
+outer, attrs, body = found.groups()
+attrs = attrs + " " + (outer or "")
 for want in ('id="workedanswer"', 'data-level="easy"'):
     if want not in attrs:
         problems.append("missing %s in <%s%s>" % (want, tag, attrs))
-classes = re.search(r'class="([^"]*)"', attrs).group(1).split()
-if "worked" not in classes or "solution" not in classes:
-    problems.append("classes %r, expected worked and solution" % classes)
+classes = " ".join(re.findall(r'class="([^"]*)"', attrs)).split()
+if "worked" not in classes or "kit-ws-answer" not in classes:
+    problems.append("classes %r, expected worked and kit-ws-answer" % classes)
 if re.search(r"\bname=", attrs):
     problems.append("the name attribute is still on the element")
-label = re.search(r"<(?:summary|p class=\"mc-ws-label\"[^>]*)>(.*?)</(?:summary|p)>", body, re.S)
-if not label or label.group(1).strip() != "Solution · Worked answer":
-    problems.append("label %r, expected 'Solution · Worked answer'" % (label.group(1) if label else None))
+label = re.search(r"<summary><span>(.*?)</span></summary>|<span class=\"kit-ws-title\">(.*?)</span>", body, re.S)
+title = label and (label.group(1) or label.group(2)).strip()
+if title != "Solution 2.1 · Worked answer":
+    problems.append("title %r, expected 'Solution 2.1 · Worked answer'" % title)
 if not re.search(r"<h3\b[^>]*>.*?Step by step.*?</h3>", body, re.S):
     problems.append("no h3 Step by step in the solution")
 if "The worked answer wraps the text" not in body:
     problems.append("the solution text is missing")
 second = re.search(r'<%s\b([^>]*\bid="sol-a"[^>]*)>(.*?)</%s>' % (tag, tag), html, re.S)
-if not second or "mc-ws-solution" not in second.group(1):
-    problems.append("no %s.mc-ws-solution with id sol-a" % tag)
+if not second or "kit-ws-answer" not in second.group(1):
+    problems.append("no %s.kit-ws-answer with id sol-a" % tag)
 elif "The second answer keeps the id" not in second.group(2):
     problems.append("the text of the sol-a solution is missing")
 if not re.search(r'<a href="#/?sol-a" class="quarto-xref"[^>]*>Solution 2\.2</a>', html):
     problems.append("no link to #sol-a (#/sol-a in a deck) with the text Solution 2.2")
 if re.search(r'class="[^"]*\bproof\b', html):
     problems.append("a solution was rendered as a Quarto proof")
-if "mc-ws-sol-" in html:
+if "kit-answer-" in html:
     problems.append("the private id prefix leaked into the output")
 for problem in problems:
     print("# " + problem)
@@ -73,7 +78,7 @@ PY
 # $1 text of the PDF.
 solution_sol_id() {
 	grep -qF 'Solution 2.2 The second answer keeps the id' <<<"$1" && grep -qE '<sol-a>' "${typ}" &&
-		! grep -qF 'mc-ws-sol-' "${typ}"
+		! grep -qF 'kit-answer-' "${typ}"
 }
 
 # Answer the first page of the PDF whose text holds a string, or nothing.
@@ -164,8 +169,8 @@ need pdftotext
 
 readonly SOLUTION_1='The first solution sets two formats in the front matter.'
 readonly SOLUTION_2='The second solution labels the figure'
-readonly EXERCISE_1='Exercise 2.1 · 15 min · solo'
-readonly EXERCISE_2='Exercise 2.2 · 20 min · pairs'
+readonly EXERCISE_1='Exercise 2.1 · solo'
+readonly EXERCISE_2='Exercise 2.2 · pairs'
 readonly CHECKPOINT='Your document renders to HTML and to Typst'
 
 text="$(pdftotext "${output}" - | tr -s '[:space:]' ' ')"
@@ -176,12 +181,19 @@ position_of() {
 	python3 -I -c 'import sys; print(sys.argv[1].find(sys.argv[2]))' "${text}" "$1"
 }
 
-# Succeed when the labels of the blocks show as text.
+# Succeed when the labels of the blocks and the durations of the exercises
+# show as text.
 labels_shown() {
 	local label status=0
 	for label in Objectives Prerequisites "${EXERCISE_1}" "${EXERCISE_2}" Checkpoint; do
 		grep -qF -- "${label}" <<<"${text}" || {
 			printf '# missing label: %s\n' "${label}"
+			status=1
+		}
+	done
+	for label in '15.{1,3}min' '20.{1,3}min'; do
+		grep -qE -- "${label}" <<<"${text}" || {
+			printf '# missing duration: %s\n' "${label}"
 			status=1
 		}
 	done
@@ -228,8 +240,8 @@ solution_at_end() {
 # Succeed when the solution links are links to the solution headings in the
 # Typst source.
 solution_links() {
-	grep -qE 'mc-ws-solution-link\(<mc-ws-solution-2-1>\)' "${typ}" &&
-		grep -qE '<mc-ws-solution-2-1>' "${typ}" && grep -qE 'mc-ws-solution-link\(<mc-ws-solution-2-2>\)' "${typ}"
+	grep -qE 'kit-ws-answer-link\(<kit-answer-1>' "${typ}" &&
+		grep -qE '\) <kit-answer-1>' "${typ}" && grep -qE 'kit-ws-answer-link\(<kit-answer-2>' "${typ}"
 }
 
 # Succeed when each solution is printed in its exercise, before the next one,

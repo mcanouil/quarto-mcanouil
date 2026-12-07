@@ -11,8 +11,8 @@ _quarto:
         description: The labels dictionary of the Typst output for lang fr, with the local and the common labels.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['"mcanouil-exercise": "Exercice"', '"kit-closing-colophon": "Colophon"', '"kit-author-corresponding": "Auteur correspondant"', '"kit-credit-title": "Contributions des auteurs \(CRediT\)"']
-        - ['"mcanouil-exercise": "Exercise"']
+        - ['"mcanouil-memo-minutes": "Compte rendu"', '"kit-ws-answer": "Solution"', '"kit-closing-colophon": "Colophon"', '"kit-author-corresponding": "Auteur correspondant"', '"kit-credit-title": "Contributions des auteurs \(CRediT\)"']
+        - ['"kit-ws-answer": "Réponse"']
 ---
 
 A paragraph.

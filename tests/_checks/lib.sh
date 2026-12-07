@@ -403,7 +403,7 @@ PY
 }
 
 # Succeed when a stylesheet animates the workshop blocks (selectors with
-# "mc-ws") only inside @media (prefers-reduced-motion: no-preference), and
+# "kit-ws") only inside @media (prefers-reduced-motion: no-preference), and
 # has at least one such rule. A declaration of animation or transition with
 # the value none does not count.
 # $1 CSS file.
@@ -422,7 +422,7 @@ for index, char in enumerate(css):
         body = css[start:index]
         selector = stack.pop() if stack else ""
         start = index + 1
-        if "mc-ws" not in selector or selector.startswith("@"):
+        if "kit-ws" not in selector or selector.startswith("@"):
             continue
         for name, value in re.findall(r"(?:^|;)\s*(animation|transition)(?:-[a-z-]+)?\s*:\s*([^;]+)", body):
             if value.strip().startswith("none"):

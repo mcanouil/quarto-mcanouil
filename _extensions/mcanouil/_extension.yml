@@ -65,6 +65,7 @@ contributes:
           - common/scss/content.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
+          - common/scss/workshop.scss
           - html/tokens.scss
           - html/base.scss
           - html/components.scss
@@ -83,6 +84,7 @@ contributes:
           - common/scss/content.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
+          - common/scss/workshop.scss
           - html/tokens.scss
           - html/base.scss
           - html/components.scss
@@ -118,6 +120,7 @@ contributes:
         - common/typst/title.typ
         - common/typst/toc.typ
         - common/typst/closing.typ
+        - common/typst/workshop.typ
         - typst/lib/preset.typ
         - typst/lib/logo.typ
         - typst/lib/frame.typ
@@ -130,7 +133,7 @@ contributes:
         - typst/types/memo.typ
         - typst/types/letter.typ
         - typst/types/invoice.typ
-        - typst/types/workshop.typ
+        - typst/types/workshop-handout.typ
         - typst/typst-template.typ
         - typst/typst-show.typ
     revealjs:
@@ -162,6 +165,7 @@ contributes:
         - common/scss/mixins.scss
         - common/scss/a11y.scss
         - common/scss/deck.scss
+        - common/scss/workshop.scss
         - revealjs/theme.scss
         - revealjs/slides.scss
         - revealjs/workshop.scss

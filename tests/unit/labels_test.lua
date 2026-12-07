@@ -49,7 +49,9 @@ cases['labels-german-letter-terms'] = function()
   local english, german = labels.read('_language.yml'), labels.read('_language-de.yml')
   for key in pairs(german) do
     if english[key] == nil then error('missing in _language.yml: ' .. key) end
-    if not key:find('^mcanouil%-letter%-') then error('_language-de.yml holds only the letter terms: ' .. key) end
+    if not key:find('^mcanouil%-letter%-') and not key:find('^kit%-ws%-answer') then
+      error('_language-de.yml holds only the letter terms and the solution labels: ' .. key)
+    end
   end
 end
 

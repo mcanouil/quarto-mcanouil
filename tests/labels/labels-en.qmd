@@ -11,7 +11,7 @@ _quarto:
         description: The labels dictionary of the Typst output for lang en.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['"mcanouil-exercise": "Exercise"', '"mcanouil-solution-page": "Solution: page \{page\}"']
+        - ['"kit-ws-exercise": "Exercise"', '"kit-ws-answer-page": "Solution: page \{page\}"']
         - []
 ---
 

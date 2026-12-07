@@ -1142,33 +1142,37 @@ check_memo() {
 }
 
 # Succeed when the workshop page has its solutions as closed native
-# disclosures with a "Solution" summary, its blocks as named groups with a
-# visible label, the session as the kicker, the duration in the metadata, and
-# the event and the session in the page footer.
+# disclosures with a numbered "Solution" summary, its blocks as named groups
+# with a visible title and the duration of each exercise in its own pill, the
+# session as the kicker, the duration in the metadata, and the event and the
+# session in the page footer.
 workshop_structure() {
 	python3 -I - "${output}" <<'PY'
 import re
 import sys
 
-html = open(sys.argv[1], encoding="utf-8").read()
+html = open(sys.argv[1], encoding="utf-8").read().replace("&nbsp;", " ").replace("\u00a0", " ")
 problems = []
 details = re.findall(r"<details\b([^>]*)>\s*<summary\b[^>]*>(.*?)</summary>(.*?)</details>", html, re.S)
-solutions = [d for d in details if "mc-ws-solution" in d[0]]
+solutions = [d for d in details if "kit-ws-answer" in d[0]]
 if len(solutions) != 2:
-    problems.append("%d details.mc-ws-solution, expected 2" % len(solutions))
-for attrs, summary, body in solutions:
+    problems.append("%d details.kit-ws-answer, expected 2" % len(solutions))
+for (attrs, summary, body), want in zip(solutions, ["Solution 2.1", "Solution 2.2"]):
     if re.search(r"\bopen\b", attrs):
         problems.append("a solution is open by default: <details%s>" % attrs)
-    if re.sub(r"<[^>]+>", "", summary).strip() != "Solution":
-        problems.append("summary %r, expected 'Solution'" % summary)
+    if re.sub(r"<[^>]+>", "", summary).strip() != want:
+        problems.append("summary %r, expected %r" % (summary, want))
 if solutions and "The first solution sets two formats" not in solutions[0][2]:
     problems.append("the first solution text is not in its disclosure")
-labels = re.findall(r'<p class="mc-ws-label" id="([^"]+)">(.*?)</p>', html, re.S)
-want = ["Objectives", "Prerequisites", "Exercise 2.1 · 15 min · solo", "Exercise 2.2 · 20 min · pairs", "Checkpoint"]
-found = [re.sub(r"<[^>]+>", "", text).strip() for _, text in labels]
+heads = re.findall(r'<p class="kit-ws-head" id="([^"]+)">(.*?)</p>', html, re.S)
+want = ["Objectives", "Prerequisites", "Exercise 2.1 · solo", "Exercise 2.2 · pairs", "Checkpoint"]
+found = [re.sub(r"<[^>]+>", "", title).strip() for title in re.findall(r'<span class="kit-ws-title">(.*?)</span>', html, re.S)]
 if found != want:
-    problems.append("labels %r, expected %r" % (found, want))
-for ident, _ in labels:
+    problems.append("titles %r, expected %r" % (found, want))
+times = re.findall(r'<span class="kit-ws-time">(.*?)</span>', html)
+if times != ["15 min", "20 min"]:
+    problems.append("durations %r, expected ['15 min', '20 min']" % times)
+for ident, _ in heads:
     if not re.search(r'<div[^>]*role="group"[^>]*aria-labelledby="%s"|<div[^>]*aria-labelledby="%s"[^>]*role="group"' % (ident, ident), html):
         problems.append("no group named by #%s" % ident)
 kicker = re.search(r'<p class="kit-kicker">(.*?)</p>', html, re.S)

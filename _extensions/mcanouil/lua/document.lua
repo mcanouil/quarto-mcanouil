@@ -149,7 +149,7 @@ function M.resolve_slot(slot, meta, format)
     logo = 'mc-logo',
     et_al = ctx.label('kit-et-al'),
     event = kit.options(meta).event,
-    session = number and (ctx.label('mcanouil-session') .. ' ' .. number) or nil,
+    session = number and (ctx.label('kit-ws-session') .. ' ' .. number) or nil,
   })
 end
 

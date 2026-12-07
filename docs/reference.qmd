@@ -152,7 +152,7 @@ An unknown slot name, an unknown field in a list, or both `centre` and `center` 
 | `event` | text | Event of a deck or a workshop, for example `useR! 2026 · Warwick`. It shows above the title and in the `speaker` and `event` fields. |
 | `closing` | `true`, or a map of `title`, `text`, `file`, `links` and `licence` | Closing slide of a deck. `text` or `file` gives the content of the slide, as Markdown. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
 | `session` | map of `number` and `total` | Session of a workshop. The kicker shows "Session 2 of 7" and exercises are numbered 2.1, 2.2. |
-| `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date. |
+| `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date as written. |
 | `solutions` | `end`, `inline`, `hide` | Place of the solutions in the PDF handout of a workshop. Default `end`. |
 
 : Options for decks and workshops. {.striped .hover tbl-colwidths="[16,26,58]"}
@@ -186,9 +186,10 @@ The extension also reads these Quarto and Pandoc keys.
 | `.references` | level 1 heading | The references section. It is not numbered and moves to the end, before the appendices. |
 | `.appendix` | level 1 heading | An appendix, lettered A, B. It moves to the end of a single document. |
 | `.supplementary` | level 1 heading | A supplementary section, numbered S1, S2. It moves to the end of a single document. |
-| `.objectives`, `.prerequisites`, `.checkpoint` | div, workshop | Labelled workshop blocks. |
-| `.exercise` | div, workshop | Numbered exercise, with optional `duration` and `format` attributes. |
-| `.solution` | div inside `.exercise`, workshop | Solution of the exercise. |
+| `.objectives`, `.prerequisites`, `.checkpoint` | div, workshop | Labelled workshop blocks, with optional `title` and `duration` attributes. |
+| `.exercise` | div, workshop | Numbered exercise, with optional `title`, `duration` and `format` attributes. |
+| `.solution` | div in or after an `.exercise`, workshop | Solution of the exercise, numbered as the exercise, with optional `name`, `title` and `duration` attributes. |
+| `.terminal` | code block with a language class | Shell session: a line that starts with `$ ` shows a prompt, which a copy of the code leaves out. |
 | `.dark` | slide heading, deck | The slide uses the dark tokens of the preset. |
 
 : The classes that the extension reads. {.striped .hover tbl-colwidths="[24,26,50]"}

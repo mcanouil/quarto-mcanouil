@@ -27,7 +27,7 @@
   #TOC:not(#quarto-margin-sidebar > *) > #toc-title::after,
   #TOC:not(#quarto-margin-sidebar > *) a.nav-link.active::after,
   #quarto-sidebar .sidebar-title::after,
-  .mc-ws-label::before {
+  .kit-ws-mark {
     display: none;
   }
 

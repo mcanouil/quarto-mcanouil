@@ -1,0 +1,66 @@
+---
+title: Several solutions
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+  mcanouil-revealjs: default
+extensions:
+  mcanouil:
+    type: workshop
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: When an exercise has two solutions, each solution adds its position to the number of the exercise; a solution after an exercise takes the number of that exercise, and an exercise with one solution keeps its number.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<summary><span>Solution 1\.1 · Hint</span></summary>', '<summary><span>Solution 1\.2</span></summary>', '<summary><span>Solution 2</span></summary>', 'href="#sol-second" class="quarto-xref"[^>]*>Solution 1\.2</a>']
+        - ['Solution 1 ·', 'Solution 2\.1']
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<span class="kit-ws-title">Solution 1\.1 · Hint</span>', '<span class="kit-ws-title">Solution 1\.2</span>', '<span class="kit-ws-title">Solution 2</span>']
+        - []
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#heading\(level: 2, numbering: none, "Solution 1\.1 · Hint"\) <sol-first>', '#heading\(level: 2, numbering: none, "Solution 1\.2"\) <sol-second>', '#heading\(level: 2, numbering: none, "Solution 2"\) <sol-third>']
+        - []
+---
+
+## Exercises
+
+::: {.exercise}
+
+First task.
+
+::: {.solution #sol-first name="Hint"}
+
+Use a list.
+
+:::
+
+:::
+
+::: {.solution #sol-second}
+
+Write the list.
+
+:::
+
+::: {.exercise}
+
+Second task.
+
+::: {.solution #sol-third}
+
+Write it.
+
+:::
+
+:::
+
+See @sol-second.

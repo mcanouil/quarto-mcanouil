@@ -446,7 +446,7 @@
       ["figure.mc-quote", "::before", "text"],
       ["figcaption.mc-quote-attribution", "::before", "text"],
       ["figcaption.mc-quote-attribution", null, "text"],
-      [".mc-ws-label", null, "text"],
+      [".kit-ws-head", null, "text"],
       [".code-with-filename-file>pre", null, "text"],
       ["code.sourceCode>span,code.sourceCode>span>span", null, "text"],
     ];

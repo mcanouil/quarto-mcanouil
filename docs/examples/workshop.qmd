@@ -27,7 +27,7 @@ extensions:
 ```
 
 - The kicker shows "Session 2 of 7".
-- The duration shows beside the date.
+- The duration shows beside the date, as written.
 - The footer shows the event, "Session 2", then the page or slide number and the logo.
 
 ## Blocks
@@ -36,8 +36,8 @@ extensions:
 | --- | --- |
 | `.objectives` | Objectives |
 | `.prerequisites` | Prerequisites |
-| `.exercise` | Exercise 2.1 · 15 min · pairs |
-| `.solution` | Solution |
+| `.exercise` | Exercise 2.1 · pairs, and 15 min beside it |
+| `.solution` | Solution 2.1 |
 | `.checkpoint` | Checkpoint |
 
 : The workshop blocks and their labels. {.striped .hover tbl-colwidths="[30,70]"}
@@ -45,7 +45,9 @@ extensions:
 Each block has a visible label from the language files, so it does not rely on colour.
 An exercise is numbered with the session number and its position.
 Without a session, the number is its position only.
-The `duration` and `format` attributes of an exercise add to its label.
+The `title` and `format` attributes of an exercise add to its label.
+The `duration` attribute of a block shows beside its label, for example `15 min`, `1 h` or `1 h 30 min`.
+A `duration` that is not in one of these forms shows as written, with a warning.
 
 **The objectives and prerequisites blocks in `mcanouil-html`**
 
@@ -67,8 +69,9 @@ Set two formats in the front matter.
 :::
 ```
 
-A `.solution` must be inside an `.exercise`.
-Outside an exercise, the render stops with a message.
+A solution takes the number of its exercise: "Solution 2.1".
+A solution after an exercise takes the number of that exercise.
+When an exercise has more than one solution, each solution adds its position: "Solution 2.1.1", "Solution 2.1.2".
 
 ## Solutions in each format
 
@@ -110,7 +113,7 @@ The solution fades in only when the reader has no reduced motion setting.
 
 ## Solution names
 
-A `name` attribute adds to the label: "Solution · Worked answer".
+A `name` attribute adds to the label: "Solution 2.1 · Worked answer".
 
 ```markdown
 ::: {.solution name="Worked answer"}

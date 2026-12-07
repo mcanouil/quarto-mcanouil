@@ -1,0 +1,55 @@
+---
+title: Block duration
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+  mcanouil-revealjs: default
+extensions:
+  mcanouil:
+    type: workshop
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A block duration that is no duration warns once and shows as written; a duration that parses does not warn.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: '\[mcanouil\] the duration "a while" of a \.checkpoint block is no duration'
+          count: 1
+      ensureFileRegexMatches:
+        - ['<span class="kit-ws-time">a while</span>', '<span class="kit-ws-time">10&nbsp;min</span>']
+        - []
+    mcanouil-revealjs:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: '\[mcanouil\] the duration "a while" of a \.checkpoint block is no duration'
+          count: 1
+    mcanouil-typst:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: '\[mcanouil\] the duration "a while" of a \.checkpoint block is no duration'
+          count: 1
+      ensureTypstFileRegexMatches:
+        - ['"time": "a while"']
+        - []
+---
+
+## Session
+
+::: {.checkpoint duration="a while"}
+
+Both pages render.
+
+:::
+
+::: {.exercise duration="10 min"}
+
+Add a page.
+
+:::
