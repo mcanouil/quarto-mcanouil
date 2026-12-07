@@ -81,9 +81,7 @@ local function kicker(meta, resolved)
   if meta.kicker ~= nil then
     return meta.kicker
   end
-  local options = kit.options(meta)
-  local doc_type = options.type and pandoc.utils.stringify(options.type) or document.DEFAULT_TYPE
-  local key = M.KICKERS[doc_type]
+  local key = resolved ~= nil and M.KICKERS[resolved.type]
   return key and pandoc.MetaInlines({ pandoc.Str(ctx.label(key)) }) or nil
 end
 
