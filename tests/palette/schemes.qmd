@@ -1,0 +1,35 @@
+---
+title: Schemes
+brand-mode: dark
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+  mcanouil-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With brand-mode dark, every kit token resolves in both schemes in HTML, the deck root takes the dark tokens, and the Typst tokens are the dark ones.
+        warnings: exhaustive
+        check: bash _checks/palette-tokens.sh
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - [':root \{ --kit-paper: #fafafa;', ':root:has\(> body\.quarto-dark\) \{ --kit-paper: #161616;']
+        - []
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - [':root:root \{ --kit-paper: #161616;', '\.reveal \.slides section\.dark, \.reveal \.slides section\.mc-ground \{ --kit-paper: #161616;']
+        - []
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['kit-scheme = "dark"', 'kit-preset = "gold"', 'paper: rgb\("#161616"\)', 'ink: rgb\("#f5f5f4"\)']
+        - ['paper: rgb\("#fafafa"\)']
+---
+
+## Section
+
+A paragraph.

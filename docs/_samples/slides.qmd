@@ -24,7 +24,7 @@ extensions:
 ## Why presets?
 
 - One source of truth for colour and type.
-- Contrast checked at render time.
+- Contrast lifted at render time.
 - Same look in PDF, HTML and slides.
 
 ## Why presets, after dark {.dark}

@@ -19,16 +19,16 @@ _quarto:
       noErrors: true
       printsMessage:
         level: WARN
-        regex: 'mcanouil: the terminal preset is dark only; brand-mode: light is ignored\.'
+        regex: '\[mcanouil\] the terminal preset is dark only; brand-mode: light is ignored\.'
         count: 1
     mcanouil-typst:
       noErrors: true
       printsMessage:
         level: WARN
-        regex: 'mcanouil: the terminal preset is dark only; brand-mode: light is ignored\.'
+        regex: '\[mcanouil\] the terminal preset is dark only; brand-mode: light is ignored\.'
         count: 1
       ensureTypstFileRegexMatches:
-        - ['mode: "dark"']
+        - ['kit-scheme = "dark"']
 ---
 
 A paragraph.

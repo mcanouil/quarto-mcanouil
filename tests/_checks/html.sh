@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2154 # format, output, ext_dir and tests_dir are set by lib.sh
+# shellcheck disable=SC2154 # format, output, ext_dir, tests_dir and html_dark are set by lib.sh
 set -euo pipefail
 
 # Check hook: the base of the HTML format, from the rendered page.
@@ -189,16 +189,16 @@ structure_ok() {
 # Succeed when both schemes of the output hold a token with the preset values.
 # $1 preset. $2 token.
 both_schemes() {
-	local light_mode=light
-	[ "$1" = terminal ] && light_mode=dark
-	css_token 'body.quarto-light' "$2" "$(preset_value "$1" "${light_mode}" "$2")" &&
-		css_token 'body.quarto-dark' "$2" "$(preset_value "$1" dark "$2")"
+	css_token ':root' "$2" "$(preset_value "$1" light "$2")" &&
+		css_token "${html_dark}" "$2" "$(preset_value "$1" dark "$2")"
 }
 
 # Succeed when the light and dark token rules of the output are the same.
 same_schemes() {
-	[ "$(css_rule "${output}" 'body.quarto-light' | sed 's/^body\.quarto-light//')" = \
-		"$(css_rule "${output}" 'body.quarto-dark' | sed 's/^body\.quarto-dark//')" ]
+	local light dark
+	light="$(css_rule "${output}" ':root')"
+	dark="$(css_rule "${output}" "${html_dark}")"
+	[ -n "${light}" ] && [ "${light#:root }" = "${dark#"${html_dark}" }" ]
 }
 
 # Succeed when a stylesheet holds an extended regular expression.
@@ -425,12 +425,12 @@ check_title() {
 	light_css="$(linked_css quarto-bootstrap 0)"
 	dark_css="$(linked_css quarto-bootstrap 1)"
 
-	expect "html-schemes-${preset}" "--mc-accent-text of ${preset} in body.quarto-light and body.quarto-dark" \
+	expect "html-schemes-${preset}" "--kit-accent-text of ${preset} in the light and dark token rules" \
 		both_schemes "${preset}" accent-text
 	expect "html-schemes-stylesheets-${preset}" "a light and a dark Bootstrap stylesheet" \
 		test -f "${light_css}" -a -f "${dark_css}"
 	if [ "${preset}" = terminal ]; then
-		expect "html-terminal-dark-only-tokens" "the same tokens in body.quarto-light and body.quarto-dark" same_schemes
+		expect "html-terminal-dark-only-tokens" "the same tokens in the light and dark token rules" same_schemes
 		expect "html-terminal-dark-only-scheme" "color-scheme: dark for terminal" \
 			preset_rule "${light_css}" terminal '\{color-scheme:dark'
 		expect "html-terminal-dark-only-toggle" "no scheme toggle for terminal" \

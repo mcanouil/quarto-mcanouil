@@ -1,6 +1,6 @@
-# mcanouil - gold preset
-# Colour tokens for the light and dark schemes, fonts, motif and logos of the gold preset.
-# This file and the other preset files are the only files of the extension with colour values.
+# gold preset
+# Colour tokens of the light and dark schemes, fonts and motif of the gold preset.
+# A token that the file leaves out is derived by palette.resolve.
 #
 # @license MIT
 # @copyright 2026 Mickaël Canouil
@@ -24,6 +24,8 @@ light:
   on-ground-text: "#f0dfa8"
   on-ground-title: "#ffffff"
   chrome: "#111827"
+  chrome-fg: "#ffffff"
+  chrome-accent: "#e8c65a"
   note: "#0066cc"
   tip: "#009955"
   warning: "#cc6600"
@@ -53,6 +55,8 @@ dark:
   on-ground-text: "#f0dfa8"
   on-ground-title: "#ffffff"
   chrome: "#111827"
+  chrome-fg: "#ffffff"
+  chrome-accent: "#e8c65a"
   note: "#66aaff"
   tip: "#66cc99"
   warning: "#ffaa44"
@@ -74,8 +78,3 @@ fonts:
     monospace: monospace
 
 motif: facets
-
-logo:
-  light: logos/logo-dark-path.svg
-  dark: logos/logo-light-path.svg
-  alt: Mickaël Canouil logo

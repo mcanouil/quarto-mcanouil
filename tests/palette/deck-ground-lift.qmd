@@ -1,0 +1,30 @@
+---
+title: Contrast lift in a light deck
+format: mcanouil-revealjs
+brand:
+  color:
+    foreground:
+      light: "#111827"
+      dark: "#333333"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A light deck also paints the dark scheme on its title, section and closing slides, so a colour that fails only in the dark scheme is lifted and logged.
+        warnings: exhaustive
+    mcanouil-revealjs:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[mcanouil\] the colour #333333 of "ink" has 1\.37:1 on "tint" in the dark scheme, under 4\.5:1; it is lifted to #838383\.'
+        count: 1
+      ensureFileRegexMatches:
+        - [':root:root \{[^}]*--kit-ink: #111827;', '\.reveal \.slides section\.mc-ground \{[^}]*--kit-ink: #838383;']
+        - []
+---
+
+# Section
+
+## A slide
+
+A paragraph.

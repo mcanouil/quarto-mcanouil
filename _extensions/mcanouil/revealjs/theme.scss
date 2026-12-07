@@ -137,7 +137,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
 }
 
 // Code: the tint of the preset, no ligatures, and token colours from the
-// text tokens that the contrast check covers on the tint.
+// text tokens that the common palette lifts to 4.5:1 on the tint.
 .reveal div.sourceCode {
   background: var(--mc-tint);
   border: 1px solid var(--mc-line);

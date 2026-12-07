@@ -1,7 +1,7 @@
 ---
 title: "Presets"
 subtitle: "One key for colours, fonts, style and motif in every format."
-description: "The four presets of the mcanouil extension, how to select one, how a _brand.yml file changes it, the light and dark schemes, and the contrast check."
+description: "The four presets of the mcanouil extension, how to select one, how a _brand.yml file changes it, the light and dark schemes, and the contrast lift."
 ---
 
 ## Select a preset
@@ -75,23 +75,21 @@ typography:
 The brand fonts (`base`, `headings`, `monospace`) and the brand logo also replace the preset values.
 A brand logo without alt text gives a warning.
 
-## Contrast check
+## Contrast lift
 
-At each render, the extension measures every colour pair that the layouts use, in the light and the dark scheme.
-The thresholds are those of WCAG 2.2 AA:
+At each render, the extension measures every text colour against the surfaces that it sits on, in the light and the dark scheme.
+The goal is 4.5:1, the WCAG 2.2 AA ratio for text, for example ink on paper, links, muted text, and callout text on its tint.
 
-- 4.5:1 for text, for example ink on paper, links, muted text, and callout text on its tint.
-- 3:1 for marks that are not text, for example rules, edges and focus rings.
-
-If a pair is below its threshold, the render stops.
-The message gives the pair, the two colours, the ratio and the threshold.
-The extension does not correct your colours.
-The preset colours pass in every scheme.
+If a colour of your `_brand.yml` is below the goal, the extension mixes it towards black on a light surface, or towards white on a dark one, until it reaches the goal.
+The render goes on, and a warning gives the token, the surface, the old and the new colour, and the old ratio.
+Set a colour with more contrast to keep your own.
+The preset colours reach the goal in every scheme, so they are never changed.
 
 ::: {.callout-caution}
 
-The contrast check reads the tokens only.
+The lift reads the tokens only.
 Callout and pill backgrounds mix a small part of the type colour into the paper, so they are not tokens.
+Rules, edges and focus rings are not lifted either.
 If your brand sets a semantic colour that is very near the paper, the tint of a callout can be too near the page.
 Look at your callouts in both schemes after you change those colours.
 

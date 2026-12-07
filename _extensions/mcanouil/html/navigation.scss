@@ -233,6 +233,10 @@ nav.quarto-secondary-nav,
   color: var(--mc-ink);
 }
 
+// Quarto paints the breadcrumbs and the page links with `$text-muted`, a
+// Sass colour that falls under 4.5:1. Paint them from the tokens instead.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15175
+// Remove when: the minimum Quarto version includes the fix.
 .quarto-secondary-nav nav.quarto-page-breadcrumbs,
 .quarto-secondary-nav nav.quarto-page-breadcrumbs a,
 .quarto-secondary-nav nav.quarto-page-breadcrumbs .breadcrumb-item::before,

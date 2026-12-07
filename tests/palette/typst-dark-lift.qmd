@@ -1,0 +1,29 @@
+---
+title: Typst dark lift
+brand-mode: dark
+format:
+  mcanouil-typst:
+    keep-typ: true
+brand:
+  color:
+    foreground:
+      light: "#111827"
+      dark: "#333333"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A dark ink that fails contrast is lifted and logged in a brand-mode dark Typst render, which goes on.
+        warnings: exhaustive
+    mcanouil-typst:
+      noErrors: true
+      printsMessage:
+        level: WARN
+        regex: '\[mcanouil\] the colour #333333 of "ink" has 1\.37:1 on "tint" in the dark scheme, under 4\.5:1; it is lifted to #838383\.'
+        count: 1
+      ensureTypstFileRegexMatches:
+        - ['\n  ink: rgb\("#838383"\),\n', 'kit-scheme = "dark"']
+        - ['\n  ink: rgb\("#333333"\),\n']
+---
+
+A paragraph.

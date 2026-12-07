@@ -14,7 +14,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 
 - feat: Embed the document tools, such as code-window, gitlink, veil and prism, pinned at their releases and run in a fixed order. Don't list them again in your own `filters:`. (#142)
 - feat: Add the `gold`, `mono`, `quarto` and `terminal` presets, picked with `extensions: mcanouil: preset:` for all three formats. A `_brand.yml` file overrides any colour, font or logo of the preset. (#143)
-- feat: Check every colour pair against WCAG AA at render time. A failing pair stops the render and names both colours, the ratio and the threshold. (#143)
+- feat: Hold every text colour at 4.5:1 on its surfaces at render time. A brand colour below that ratio is lifted and logged with the token, the surface, both colours and the ratio, and the render goes on. (#143)
 - feat: Add English and French labels, which a language file of your own can override. (#143)
 - feat: Tag every PDF for PDF/UA-1 by default, and give Typst pages a header and a footer with three slots each. (#145)
 - feat: Add the Typst title block, with degrees, affiliations, ORCID badges and marks for corresponding and equal authors. (#147)
@@ -34,6 +34,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add the `rights` and `logo` footer fields, and let a slot hold a list of fields. Reports and articles now show the author, the rights and the logo, with the page number on a line below, and decks show the title, the speaker, the rights and the logo before the slide number.
 - feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - feat: Warn for each 0.x option that a document still sets, and name the 1.0.0 option to use when there is one, such as `extensions.mcanouil.type` for `document-type`.
+- feat: Preload the regular and bold faces of the preset fonts on HTML pages, and the monospace faces on a page with code, so the text does not move when the fonts arrive.
 
 ### Bug Fixes
 

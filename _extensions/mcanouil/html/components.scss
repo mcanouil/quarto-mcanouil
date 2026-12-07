@@ -297,9 +297,12 @@ pre.sourceCode {
   color: var(--mc-ink);
 }
 
-// Highlighting colours from the tokens: each pair is in the contrast check
-// on tint, whatever the scheme and the highlighting style sheet that Quarto
-// loads (terminal reads the light one).
+// Highlighting colours from the tokens, each lifted on tint, whatever the
+// highlighting style sheet that Quarto loads: Quarto picks the light or the
+// dark style sheet by its slot, not by the tone of the page, so the dark only
+// terminal preset reads the light one.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14640
+// Remove when: the minimum Quarto version includes the fix.
 div.sourceCode pre.sourceCode,
 pre > code.sourceCode > span,
 code.sourceCode > span,
@@ -518,8 +521,7 @@ main dl:not(.code-annotation-container-grid) > dd {
 }
 
 // Footnotes and the appendix: on the paper, below a line, with a small
-// muted heading. Quarto paints the appendix with a colour that Sass computed
-// from the light Bootstrap values, and fades it.
+// muted heading.
 #quarto-appendix.default {
   border-top: 1px solid var(--mc-line);
   background-color: transparent;
@@ -533,6 +535,11 @@ main dl:not(.code-annotation-container-grid) > dd {
   text-transform: uppercase;
 }
 
+// Quarto paints the appendix with a colour that Sass computed from the light
+// Bootstrap values, and fades it, which lowers the contrast of the appendix,
+// the footnotes and the back links.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14679
+// Remove when: the minimum Quarto version includes the fix.
 #quarto-appendix.default .quarto-appendix-heading,
 #quarto-appendix.default section *[role="doc-endnotes"],
 #quarto-appendix.default section > *:not(a) {

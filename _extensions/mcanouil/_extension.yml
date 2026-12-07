@@ -92,7 +92,8 @@ contributes:
         offset-headings:
           quarto-shift-warning: false
       template-partials:
-        - typst/lib/tokens.typ
+        - common/typst/tokens.typ
+        - typst/lib/preset.typ
         - typst/lib/labels.typ
         - typst/lib/decoration.typ
         - typst/lib/quote.typ
