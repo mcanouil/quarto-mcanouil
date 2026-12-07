@@ -1,3 +1,5 @@
+require('lua-path')
+
 local logo = require('logo')
 
 local cases = {}

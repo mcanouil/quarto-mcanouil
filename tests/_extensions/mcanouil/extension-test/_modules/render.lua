@@ -35,6 +35,9 @@ M.PROMOTED_WARNINGS = {
 --- are checked because the same failure looks different per format.
 M.UNEXPANDED_MARKERS = { '{{<', '{{&lt;' }
 
+--- Output suffixes whose files are compressed or zipped, not plain text.
+local BINARY_SUFFIXES = { pdf = true, docx = true, pptx = true, epub = true, odt = true }
+
 --- Documents that are never test inputs.
 local function is_ignored(relative)
   return relative:match('^_')
@@ -341,9 +344,16 @@ end
 --- A heuristic, and the secondary net: Quarto reports an unresolved shortcode
 --- as a warning, which `PROMOTED_WARNINGS` fails on directly. A miss here
 --- therefore costs a check rather than the whole layer.
+---
+--- Binary outputs are not scanned: their compressed bytes can spell a marker
+--- by chance, and a shortcode in them is not readable text anyway.
 --- @param path string
 --- @return boolean
 function M.has_unexpanded(path)
+  local suffix = (path:match('%.(%w+)$') or ''):lower()
+  if BINARY_SUFFIXES[suffix] then
+    return false
+  end
   local text = util.read_file(path)
   if not text then
     return false

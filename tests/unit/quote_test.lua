@@ -1,3 +1,5 @@
+require('lua-path')
+
 local quote = require('quote')
 
 local cases = {}

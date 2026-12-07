@@ -1,3 +1,5 @@
+require('lua-path')
+
 local html_page = require('html-page')
 
 local cases = {}

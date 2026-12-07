@@ -1,3 +1,5 @@
+require('lua-path')
+
 local sections = require('sections')
 
 local cases = {}

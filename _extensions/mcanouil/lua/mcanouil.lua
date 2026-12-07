@@ -6,6 +6,7 @@
 --- @description Returns the list of filter steps. Later steps are added by
 --- requiring their module and appending it to STEPS.
 
+local legacy_options = require(quarto.utils.resolve_path('legacy-options.lua'):gsub('%.lua$', ''))
 local preset = require(quarto.utils.resolve_path('preset.lua'):gsub('%.lua$', ''))
 local contrast = require(quarto.utils.resolve_path('contrast.lua'):gsub('%.lua$', ''))
 local labels = require(quarto.utils.resolve_path('lib/labels.lua'):gsub('%.lua$', ''))
@@ -22,6 +23,7 @@ local typst_elements = require(quarto.utils.resolve_path('typst-elements.lua'):g
 
 --- @type table[] The filter steps, run in order.
 local STEPS = {
+  legacy_options.filter,
   contrast.filter,
   preset.filter,
   labels.filter,

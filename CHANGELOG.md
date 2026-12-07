@@ -33,6 +33,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Show the logo above the title in Typst reports, articles and workshop handouts, in the title block of an HTML page, and on the title slide of a deck. It comes from `logo`, then `_brand.yml`, then the preset, and `logo: false` turns it off. A deck shows it on the title slide only, not on every slide as Quarto does.
 - feat: Add the `rights` and `logo` footer fields, and let a slot hold a list of fields. Reports and articles now show the author, the rights and the logo, with the page number on a line below, and decks show the title, the speaker, the rights and the logo before the slide number.
 - feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
+- feat: Warn for each 0.x option that a document still sets, and name the 1.0.0 option to use when there is one, such as `extensions.mcanouil.type` for `document-type`.
 
 ### Bug Fixes
 
@@ -52,6 +53,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Make a level-1 heading a content slide, not a section slide, in a deck with `slide-level: 1`.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.
 - fix: Keep the padding of every slide in a PDF export of a deck, so text no longer starts at the page edge.
+- build: Update the embedded typst-extras to 0.4.0, which keeps the `fig-alt` text of a Typst image that Quarto drops, and the vendored Lua modules to 2.19.0.
 
 ## 0.22.0 (2026-09-23)
 

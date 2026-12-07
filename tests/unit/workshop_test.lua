@@ -1,3 +1,5 @@
+require('lua-path')
+
 local workshop = require('workshop')
 
 local cases = {}

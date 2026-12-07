@@ -1,3 +1,5 @@
+require('lua-path')
+
 local chapter_header = require('chapter-header')
 
 local cases = {}

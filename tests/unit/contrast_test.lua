@@ -1,3 +1,5 @@
+require('lua-path')
+
 local math_lib = require('lib.contrast-math')
 local contrast = require('contrast')
 

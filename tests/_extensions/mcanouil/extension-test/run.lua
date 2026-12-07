@@ -34,6 +34,7 @@ local report = require('report')
 local conformance = require('conformance')
 local render = require('render')
 local generate = require('generate')
+local unit = require('unit')
 local stage = require('stage')
 local schema = require('schema')
 
@@ -51,7 +52,7 @@ local VERSION = (function()
   end
   return tostring(parsed.version)
 end)()
-local LAYERS = { conformance = true, render = true, smoke = true }
+local LAYERS = { conformance = true, unit = true, render = true, smoke = true }
 
 local USAGE = [[
 Test a Quarto extension.
@@ -62,7 +63,7 @@ Usage:
 Options:
   --root <dir>          Repository root. Default: the parent of the tests directory.
   --tests <dir>         Tests directory. Default: detected from this script's location.
-  --layer <name>        conformance, render or smoke. Repeatable. Default: all.
+  --layer <name>        conformance, unit, render or smoke. Repeatable. Default: all.
   --severity <level>    strict or lenient. Default: strict.
   --max-generated <n>   Cap generated documents per extension. Default: 200.
   --keep-generated      Leave the generated documents in place for inspection.
@@ -162,7 +163,7 @@ local function parse_args(argv)
     return nil, '`--stage` and `--unstage` cannot be used together'
   end
   if #options.layers == 0 then
-    options.layers = { 'conformance', 'render', 'smoke' }
+    options.layers = { 'conformance', 'unit', 'render', 'smoke' }
   end
   return options, nil
 end
@@ -424,6 +425,10 @@ local function main(argv)
     extensions = conformance.load(options.root)
   else
     extensions = conformance.discover(options.root)
+  end
+
+  if util.contains(options.layers, 'unit') then
+    unit.run(options, emit)
   end
 
   if util.contains(options.layers, 'render') then
