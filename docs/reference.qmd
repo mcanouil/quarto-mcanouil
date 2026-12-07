@@ -235,24 +235,24 @@ The second case is a project that has a copy of iconify that `filters:` does not
 
 | Tool | Version | Formats | Default |
 | --- | --- | --- | --- |
-| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.10.4 | all | on |
-| [div-reuse](https://github.com/mcanouil/quarto-div-reuse) | 1.5.3 | all | on |
-| [gitlink](https://github.com/mcanouil/quarto-gitlink) | 1.14.3 | all | on, off in letters and invoices |
-| [highlight-text](https://github.com/mcanouil/quarto-highlight-text) | 3.0.2 | all | on |
-| [iconify](https://github.com/mcanouil/quarto-iconify) | 4.2.3 | all | on |
-| [offset-headings](https://github.com/mcanouil/quarto-offset-headings) | 0.6.3 | all | on |
-| [prism](https://github.com/mcanouil/quarto-prism) | 0.6.2 | all | on |
-| [toc-depth](https://github.com/mcanouil/quarto-toc-depth) | 0.7.3 | all | on |
+| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.11.0 | all | on |
+| [div-reuse](https://github.com/mcanouil/quarto-div-reuse) | 1.6.0 | all | on |
+| [gitlink](https://github.com/mcanouil/quarto-gitlink) | 1.16.0 | all | on, off in letters and invoices |
+| [highlight-text](https://github.com/mcanouil/quarto-highlight-text) | 3.1.0 | all | on |
+| [iconify](https://github.com/mcanouil/quarto-iconify) | 4.3.0 | all | on |
+| [offset-headings](https://github.com/mcanouil/quarto-offset-headings) | 0.7.0 | all | on |
+| [prism](https://github.com/mcanouil/quarto-prism) | 0.7.0 | all | on |
+| [toc-depth](https://github.com/mcanouil/quarto-toc-depth) | 0.8.0 | all | on |
 | [typst-extras](https://github.com/mcanouil/quarto-typst-extras) | 0.4.0 | Typst | on |
-| [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.22.9 | all | on |
+| [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.23.0 | all | on |
 | [veil](https://github.com/mcanouil/quarto-veil) | 0.5.0 | all | on |
 | [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.3.0 | HTML | on |
 | [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.0 | Reveal.js | on |
 | [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.4.0 | Reveal.js | on |
 | [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.7.0 | Reveal.js | on |
-| [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.1.4 | all | opt-in |
-| [collapse-output](https://github.com/mcanouil/quarto-collapse-output) | 1.6.4 | HTML, Reveal.js | opt-in |
-| [remember](https://github.com/mcanouil/quarto-remember) | 2.1.4 | HTML, Reveal.js | opt-in |
+| [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.2.0 | all | opt-in |
+| [collapse-output](https://github.com/mcanouil/quarto-collapse-output) | 1.7.0 | HTML, Reveal.js | opt-in |
+| [remember](https://github.com/mcanouil/quarto-remember) | 2.2.0 | HTML, Reveal.js | opt-in |
 
 : The embedded tools, their versions, the formats that run them, and whether they are on by default. {.striped .hover tbl-colwidths="[30,12,26,32]"}
 
