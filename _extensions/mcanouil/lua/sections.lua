@@ -108,15 +108,6 @@ function M.reorder(blocks)
   return kept
 end
 
---- Answer whether a level 1 heading opens a chapter: it is numbered, and it
---- is not the references.
---- @param block pandoc.Block
---- @return boolean
-function M.opens_chapter(block)
-  return block.t == 'Header' and block.level == 1
-    and not block.classes:includes('unnumbered') and not block.classes:includes('references')
-end
-
 --- Answer the `description` of the front matter of a book chapter, which
 --- Quarto passes as a code block of class `quarto-title-block`.
 --- Upstream: none filed (filters have no API for the chapter front matter)
