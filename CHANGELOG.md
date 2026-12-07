@@ -42,6 +42,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Show the `closing` title, text or file, and links at the top of the closing page of a full Typst report, above the contact, the licence and the colophon.
 - feat: Draw the corner motifs of HTML pages and decks with the `kit-motif` class and a `data-motif` attribute that names the motif.
 - style: Draw the leaders of the Typst contents as spaced dots, show the labels of the closing page as uppercase kickers, and keep the ORCID id of the title block in the text colour.
+- feat: Show the contents of an HTML page as a card, with the reading time and a button that copies the link of the page.
+- feat: Draw the code annotation markers of an HTML page on the accent colour, show the copy button of each code block in the accent colour, and highlight the lines that `code-line-numbers` or `code-window-lines` select.
+- feat: Show the `doi` of a page in the title block of an HTML page.
 
 ### Bug Fixes
 
@@ -73,6 +76,10 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Name the chapter at the top of the page in the running header of a Typst PDF. Nested and unlisted headings no longer count, and an article with its own top margin gets the right chapter.
 - fix: Pass the type and the appearance of each callout to Typst, so a `callout` function of your own can style it.
 - fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Resumen" in Spanish.
+- fix: Show the language of a code window in its title bar, and no longer show `default` as the name of a window whose code has no language.
+- fix: Give an HTML page with `title-block-style: none` the plain title block of Pandoc, as Quarto does.
+- fix: Print a dark HTML page, or a page of the `terminal` preset, in dark ink on white paper.
+- fix: Break long links and words on a phone, so the HTML page is no wider than the screen, and paint Mermaid subgraphs from the page surface.
 
 ## 0.22.0 (2026-09-23)
 
