@@ -28,6 +28,12 @@ local chapter_header = kit.loader.common('chapter-header')
 
 local M = {}
 
+--- Answer whether the format is an HTML page, not a Reveal.js deck.
+--- @return boolean
+local function is_page()
+  return quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs')
+end
+
 --- @type table<string, string> Label key of the default kicker of each document type.
 M.KICKERS = { report = 'mcanouil-report' }
 
@@ -183,7 +189,9 @@ end
 --- Answer the `kit-title-block` metadata that `common/html/title-block.html`
 --- reads: the corner motif of the preset, the kicker, the gilded rule, the
 --- logo, the authors, and the meta groups (dates, DOI, session duration). A
---- memo shows its banner fields in place of the authors and the dates.
+--- memo shows its banner fields in place of the subtitle, the authors, the
+--- dates, the abstract and the keywords, which the partial would write on the
+--- ground of the banner, so the memo drops them from the page metadata.
 --- @param meta table Document metadata
 --- @param resolved table|nil Type, layout and kind of the document, see `document.resolve`
 --- @return table Title block metadata
@@ -207,6 +215,9 @@ local function title_block(meta, resolved)
     block.class = 'mc-memo-banner'
     local fields = memo_fields_html(meta, resolved.kind)
     block.contents = fields and raw(fields) or nil
+    for _, key in ipairs({ 'subtitle', 'description', 'abstract', 'keywords' }) do
+      meta[key] = nil
+    end
     return block
   end
   local list = authors.collect(meta, ctx)
@@ -231,7 +242,7 @@ end
 --- @param meta table Document metadata
 --- @return table Metadata
 local function deliver(meta)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') then
+  if not is_page() then
     return meta
   end
   if meta['mcanouil-motif'] ~= nil then
@@ -276,7 +287,7 @@ end
 --- @param block pandoc.CodeBlock
 --- @return pandoc.CodeBlock|nil
 local function mark_lines(block)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') then
+  if not is_page() then
     return nil
   end
   local spec = line_spec(block)
@@ -287,9 +298,6 @@ local function mark_lines(block)
   return block
 end
 
---- @type table<string, string> Label key of the kicker of each kind of book page.
-M.BOOK_KICKERS = { chapter = 'kit-chapter', appendix = 'kit-appendix' }
-
 --- Add the chapter contents lists of a full HTML report: after each numbered
 --- level 1 heading of a single document, or, in a book, in the title block
 --- of a chapter or an appendix page, with the kind of the page as kicker.
@@ -297,7 +305,7 @@ M.BOOK_KICKERS = { chapter = 'kit-chapter', appendix = 'kit-appendix' }
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function chapter_headers(doc)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') then
+  if not is_page() then
     return nil
   end
   local meta = doc.meta
@@ -318,7 +326,7 @@ local function chapter_headers(doc)
   if page.html ~= nil then
     block.contents = raw(page.html)
   end
-  block.kicker = pandoc.MetaInlines({ pandoc.Str(ctx.label(M.BOOK_KICKERS[page.kind])) })
+  block.kicker = pandoc.MetaInlines({ pandoc.Str(ctx.label('kit-' .. page.kind)) })
   meta['kit-title-block'] = block
   doc.meta = meta
   return doc
@@ -329,7 +337,7 @@ end
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function finish(doc)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') or in_site(doc.meta) then
+  if not is_page() or in_site(doc.meta) then
     return nil
   end
   local matter = end_matter.blocks(doc.meta, 'html', nil, ctx)
