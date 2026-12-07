@@ -186,9 +186,9 @@ The extension also reads these Quarto and Pandoc keys.
 | `.references` | level 1 heading | The references section. It is not numbered and moves to the end, before the appendices. |
 | `.appendix` | level 1 heading | An appendix, lettered A, B. It moves to the end of a single document. |
 | `.supplementary` | level 1 heading | A supplementary section, numbered S1, S2. It moves to the end of a single document. |
-| `.objectives`, `.prerequisites`, `.checkpoint` | div, workshop | Labelled workshop blocks. |
+| `.objectives`, `.prerequisites`, `.checkpoint` | div, workshop | Labelled workshop blocks, with optional `title` and `duration` attributes. |
 | `.exercise` | div, workshop | Numbered exercise, with optional `title`, `duration` and `format` attributes. |
-| `.solution` | div in or after an `.exercise`, workshop | Solution of the exercise, numbered as the exercise. |
+| `.solution` | div in or after an `.exercise`, workshop | Solution of the exercise, numbered as the exercise, with optional `name`, `title` and `duration` attributes. |
 | `.terminal` | code block with a language class | Shell session: a line that starts with `$ ` shows a prompt, which a copy of the code leaves out. |
 | `.dark` | slide heading, deck | The slide uses the dark tokens of the preset. |
 

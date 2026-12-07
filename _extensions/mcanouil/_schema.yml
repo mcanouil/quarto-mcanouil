@@ -187,11 +187,34 @@ attributes:
     format:
       type: string
       description: "How the exercise is done, for example `pairs` or `solo`, shown in its label."
+  objectives:
+    title:
+      type: string
+      description: "Label of the block, in place of Objectives."
+    duration:
+      type: string
+      description: "Time the objectives take, for example `5 min`, shown beside its label."
+  prerequisites:
+    title:
+      type: string
+      description: "Label of the block, in place of Prerequisites."
+    duration:
+      type: string
+      description: "Time the prerequisites take, for example `5 min`, shown beside its label."
   checkpoint:
+    title:
+      type: string
+      description: "Label of the block, in place of Checkpoint."
     duration:
       type: string
       description: "Time the check takes, for example `5 min`, shown beside its label."
   solution:
+    title:
+      type: string
+      description: "Name of the solution, as `name` gives it."
+    duration:
+      type: string
+      description: "Time the solution takes, for example `5 min`, shown beside its label."
     name:
       type: string
       description: "Name of the solution, added to its label, for example `Worked answer` gives \"Solution 2.1 · Worked answer\". When it is not set and the solution starts with a heading, that heading is the name."

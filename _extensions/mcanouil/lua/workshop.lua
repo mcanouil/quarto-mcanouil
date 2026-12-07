@@ -91,7 +91,7 @@ end
 --- @return 'end'|'inline'|'hide'
 local function solutions_mode(meta)
   local value = kit.options(meta).solutions
-  local text = value ~= nil and pandoc.utils.stringify(value) or ''
+  local text = workshop.strip_rewrite(value ~= nil and pandoc.utils.stringify(value) or '')
   if text ~= '' and not pandoc.List(workshop.MODES):includes(text) then
     ctx.stop(string.format('unknown solutions "%s"; use %s.', text, table.concat(workshop.MODES, ', ')))
   end
