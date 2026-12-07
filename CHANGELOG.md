@@ -39,6 +39,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add `text` and `file` to the deck `closing` option, for Markdown content on the closing slide.
 - feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts and the "On this page" and sidebar toggles. The names come from the `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.
+- feat: Show the `closing` title, text or file, and links at the top of the closing page of a full Typst report, above the contact, the licence and the colophon.
+- feat: Draw the corner motifs of HTML pages and decks with the `kit-motif` class and a `data-motif` attribute that names the motif.
+- style: Draw the leaders of the Typst contents as spaced dots, show the labels of the closing page as uppercase kickers, and keep the ORCID id of the title block in the text colour.
 
 ### Bug Fixes
 
@@ -66,6 +69,10 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep a hidden code block of an HTML page hidden, with no copy button, and drop the empty tab stop of the lightbox link of the other scheme's image.
 - fix: Show the colour scheme toggle icon of the sidebar in forced colours mode.
 - fix: Give every task of a Typst task list its box, also in a list that mixes tasks and plain items. Such a list keeps its bullets.
+- fix: Build a full Typst report that has a level-1 heading inside a callout or a div. Such a heading no longer starts a chapter.
+- fix: Name the chapter at the top of the page in the running header of a Typst PDF. Nested and unlisted headings no longer count, and an article with its own top margin gets the right chapter.
+- fix: Pass the type and the appearance of each callout to Typst, so a `callout` function of your own can style it.
+- fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Resumen" in Spanish.
 
 ## 0.22.0 (2026-09-23)
 

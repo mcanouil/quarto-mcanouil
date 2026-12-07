@@ -1,0 +1,47 @@
+---
+title: Survival analysis
+author: Test Author
+format:
+  mcanouil-typst:
+    keep-typ: true
+    margin:
+      top: 40mm
+extensions:
+  mcanouil:
+    type: article
+    header:
+      right: chapter
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The running header of an article names the listed chapter in force at the top of the page, skips nested and unlisted headings, and reads the top margin from the page (B126, B127).
+        check: bash _checks/typst-parts.sh running-header
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Alpha
+
+{{< lipsum 7 >}}
+
+# Beta
+
+{{< lipsum 1 >}}
+
+::: {#box}
+
+# Nested inside a div
+
+A level-1 heading in a div.
+:::
+
+# Closing {.unlisted}
+
+{{< lipsum 8 >}}
+
+{{< pagebreak >}}
+
+# Gamma
+
+{{< lipsum 1 >}}

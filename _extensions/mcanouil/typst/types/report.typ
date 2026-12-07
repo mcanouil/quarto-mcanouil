@@ -2,7 +2,8 @@
 // The report document type. Compact layout: no cover, the title block, the
 // abstract and the body start on page 1, and level 1 headings run inline.
 // Full layout: a cover, the table of contents, a divider page and a contents
-// page for each chapter, the body, and a closing page.
+// page for each chapter, the body, and a closing page, from the common
+// partials in the mcanouil look.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
@@ -10,39 +11,6 @@
 
 // Side of the corner motif on page 1 of a compact report.
 #let mc-first-page-motif-size = 80mm
-
-// Space kept between the shapes of the corner motif and the text.
-#let mc-motif-gap = 3mm
-
-// Answer a compact report.
-// - meta: the document, see mcanouil-document().
-// - body: the content of the document.
-#let mc-report-compact(meta, body) = {
-  let tokens = meta.tokens
-  let fonts = meta.fonts
-  let motif-name = meta.at("motif-name", default: none)
-  let extent = if motif-name != none { mc-motif-extent(motif-name) }
-  let corner = if motif-name != none { motif(motif-name, top + right, mc-first-page-motif-size) }
-  show: chrome-page.with(meta.header, meta.footer, motif: corner, page-line: if meta.page-line { page-number() })
-  title-block(
-    title: meta.at("title", default: none),
-    subtitle: meta.at("subtitle", default: none),
-    kicker: meta.at("kicker", default: mc-labels.at("mcanouil-report")),
-    date: meta.at("date", default: none),
-    authors: meta.at("authors", default: ()),
-    affiliations: meta.at("affiliations", default: ()),
-    email: meta.at("email", default: ""),
-    abstract: meta.at("abstract", default: none),
-    abstract-title: meta.at("abstract-title", default: none),
-    keywords: meta.at("keywords", default: ()),
-    font: fonts.headings,
-    motif-space: if corner != none {
-      calc.max(0pt, mc-first-page-motif-size * (100 - extent.left) / 100 + mc-motif-gap - mc-page-margin.right)
-    },
-    motif-bottom: if corner != none { mc-first-page-motif-size * extent.bottom / 100 + mc-motif-gap },
-  )
-  body
-}
 
 // Side of the corner motif of the cover: 80% of the page width.
 #let mc-cover-motif-size = 168mm
@@ -53,184 +21,77 @@
 // Size of the chapter number of a divider page.
 #let mc-chapter-number-size = 7em
 
-// Answer the space from the top margin to below the shapes of a motif.
-// - name: motif name, or none.
-// - size: side of the motif.
-#let motif-clearance(name, size) = {
-  if name == none { return 0pt }
-  calc.max(0pt, size * mc-motif-extent(name).bottom / 100 + mc-motif-gap - mc-page-margin.top)
-}
-
-// Answer the cover of a full report: the corner motif, then the kicker, the
-// title, the gilded rule, the subtitle, the authors and the date, below the
-// shapes of the motif.
+// Answer a compact report.
 // - meta: the document, see mcanouil-document().
-#let cover(meta) = {
-  mc-surface("cover")
-  v(motif-clearance(meta.at("motif-name", default: none), mc-cover-motif-size))
-  v(1fr)
-  title-block(
-    title: meta.at("title", default: none),
-    subtitle: meta.at("subtitle", default: none),
-    kicker: meta.at("kicker", default: mc-labels.at("mcanouil-report")),
-    date: meta.at("date", default: none),
-    authors: meta.at("authors", default: ()),
-    affiliations: meta.at("affiliations", default: ()),
-    email: meta.at("email", default: ""),
-    font: meta.fonts.headings,
-    title-size: 2.6em,
-  )
-  v(1fr)
-  pagebreak()
+// - body: the content of the document.
+#let mc-report-compact(meta, body) = {
+  show: mc-page.with(meta, corner: mc-corner(top + right, mc-first-page-motif-size))
+  mc-title-block(meta, kicker: kit-label("mcanouil-report"), room: mc-motif-room(mc-first-page-motif-size))
+  body
 }
 
-// Answer the background of a chapter divider: the ground gradient and the
-// corner motif, both artefacts.
-// - motif-name: motif name, or none.
-#let divider-ground(motif-name) = {
-  let colours = tokens()
-  pdf.artifact(place(top + left, rect(
-    width: 100%,
-    height: 100%,
-    stroke: none,
-    fill: gradient.linear(colours.at("ground-1"), colours.at("ground-2"), angle: 45deg),
-  )))
-  if motif-name != none { motif(motif-name, top + right, mc-divider-motif-size, dark: true) }
-}
-
-// Whether the next level 1 heading is a book part, such as the appendices:
-// Lua sets it before the heading, and part-opening() clears it.
-#let mc-part-divider = state("mc-part-divider", false)
-
-// Answer a level 1 heading of a full report. A numbered chapter starts a
-// divider page: its number with a gradient fill, and its title, below the
-// shapes of the motif. A book part starts a divider page with its title and
-// no number. Any other unnumbered heading starts a new page with its title.
+// Answer a level 1 heading that kit-chapter() leaves as it is: an unnumbered
+// heading, such as the references, the contents title or the closing title,
+// shows its title in large type. A nested heading stays as it is.
 // - it: the heading.
-// - motif-name: motif name, or none.
-#let chapter-divider(it, motif-name) = {
-  pagebreak(weak: true)
-  context {
-    let colours = tokens()
-    if it.numbering == none and not mc-part-divider.get() {
-      block(below: 1em, text(size: 1.9em, weight: "bold", it.body))
-    } else {
-      mc-surface("divider")
-      v(motif-clearance(motif-name, mc-divider-motif-size))
-      v(1fr)
-      if it.numbering != none {
-        block(below: 0.2em, box(text(
-          size: mc-chapter-number-size,
-          weight: "bold",
-          fill: gradient.linear(colours.at("accent-high"), colours.at("on-ground-accent"), angle: 90deg),
-          chapter-number(it),
-        )))
-      }
-      block(text(size: 2.4em, weight: "bold", fill: colours.at("on-ground-title"), it.body))
-    }
+#let mc-unnumbered-chapter(it) = {
+  if it.numbering == none and it.bookmarked != true {
+    block(below: 1em, text(size: 1.9em, weight: "bold", it.body))
+  } else {
+    it
   }
-}
-
-// End the divider page of a book part, after its heading: the gilded rule,
-// then a new page.
-#let part-opening() = {
-  block(above: 1em, gilded(35%, 2.5pt))
-  v(1fr)
-  mc-part-divider.update(false)
-  pagebreak()
-}
-
-// End the divider page of a chapter, after its heading: the gilded rule and
-// the introduction line. Then write the contents page of the chapter, when it
-// has sections, and start its body on a new page. It does nothing after an
-// unnumbered heading, such as the references, which has no divider.
-// - depth: how many heading levels under the chapter its contents page lists.
-// - intro: introduction line of the chapter, or none.
-#let chapter-opening(depth: 2, intro: none) = context {
-  let colours = tokens()
-  let chapter = query(heading.where(level: 1).before(here())).last()
-  if chapter.numbering != none {
-    block(above: 1em, below: 1em, gilded(35%, 2.5pt))
-    if intro != none {
-      block(width: 85%, text(size: 1.1em, fill: colours.at("on-ground-text"), intro))
-    }
-    v(1fr)
-    if chapter-entries(chapter, depth).len() > 0 {
-      pagebreak()
-      chapter-contents(chapter, depth)
-    }
-    pagebreak()
-  }
-}
-
-// Answer the closing page of a full report: the contact of each author, with
-// the ORCID, the licence and the colophon.
-// - meta: the document, see mcanouil-document().
-#let closing-page(meta) = {
-  let colours = tokens()
-  let part(label, content) = block(above: 1.6em, {
-    block(below: 0.6em, text(size: 0.85em, weight: "bold", fill: colours.at("accent-text"), label))
-    content
-  })
-  pagebreak(weak: true)
-  mc-surface("closing")
-  v(1fr)
-  gilded(30%, 2.5pt)
-  let contacts = meta.at("authors", default: ()).filter(it => it.email != "" or it.orcid != "")
-  if contacts.len() > 0 {
-    part(mc-labels.at("kit-closing-contact"), stack(spacing: 0.6em, ..contacts.map(it => {
-      let parts = (text(weight: "bold", it.name),)
-      if it.email != "" { parts.push(link("mailto:" + it.email, it.email)) }
-      if it.orcid != "" { parts.push(link("https://orcid.org/" + it.orcid)[#orcid-badge(it.orcid, it.name, link: false) #it.orcid]) }
-      parts.join(h(0.8em))
-    })))
-  }
-  let licence = meta.at("licence", default: none)
-  let copyright = meta.at("copyright", default: none)
-  if licence != none or copyright != none {
-    part(mc-labels.at("kit-closing-licence"), (copyright, licence).filter(it => it != none).join(linebreak()))
-  }
-  let fonts = meta.fonts
-  part(mc-labels.at("kit-closing-colophon"), [
-    #mc-labels.at("kit-closing-typeset")
-    #linebreak()
-    #mc-labels.at("kit-closing-fonts"): #(fonts.base.first(), fonts.headings.first(), fonts.monospace.first()).dedup().join(", ").
-  ])
 }
 
 // Answer a full report.
 // - meta: the document, see mcanouil-document().
 // - body: the content of the document.
 #let mc-report-full(meta, body) = {
-  let motif-name = meta.at("motif-name", default: none)
   let rights = meta.at("rights", default: none)
-  let footer-of-rights = if rights != none { align(center, rights) }
-  let surfaces = (
-    cover: (
-      header: false,
-      footer: footer-of-rights,
-      background: if motif-name != none { motif(motif-name, top + right, mc-cover-motif-size) },
-    ),
-    divider: (header: false, footer: none, background: divider-ground(motif-name)),
-    contents: (header: false, footer: auto, background: auto),
-    closing: (header: false, footer: footer-of-rights, background: none),
+  let title-meta = mc-title-meta(meta)
+  let divider = (
+    ground: "ground",
+    rule: "gilded",
+    clearance: mc-motif-clearance(mc-divider-motif-size),
+    motif: mc-corner(top + right, mc-divider-motif-size, dark: true),
   )
   set heading(numbering: "1.1")
-  show heading.where(level: 1): it => chapter-divider(it, motif-name)
-  show: chrome-page.with(meta.header, meta.footer, surfaces: surfaces, page-line: if meta.page-line { page-number() })
-  cover(meta)
-  let abstract = meta.at("abstract", default: none)
-  if abstract != none {
-    block(width: 100%, fill: tokens().tint, stroke: (left: 2pt + tokens().accent), inset: 0.8em, {
-      text(weight: "bold", meta.at("abstract-title", default: none))
-      parbreak()
-      abstract
-    })
+  show heading.where(level: 1): mc-unnumbered-chapter
+  show: mc-page.with(meta)
+  show: kit-chapters.with(settings: (
+    dividers: true,
+    chapter-contents: true,
+    depth: meta.chapter-toc-depth,
+    rule: "gilded",
+    divider: divider + (number-size: mc-chapter-number-size),
+    part: divider + (kicker: none),
+  ))
+  v(mc-motif-clearance(mc-cover-motif-size))
+  kit-cover(
+    title-meta + (rights: rights),
+    settings: (motif: mc-corner(top + right, mc-cover-motif-size), bottom: 1fr),
+    title-settings: mc-title-settings + (kicker: kit-label("mcanouil-report"), title-size: 2.6em),
+  )
+  if title-meta.abstract != none {
+    kit-abstract(title-meta, settings: mc-title-settings)
     pagebreak()
   }
-  main-contents(depth: meta.at("toc-depth", default: 2))
+  kit-contents(depth: meta.at("toc-depth", default: 2), title: kit-label("mcanouil-contents"))
   body
-  closing-page(meta)
+  pagebreak(weak: true)
+  kit-page-surface("closing", footer: if rights != none { align(center, rights) }, background: none)
+  let fonts = meta.fonts
+  let labels = (:)
+  for key in ("contact", "licence", "colophon", "typeset", "fonts") {
+    labels.insert(key, kit-label("kit-closing-" + key))
+  }
+  let document-rights = (meta.at("copyright", default: none), meta.at("licence", default: none)).filter(it => it != none)
+  context kit-closing-page(kit-closing-data.final(), settings: (
+    rule: "gilded",
+    fonts: (fonts.base.first(), fonts.headings.first(), fonts.monospace.first()),
+    labels: labels,
+    authors: meta.at("authors", default: ()),
+    document-rights: if document-rights.len() > 0 { document-rights.join(linebreak()) },
+  ))
 }
 
 // Answer a report in its layout, compact or full.

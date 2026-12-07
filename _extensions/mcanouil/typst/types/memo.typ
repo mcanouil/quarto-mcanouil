@@ -33,7 +33,7 @@
     inset: (x: 0pt, y: 2pt),
     align: left,
     table.header(..fields.map(field => table.cell(
-      text(size: 0.8em, weight: "bold", tracking: 0.1em, fill: colours.at("on-ground-accent"), upper(mc-labels.at("mcanouil-memo-" + field.key))),
+      text(size: 0.8em, weight: "bold", tracking: 0.1em, fill: colours.at("on-ground-accent"), upper(kit-label("mcanouil-memo-" + field.key))),
     ))),
     ..fields.map(field => text(fill: colours.at("on-ground-text"), field.value)),
   )
@@ -44,34 +44,29 @@
 // - title: title of the memo, or none.
 // - fields: array of the metadata fields that have a value, see memo-fields-table().
 // - font: font family of the title.
-// - motif-name: motif name, or none.
-#let memo-banner(kind, title, fields, font: none, motif-name: none) = {
+#let memo-banner(kind, title, fields, font: none) = {
   let colours = tokens()
   let margin = mc-page-margin
-  let space = if motif-name != none {
-    mc-memo-motif-size * (100 - mc-motif-extent(motif-name).left) / 100 + mc-memo-motif-gap
-  } else {
-    0pt
-  }
+  let space = mc-memo-motif-size * (100 - mc-motif-extent().left) / 100 + mc-memo-motif-gap
   pad(top: -margin.top, x: -margin.left, block(
     width: 100%,
     clip: true,
     fill: gradient.linear(colours.at("ground-1"), colours.at("ground-2"), angle: 45deg),
     {
-      if motif-name != none { motif(motif-name, top + right, mc-memo-motif-size, dark: true) }
+      mc-corner(top + right, mc-memo-motif-size, dark: true)
       pad(
         left: margin.left,
         right: calc.max(margin.right, space),
         top: 12mm,
         bottom: 8mm,
         {
-          text(size: 0.75em, weight: "bold", tracking: 0.14em, fill: colours.at("on-ground-accent"), upper(mc-labels.at("mcanouil-memo-" + kind)))
+          text(size: 0.75em, weight: "bold", tracking: 0.14em, fill: colours.at("on-ground-accent"), upper(kit-label("mcanouil-memo-" + kind)))
           if title != none {
             v(0.5em)
             text(size: 1.7em, weight: "bold", fill: colours.at("on-ground-title"), if font != none { text(font: font, title) } else { title })
           }
           v(0.6em)
-          gilded(45%, 2.5pt)
+          kit-gilded(45%)
           memo-fields-table(fields)
         },
       )
@@ -118,7 +113,6 @@
     meta.at("title", default: none),
     meta.at("memo-fields", default: ()),
     font: meta.fonts.headings,
-    motif-name: meta.at("motif-name", default: none),
   )
   body
 }

@@ -15,7 +15,6 @@
 --- with the motif of the preset as the mask of the callout corner.
 
 local kit = require('kit')
-local motif = require('lib.motif')
 local preset = require('preset')
 local document = require('document')
 local workshop = require('workshop')
@@ -183,7 +182,7 @@ end
 --- @return pandoc.RawBlock Motif
 local function motif_block(state)
   state.motifs = state.motifs + 1
-  return pandoc.RawBlock('html', motif.svg(state.motif, tostring(state.motifs)))
+  return pandoc.RawBlock('html', html_page.motif_svg(state.motif, tostring(state.motifs)))
 end
 
 --- Answer whether the right footer slot of a deck holds the slide number,
@@ -263,19 +262,10 @@ end
 --- @param meta table Document metadata
 --- @return pandoc.Blocks Closing slide
 local function closing_slide(value, state, meta)
-  local settings = pandoc.utils.type(value) == 'table' and value or {}
-  local links = {}
-  for _, link in ipairs(settings.links or {}) do
-    links[#links + 1] = pandoc.Inlines(pandoc.utils.stringify(link))
-  end
-  local model = closing.model(meta, {
-    title = settings.title,
-    text = settings.text,
-    file = settings.file,
-    links = links,
-    rights = false,
-    contacts = false,
-  }, ctx)
+  local parts, settings = kit.closing_parts(value)
+  parts.rights = false
+  parts.contacts = false
+  local model = closing.model(meta, parts, ctx)
   local licence = settings.licence ~= nil and pandoc.Inlines(pandoc.utils.stringify(settings.licence)) or slots.rights(meta)
   if #licence > 0 then
     model.licence = licence
@@ -425,7 +415,7 @@ local function arrange(doc)
 
   local meta = doc.meta
   meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({
-    pandoc.RawBlock('html', motif.svg(state.motif, 'title')),
+    pandoc.RawBlock('html', html_page.motif_svg(state.motif, 'title')),
   })
   local kicker = kit.options(meta).event
   if doc_type == 'workshop' then

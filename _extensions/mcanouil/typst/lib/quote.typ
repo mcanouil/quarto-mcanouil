@@ -129,6 +129,6 @@
 // - body: the content of the document.
 #let mc-quotes(meta, body) = {
   let style = mc-quote-styles.at(mc-preset)
-  show quote.where(block: true): it => style(it, meta.tokens, mc-labels.at("mcanouil-quote"))
+  show quote.where(block: true): it => style(it, meta.tokens, kit-label("mcanouil-quote"))
   body
 }

@@ -4,10 +4,6 @@
   monospace: ($for(mcanouil-fonts.monospace)$"$it$", $endfor$),
 )
 
-$if(mcanouil-authors)$
-#let mc-authors = $mcanouil-authors$
-$endif$
-
 #show: doc => mcanouil-document(
   "$mcanouil-type$",
   "$mcanouil-layout$",
@@ -27,13 +23,10 @@ $if(date)$
     date: [#[]$date$],
 $endif$
 $if(mcanouil-authors)$
-    authors: mc-authors.authors,
-    affiliations: mc-authors.affiliations,
-    email: mc-authors.email,
+    authors: $mcanouil-authors$,
 $endif$
 $if(abstract)$
     abstract: [$abstract$],
-    abstract-title: [$labels.abstract$],
 $endif$
 $if(mcanouil-licence)$
     licence: [$mcanouil-licence$],
@@ -47,6 +40,9 @@ $endif$
     page-line: $if(mcanouil-page-line)$true$else$false$endif$,
 $if(toc-depth)$
     toc-depth: $toc-depth$,
+$endif$
+$if(mcanouil-chapter-toc-depth)$
+    chapter-toc-depth: $mcanouil-chapter-toc-depth$,
 $endif$
 $if(keywords)$
     keywords: ($for(keywords)$[$it$], $endfor$),
@@ -188,9 +184,8 @@ $endif$
     mode: mc-mode,
     tokens: tokens(),
     fonts: mc-fonts,
-    header: slots(left: [$mcanouil-header.left$], centre: [$mcanouil-header.centre$], right: [$mcanouil-header.right$]),
-    footer: slots(left: [$mcanouil-footer.left$], centre: [$mcanouil-footer.centre$], right: [$mcanouil-footer.right$]),
-    motif-name: mc-motif,
+    header: kit-slots(left: [$mcanouil-header.left$], centre: [$mcanouil-header.centre$], right: [$mcanouil-header.right$]),
+    footer: kit-slots(left: [$mcanouil-footer.left$], centre: [$mcanouil-footer.centre$], right: [$mcanouil-footer.right$]),
 $if(mcanouil-session)$
     session: [$mcanouil-session$],
 $endif$

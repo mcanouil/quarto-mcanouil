@@ -56,7 +56,7 @@
 // - target: label of the heading of the solution.
 #let mc-ws-solution-link(target) = context {
   let number = counter(page).at(target).first()
-  block(above: 0.8em, text(size: 0.9em, link(target, mc-labels.at("mcanouil-solution-page").replace("{page}", str(number)))))
+  block(above: 0.8em, text(size: 0.9em, link(target, kit-label("mcanouil-solution-page").replace("{page}", str(number)))))
 }
 
 // Answer the heading of the solutions at the end of a handout, on a new page.
@@ -76,33 +76,20 @@
 //   text and `duration` the duration of the session, each when it is set.
 // - body: the content of the document.
 #let mc-workshop(meta, body) = {
-  let fonts = meta.fonts
-  let motif-name = meta.at("motif-name", default: none)
-  let extent = if motif-name != none { mc-motif-extent(motif-name) }
-  let corner = if motif-name != none { motif(motif-name, top + right, mc-workshop-motif-size) }
   let date = meta.at("date", default: none)
   let duration = meta.at("duration", default: none)
   let when = if duration != none {
-    let length = [#mc-labels.at("mcanouil-duration"): #duration]
+    let length = [#kit-label("mcanouil-duration"): #duration]
     if date != none { [#date #sym.dot.c #length] } else { length }
   } else {
     date
   }
   set heading(numbering: none)
-  show: chrome-page.with(meta.header, meta.footer, motif: corner, page-line: if meta.page-line { page-number() })
-  title-block(
-    title: meta.at("title", default: none),
-    subtitle: meta.at("subtitle", default: none),
+  show: mc-page.with(meta, corner: mc-corner(top + right, mc-workshop-motif-size))
+  mc-title-block(
+    meta + (date: when, abstract: none, keywords: ()),
     kicker: meta.at("session", default: none),
-    date: when,
-    authors: meta.at("authors", default: ()),
-    affiliations: meta.at("affiliations", default: ()),
-    email: meta.at("email", default: ""),
-    font: fonts.headings,
-    motif-space: if corner != none {
-      calc.max(0pt, mc-workshop-motif-size * (100 - extent.left) / 100 + mc-motif-gap - mc-page-margin.right)
-    },
-    motif-bottom: if corner != none { mc-workshop-motif-size * extent.bottom / 100 + mc-motif-gap },
+    room: mc-motif-room(mc-workshop-motif-size),
   )
   body
 }

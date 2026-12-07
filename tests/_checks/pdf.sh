@@ -31,33 +31,6 @@ need pdffonts
 need pdftoppm
 need python3
 
-# Answer the shapes of the motifs of the Typst library, one line each:
-# "<motif> <kind> <numbers...> <opacity>".
-typst_motif_shapes() {
-	typst_value "${typ}" mc-motif-lines 'mc-motif-lines().join("\n")' | sed -E 's/^"//; s/"$//' | sed 's/\\n/\n/g'
-}
-
-# Answer the shapes of an SVG motif file, in the format of typst_motif_shapes.
-# $1 motif name. $2 SVG file.
-svg_motif_shapes() {
-	grep -oE '<(path|rect|circle) [^>]*>' "$2" | awk -v name="$1" '
-		function attr(tag, key,   m) {
-			if (match(tag, " " key "=\"[^\"]*\"")) { m = substr(tag, RSTART + length(key) + 3, RLENGTH - length(key) - 4); return m }
-			return ""
-		}
-		{
-			kind = substr($1, 2)
-			if (kind == "path") {
-				d = attr($0, "d"); gsub(/[MLZ]/, " ", d); gsub(/ +/, " ", d); sub(/^ /, "", d); sub(/ $/, "", d)
-				print name, "polygon", d, attr($0, "opacity")
-			} else if (kind == "rect") {
-				print name, "rect", attr($0, "x"), attr($0, "y"), attr($0, "width"), attr($0, "height"), attr($0, "opacity")
-			} else {
-				print name, "circle", attr($0, "cx"), attr($0, "cy"), attr($0, "r"), attr($0, "opacity")
-			}
-		}'
-}
-
 # Succeed when the motif colour shows at every sample point of page 1.
 # $1 preset.
 motif_corner() {
@@ -83,68 +56,10 @@ decoration_is_artefact() {
 		! pdf_page_text "${output}" 1 | grep -qE '[■□▲△●○◆◇]'
 }
 
-# Succeed when the Typst library and the SVG files draw the same motifs.
-motif_geometry_match() {
-	local name typst_lines svg_lines
-	typst_lines="$(typst_motif_shapes || true)"
-	[ -n "${typst_lines}" ] || return 1
-	for name in facets steps ribbon dots; do
-		svg_lines="$(svg_motif_shapes "${name}" "${ext_dir}/html/motifs/${name}.svg" 2>/dev/null || true)"
-		[ -n "${svg_lines}" ] || return 1
-		[ "$(grep "^${name} " <<<"${typst_lines}")" = "${svg_lines}" ] || return 1
-	done
-}
-
-# Succeed when the shapes on stdin, in the format of typst_motif_shapes, sit as
-# the corner needs: facets, ribbon and steps touch the top edge (y = 0) and the
-# right edge (x = 100), and dots keep the same clear space, above zero, at the
-# top and at the right. A motif that breaks its rule is named on stderr.
-motif_shapes_sit_in_corner() {
-	awk '
-		function abs(v) { return v < 0 ? -v : v }
-		function note(name, x, y) {
-			if (!(name in miny) || y < miny[name]) miny[name] = y
-			if (!(name in maxx) || x > maxx[name]) maxx[name] = x
-		}
-		{
-			name = $1; kind = $2
-			if (kind == "circle") {
-				note(name, $3 + $5, $4 - $5)
-			} else if (kind == "rect") {
-				note(name, $3 + $5, $4)
-			} else {
-				for (i = 3; i < NF - 1; i += 2) note(name, $i, $(i + 1))
-			}
-		}
-		END {
-			status = (length(miny) == 0)
-			for (name in miny) {
-				top = miny[name]; right = 100 - maxx[name]
-				if (name == "dots") ok = (top > 1e-6 && abs(top - right) < 1e-6)
-				else ok = (abs(top) < 1e-6 && abs(right) < 1e-6)
-				if (!ok) {
-					printf "%s: space at the top = %s, space at the right = %s\n", name, top, right > "/dev/stderr"
-					status = 1
-				}
-			}
-			exit status
-		}'
-}
-
-# Succeed when every motif sits in the corner as its rule says, in the Typst
-# library and in the SVG files.
-motif_corner_space() {
-	local name
-	typst_motif_shapes | motif_shapes_sit_in_corner || return 1
-	for name in facets steps ribbon dots; do
-		svg_motif_shapes "${name}" "${ext_dir}/html/motifs/${name}.svg" | motif_shapes_sit_in_corner || return 1
-	done
-}
-
 # Succeed when every slots( call of the Typst source has left:, centre: and right: only.
 slots_three_only() {
 	local calls line
-	calls="$(grep -E '^[[:space:]]*[^/[:space:]].*slots\(' "${typ}" | grep -vF '#let slots(' || true)"
+	calls="$(grep -E '^[[:space:]]*[^/[:space:]].*slots\(' "${typ}" || true)"
 	[ "$(grep -c . <<<"${calls}")" -ge 2 ] || return 1
 	while IFS= read -r line; do
 		[ -n "${line}" ] || continue
@@ -201,10 +116,6 @@ check_report() {
 		expect "report-header" "the page 3 header 'Survival analysis | | <chapter>', and no header on page 1" report_header
 		expect "pdfua-default" "a PDF/UA-1 identification and no veraPDF ua1 failure" pdfua_default
 		expect "slots-three-only" "every slots( call of the Typst output with left:, centre: and right: only" slots_three_only
-		expect "motif-geometry-match" "the same shapes, points and opacities in typst/lib/motifs.typ and html/motifs/<name>.svg" \
-			motif_geometry_match
-		expect "motif-corner-space" "facets, ribbon and steps touching the top and right edges, and dots with equal clear space at the top and the right, in typst/lib/motifs.typ and html/motifs/<name>.svg" \
-			motif_corner_space
 	fi
 }
 

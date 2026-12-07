@@ -145,13 +145,12 @@ banner_ground() {
 
 # Succeed when no word of page 1 reaches into the shapes of the banner motif, or straddles the top edge
 # of the band, and the last word of the title sits on the ground of the banner, above the first heading.
-# $1 preset.
 long_title_clear() {
 	local size width height extent band last_y
 	size="$(typst_value "${typ}" mc-memo-motif-size 'mc-memo-motif-size.pt()')"
 	band="$(typst_value "${typ}" mc-memo-band-height 'mc-memo-band-height.pt()')"
 	read -r width height <<<"$(page_size)"
-	extent="$(typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"$(preset_motif "$1")\").values().map(str).join(\" \")" | tr -d '"')"
+	extent="$(motif_extent)"
 	[ -n "${size}" ] && [ -n "${band}" ] && [ -n "${width}" ] && [ -n "${extent}" ] || return 1
 	page_words 1 | grep -q ' stop$' || return 1
 	page_words 1 | awk -v width="${width}" -v height="${height}" -v size="${size}" -v band="${band}" -v extent="${extent}" '
@@ -185,7 +184,7 @@ missing)
 	;;
 long-title)
 	expect "long-title-no-overlap" "no banner word inside the shapes of the ${2:?long-title needs a preset} motif or across the band, and the title inside the banner" \
-		long_title_clear "$2"
+		long_title_clear
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"

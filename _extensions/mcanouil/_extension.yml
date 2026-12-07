@@ -104,20 +104,19 @@ contributes:
       template-partials:
         - common/typst/tokens.typ
         - common/typst/elements.typ
+        - common/typst/motifs.typ
+        - common/typst/chrome.typ
+        - common/typst/authors.typ
+        - common/typst/title.typ
+        - common/typst/toc.typ
+        - common/typst/closing.typ
         - typst/lib/preset.typ
-        - typst/lib/labels.typ
-        - typst/lib/decoration.typ
+        - typst/lib/logo.typ
+        - typst/lib/frame.typ
         - typst/lib/quote.typ
         - typst/lib/code-window.typ
         - typst/lib/styles.typ
-        - typst/lib/motifs.typ
-        - typst/lib/chrome.typ
-        - typst/lib/slots.typ
-        - typst/lib/logo.typ
-        - typst/lib/authors.typ
         - typst/lib/address.typ
-        - typst/lib/title.typ
-        - typst/lib/toc.typ
         - typst/types/report.typ
         - typst/types/article.typ
         - typst/types/memo.typ

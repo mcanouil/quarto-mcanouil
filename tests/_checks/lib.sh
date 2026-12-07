@@ -173,12 +173,6 @@ preset_value() {
 	' "${file}"
 }
 
-# Answer the motif name of a common preset file.
-# $1 preset name.
-preset_motif() {
-	awk '/^motif:/ { print $2 }' "${ext_dir}/common/presets/$1.yml"
-}
-
 # Answer the one-line rule of a selector that starts a line of an HTML file,
 # and whose first declaration sets a custom property with a prefix.
 # $1 file. $2 selector, as written before the opening brace. $3 prefix, `--kit-` by default.
@@ -284,6 +278,12 @@ typst_value() {
 		return 1
 	fi
 	printf '%s\n' "${value}"
+}
+
+# Answer the extent of the shapes of the motif of the document, as "left bottom" in view box units
+# (0 to 100), from the kept Typst file.
+motif_extent() {
+	typst_value "${typ}" mc-motif-extent 'mc-motif-extent().values().map(str).join(" ")' | tr -d '"'
 }
 
 # Motif sample points of each preset, in motif units: "x,y" pairs inside a

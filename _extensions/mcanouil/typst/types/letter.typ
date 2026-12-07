@@ -34,7 +34,7 @@
 // - place: content or none.
 // - date: content or none.
 #let place-and-date(place, date) = {
-  let prefix = mc-labels.at("mcanouil-letter-date-prefix")
+  let prefix = kit-label("mcanouil-letter-date-prefix")
   let dated = if date == none { none } else if prefix == "" { date } else { [#prefix #date] }
   (place, dated).filter(it => it != none).join([, ])
 }
@@ -46,7 +46,7 @@
 // Answer a label followed by its value, for the references of the letter.
 // - key: label key.
 // - value: content.
-#let labelled(key, value) = [#with-colon(mc-labels.at(key)) #value]
+#let labelled(key, value) = [#with-colon(kit-label(key)) #value]
 
 // Answer a letter.
 // - meta: the document, see mcanouil-document(), with `letter`: standard, address, sender, place, reference,
@@ -61,7 +61,6 @@
   let sender = fields.at("sender", default: none)
   if sender == none and authors.len() > 0 { sender = (name: authors.first().name) }
   let signer = if sender != none { sender.at("name", default: none) }
-  let motif-name = meta.at("motif-name", default: none)
   let place-date = place-and-date(fields.at("place", default: none), meta.at("date", default: none))
   let reference = fields.at("reference", default: none)
   let your-reference = fields.at("your-reference", default: none)
@@ -75,7 +74,7 @@
     fill: colours.paper,
     background: context {
       fold-marks(standard, folds: here().page() == 1)
-      if motif-name != none and here().page() == 1 { motif(motif-name, bottom + right, mc-letter-motif-size) }
+      if here().page() == 1 { mc-corner(bottom + right, mc-letter-motif-size) }
     },
     footer: context if here().page() > 1 {
       text(size: 8pt, fill: colours.muted, meta.footer)
@@ -93,9 +92,9 @@
     address-window(standard, fields.at("address", default: ()), sender-line: if din { return-line(sender) })
     if din {
       let entries = ()
-      if your-reference != none { entries.push((mc-labels.at("mcanouil-letter-your-reference"), your-reference)) }
-      if reference != none { entries.push((mc-labels.at("mcanouil-letter-reference"), reference)) }
-      if place-date != none { entries.push((mc-labels.at("mcanouil-letter-date"), place-date)) }
+      if your-reference != none { entries.push((kit-label("mcanouil-letter-your-reference"), your-reference)) }
+      if reference != none { entries.push((kit-label("mcanouil-letter-reference"), reference)) }
+      if place-date != none { entries.push((kit-label("mcanouil-letter-date"), place-date)) }
       reference-block(standard, entries)
     }
   })
@@ -120,7 +119,7 @@
       image(
         signature-image,
         height: 16mm,
-        alt: mc-labels.at("mcanouil-letter-signature"),
+        alt: kit-label("mcanouil-letter-signature"),
       )
     } else {
       v(16mm)
@@ -128,7 +127,7 @@
     if signer != none { signer }
   })
   let trailer(key, items) = block(above: 1.4em, below: 0pt, breakable: false, {
-    text(weight: "bold", with-colon(mc-labels.at(key)))
+    text(weight: "bold", with-colon(kit-label(key)))
     for item in items {
       linebreak()
       item
@@ -136,5 +135,5 @@
   })
   if "cc" in fields { trailer("mcanouil-letter-cc", fields.cc) }
   if "encl" in fields { trailer("mcanouil-letter-enclosures", fields.encl) }
-  if "ps" in fields { block(above: 1.4em, below: 0pt, [#strong(mc-labels.at("mcanouil-letter-postscript") + " ") #fields.ps]) }
+  if "ps" in fields { block(above: 1.4em, below: 0pt, [#strong(kit-label("mcanouil-letter-postscript") + " ") #fields.ps]) }
 }

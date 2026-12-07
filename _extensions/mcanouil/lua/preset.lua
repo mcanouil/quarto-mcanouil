@@ -9,13 +9,17 @@
 --- stops, and logs each lifted preset or user colour. HTML and Reveal.js get
 --- the `--kit-*` tokens in the `kit-tokens` dependency, with the `--mc-*`
 --- names mapped to them; Typst gets the `kit-tokens`, `kit-scheme` and
---- `kit-preset` metadata, which `common/typst/tokens.typ` reads.
+--- `kit-preset` metadata, which `common/typst/tokens.typ` reads, and the
+--- corner motif of the preset with its shapes from the common `motifs`
+--- module, as `mcanouil-motif`.
 
 local kit = require('kit')
 local loader = kit.loader
 local presets = loader.common('presets')
 local palette = loader.common('palette')
 local fonts = loader.common('fonts')
+local motifs = loader.common('motifs')
+local escape = loader.common('escape')
 local ctx = kit.ctx
 
 local M = {}
@@ -332,7 +336,8 @@ local function deliver(doc)
       typst_fonts[role] = fonts.typst_list(font.family, data.fonts[role], role)
     end
     meta['mcanouil-fonts'] = typst_fonts
-    meta['mcanouil-motif'] = data.motif
+    meta['mcanouil-motif'] = pandoc.RawInline('typst', '(name: ' .. escape.typst_string(data.motif)
+      .. ', shapes: ' .. motifs.typst(data.motif, ctx) .. ')')
   end
   doc.meta = meta
   return doc

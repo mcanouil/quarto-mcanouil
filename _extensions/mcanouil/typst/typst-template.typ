@@ -1,40 +1,45 @@
+#let kit-labels = $if(kit-labels)$$kit-labels$$else$(:)$endif$
+
+// Answer the label of a key, or the key when the document has no label.
+// - key: label key, for example "kit-chapter".
+#let kit-label(key) = kit-labels.at(key, default: key)
+
 $tokens.typ()$
 
 $elements.typ()$
 
+$motifs.typ()$
+
+$chrome.typ()$
+
+$authors.typ()$
+
+$title.typ()$
+
+$toc.typ()$
+
+$closing.typ()$
+
 $preset.typ()$
 
-$labels.typ()$
+$logo.typ()$
 
-$decoration.typ()$
+$frame.typ()$
 
 $quote.typ()$
 
 $code-window.typ()$
 
-$motifs.typ()$
-
 $styles.typ()$
 
-$chrome.typ()$
-
-$slots.typ()$
-
-$logo.typ()$
-
-$authors.typ()$
-
 $address.typ()$
-
-$title.typ()$
-
-$toc.typ()$
 
 $report.typ()$
 
 $article.typ()$
 
 $memo.typ()$
+
 $letter.typ()$
 
 $invoice.typ()$
@@ -79,12 +84,12 @@ $workshop.typ()$
 // - layout: layout of the type.
 // - kind: kind of the type, or none.
 // - meta: dictionary of the document: title, document-title (the PDF title of a
-//   document with no title), subtitle, kicker, date, authors,
-//   affiliations, email, abstract, abstract-title, keywords, lang, region (none when unset),
-//   licence, copyright, rights, toc-depth, mode, tokens, fonts,
-//   header, footer, page-line (true when the page number goes on its own line
-//   below the footer; the report, article and workshop types read it),
-//   motif-name, and for a workshop session and duration.
+//   document with no title), subtitle, date, authors (from `authors.typst`),
+//   abstract, keywords, lang, region (none when unset), licence, copyright,
+//   rights, toc-depth, chapter-toc-depth, mode, tokens, fonts, header,
+//   footer, page-line (true when the page number goes on its own line below
+//   the footer; the report, article and workshop types read it), and for a
+//   workshop session and duration.
 // - body: the content of the document.
 #let mcanouil-document(type, layout, kind, meta, body) = {
   let tokens = meta.tokens
@@ -98,5 +103,6 @@ $workshop.typ()$
   show: mc-code-windows.with(meta)
   show: mc-elements.with(meta)
   show ref: mc-heading-ref
+  kit-kicker-tracking.update(0.14em)
   mc-types.at(type)(meta + (layout: layout, kind: kind), body)
 }

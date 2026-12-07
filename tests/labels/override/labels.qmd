@@ -12,7 +12,7 @@ _quarto:
         description: A user language file overrides one label and leaves the others.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['mcanouil-exercise: "Task"', 'mcanouil-solution: "Solution"']
+        - ['"mcanouil-exercise": "Task"', '"mcanouil-solution": "Solution"']
 ---
 
 A paragraph.

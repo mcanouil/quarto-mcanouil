@@ -120,22 +120,22 @@ options:
     type: [object, boolean]
     default: false
     additionalProperties: false
-    description: "Closing slide of a Reveal.js deck, on the ground of the preset. `true` adds it with the default title; a map sets its parts. Links are shown as plain text, so they read in a PDF export too."
+    description: "Closing slide of a Reveal.js deck, on the ground of the preset, and top of the closing page of a full Typst report. `true` adds the slide with the default title; a map sets its parts. Links are shown as plain text, so they read in a PDF export too."
     properties:
       title:
         type: string
-        description: "Title of the closing slide. Default: \"Thank you\" in the document language."
+        description: "Title of the closing slide or page. Default: \"Thank you\" in the document language."
       text:
         type: string
-        description: "Content of the closing slide, as Markdown. Set text or file, not both."
+        description: "Content of the closing slide or page, as Markdown. Set text or file, not both."
       file:
         type: string
-        description: "Markdown file with the content of the closing slide, relative to the document. Set text or file, not both."
+        description: "Markdown file with the content of the closing slide or page, relative to the document. Set text or file, not both."
       links:
         type: array
         items:
           type: string
-        description: "Links of the closing slide, one per line, as plain text."
+        description: "Links of the closing slide or page, one per line, as plain text."
       licence:
         type: string
         description: "Licence line of the closing slide, for example `Slides: example.org/talk · CC BY 4.0`. When it is not set, the closing slide shows the rights: the version, the copyright and the licence of the front matter."

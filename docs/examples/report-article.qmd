@@ -54,6 +54,7 @@ extensions:
 - The chapter contents page ("In this chapter") lists the sections to the depth of `chapter-toc-depth`.
   Each entry is a link.
 - The closing page shows the contact of each author with an email or an ORCID, the licence and copyright, and a colophon.
+- The `closing` option adds a title, a text or a file, and links at the top of the closing page, as on the closing slide of a deck.
 
 ```markdown
 # Methods {description="How the study was designed and run."}

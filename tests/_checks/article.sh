@@ -124,12 +124,10 @@ motif_corner_article() {
 
 # Succeed when no word that starts above the bottom of the shapes of the corner motif, and the gap that the
 # document keeps clear below them, reaches into them.
-# $1 preset.
 clear_of_article_motif() {
-	local width extent name size_pt gap_pt
+	local width extent size_pt gap_pt
 	width="$(page_width)"
-	name="$(preset_motif "$1")"
-	extent="$(typst_value "${typ}" mc-motif-extent "mc-motif-extent(\"${name}\").values().map(str).join(\" \")" | tr -d '"')"
+	extent="$(motif_extent)"
 	size_pt="$(typst_value "${typ}" mc-article-motif-size 'mc-article-motif-size.pt()')"
 	gap_pt="$(typst_value "${typ}" mc-motif-gap 'mc-motif-gap.pt()')"
 	[ -n "${width}" ] && [ -n "${extent}" ] && [ -n "${size_pt}" ] && [ -n "${gap_pt}" ] &&
@@ -144,14 +142,13 @@ clear_of_article_motif() {
 }
 
 # Succeed when the margin note is on page 1, and it does not reach into the shapes of the corner motif.
-# $1 preset.
 short_note_clear() {
-	[ "$(page_of_word Titlenote)" = 1 ] && clear_of_article_motif "$1"
+	[ "$(page_of_word Titlenote)" = 1 ] && clear_of_article_motif
 }
 
 case "${1:-}" in
 short)
-	expect "article-note-clear-of-motif" "the margin note on page 1 below the shapes of the ${2:?short needs a preset} motif" short_note_clear "$2"
+	expect "article-note-clear-of-motif" "the margin note on page 1 below the shapes of the ${2:?short needs a preset} motif" short_note_clear
 	;;
 gold | mono | quarto | terminal)
 	find_verapdf
@@ -162,7 +159,7 @@ gold | mono | quarto | terminal)
 	expect "credit-table" "the CRediT table with L, E, S marks, header initials and its legend" credit_table
 	expect "credit-table-last" "the CRediT table after the references" credit_table_last
 	expect "article-first-page-motif" "the ${1} motif colour at the motif points of page 1" motif_corner_article "$1"
-	expect "article-clear-of-motif" "no word inside the shapes of the ${1} motif" clear_of_article_motif "$1"
+	expect "article-clear-of-motif" "no word inside the shapes of the ${1} motif" clear_of_article_motif
 	expect "article-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
 	;;
 *)

@@ -6,14 +6,8 @@
 --- @description Writes the Typst calls that typst/lib/styles.typ styles from
 --- the preset tokens.
 ---
---- Before Quarto's filters, each callout gets a marker as the first block of its
---- body: `#metadata((mc-callout: "<type>", appearance: "<appearance>", titled: <bool>))`.
---- Quarto's Typst callout call carries no type, so the `callout` function of
---- the template reads the marker and drops it from the body.
---- Upstream: quarto-dev/quarto-cli issue 15414, pull request 15415, which pass
---- `kind` and `appearance` to `callout`.
---- Remove when: the minimum Quarto version passes them; then drop
---- `mark_callout`, `M.pre_filter` and the marker reading in styles.typ.
+--- Before Quarto's filters, each callout gets the type marker of the common
+--- `typst-pdfua` module, which `kit-callout-with` reads in Typst.
 ---
 --- After Quarto's filters and the embedded tools:
 --- - inline code goes in `#mc-inline-code[...]`, in place of the box of the
@@ -22,39 +16,18 @@
 ---   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise.
 
 local ctx = require('kit').ctx
-local escape = require('kit').loader.common('escape')
+local typst_pdfua = require('kit').loader.common('typst-pdfua')
 
 local M = {}
 
---- Answer the marker that the Typst `callout` function reads.
---- @param kind string Callout type, for example `note`
---- @param appearance string|nil Callout appearance: `default`, `simple` or `minimal`
---- @param titled boolean True when the callout has its own title
---- @return string Typst code
-function M.callout_marker(kind, appearance, titled)
-  return string.format(
-    '#metadata((mc-callout: %s, appearance: %s, titled: %s))',
-    escape.typst_string(kind),
-    escape.typst_string(appearance or 'default'),
-    tostring(titled)
-  )
-end
-
---- Put the marker of a callout in front of its body.
+--- Put the type marker of a Typst callout in front of its body.
 --- @param callout table Quarto callout node
 --- @return table|nil Callout
 local function mark_callout(callout)
   if not quarto.doc.is_format('typst') then
     return nil
   end
-  local titled = callout.title ~= nil and not quarto.utils.is_empty_node(callout.title)
-  local marker = M.callout_marker(callout.type or 'note', callout.appearance, titled)
-  local content = pandoc.Blocks({ pandoc.RawBlock('typst', marker) })
-  if callout.content ~= nil then
-    content:extend(quarto.utils.as_blocks(callout.content))
-  end
-  callout.content = content
-  return callout
+  return typst_pdfua.mark_callout(callout)
 end
 
 --- Answer whether an inline is the raw Typst box that the embedded code-window

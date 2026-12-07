@@ -228,7 +228,7 @@ import re
 import sys
 
 html = open(sys.argv[1], encoding="utf-8").read()
-svg = re.search(r'<svg[^>]*class="mc-motif mc-motif-(\w+)"[^>]*>(.*?)</svg>', html, re.S)
+svg = re.search(r'<svg[^>]*class="[^"]*\bmc-motif\b[^"]*" data-motif="(\w+)"[^>]*>(.*?)</svg>', html, re.S)
 if not svg:
     sys.exit("# no motif svg")
 kind, body = svg.group(1), svg.group(2)
