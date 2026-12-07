@@ -236,14 +236,6 @@ nav.sidebar.sidebar-navigation:not(.rollup) {
   color: var(--mc-muted);
 }
 
-.sidebar-tools-main .quarto-color-scheme-toggle .bi::before {
-  @include kit-icon-mask(url($mc-toggle-off), 1rem 1rem);
-}
-
-.sidebar-tools-main .quarto-color-scheme-toggle.alternate .bi::before {
-  mask-image: url($mc-toggle-on);
-}
-
 // Top bar of a book below 992 pixels, with the menu button of the drawer.
 #quarto-header,
 nav.quarto-secondary-nav,

@@ -43,11 +43,13 @@ button.quarto-color-scheme-toggle.top-right {
 }
 
 .quarto-color-scheme-toggle:not(.alternate).top-right .bi::before,
-.quarto-color-scheme-toggle.alternate.top-right .bi::before {
+.quarto-color-scheme-toggle.alternate.top-right .bi::before,
+.sidebar-tools-main .quarto-color-scheme-toggle .bi::before {
   @include kit-icon-mask(url($mc-toggle-off), 1rem 1rem);
 }
 
-.quarto-color-scheme-toggle.alternate.top-right .bi::before {
+.quarto-color-scheme-toggle.alternate.top-right .bi::before,
+.sidebar-tools-main .quarto-color-scheme-toggle.alternate .bi::before {
   mask-image: url($mc-toggle-on);
 }
 

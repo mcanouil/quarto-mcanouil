@@ -326,7 +326,7 @@ $mc-callout: ".reveal .slides div.callout.callout";
   pointer-events: none;
 }
 
-@media (forced-colors: active) {
+@include kit-forced-colours {
   #{$mc-callout}::after {
     display: none;
   }
