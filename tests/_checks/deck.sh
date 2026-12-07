@@ -681,6 +681,13 @@ root-scope)
 	expect deck-root-scope-preset "the gold preset radius still wins over the theme default" grep -q '^content root radius=5px ' <<<"${probe_lines}"
 	expect deck-root-scope-clean "no probe error" probe_clean
 	;;
+ground-schemes)
+	find_browser
+	probe title-slide
+	expect deck-ground-schemes "the dark ground colours of the brand on the title slide, under its dark text" \
+		grep -q '^title-slide ground linear-gradient(135deg,rgb(16,32,48),rgb(32,48,64))$' <<<"${probe_lines}"
+	expect deck-ground-schemes-clean "no probe error" probe_clean
+	;;
 slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro
 	expect deck-slide-level-no-number "no section number in the deck" lacks "${output}" 'class="kit-section-number"'

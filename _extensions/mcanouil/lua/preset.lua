@@ -39,9 +39,11 @@ M.GROUND_CLASS = 'kit-ground'
 --- @type string Scope of the deck tokens: `:root:root` wins over the `:root` rules of Reveal.js plugins and of later stylesheets.
 M.ROOT_SCOPE = ':root:root'
 
---- @type string Scope of the dark tokens of a deck: the slides with the `dark` class and the slides on the ground.
+--- @type string Scope of the dark tokens of a deck: the slides with the `dark` class, the slides on the ground,
+--- and the backgrounds of the ground slides, which Reveal.js keeps outside the slides.
 --- The title, section and closing slides are on the ground, so every deck paints the dark scheme.
 M.DARK_SLIDES = '.reveal .slides section.dark, .reveal .slides section.' .. M.GROUND_CLASS
+  .. ', .reveal .slide-background.' .. M.GROUND_CLASS
 
 --- @type string Scope of the dark tokens of an HTML page. The `--mc-*` names
 --- are mapped on `:root`, so the dark tokens must apply to `:root` too, and
