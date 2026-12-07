@@ -371,7 +371,7 @@
     lines.push([slide, "pad", ["Top", "Right", "Bottom", "Left"].map(function (side) {
       return Math.round(parseFloat(sectionStyle["padding" + side]));
     }).join(",")].join(" "));
-    var background = Reveal.getSlideBackground(section);
+    var background = slideBackground(section);
     lines.push([slide, "ground", background ? getComputedStyle(background).backgroundImage.replace(/\s+/g, "") : "-"].join(" "));
     var paragraph = section.querySelector("p");
     lines.push([
