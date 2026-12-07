@@ -41,6 +41,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.
 - feat: Show the `closing` title, text or file, and links at the top of the closing page of a full Typst report, above the contact, the licence and the colophon.
 - feat: Draw the corner motifs of HTML pages and decks with the `kit-motif` class and a `data-motif` attribute that names the motif.
+- style: Draw the leaders of the Typst contents as spaced dots, show the labels of the closing page as uppercase kickers, and keep the ORCID id of the title block in the text colour.
 
 ### Bug Fixes
 
