@@ -13,14 +13,17 @@ extensions:
     layout: full
     closing:
       title: Thank you
-      text: "Questions are *welcome*."
+      text: |
+        # Last words
+
+        Questions are *welcome*.
       links:
         - example.org/report
 _quarto:
   tests:
     run:
       extension-test:
-        description: The closing page of a full report shows the closing title, its text and its links, then the contact, the licence and the colophon.
+        description: The closing page of a full report shows the closing title, its text with an unnumbered and unlisted heading, and its links, then the contact, the licence and the colophon.
         check: bash _checks/typst-parts.sh closing
     mcanouil-typst:
       noErrors: true

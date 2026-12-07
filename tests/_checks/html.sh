@@ -277,11 +277,13 @@ find_browser() {
 # pixels. With "forced", the page uses copies of its stylesheets in which the
 # forced-colors media query always applies, so the computed styles are those
 # of forced colours mode; "print" and "reduced" do the same for the print and
-# the prefers-reduced-motion queries. With "rtl", the page is right to left.
+# the prefers-reduced-motion queries. With "early", the page has no script of
+# the contents card after the body, so it shows the page as at the first
+# paint. With "rtl", the page is right to left.
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
-# $1 width. $2 height. $3 "forced", "print", "reduced", "rtl", "open", "dark"
+# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark"
 # or nothing. $4 kind: title (default), components or nav.
 measure() {
 	local page frame dump scheme=light
@@ -314,6 +316,10 @@ if mode in QUERIES:
         open(page + ".copies", "a", encoding="utf-8").write(copy + "\n")
         return match.group(0).replace(href, os.path.join(os.path.dirname(href), ".forced-" + os.path.basename(href)))
     html = re.sub(r'<link\b[^>]*href="([^"]+)"[^>]*>', media_copy, html)
+if mode == "early":
+    html, removed = re.subn(r'<script id="kit-toc-card".*?</script>', "", html, count=1, flags=re.S)
+    if removed == 0:
+        sys.exit("measure early: the page has no #kit-toc-card script to remove")
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
@@ -774,7 +780,7 @@ pill_tokens() {
 # left, and the pill and sheet of narrow screens.
 # $1 preset.
 check_toc() {
-	local preset="$1" light_css scheme expected measures ltr
+	local preset="$1" light_css scheme expected measures light
 	structure="$(structure_report)"
 	light_css="$(linked_css quarto-bootstrap 0)"
 	expect "html-toc-nav-label-${preset}" "a labelled nav for the contents" structure_ok landmark-nav
@@ -784,7 +790,8 @@ check_toc() {
 		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
 		exit 1
 	fi
-	measures="$(measure 1440 900 "" nav)"
+	light="$(measure 1440 900 "" nav)"
+	measures="${light}"
 	expect "html-toc-label-${preset}" "a visible contents label" measured "${measures}" 'm["toc"]["label"]' 'm["toc"]'
 	expect "html-toc-levels-${preset}" "three levels, each indented from the one above" toc_levels "${measures}"
 	expect "html-toc-numbered-${preset}" "numbered entries" \
@@ -800,11 +807,17 @@ check_toc() {
 		measured "${measures}" 'm["toc"]["ring"]["focused"] and m["toc"]["ring"]["style"] == "solid" and m["toc"]["ring"]["width"] >= 2 and m["toc"]["ring"]["ratio"] >= 3' 'm["toc"]["ring"]'
 	expect "html-toc-sticky-${preset}" "a sticky contents with its own scroll" \
 		measured "${measures}" 'm["toc"]["position"] == "sticky" and m["toc"]["overflowY"] in ("auto", "scroll") and m["toc"]["maxHeight"] != "none"' 'm["toc"]'
+	expect "html-toc-card-rows-${preset}" "one meta row with the reading time, shown, and one copy link" \
+		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and m["toc"]["card"]["metaHidden"] is None and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["readingTime"][0] and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'
 	expect "html-toc-actions-${preset}" "the actions row: edit, source and issue" measured "${measures}" 'm["toc"]["actions"] == 3' 'm["toc"]["actions"]'
+	measures="$(measure 1440 900 early nav)"
+	expect "html-toc-card-first-paint-${preset}" "the card rows come from the head, so the card has its final layout at the first paint" \
+		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'
 	for scheme in light dark; do
 		expected="${scheme}"
 		[ "${preset}" = terminal ] && expected=dark
-		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)" nav)"
+		measures="${light}"
+		[ "${scheme}" = dark ] && measures="$(measure 1440 900 dark nav)"
 		expect "html-toc-colours-${preset}-${scheme}" "contents text at 4.5:1 or more on ${expected} backgrounds" \
 			component_colours "${measures}" "${expected}"
 	done
@@ -815,11 +828,10 @@ check_toc() {
 	expect "html-toc-print-hidden-${preset}" "no contents in print" measured "${measures}" '"none" in m["toc"]["printDisplay"]' 'm["toc"]["printDisplay"]'
 	measures="$(measure 1440 900 reduced nav)"
 	expect "html-toc-reduced-motion-${preset}" "no transition longer than 0.01 ms under reduced motion" measured "${measures}" 'all(d <= 1e-05 for d in m["toc"]["motion"])' 'm["toc"]["motion"]'
-	ltr="$(measure 1440 900 "" nav)"
 	measures="$(measure 1440 900 rtl nav)"
 	expect "html-toc-rtl-${preset}" "indents from the right edge in a right-to-left page" toc_levels "${measures}"
 	expect "html-toc-rtl-decoration-${preset}" "decorations of the contents on the mirrored side in a right-to-left page" \
-		mirrored "${ltr}" "${measures}"
+		mirrored "${light}" "${measures}"
 
 	measures="$(measure 360 640 "" nav)"
 	expect "html-toc-pill-${preset}" "one pill of 44 pixels or more on a narrow screen" \
@@ -1128,6 +1140,8 @@ check_memo() {
 		measures="$(measure "${size%,*}" "${size#*,}")"
 		expect "memo-html-motif-flush-${case}-${preset}-${size%,*}" "the motif flush in the top right corner, no text over it or the toggle" \
 			flush_corner "${measures}"
+		expect "memo-html-footer-aligned-${case}-${preset}-${size%,*}" "the footer slots on the edges of the body column" \
+			measured "${measures}" 'm.get("footerSlots") and all(abs(a - b) <= 0.5 for a, b in zip(m["footerSlots"]["slots"], m["footerSlots"]["body"]))' 'm.get("footerSlots")'
 	done
 	for scheme in light dark; do
 		mode="${scheme}"

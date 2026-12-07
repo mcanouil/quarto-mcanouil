@@ -6,8 +6,8 @@
 --- @description Returns the list of filter steps that run after typst-extras,
 --- so they see the output of every embedded tool.
 
-local sections = require(quarto.utils.resolve_path('sections.lua'):gsub('%.lua$', ''))
-local typst_elements = require(quarto.utils.resolve_path('typst-elements.lua'):gsub('%.lua$', ''))
+local sections = require('sections')
+local typst_elements = require('typst-elements')
 
 --- @type table[] The filter steps, run in order.
 local STEPS = {

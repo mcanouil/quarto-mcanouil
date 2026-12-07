@@ -5,11 +5,7 @@ local chapters = require('kit').loader.common('chapters')
 
 local cases = {}
 
-local function assert_equal(actual, expected, what)
-  if actual ~= expected then
-    error(string.format('%s: expected %s, got %s', what, tostring(expected), tostring(actual)), 2)
-  end
-end
+local assert_equal = require('helpers').equal
 
 local function header(text, classes, attributes)
   return pandoc.Header(1, { pandoc.Str(text) }, pandoc.Attr('', classes or {}, attributes or {}))
@@ -25,13 +21,6 @@ local function texts(blocks)
     out[#out + 1] = block.t == 'RawBlock' and ('raw:' .. block.text:match('kit%-part%.update%("(%a+)"%)')) or pandoc.utils.stringify(block)
   end
   return table.concat(out, '|')
-end
-
-cases['sections-opens-chapter'] = function()
-  assert_equal(sections.opens_chapter(header('Design')), true, 'numbered chapter')
-  assert_equal(sections.opens_chapter(header('Preface', { 'unnumbered' })), false, 'unnumbered')
-  assert_equal(sections.opens_chapter(header('References', { 'references' })), false, 'references')
-  assert_equal(sections.opens_chapter(header('Listings', { 'appendix' })), true, 'appendix')
 end
 
 cases['sections-reorder'] = function()

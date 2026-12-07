@@ -6,8 +6,8 @@
 --- @description Returns the list of filter steps that run after the embedded tools.
 --- Later steps are added by requiring their module and appending it to STEPS.
 
-local sections = require(quarto.utils.resolve_path('sections.lua'):gsub('%.lua$', ''))
-local html_page = require(quarto.utils.resolve_path('html-page.lua'):gsub('%.lua$', ''))
+local sections = require('sections')
+local html_page = require('html-page')
 
 --- @type table[] The filter steps, run in order.
 local STEPS = {

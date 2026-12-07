@@ -188,7 +188,7 @@
   let fields = meta.invoice
   let standard = fields.standard
   let geometry = mc-letter-standards.at(standard)
-  let colours = tokens()
+  let colours = kit-tokens
   let din = standard == "din"
   let sender = fields.sender
   let recipient = fields.recipient

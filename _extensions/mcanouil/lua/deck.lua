@@ -25,7 +25,6 @@ local workshop = require('workshop')
 local html_page = require('html-page')
 local ctx = kit.ctx
 local data_uri = kit.loader.common('data-uri')
-local logo = kit.loader.common('logo')
 local slots = kit.loader.common('slots')
 local authors = kit.loader.common('authors')
 local motifs = kit.loader.common('motifs')
@@ -121,11 +120,7 @@ end
 --- @return string HTML
 local function footer_logo(resolved, meta)
   local dark = meta['brand-mode'] ~= nil and pandoc.utils.stringify(meta['brand-mode']) == 'dark'
-  if dark or resolved.light == resolved.dark then
-    local side = dark and resolved.dark or resolved.light
-    return logo.images_html({ light = side, dark = side, alt = resolved.alt, width = resolved.width }, 'kit-logo')
-  end
-  return logo.images_html(resolved, { light = 'kit-logo-light', dark = 'kit-logo-dark' })
+  return document.logo_html(resolved, dark and { 'dark' } or { 'light', 'dark' }, 'kit-logo')
 end
 
 --- Fill a footer of the deck with the three slots. The author's own footer

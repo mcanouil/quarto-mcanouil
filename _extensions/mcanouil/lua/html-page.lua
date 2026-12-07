@@ -7,7 +7,8 @@
 --- block partial: the corner motif of the preset, the kicker, the gilded
 --- rule, the logo and the author display of the common `authors` module. A
 --- page with `title-block-style: none` gets the plain title block of Pandoc.
---- Adds the common code block and contents card scripts, which read the
+--- Adds the common code block and contents card scripts, with the rows of
+--- the card from `html/scripts/toc-early.html` in the head, which read the
 --- `#kit-labels` element of `a11y.lua`, and the page footer with its three
 --- slots. Runs for `mcanouil-html` only, after the preset step. After
 --- Quarto's own filters, a full report gets the chapter contents lists of
@@ -80,9 +81,7 @@ local function kicker(meta, resolved)
   if meta.kicker ~= nil then
     return meta.kicker
   end
-  local options = kit.options(meta)
-  local doc_type = options.type and pandoc.utils.stringify(options.type) or document.DEFAULT_TYPE
-  local key = M.KICKERS[doc_type]
+  local key = resolved ~= nil and M.KICKERS[resolved.type]
   return key and pandoc.MetaInlines({ pandoc.Str(ctx.label(key)) }) or nil
 end
 
@@ -201,6 +200,8 @@ local function title_block(meta, resolved)
   -- A book or a website page has Quarto's header as its banner landmark, so
   -- the title block is not a second banner: its text is a region named by
   -- the title.
+  -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14375
+  -- Remove when: the minimum Quarto version includes the fix.
   block.region = in_site(meta)
   if meta.title ~= nil and not block.region and M.TITLE_LOGO_TYPES[doc_type] then
     local resolved_logo = document.logo(meta)
@@ -253,6 +254,7 @@ local function deliver(meta)
     meta['kit-title-block'] = title_block(meta, resolved)
   end
   quarto.doc.include_file('after-body', kit.dir .. '/common/html/code-blocks.html')
+  quarto.doc.include_file('in-header', kit.dir .. '/html/scripts/toc-early.html')
   quarto.doc.include_file('after-body', kit.dir .. '/common/html/toc-card.html')
   local footer = M.footer(meta)
   if footer ~= nil then

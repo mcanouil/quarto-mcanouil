@@ -68,7 +68,7 @@
 // cells are tagged. It answers nothing when no author has a role.
 // - authors: array of author dictionaries from `authors.typst`, with `roles`.
 #let credit-table(authors) = {
-  let colours = tokens()
+  let colours = kit-tokens
   let roles = credit-roles(authors)
   if roles.len() == 0 { return }
   let cell(content) = table.cell(align: center, content)

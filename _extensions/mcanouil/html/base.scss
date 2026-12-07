@@ -43,11 +43,13 @@ button.quarto-color-scheme-toggle.top-right {
 }
 
 .quarto-color-scheme-toggle:not(.alternate).top-right .bi::before,
-.quarto-color-scheme-toggle.alternate.top-right .bi::before {
+.quarto-color-scheme-toggle.alternate.top-right .bi::before,
+.sidebar-tools-main .quarto-color-scheme-toggle .bi::before {
   @include kit-icon-mask(url($mc-toggle-off), 1rem 1rem);
 }
 
-.quarto-color-scheme-toggle.alternate.top-right .bi::before {
+.quarto-color-scheme-toggle.alternate.top-right .bi::before,
+.sidebar-tools-main .quarto-color-scheme-toggle.alternate .bi::before {
   mask-image: url($mc-toggle-on);
 }
 
@@ -186,7 +188,9 @@ main.content .header-section-number {
 }
 
 // Page footer, with the three slots of the furniture, aligned with the body
-// column as the title block is.
+// column as the title block is. The footer keeps the root font size, because
+// Quarto sizes the gutters of the page columns in `em`: only the slots take
+// the smaller text.
 .mc-page-footer {
   margin-top: 3rem;
   padding-block: 1rem;
@@ -194,10 +198,10 @@ main.content .header-section-number {
   background-color: var(--mc-tint);
   color: var(--mc-muted);
   font-family: var(--mc-font-ui);
-  font-size: 0.85rem;
 
   > .mc-slots {
     display: grid;
+    font-size: 0.85rem;
     grid-column: body-content-start / body-content-end;
     grid-template-columns: 1fr auto 1fr;
     gap: 0.5rem 1.5rem;

@@ -12,12 +12,12 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A level-1 heading inside a callout or a div starts no chapter page, so a full report builds (B01).
+        description: A level-1 heading inside a callout or a div starts no chapter page and takes no chapter number or contents entry, so a full report builds (B01).
         check: bash _checks/typst-parts.sh nested-heading
     mcanouil-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['#\[#set heading\(bookmarked: true\)', '#kit-chapter-end\(\)']
+        - ['#\[#set heading\(bookmarked: true, numbering: none, outlined: false\)', '#kit-chapter-end\(\)']
         - []
 ---
 

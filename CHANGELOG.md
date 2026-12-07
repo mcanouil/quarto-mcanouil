@@ -35,7 +35,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - feat: Warn for each 0.x option that a document still sets, and name the 1.0.0 option to use when there is one, such as `extensions.mcanouil.type` for `document-type`.
 - feat: Preload the regular and bold faces of the preset fonts on HTML pages, and the monospace faces on a page with code, so the text does not move when the fonts arrive.
-- feat: Show the funding and the CRediT roles in the end matter of every HTML page and deck, after the references.
+- feat: Show the funding and the CRediT roles in the end matter of a standalone HTML page and of a deck, after the references. Website and book pages do not show them.
 - feat: Add `text` and `file` to the deck `closing` option, for Markdown content on the closing slide.
 - feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts and the "On this page" and sidebar toggles. The names come from the `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.
@@ -71,14 +71,14 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.
 - fix: Keep the padding of every slide in a PDF export of a deck, so text no longer starts at the page edge.
 - build: Update the embedded typst-extras to 0.4.0, which keeps the `fig-alt` text of a Typst image that Quarto drops, and the vendored Lua modules to 2.19.0.
-- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option or a value of the wrong type now gives a warning that names it.
+- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option gives a warning, and a value that the schema rejects, such as a wrong type or an unknown choice, gives an error. Both name the option.
 - fix: Link the ORCID badge of the Typst title block to the profile of the author.
 - build: Vendor only the Lua modules that a filter loads.
 - fix: Put the floating colour scheme toggle of an HTML page first in the focus order, where it used to come last.
 - fix: Keep a hidden code block of an HTML page hidden, with no copy button, and drop the empty tab stop of the lightbox link of the other scheme's image.
 - fix: Show the colour scheme toggle icon of the sidebar in forced colours mode.
 - fix: Give every task of a Typst task list its box, also in a list that mixes tasks and plain items. Such a list keeps its bullets.
-- fix: Build a full Typst report that has a level-1 heading inside a callout or a div. Such a heading no longer starts a chapter.
+- fix: Build a full Typst report that has a level-1 heading inside a callout, a div or the closing text. Such a heading no longer starts a chapter, takes a chapter number or gets a contents entry.
 - fix: Name the chapter at the top of the page in the running header of a Typst PDF. Nested and unlisted headings no longer count, and an article with its own top margin gets the right chapter.
 - fix: Pass the type and the appearance of each callout to Typst, so a `callout` function of your own can style it.
 - fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Resumen" in Spanish.
@@ -90,6 +90,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Show the dark scheme logo in the footer of a `brand-mode: dark` deck, where the light scheme logo was hard to see.
 - fix: Hide the section number of a deck section slide from screen readers, which read the section title.
 - fix: Let the keyboard reach the chalkboard buttons of a deck, announced as buttons.
+- fix: Give the contents card of an HTML page its reading time and copy link before the page shows, so the card no longer grows as the page loads.
+- fix: Line the page footer slots up with the body column of an HTML page.
+- fix: Paint the ground of the title, section and closing slides of a deck with the dark ground colours of a `_brand.yml` that sets a ground for each scheme.
 
 ## 0.22.0 (2026-09-23)
 

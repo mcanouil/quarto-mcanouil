@@ -18,6 +18,7 @@ set -euo pipefail
 #        deck.sh author-attributes     the author's background colour and state kept on a dark slide
 #        deck.sh slide-level-one       level-1 headings as content slides with slide-level: 1
 #        deck.sh root-scope            deck tokens win over a later :root rule
+#        deck.sh ground-schemes        ground slides take the dark ground of a brand with one ground per scheme
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
 #
 # Exits 77 for a format other than Reveal.js.
@@ -680,6 +681,15 @@ root-scope)
 	expect deck-root-scope "a later plugin :root rule does not change the deck ink" lacks_line 'ink=rgb(255,0,0)'
 	expect deck-root-scope-preset "the gold preset radius still wins over the theme default" grep -q '^content root radius=5px ' <<<"${probe_lines}"
 	expect deck-root-scope-clean "no probe error" probe_clean
+	;;
+ground-schemes)
+	find_browser
+	probe title-slide section kit-closing
+	for slide in title-slide section kit-closing; do
+		expect "deck-ground-schemes-${slide}" "the dark ground colours of the brand under the dark text of ${slide}" \
+			grep -q "^${slide} ground linear-gradient(135deg,rgb(16,32,48),rgb(32,48,64))$" <<<"${probe_lines}"
+	done
+	expect deck-ground-schemes-clean "no probe error" probe_clean
 	;;
 slide-level-one)
 	expect deck-slide-level-content "a level-1 heading as a content slide, with no ground and no section number" content_slide intro

@@ -88,7 +88,7 @@ $workshop-handout.typ()$
 // - meta: dictionary of the document: title, document-title (the PDF title of a
 //   document with no title), subtitle, date, authors (from `authors.typst`),
 //   abstract, keywords, lang, region (none when unset), licence, copyright,
-//   rights, toc-depth, chapter-toc-depth, mode, tokens, fonts, header,
+//   rights, toc-depth, chapter-toc-depth, tokens, fonts, header,
 //   footer, page-line (true when the page number goes on its own line below
 //   the footer; the report, article and workshop types read it), and for a
 //   workshop session and duration.

@@ -7,7 +7,8 @@
 --- chapter functions of `typst/toc.typ`.
 --- A level-1 heading inside a container, such as a callout or a div with an
 --- identifier, gets `bookmarked: true`: Typst allows no page break inside a
---- container, so that heading starts no chapter page.
+--- container, so that heading starts no chapter page. It also gets no number
+--- and no contents entry, so the chapters around it keep their numbers.
 --- A top-level level-1 heading gets the call that ends its chapter page, and
 --- the introduction line of its divider.
 --- A `.part` heading, or the part block that Quarto wraps around a book part
@@ -52,8 +53,9 @@ local function is_chapter(block)
   return block.t == 'Header' and block.level == 1
 end
 
---- Answer a level-1 heading between the raw blocks that set `bookmarked: true`
---- on it. An `unlisted` heading has no chapter page, so it stays as it is.
+--- Answer a level-1 heading between the raw blocks that set `bookmarked: true`,
+--- no numbering and no contents entry on it. An `unlisted` heading has no
+--- chapter page, so it stays as it is.
 --- @param header pandoc.Header
 --- @return pandoc.Blocks|nil Blocks, or nil to keep the heading
 local function nested(header)
@@ -61,7 +63,7 @@ local function nested(header)
     return nil
   end
   return pandoc.Blocks({
-    pandoc.RawBlock('typst', '#[#set heading(bookmarked: true)'),
+    pandoc.RawBlock('typst', '#[#set heading(bookmarked: true, numbering: none, outlined: false)'),
     header,
     pandoc.RawBlock('typst', ']'),
   })
@@ -80,7 +82,7 @@ local NESTED = {
 --- level-1 heading with the `kit-nested` class.
 --- A nested heading gets `bookmarked: true`, which the chapter functions of
 --- `typst/toc.typ` read: it starts no chapter page, no running title names it,
---- and no chapter contents stop at it.
+--- and no chapter contents stop at it. It has no number and no contents entry.
 --- @param blocks pandoc.Blocks Top-level blocks of the document
 --- @return pandoc.Blocks Blocks
 function M.mark_nested(blocks)

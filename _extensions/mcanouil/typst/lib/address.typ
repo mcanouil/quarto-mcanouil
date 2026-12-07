@@ -64,7 +64,7 @@
 #let address-window(standard, recipient, sender-line: none) = {
   let geometry = mc-letter-standards.at(standard)
   let window = geometry.window
-  let colours = tokens()
+  let colours = kit-tokens
   let skip = if geometry.return-line == none { 0pt } else { geometry.return-line }
   if sender-line != none and geometry.return-line != none {
     at-page(standard, window.x, window.y, width: window.width, text(size: 7pt, fill: colours.muted, sender-line))
@@ -77,7 +77,7 @@
 // - folds: draw the fold marks; the punch mark is drawn whatever this value.
 #let fold-marks(standard, folds: true) = {
   let geometry = mc-letter-standards.at(standard)
-  let colours = tokens()
+  let colours = kit-tokens
   let stroke = 0.5pt + colours.muted
   pdf.artifact({
     if folds {
@@ -98,7 +98,7 @@
 // - x, y, width: position and width from the top left corner of the page, by default the information field of the standard.
 #let reference-block(standard, entries, x: auto, y: auto, width: auto) = {
   let info = mc-letter-standards.at(standard).info
-  let colours = tokens()
+  let colours = kit-tokens
   let at(value, key) = if value == auto { info.at(key) } else { value }
   at-page(standard, at(x, "x"), at(y, "y"), width: at(width, "width"), {
     set par(spacing: 0.5em)

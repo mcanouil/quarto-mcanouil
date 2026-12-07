@@ -23,7 +23,7 @@
 // - fields: array of dictionaries with `key` (the label key without its prefix) and `value` (content).
 #let memo-fields-table(fields) = {
   if fields.len() == 0 { return }
-  let colours = tokens()
+  let colours = kit-tokens
   v(0.8em)
   set text(size: 0.9em)
   table(
@@ -45,7 +45,7 @@
 // - fields: array of the metadata fields that have a value, see memo-fields-table().
 // - font: font family of the title.
 #let memo-banner(kind, title, fields, font: none) = {
-  let colours = tokens()
+  let colours = kit-tokens
   let margin = mc-page-margin
   let space = mc-memo-motif-size * (100 - mc-motif-extent().left) / 100 + mc-memo-motif-gap
   pad(top: -margin.top, x: -margin.left, block(
@@ -78,7 +78,7 @@
 // Answer the band at the bottom of a page: full width, the ground gradient, the footer slots.
 // - footer: content of the footer, from slots().
 #let memo-band(footer) = {
-  let colours = tokens()
+  let colours = kit-tokens
   let margin = mc-page-margin
   align(bottom, pad(x: -margin.left, block(
     width: 100%,

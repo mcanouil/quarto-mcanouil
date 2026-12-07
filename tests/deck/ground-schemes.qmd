@@ -1,0 +1,37 @@
+---
+title: Ground schemes
+subtitle: A brand with a ground for each scheme
+author: Test Author
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    closing:
+      text: "Questions are welcome."
+brand:
+  light:
+    color:
+      palette:
+        ground-1: "#301018"
+        ground-2: "#401828"
+  dark:
+    color:
+      palette:
+        ground-1: "#102030"
+        ground-2: "#203040"
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The ground slides paint the dark ground colours of the brand, as their text uses the dark tokens.
+        check: bash _checks/deck.sh ground-schemes
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+      ensureFileRegexMatches:
+        - ['\.reveal \.slide-background\.kit-ground \{ --kit-ground-1: #102030; --kit-ground-2: #203040; \}']
+---
+
+# Section
+
+## Content
+
+A paragraph.

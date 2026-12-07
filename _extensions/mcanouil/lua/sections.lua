@@ -108,17 +108,10 @@ function M.reorder(blocks)
   return kept
 end
 
---- Answer whether a level 1 heading opens a chapter: it is numbered, and it
---- is not the references.
---- @param block pandoc.Block
---- @return boolean
-function M.opens_chapter(block)
-  return block.t == 'Header' and block.level == 1
-    and not block.classes:includes('unnumbered') and not block.classes:includes('references')
-end
-
 --- Answer the `description` of the front matter of a book chapter, which
 --- Quarto passes as a code block of class `quarto-title-block`.
+--- Upstream: none filed (filters have no API for the chapter front matter)
+--- Remove when: Quarto gives filters the front matter of a book chapter.
 --- @param block pandoc.Block
 --- @return string|nil Description
 function M.title_block_description(block)
@@ -130,6 +123,8 @@ function M.title_block_description(block)
 end
 
 --- Answer the book item that a marker block announces.
+--- Upstream: none filed (filters have no API for the type of a book item)
+--- Remove when: Quarto gives filters the type of a book item.
 --- @param block pandoc.Block
 --- @return table|nil Book item, with `bookItemType`, or nil when the block is not a marker
 local function book_item(block)
@@ -214,6 +209,10 @@ end
 
 --- Place the bibliography in the `refs` div, with no title of its own, and
 --- clear the `bibliography` metadata so the template does not add a second one.
+--- The style is a quoted Typst string, because Quarto escapes the CSL path.
+--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/8710
+--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/11552
+--- Remove when: the minimum Quarto version includes both fixes.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function place_bibliography(doc)

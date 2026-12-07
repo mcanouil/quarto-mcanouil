@@ -43,6 +43,10 @@ M.ROOT_SCOPE = ':root:root'
 --- The title, section and closing slides are on the ground, so every deck paints the dark scheme.
 M.DARK_SLIDES = '.reveal .slides section.dark, .reveal .slides section.' .. M.GROUND_CLASS
 
+--- @type string Backgrounds of the ground slides, which Reveal.js keeps outside the slides. They take the
+--- dark ground colours only, so the ground under the text is the dark one, and the motif keeps its colour.
+M.GROUND_BACKGROUND = '.reveal .slide-background.' .. M.GROUND_CLASS
+
 --- @type string Scope of the dark tokens of an HTML page. The `--mc-*` names
 --- are mapped on `:root`, so the dark tokens must apply to `:root` too, and
 --- Quarto marks the dark scheme on `body`.
@@ -69,8 +73,8 @@ local read_cache = {}
 --- @param meta table Document metadata
 --- @return string Preset name
 function M.name(meta)
-  local options = meta.extensions and meta.extensions.mcanouil
-  local name = options and options.preset and pandoc.utils.stringify(options.preset)
+  local option = kit.options(meta).preset
+  local name = option and pandoc.utils.stringify(option)
   if name == nil or name == '' then
     return M.DEFAULT
   end
@@ -130,6 +134,9 @@ function M.overrides(scheme, user_colour)
   return result
 end
 
+--- @type table<string, table> Tokens and lifted colours already resolved in this render, by preset name.
+local resolved_cache = {}
+
 --- Resolve the colour tokens of a preset in each scheme, with the user brand
 --- colours as overrides. A dark only preset answers its dark tokens for both
 --- schemes.
@@ -138,14 +145,19 @@ end
 --- @return table<string, table<string, string>> tokens Hex colour of each token, by scheme
 --- @return table<string, KitLift[]> lifted Lifted preset and user colours, by scheme
 local function resolve_tokens(name, data)
-  local tokens, lifted = {}, { light = {} }
-  for _, scheme in ipairs(own_schemes(data)) do
-    tokens[scheme], lifted[scheme] = palette.resolve(
-      { preset = name }, scheme, M.overrides(scheme, quarto.brand.get_color_css), nil, ctx
-    )
+  local cached = resolved_cache[name]
+  if cached == nil then
+    local tokens, lifted = {}, { light = {} }
+    for _, scheme in ipairs(own_schemes(data)) do
+      tokens[scheme], lifted[scheme] = palette.resolve(
+        { preset = name }, scheme, M.overrides(scheme, quarto.brand.get_color_css), nil, ctx
+      )
+    end
+    tokens.light = tokens.light or tokens.dark
+    cached = { tokens = tokens, lifted = lifted }
+    resolved_cache[name] = cached
   end
-  tokens.light = tokens.light or tokens.dark
-  return tokens, lifted
+  return cached.tokens, cached.lifted
 end
 
 --- Answer the resolved colour tokens of a document, by scheme.
@@ -300,7 +312,9 @@ local function deliver(doc)
     local mode = render_mode(meta, data)
     report(lifted, mode == 'dark' and { 'dark' } or all_schemes)
     add_fonts_dependency({})
-    add_tokens(palette.css(tokens[mode], tokens.dark, { light = M.ROOT_SCOPE, dark = M.DARK_SLIDES }))
+    add_tokens(palette.css(tokens[mode], tokens.dark, { light = M.ROOT_SCOPE, dark = M.DARK_SLIDES }) .. '\n'
+      .. palette.css({ ['ground-1'] = tokens.dark['ground-1'], ['ground-2'] = tokens.dark['ground-2'] }, nil,
+        { light = M.GROUND_BACKGROUND }))
     quarto.doc.include_text('in-header', table.concat({
       '<style id="mcanouil-tokens">',
       M.ROOT_SCOPE .. ', ' .. M.DARK_SLIDES .. ' { ' .. mapping() .. ' }',

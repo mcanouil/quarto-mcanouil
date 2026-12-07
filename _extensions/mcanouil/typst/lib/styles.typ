@@ -12,19 +12,19 @@
 // @author Mickaël Canouil
 
 // Corner radius of the boxes of the preset, as --mc-radius in HTML.
-#let mc-radius = (gold: 5pt, mono: 0pt, quarto: 6pt, terminal: 0pt).at(mc-preset)
+#let mc-radius = (gold: 5pt, mono: 0pt, quarto: 6pt, terminal: 0pt).at(kit-preset)
 
 // Corner radius of the small boxes in a line of text: inline code and keys.
 #let mc-small-radius = calc.min(mc-radius, 3pt)
 
 // Size and corner radius of the task boxes of common/typst/elements.typ: the
 // radius is 2 units of a 16-unit box in gold and 3 units in quarto.
-#let mc-task-box = (size: 0.85em, radius: (gold: 0.10625em, mono: 0pt, quarto: 0.159375em, terminal: 0pt).at(mc-preset))
+#let mc-task-box = (size: 0.85em, radius: (gold: 0.10625em, mono: 0pt, quarto: 0.159375em, terminal: 0pt).at(kit-preset))
 
 // Highlighting: the colour of each token class from the tokens, as in the HTML
 // style sheet, so that every token reads on the tint of the code blocks in
 // every scheme.
-#let mc-tok(name, s, ..style) = text(fill: tokens().at(name), ..style, raw(s))
+#let mc-tok(name, s, ..style) = text(fill: kit-tokens.at(name), ..style, raw(s))
 #let AlertTok(s) = mc-tok("important-text", s)
 #let AnnotationTok(s) = mc-tok("muted", s)
 #let AttributeTok(s) = mc-tok("note-text", s)
@@ -60,11 +60,11 @@
 // Inline code on the tint, in the ink colour.
 // - body: the code.
 #let mc-inline-code(body) = box(
-  fill: tokens().tint,
+  fill: kit-tokens.tint,
   inset: (x: 3pt, y: 0pt),
   outset: (y: 3pt),
   radius: mc-small-radius,
-  text(fill: tokens().ink, body),
+  text(fill: kit-tokens.ink, body),
 )
 
 // Callouts
@@ -92,7 +92,7 @@
 // - size: side of the icon.
 // - cap: height of a capital letter of the label, as the label draws it.
 #let mc-callout-icon(type, colours, size, cap) = {
-  let filled = mc-preset in ("gold", "mono")
+  let filled = kit-preset in ("gold", "mono")
   let ink = colours.at(type + "-text")
   let paint = if filled { colours.paper } else { ink }
   let glyph = mc-callout-glyphs.at(type)
@@ -112,7 +112,7 @@
   let shape = box(
     width: size,
     height: size,
-    radius: if mc-preset == "mono" { 0pt } else { 50% },
+    radius: if kit-preset == "mono" { 0pt } else { 50% },
     fill: if filled { colours.at(type) } else { none },
     stroke: if filled { none } else { 1pt + ink },
     place(center + horizon, mark),
@@ -135,13 +135,13 @@
     mono: (size: 0.8em, icon: 1.4em),
     quarto: (size: 0.76em, icon: 1.3em),
     terminal: (size: 0.76em, icon: 1.3em),
-  ).at(mc-preset)
+  ).at(kit-preset)
   set text(size: style.size, fill: colours.at(type + "-text"), weight: "bold")
   set par(first-line-indent: 0pt, hanging-indent: 0pt)
-  let styled(it) = if mc-preset == "gold" {
+  let styled(it) = if kit-preset == "gold" {
     text(tracking: 0.04em, smallcaps(all: true, it))
   } else {
-    text(tracking: if mc-preset == "mono" { 0.1em } else { 0.06em }, upper(it))
+    text(tracking: if kit-preset == "mono" { 0.1em } else { 0.06em }, upper(it))
   }
   if icon {
     // The ink of "H" in the label style: small capitals in gold, capitals
@@ -169,12 +169,12 @@
     set text(fill: colours.ink)
     spec.body
   }
-  if mc-preset in ("quarto", "terminal") {
+  if kit-preset in ("quarto", "terminal") {
     // atelier: an outline in the type colour, the label set into the top
     // border on the paper, so the border breaks behind it.
     // Terminal: the frame dashed, square, and its start side a solid bar one
     // character wide, drawn as the first column so it stays in the text column.
-    let terminal = mc-preset == "terminal"
+    let terminal = kit-preset == "terminal"
     let room = 1.15em
     let line-stroke = (paint: edge, thickness: 1.5pt, dash: if minimal or terminal { "dashed" } else { none })
     let frame = block(
@@ -201,7 +201,7 @@
       frame
     })
   } else {
-    let gold = mc-preset == "gold"
+    let gold = kit-preset == "gold"
     let room = if gold { 2.5em } else { 1.5em }
     let inset = (left: if gold { 0.9em } else { 0.7em }, right: room, top: 0.75em, bottom: 0.8em)
     block(
@@ -225,7 +225,7 @@
 
 // Quarto's callout call, in the style of the preset, from the specification
 // that the common callout reader takes from the marker in the body.
-#let callout = kit-callout-with(spec => mc-callout-box(spec, tokens()))
+#let callout = kit-callout-with(spec => mc-callout-box(spec, kit-tokens))
 
 // Answer a cross-referenced callout: the callout with the supplement and the
 // number before its title, as Quarto's own show rule does.
@@ -235,7 +235,7 @@
   if spec == none { return it }
   let number = it.counter.display(it.numbering)
   let title = if spec.titled and spec.title != none { [#it.supplement #number: #spec.title] } else { [#it.supplement #number] }
-  align(left, mc-callout-box(spec + (title: title, titled: true), tokens()))
+  align(left, mc-callout-box(spec + (title: title, titled: true), kit-tokens))
 }
 
 // Keys and details
@@ -244,7 +244,7 @@
 // bottom edge. The monospace font comes from mc-elements() by the label.
 // - body: the key.
 #let mc-kbd(body) = {
-  let colours = tokens()
+  let colours = kit-tokens
   let edge = color.mix((colours.line, 50%), (colours.muted, 50%))
   [#box(
     fill: colours.tint,
@@ -261,7 +261,7 @@
 // - summary: the summary.
 // - body: the content.
 #let mc-details(summary, body) = {
-  let colours = tokens()
+  let colours = kit-tokens
   let marker = pdf.artifact(box(
     baseline: -0.05em,
     polygon(fill: colours.at("accent-text"), stroke: none, (0pt, 0pt), (0.6em, 0pt), (0.3em, 0.5em)),
@@ -272,7 +272,7 @@
     below: 1em,
     inset: (x: 0.9em, y: 0.7em),
     radius: mc-radius,
-    stroke: (paint: colours.line, thickness: 1pt, dash: if mc-preset == "terminal" { "dashed" } else { none }),
+    stroke: (paint: colours.line, thickness: 1pt, dash: if kit-preset == "terminal" { "dashed" } else { none }),
     {
       block(above: 0pt, below: 0.6em, text(fill: colours.ink, [#marker#h(0.45em)#summary]))
       body
@@ -314,7 +314,7 @@
 // - body: the content of the document.
 #let mc-elements(meta, body) = {
   let colours = meta.tokens
-  let theme = mc-code-window-theme(mc-preset, colours)
+  let theme = mc-code-window-theme(kit-preset, colours)
   show raw.where(block: true): set block(
     fill: theme.fill,
     stroke: theme.stroke-thickness + theme.border,
