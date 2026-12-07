@@ -27,6 +27,9 @@
 			}
 		}
 
+		// The rows must match those of `common/html/toc-card.html`, which keeps
+		// them: the `kit-toc-meta` row with its `kit-toc-reading-time` span, the
+		// `kit-copy-link` button in the `.toc-actions` list, and the live status.
 		function addCard(toc, labels) {
 			toc.classList.add("kit-toc-card");
 			if (labels["kit-toc-reading-time"]) {

@@ -780,7 +780,7 @@ pill_tokens() {
 # left, and the pill and sheet of narrow screens.
 # $1 preset.
 check_toc() {
-	local preset="$1" light_css scheme expected measures ltr
+	local preset="$1" light_css scheme expected measures light
 	structure="$(structure_report)"
 	light_css="$(linked_css quarto-bootstrap 0)"
 	expect "html-toc-nav-label-${preset}" "a labelled nav for the contents" structure_ok landmark-nav
@@ -790,7 +790,8 @@ check_toc() {
 		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
 		exit 1
 	fi
-	measures="$(measure 1440 900 "" nav)"
+	light="$(measure 1440 900 "" nav)"
+	measures="${light}"
 	expect "html-toc-label-${preset}" "a visible contents label" measured "${measures}" 'm["toc"]["label"]' 'm["toc"]'
 	expect "html-toc-levels-${preset}" "three levels, each indented from the one above" toc_levels "${measures}"
 	expect "html-toc-numbered-${preset}" "numbered entries" \
@@ -815,7 +816,8 @@ check_toc() {
 	for scheme in light dark; do
 		expected="${scheme}"
 		[ "${preset}" = terminal ] && expected=dark
-		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)" nav)"
+		measures="${light}"
+		[ "${scheme}" = dark ] && measures="$(measure 1440 900 dark nav)"
 		expect "html-toc-colours-${preset}-${scheme}" "contents text at 4.5:1 or more on ${expected} backgrounds" \
 			component_colours "${measures}" "${expected}"
 	done
@@ -826,11 +828,10 @@ check_toc() {
 	expect "html-toc-print-hidden-${preset}" "no contents in print" measured "${measures}" '"none" in m["toc"]["printDisplay"]' 'm["toc"]["printDisplay"]'
 	measures="$(measure 1440 900 reduced nav)"
 	expect "html-toc-reduced-motion-${preset}" "no transition longer than 0.01 ms under reduced motion" measured "${measures}" 'all(d <= 1e-05 for d in m["toc"]["motion"])' 'm["toc"]["motion"]'
-	ltr="$(measure 1440 900 "" nav)"
 	measures="$(measure 1440 900 rtl nav)"
 	expect "html-toc-rtl-${preset}" "indents from the right edge in a right-to-left page" toc_levels "${measures}"
 	expect "html-toc-rtl-decoration-${preset}" "decorations of the contents on the mirrored side in a right-to-left page" \
-		mirrored "${ltr}" "${measures}"
+		mirrored "${light}" "${measures}"
 
 	measures="$(measure 360 640 "" nav)"
 	expect "html-toc-pill-${preset}" "one pill of 44 pixels or more on a narrow screen" \
