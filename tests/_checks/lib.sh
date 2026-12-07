@@ -158,7 +158,7 @@ pdf_footer() {
 # Answer the first line of a page of a PDF that holds text: the header.
 # $1 PDF file. $2 page number.
 pdf_header() {
-	pdf_page_text "$1" "$2" | grep -v '^[[:space:]]*$' | head -n 1
+	pdf_page_text "$1" "$2" | awk 'NF && !seen { print; seen = 1 }'
 }
 
 # Answer the value of a token in a common preset file of the extension.
