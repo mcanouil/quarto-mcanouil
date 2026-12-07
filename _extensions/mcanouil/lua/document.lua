@@ -169,18 +169,20 @@ function M.logo(meta)
   }, ctx)
 end
 
---- Answer the images of a logo as HTML: one `mc-logo` image when one scheme
---- shows it or both sides are the same file, else an `mc-logo-light` and an
---- `mc-logo-dark` image that the page swaps with its scheme.
+--- Answer the images of a logo as HTML: one `<class>` image when one scheme
+--- shows it or both sides are the same file, else a `<class>-light` and a
+--- `<class>-dark` image that the page swaps with its scheme.
 --- @param resolved KitLogo Logo from `M.logo`
---- @param schemes string[] Schemes that show the logo: `{ 'light', 'dark' }`, or `{ 'dark' }` for the dark ground of a title slide
+--- @param schemes string[] Schemes that show the logo: `{ 'light', 'dark' }`, or `{ 'dark' }` for a dark ground
+--- @param class string|nil Class of the images, `mc-logo` by default
 --- @return string HTML
-function M.logo_html(resolved, schemes)
+function M.logo_html(resolved, schemes, class)
+  class = class or 'mc-logo'
   if #schemes == 1 or resolved.light == resolved.dark then
     local side = resolved[schemes[1]]
-    return logo.images_html({ light = side, dark = side, alt = resolved.alt, width = resolved.width }, 'mc-logo')
+    return logo.images_html({ light = side, dark = side, alt = resolved.alt, width = resolved.width }, class)
   end
-  return logo.images_html(resolved, { light = 'mc-logo-light', dark = 'mc-logo-dark' })
+  return logo.images_html(resolved, { light = class .. '-light', dark = class .. '-dark' })
 end
 
 --- Answer the one line description of an affiliation, with its postal
