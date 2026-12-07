@@ -535,7 +535,8 @@ theme_css() {
 }
 
 # Succeed when both solutions are in the veil group "solutions", hidden
-# until the presenter shows the group, with a visible "Solution" label, and
+# until the presenter shows the group, with a visible numbered "Solution"
+# title, and
 # the group is declared hidden.
 workshop_veil() {
 	python3 -I - "${output}" <<'PY'
@@ -545,16 +546,16 @@ import sys
 
 html = open(sys.argv[1], encoding="utf-8").read()
 problems = []
-solutions = re.findall(r"<div\b([^>]*\bmc-ws-solution\b[^>]*)>(.*?)</div>", html, re.S)
+solutions = re.findall(r"<div\b([^>]*\bkit-ws-answer\b[^>]*)>(.*?)</div>", html, re.S)
 if len(solutions) != 2:
-    problems.append("%d div.mc-ws-solution, expected 2" % len(solutions))
-for attrs, body in solutions:
+    problems.append("%d div.kit-ws-answer, expected 2" % len(solutions))
+for (attrs, body), title in zip(solutions, ["Solution 2.1", "Solution 2.2"]):
     if 'data-veil-group="solutions"' not in attrs or "veil" not in re.search(r'class="([^"]*)"', attrs).group(1).split():
         problems.append("a solution outside the veil group solutions: %s" % attrs)
     if "data-veil-hidden" not in attrs:
         problems.append("a solution shown by default: %s" % attrs)
-    if not re.search(r'<p class="mc-ws-label"[^>]*>Solution</p>', body):
-        problems.append("a solution without its label")
+    if '<span class="kit-ws-title">%s</span>' % title not in body:
+        problems.append("a solution without its title %s" % title)
 config = re.search(r'<script type="application/json" id="veil-config">(.*?)</script>', html, re.S)
 config = json.loads(config.group(1)) if config else {}
 names = [g.get("name") for g in config.get("groups", [])]
@@ -570,14 +571,14 @@ PY
 # its kicker, and the footer the event, the session and the slide number.
 workshop_deck_labels() {
 	local label text
-	for label in Objectives Prerequisites 'Exercise 2.1 · 15 min · solo' 'Exercise 2.2 · 20 min · pairs' Checkpoint; do
-		grep -qE "<p class=\"mc-ws-label\" id=\"[^\"]+\">${label}</p>" "${output}" || {
+	for label in Objectives Prerequisites 'Exercise 2.1 · solo' 'Exercise 2.2 · pairs' Checkpoint '15&nbsp;min' '20&nbsp;min'; do
+		grep -qE "<span class=\"kit-ws-(title|time)\">${label}</span>" "${output}" || {
 			printf '# missing label: %s\n' "${label}"
 			return 1
 		}
 	done
 	text="$(slide_field title-slide 9)"
-	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" == *'90 min'* ]] &&
+	[[ "${text}" == *'Session 2 of 7'* ]] && [[ "${text}" =~ 1.{1,3}h.{1,3}30.{1,3}min ]] &&
 		[ "$(footer_slot left)" = 'Mastering Quarto CLI' ] && [ "$(footer_slot centre)" = 'Session 2' ] &&
 		has "${output}" 'class="kit-slot kit-slot-right kit-slot-page"'
 }
@@ -595,8 +596,8 @@ workshop_colours() {
 	local colours slide missing=0
 	colours="$(awk '$2 == "colour"' <<<"${probe_lines}")"
 	for slide in before-we-start exercise-front-matter checkpoint; do
-		awk -v s="${slide}" '$1 == s && $3 == ".mc-ws-label" { found = 1 } END { exit !found }' <<<"${colours}" || {
-			printf '# missing: %s .mc-ws-label\n' "${slide}"
+		awk -v s="${slide}" '$1 == s && $3 == ".kit-ws-head" { found = 1 } END { exit !found }' <<<"${colours}" || {
+			printf '# missing: %s .kit-ws-head\n' "${slide}"
 			missing=1
 		}
 	done

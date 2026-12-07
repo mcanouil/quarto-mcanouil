@@ -2,10 +2,11 @@
 // The workshop type: the handout of one session. Page 1 has the corner motif
 // and the title block, with the session as the kicker and the duration beside
 // the date. The blocks of the session (objectives, prerequisites, exercises,
-// solutions and checkpoints) are boxes with a text label, so none relies on
-// colour alone. Solutions sit in their exercise, are left out, or are
-// collected at the end behind a "Solution: page n" link, as the Lua filter
-// writes them. Code has no ligatures (see mcanouil-document()).
+// solutions and checkpoints) are the common `kit-ws-block` boxes, in the look
+// of `mc-ws-theme`, with a text label, so none relies on colour alone.
+// Solutions sit in their exercise, are left out, or are collected at the end
+// behind a "Solution: page n" link, as the Lua filter writes them. Code has
+// no ligatures (see mcanouil-document()).
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
@@ -14,62 +15,30 @@
 // Side of the corner motif on page 1 of a handout.
 #let mc-workshop-motif-size = 60mm
 
-// Answer a workshop block: a box with its label on top.
-// - kind: objectives, prerequisites, exercise, solution or checkpoint.
-// - label: text of the label, for example "Exercise 2.1 · 15 min · pairs".
-// - body: content of the block.
-#let mc-ws-block(kind, label, body) = {
+// The look of the workshop blocks, which `lua/workshop.lua` names in each
+// `kit-ws-block` and `kit-ws-objectives` call: tinted objectives,
+// prerequisites and checkpoints, exercises on the paper with an accent edge,
+// and square corners in the mono preset, and square duration pills in the
+// mono and terminal presets.
+#let mc-ws-theme = {
   let colours = tokens()
-  let dashed = mc-preset == "terminal"
-  let edge(paint, thickness: 0.75pt) = (paint: paint, thickness: thickness, dash: if dashed { "dashed" } else { none })
-  let styles = (
-    objectives: (fill: colours.tint, stroke: edge(colours.line, thickness: 0.5pt), ink: colours.at("accent-text")),
-    prerequisites: (fill: colours.tint, stroke: edge(colours.line, thickness: 0.5pt), ink: colours.at("accent-text")),
-    exercise: (
-      fill: none,
-      stroke: if mc-preset == "mono" { (left: 3pt + colours.accent) } else { edge(colours.accent) },
-      ink: colours.at("accent-text"),
+  (
+    style: (
+      objectives: (fill: colours.tint, ink: colours.at("accent-text"), edge: colours.line),
+      prerequisites: (fill: colours.tint, ink: colours.at("accent-text"), edge: colours.line),
+      exercise: (fill: none, ink: colours.at("accent-text"), edge: colours.accent),
+      checkpoint: (fill: colours.tint, ink: colours.at("tip-text"), edge: colours.tip),
     ),
-    solution: (fill: none, stroke: (top: edge(colours.line, thickness: 0.5pt)), ink: colours.muted),
-    checkpoint: (fill: colours.tint, stroke: (left: 3pt + colours.tip), ink: colours.at("tip-text")),
-  )
-  let style = styles.at(kind)
-  let inset = if kind == "solution" { (top: 0.6em, x: 0pt, bottom: 0pt) } else { 0.8em }
-  block(
-    width: 100%,
-    breakable: true,
-    above: 1em,
-    below: 1em,
-    fill: style.fill,
-    stroke: style.stroke,
-    radius: if kind == "checkpoint" or mc-preset == "mono" { 0pt } else { 2pt },
-    inset: inset,
-    {
-      text(size: 0.8em, weight: "bold", tracking: 0.06em, fill: style.ink, label)
-      v(0.4em, weak: true)
-      body
-    },
+    time: (time, ink) => box(
+      inset: (x: 0.45em, y: 0.2em),
+      radius: if mc-preset in ("mono", "terminal") { 0pt } else { 99pt },
+      stroke: 0.75pt + ink,
+      text(fill: ink, size: 0.85em, time),
+    ),
+    radius: if mc-preset == "mono" { 0pt } else { 2pt },
+    objective-radius: if mc-preset == "mono" { 0pt } else { 2pt },
   )
 }
-
-// Answer the link from an exercise to its solution at the end: "Solution: page n".
-// - target: label of the heading of the solution.
-#let mc-ws-solution-link(target) = context {
-  let number = counter(page).at(target).first()
-  block(above: 0.8em, text(size: 0.9em, link(target, kit-label("mcanouil-solution-page").replace("{page}", str(number)))))
-}
-
-// Answer the heading of the solutions at the end of a handout, on a new page.
-// - title: text of the heading.
-#let mc-ws-solutions-heading(title) = {
-  pagebreak(weak: true)
-  heading(level: 1, title)
-}
-
-// Answer the heading of one solution at the end of a handout. The Lua filter
-// writes the label of the heading after the call.
-// - title: text of the heading, for example "Solution 2.1".
-#let mc-ws-solution-heading(title) = heading(level: 2, title)
 
 // Answer a workshop handout.
 // - meta: the document, see mcanouil-document(); `session` is the session
@@ -79,7 +48,7 @@
   let date = meta.at("date", default: none)
   let duration = meta.at("duration", default: none)
   let when = if duration != none {
-    let length = [#kit-label("mcanouil-duration"): #duration]
+    let length = [#kit-label("kit-ws-duration"): #duration]
     if date != none { [#date #sym.dot.c #length] } else { length }
   } else {
     date

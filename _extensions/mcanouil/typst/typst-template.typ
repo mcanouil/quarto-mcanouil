@@ -20,6 +20,8 @@ $toc.typ()$
 
 $closing.typ()$
 
+$workshop.typ()$
+
 $preset.typ()$
 
 $logo.typ()$
@@ -44,7 +46,7 @@ $letter.typ()$
 
 $invoice.typ()$
 
-$workshop.typ()$
+$workshop-handout.typ()$
 
 // The document types, each a function (meta, body) -> content.
 #let mc-types = (

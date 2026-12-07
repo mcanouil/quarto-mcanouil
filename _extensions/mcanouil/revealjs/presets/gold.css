@@ -106,6 +106,6 @@
 }
 
 /* Workshop exercise label: the gilded mark of the preset. */
-.reveal .mc-ws-exercise > .mc-ws-label::before {
+.reveal .kit-ws-exercise > .kit-ws-head > .kit-ws-mark {
   background: var(--mc-gilded, currentColor);
 }

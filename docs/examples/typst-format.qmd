@@ -71,7 +71,7 @@ See @sec-intro for the context.
 ## Labels and dates {#labels-and-dates}
 
 The labels (Exercise, Contents, Invoice and others) exist in English and French.
-German has the letter labels only.
+German has the letter labels and the shared `kit-` labels.
 `lang` selects the language.
 
 To change a label, write a language file and give its path in the Quarto `language` key.
@@ -79,7 +79,7 @@ Put the labels under the language code:
 
 ```{.yaml filename="my-labels.yml"}
 en:
-  mcanouil-exercise: "Task"
+  kit-ws-exercise: "Task"
 ```
 
 ```yaml

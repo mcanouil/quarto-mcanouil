@@ -1,0 +1,54 @@
+---
+title: Terminal
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+  mcanouil-revealjs: default
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A .terminal block in any document type loses its prompts from the text and draws them as decoration, takes the Terminal code window title, and a block with no language warns.
+        warnings: exhaustive
+    mcanouil-html:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: '\[mcanouil\] the \.terminal block "\$ plain" has no language class, so it shows no prompt'
+          count: 1
+      ensureFileRegexMatches:
+        - ['#shell-1::before \{ content: "\$ "; content: "\$ " / ""; \}', '#shell-3::before', 'class="sourceCode[^"]* bash terminal kit-terminal kit-dark-surface', 'data-filename="Terminal"']
+        - ['#shell-2::before', '#shell-4::before', '\$ echo']
+    mcanouil-revealjs:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'has no language class, so it shows no prompt'
+          count: 1
+      ensureFileRegexMatches:
+        - ['#shell-1::before', '#shell-3::before', 'kit-terminal']
+        - ['#shell-2::before']
+    mcanouil-typst:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: 'has no language class, so it shows no prompt'
+          count: 1
+      ensureTypstFileRegexMatches:
+        - ['let Skylighting = kit-terminal-skylighting\(prompts: \(1, 3\)\); \[']
+        - ['Tok\("\$ echo']
+---
+
+## Shell
+
+```{.bash #shell .terminal}
+$ echo "hi"
+hi
+$ ls \
+  -la
+```
+
+```{.terminal}
+$ plain
+```

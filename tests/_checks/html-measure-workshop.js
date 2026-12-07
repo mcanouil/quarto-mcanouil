@@ -46,11 +46,11 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   const hex = (c) => "#" + c.slice(0, 3).map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
 
   // Each block: its kind, its visible label, and the label of its group.
-  out.blocks = [...document.querySelectorAll(".mc-ws")].map((block) => {
-    const label = block.querySelector(":scope > .mc-ws-label, :scope > summary");
+  out.blocks = [...document.querySelectorAll(".kit-ws")].map((block) => {
+    const label = block.querySelector(":scope > .kit-ws-head, :scope > summary");
     const named = block.getAttribute("aria-labelledby");
     return {
-      kind: (block.className.match(/mc-ws-(objectives|prerequisites|exercise|solution|checkpoint)/) || [null, "?"])[1],
+      kind: (block.className.match(/kit-ws-(objectives|prerequisites|exercise|answer|checkpoint)/) || [null, "?"])[1],
       label: label && shown(label) ? label.innerText.trim() : "",
       group: block.getAttribute("role") || block.tagName.toLowerCase(),
       named: named ? (document.getElementById(named) || { innerText: "" }).innerText.trim() : "",
@@ -59,12 +59,13 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
 
   // Text colours of the blocks, with the colour behind them. A closed
   // solution shows its summary only, so the samples open it first.
-  out.closed = [...document.querySelectorAll("details.mc-ws-solution")].map((details) => !details.open);
-  document.querySelectorAll("details.mc-ws-solution").forEach((details) => { details.open = true; });
+  out.closed = [...document.querySelectorAll("details.kit-ws-answer")].map((details) => !details.open);
+  document.querySelectorAll("details.kit-ws-answer").forEach((details) => { details.open = true; });
   const SAMPLES = [
-    ["label", ".mc-ws-label"],
-    ["summary", ".mc-ws-solution > summary"],
-    ["block text", ".mc-ws p:not(.mc-ws-label), .mc-ws li"],
+    ["label", ".kit-ws-title"],
+    ["duration", ".kit-ws-time"],
+    ["summary", ".kit-ws-answer > summary"],
+    ["block text", ".kit-ws-body p, .kit-ws-body li"],
   ];
   out.colours = [];
   for (const [label, selector] of SAMPLES) {
@@ -82,21 +83,12 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     return { ligatures: style.fontVariantLigatures, features: style.fontFeatureSettings };
   });
 
-  // Decoration of the blocks: a pseudo-element with no content is hidden.
+  // Decoration of the blocks: the marks before the titles that show.
   out.decorations = {};
-  for (const el of document.querySelectorAll(".mc-ws-label, .mc-ws > summary")) {
-    for (const pseudo of ["::before", "::after"]) {
-      const style = getComputedStyle(el, pseudo);
-      if (style.content !== "none" && style.content !== "normal" && style.display !== "none") {
-        out.decorations["label" + pseudo] = style.display;
-      }
-    }
-  }
-  // A decorative mark must be silent: generated content with an empty
-  // alternative text, or none.
-  out.silent = [...document.querySelectorAll(".mc-ws-label")].every((el) => ["::before", "::after"].every((pseudo) => {
-    const content = getComputedStyle(el, pseudo).content;
-    return content === "none" || content === "normal" || content === '""' || /\/ ?""$/.test(content);
-  }));
+  const marks = [...document.querySelectorAll(".kit-ws-head > .kit-ws-mark")];
+  const shownMarks = marks.filter(shown);
+  if (shownMarks.length > 0) out.decorations.marks = shownMarks.length;
+  // A decorative mark must be silent: hidden from assistive technology.
+  out.silent = marks.length > 0 && marks.every((el) => el.getAttribute("aria-hidden") === "true");
   parent.postMessage(JSON.stringify(out), "*");
 }));

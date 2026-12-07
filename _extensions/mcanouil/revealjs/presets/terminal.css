@@ -214,6 +214,11 @@
 }
 
 /* Workshop blocks: dashed boxes, as the terminal callouts. */
-.reveal .mc-ws:is(.mc-ws-objectives, .mc-ws-prerequisites, .mc-ws-exercise) {
+.reveal .kit-ws:is(.kit-ws-objectives, .kit-ws-prerequisites, .kit-ws-exercise) {
   border-style: dashed;
+}
+
+/* The duration of a workshop block: a square pill. */
+.reveal .kit-ws-time {
+  border-radius: 0;
 }

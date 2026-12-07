@@ -168,21 +168,30 @@ classes:
   prerequisites:
     description: "Workshop block: what the session needs. It shows the label Prerequisites."
   exercise:
-    description: "Workshop block: an exercise, labelled with its number, its duration and its format. It can hold a solution block."
+    description: "Workshop block: an exercise, labelled with its number, its title and its format, with its duration beside the label. It can hold a solution block."
   solution:
-    description: "Workshop block, inside an exercise: the solution of the exercise. HTML shows it as a closed disclosure, Reveal.js as a block of the veil group solutions, and the PDF handout as the solutions option says."
+    description: "Workshop block, in or after an exercise: the solution of the exercise, labelled with the number of the exercise. HTML shows it as a closed disclosure, Reveal.js as a block of the veil group solutions, and the PDF handout as the solutions option says."
   checkpoint:
     description: "Workshop block: a check of the work so far. It shows the label Checkpoint."
+  terminal:
+    description: "Code block with a language class: a shell session. A line that starts with `$ ` shows a prompt, which a copy of the code leaves out, and the block takes the label Terminal as its code window title."
 
 attributes:
   exercise:
+    title:
+      type: string
+      description: "Title of the exercise, added to its label after the number."
     duration:
       type: string
-      description: "Time the exercise takes, for example `15 min`, shown in its label."
+      description: "Time the exercise takes, for example `15 min`, `1 h` or `1 h 30 min`, shown beside its label. Other text shows as written, with a warning."
     format:
       type: string
       description: "How the exercise is done, for example `pairs` or `solo`, shown in its label."
+  checkpoint:
+    duration:
+      type: string
+      description: "Time the check takes, for example `5 min`, shown beside its label."
   solution:
     name:
       type: string
-      description: "Name of the solution, added to its label, for example `Worked answer` gives \"Solution · Worked answer\". When it is not set and the solution starts with a heading, that heading is the name."
+      description: "Name of the solution, added to its label, for example `Worked answer` gives \"Solution 2.1 · Worked answer\". When it is not set and the solution starts with a heading, that heading is the name."
