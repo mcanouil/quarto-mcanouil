@@ -202,6 +202,8 @@ local function title_block(meta, resolved)
   -- A book or a website page has Quarto's header as its banner landmark, so
   -- the title block is not a second banner: its text is a region named by
   -- the title.
+  -- Upstream: https://github.com/quarto-dev/quarto-cli/issues/14375
+  -- Remove when: the minimum Quarto version includes the fix.
   block.region = in_site(meta)
   if meta.title ~= nil and not block.region and M.TITLE_LOGO_TYPES[doc_type] then
     local resolved_logo = document.logo(meta)
