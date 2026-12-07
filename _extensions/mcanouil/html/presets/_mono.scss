@@ -147,29 +147,29 @@ $mc-mono-radius: 0px !default;
 // entry; sidebar with a thick ink border at its end, part headers under an
 // ink rule, and a square before the current page.
 @include mc-preset(mono) {
-  #TOC:not(.kit-toc-card) > #toc-title {
+  #TOC:not(#quarto-margin-sidebar > *) > #toc-title {
     color: var(--mc-ink);
   }
 
-  #TOC:not(.kit-toc-card) li {
+  #TOC:not(#quarto-margin-sidebar > *) li {
     border-top: 1px solid var(--mc-line);
   }
 
-  #TOC:not(.kit-toc-card) a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link {
     position: relative;
     padding-block: 0.25rem;
     padding-inline-start: 0.9rem;
   }
 
-  #TOC:not(.kit-toc-card) ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link {
     padding-inline-start: 1.65rem;
   }
 
-  #TOC:not(.kit-toc-card) ul ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link {
     padding-inline-start: 2.4rem;
   }
 
-  #TOC:not(.kit-toc-card) a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link.active::before {
     content: "";
     position: absolute;
     top: 0.7em;
@@ -179,11 +179,11 @@ $mc-mono-radius: 0px !default;
     background-color: var(--mc-ink);
   }
 
-  #TOC:not(.kit-toc-card) ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link.active::before {
     inset-inline-start: 0.75rem;
   }
 
-  #TOC:not(.kit-toc-card) ul ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link.active::before {
     inset-inline-start: 1.5rem;
   }
 

@@ -23,9 +23,9 @@
   figure.mc-quote::before,
   figure.mc-quote::after,
   figure.mc-quote .mc-quote-attribution::before,
-  nav#TOC:not(.kit-toc-card)::before,
-  #TOC:not(.kit-toc-card) > #toc-title::after,
-  #TOC:not(.kit-toc-card) a.nav-link.active::after,
+  nav#TOC:not(#quarto-margin-sidebar > *)::before,
+  #TOC:not(#quarto-margin-sidebar > *) > #toc-title::after,
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link.active::after,
   #quarto-sidebar .sidebar-title::after,
   .mc-ws-label::before {
     display: none;

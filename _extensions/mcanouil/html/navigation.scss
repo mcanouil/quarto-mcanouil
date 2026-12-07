@@ -60,10 +60,6 @@ body {
 // entry takes 8% of the accent, where the 12% of the card takes the accent
 // text of the gold preset below 4.5:1 (WCAG 1.4.3).
 #quarto-margin-sidebar #TOC.kit-toc-card {
-  .nav-link {
-    padding-inline: 0.5rem;
-  }
-
   ul ul .nav-link {
     padding-inline: 1.3rem 0.5rem;
   }

@@ -137,12 +137,12 @@ $mc-terminal-radius: 0px !default;
 @include mc-preset(terminal) {
   #quarto-margin-sidebar,
   #quarto-sidebar,
-  #TOC:not(.kit-toc-card) a.nav-link,
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link,
   .kit-chapter-contents {
     font-family: var(--mc-font-mono);
   }
 
-  #TOC:not(.kit-toc-card) {
+  #TOC:not(#quarto-margin-sidebar > *) {
     --mc-toc-current: var(--mc-accent-text);
   }
 
@@ -150,30 +150,30 @@ $mc-terminal-radius: 0px !default;
     color: var(--mc-accent-text);
   }
 
-  #TOC:not(.kit-toc-card) a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link {
     position: relative;
     padding-inline-start: 1.5ch;
   }
 
-  #TOC:not(.kit-toc-card) ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link {
     padding-inline-start: calc(1.5ch + 1.25rem);
   }
 
-  #TOC:not(.kit-toc-card) ul ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link {
     padding-inline-start: calc(1.5ch + 2rem);
   }
 
-  #TOC:not(.kit-toc-card) a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link.active::before {
     content: ">" / "";
     position: absolute;
     inset-inline-start: 0;
   }
 
-  #TOC:not(.kit-toc-card) ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link.active::before {
     inset-inline-start: 1.25rem;
   }
 
-  #TOC:not(.kit-toc-card) ul ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link.active::before {
     inset-inline-start: 2rem;
   }
 
