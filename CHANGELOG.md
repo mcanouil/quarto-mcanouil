@@ -35,7 +35,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add an `enabled` option to each embedded tool, so `enabled: false` turns one off for a page. The deck plugins codefrag and tabset now read their options from `revealjs-codefrag` and `revealjs-tabset`, and an old `extensions.codefrag` block gets a warning.
 - feat: Warn for each 0.x option that a document still sets, and name the 1.0.0 option to use when there is one, such as `extensions.mcanouil.type` for `document-type`.
 - feat: Preload the regular and bold faces of the preset fonts on HTML pages, and the monospace faces on a page with code, so the text does not move when the fonts arrive.
-- feat: Show the funding and the CRediT roles in the end matter of every HTML page and deck, after the references.
+- feat: Show the funding and the CRediT roles in the end matter of a standalone HTML page and of a deck, after the references. Website and book pages do not show them.
 - feat: Add `text` and `file` to the deck `closing` option, for Markdown content on the closing slide.
 - feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts and the "On this page" and sidebar toggles. The names come from the `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.

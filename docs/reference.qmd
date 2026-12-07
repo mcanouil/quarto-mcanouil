@@ -150,7 +150,7 @@ An unknown slot name, an unknown field in a list, or both `centre` and `center` 
 | Option | Type | Description |
 | --- | --- | --- |
 | `event` | text | Event of a deck or a workshop, for example `useR! 2026 · Warwick`. It shows above the title and in the `speaker` and `event` fields. |
-| `closing` | `true`, or a map of `title`, `text`, `file`, `links` and `licence` | Closing slide of a deck. `text` or `file` gives the content of the slide, as Markdown. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide shows the rights. |
+| `closing` | `true`, or a map of `title`, `text`, `file`, `links` and `licence` | Closing slide of a deck, and closing page of a full Typst report. `text` or `file` gives the content of the slide or page, as Markdown. Links show as plain text, so they read in a PDF export too. Without `licence`, the slide or page shows the rights. |
 | `session` | map of `number` and `total` | Session of a workshop. The kicker shows "Session 2 of 7" and exercises are numbered 2.1, 2.2. |
 | `duration` | text | Duration of a workshop session, for example `90 min`, shown beside the date as written. |
 | `solutions` | `end`, `inline`, `hide` | Place of the solutions in the PDF handout of a workshop. Default `end`. |
