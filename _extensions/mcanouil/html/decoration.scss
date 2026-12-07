@@ -7,12 +7,10 @@
 
 // Decoration is not content: forced colours remove it.
 @include kit-forced-colours {
-  #title-block-header > .mc-motif,
-  .mc-title-rule,
-  .mc-title-block .title::before,
-  .mc-title-block .title::after,
-  .mc-kicker::before,
-  .mc-kicker::after,
+  .kit-title-block .title::before,
+  .kit-title-block .title::after,
+  .kit-kicker::before,
+  .kit-kicker::after,
   main.content h2::before,
   main.content h2::after,
   div.callout.callout-style-default::after,
@@ -25,9 +23,9 @@
   figure.mc-quote::before,
   figure.mc-quote::after,
   figure.mc-quote .mc-quote-attribution::before,
-  nav#TOC::before,
-  #TOC > #toc-title::after,
-  #TOC a.nav-link.active::after,
+  nav#TOC:not(.kit-toc-card)::before,
+  #TOC:not(.kit-toc-card) > #toc-title::after,
+  #TOC:not(.kit-toc-card) a.nav-link.active::after,
   #quarto-sidebar .sidebar-title::after,
   .mc-ws-label::before {
     display: none;

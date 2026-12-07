@@ -55,6 +55,32 @@ body {
   overflow: hidden;
 }
 
+// The contents card of `common/scss/content.scss`, with one indent for each
+// level, from the start edge, so a right-to-left page mirrors it. The current
+// entry takes 8% of the accent, where the 12% of the card takes the accent
+// text of the gold preset below 4.5:1 (WCAG 1.4.3).
+#quarto-margin-sidebar #TOC.kit-toc-card {
+  .nav-link {
+    padding-inline: 0.5rem;
+  }
+
+  ul ul .nav-link {
+    padding-inline: 1.3rem 0.5rem;
+  }
+
+  ul ul ul .nav-link {
+    padding-inline: 2.1rem 0.5rem;
+  }
+
+  ul ul ul ul .nav-link {
+    padding-inline: 2.9rem 0.5rem;
+  }
+
+  .nav-link.active {
+    background: color-mix(in srgb, var(--mc-accent) 8%, var(--mc-card));
+  }
+}
+
 #TOC > #toc-title,
 #TOC .quarto-other-links > h2,
 #quarto-margin-sidebar .toc-actions > h2 {
@@ -316,74 +342,14 @@ aside,
   font-weight: 700;
 }
 
-// Chapter header of a full report: the "In this chapter" list, in the title
-// block of a book chapter or after each chapter heading of a document.
-.mc-chapter-contents {
-  max-width: 40rem;
-  margin: 1rem 0 1.5rem;
-  padding: 0.75rem 1rem;
-  border-inline-start: 3px solid var(--mc-accent);
+// The "In this chapter" list of `common/scss/content.scss` in the corners and
+// the font of the preset.
+.kit-chapter-contents {
   border-radius: var(--mc-radius);
-  background-color: var(--mc-tint);
   font-family: var(--mc-font-ui);
-
-  .mc-chapter-contents-title {
-    margin: 0 0 0.4rem;
-    color: var(--mc-accent-text);
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-  }
-
-  ol {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  li {
-    margin: 0.15rem 0;
-  }
-
-  .mc-chapter-contents-level-2 {
-    padding-inline-start: 1.25rem;
-    font-size: 0.92em;
-  }
-
-  // A numbered entry hangs its title after the number, as in the contents.
-  a {
-    display: inline-grid;
-    grid-template-columns: max-content 1fr;
-    column-gap: 0.35em;
-    color: var(--mc-ink);
-    text-decoration: none;
-    overflow-wrap: anywhere;
-  }
-
-  a:hover {
-    text-decoration: underline;
-    text-decoration-color: var(--mc-accent);
-  }
-
-  .header-section-number {
-    color: var(--mc-accent-text);
-    font-variant-numeric: tabular-nums;
-    font-weight: 600;
-  }
 }
 
-// In a book chapter, the title block underlines its links; the list of the
-// chapter is navigation, so its links show their underline on hover only.
-#title-block-header.mc-title-block .mc-chapter-contents a {
-  text-decoration: none;
-}
-
-#title-block-header.mc-title-block .mc-chapter-contents a:hover {
-  text-decoration: underline;
-}
-
-.mc-title-block .title .chapter-number,
+.kit-title-block .title .chapter-number,
 main.content h1 > .header-section-number {
   color: var(--mc-accent-text);
   font-family: var(--mc-font-ui);

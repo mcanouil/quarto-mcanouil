@@ -243,18 +243,18 @@ const mcMeasure = () => {
   // Chapter header of a full report. The text of a link, with its spaces
   // collapsed: a grid layout puts a line break between number and title.
   const linkText = (a) => a.textContent.replace(/\s+/g, " ").trim();
-  const chapter = document.querySelector(".mc-chapter-contents");
+  const chapter = document.querySelector(".kit-chapter-contents");
   if (chapter) {
     out.chapter = {
-      label: ((chapter.querySelector(".mc-chapter-contents-title") || {}).textContent || "").trim(),
+      label: ((chapter.querySelector(".kit-chapter-contents-title") || {}).textContent || "").trim(),
       links: [...chapter.querySelectorAll("a")].map(linkText),
-      kicker: ((document.querySelector(".mc-kicker") || {}).textContent || "").trim(),
+      kicker: ((document.querySelector(".kit-kicker") || {}).textContent || "").trim(),
     };
-    out.chapter.colours = [...chapter.querySelectorAll("a, .mc-chapter-contents-title")].filter(shown).map((el) => colour("chapter contents", el));
-    out.chapters = [...document.querySelectorAll(".mc-chapter-contents")].map((nav) => [...nav.querySelectorAll("a")].map(linkText));
+    out.chapter.colours = [...chapter.querySelectorAll("a, .kit-chapter-contents-title")].filter(shown).map((el) => colour("chapter contents", el));
+    out.chapters = [...document.querySelectorAll(".kit-chapter-contents")].map((nav) => [...nav.querySelectorAll("a")].map(linkText));
     // The accessible name of each list, after the name computation order:
     // aria-labelledby, then aria-label.
-    out.chapterNames = [...document.querySelectorAll(".mc-chapter-contents")].map((nav) => {
+    out.chapterNames = [...document.querySelectorAll(".kit-chapter-contents")].map((nav) => {
       const ids = (nav.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
       const text = ids.map((id) => (document.getElementById(id) || {}).textContent || "").join(" ");
       return (text || nav.getAttribute("aria-label") || "").replace(/\s+/g, " ").trim();

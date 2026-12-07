@@ -319,6 +319,7 @@ local function deliver(doc)
       '<style id="mcanouil-tokens">',
       ':root { ' .. mapping() .. ' ' .. font_declarations(doc_fonts.light) .. ' }',
       M.HTML_DARK .. ' { ' .. font_declarations(doc_fonts.dark) .. ' }',
+      '@media print { body { ' .. mapping() .. ' } }',
       '</style>',
     }, '\n'))
   elseif quarto.doc.is_format('typst') then

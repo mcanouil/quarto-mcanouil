@@ -338,6 +338,24 @@ code span:is(.al, .er) {
   color: var(--mc-important-text);
 }
 
+// The selected line band of `common/scss/code.scss` mixes 16% of the accent
+// into the code surface, which takes some of the syntax colours above below 4.5:1
+// (WCAG 1.4.3). It mixes 8% of the accent into the paper in the light scheme,
+// and into the code surface in the dark scheme.
+html pre.sourceCode code > span.kit-line-highlight,
+html #code-annotation-line-highlight,
+html #code-annotation-line-highlight-gutter {
+  background-color: color-mix(in srgb, var(--mc-accent) 8%, var(--mc-paper));
+}
+
+body.quarto-dark {
+  pre.sourceCode code > span.kit-line-highlight,
+  #code-annotation-line-highlight,
+  #code-annotation-line-highlight-gutter {
+    background-color: color-mix(in srgb, var(--mc-accent) 8%, var(--mc-code-bg));
+  }
+}
+
 p code:not(.sourceCode),
 li code:not(.sourceCode),
 td code:not(.sourceCode) {
@@ -366,12 +384,6 @@ body .code-with-filename .code-with-filename-file {
 body .code-with-filename .code-with-filename-file pre {
   color: var(--mc-muted);
   font-family: var(--mc-font-ui, inherit);
-}
-
-// A window with no file name shows the language, in upper case, as the
-// Typst code windows do.
-body .code-with-filename:has(pre.cw-auto) .code-with-filename-file pre {
-  text-transform: uppercase;
 }
 
 // Tables

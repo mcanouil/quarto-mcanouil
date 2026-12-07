@@ -11,26 +11,26 @@ $mc-mono-radius: 0px !default;
     --mc-radius: #{$mc-mono-radius};
   }
 
-  .mc-kicker {
+  .kit-kicker {
     display: inline-block;
     padding: 0.1rem 0.45rem;
     background-color: var(--mc-ink);
     color: var(--mc-paper);
   }
 
-  .mc-title-block .title {
+  .kit-title-block .title {
     font-weight: 800;
     letter-spacing: -0.02em;
   }
 
-  .mc-title-rule {
+  .kit-title-rule {
     height: 4px;
     border-radius: 0;
     background-image: none;
     background-color: var(--mc-accent);
   }
 
-  body.quarto-dark .mc-title-rule {
+  body.quarto-dark .kit-title-rule {
     background-color: var(--mc-accent-high);
   }
 
@@ -42,7 +42,7 @@ $mc-mono-radius: 0px !default;
     text-transform: uppercase;
   }
 
-  .mc-abstract {
+  .kit-title-block .kit-abstract {
     border-inline-start-width: 4px;
     background-color: transparent;
   }
@@ -147,29 +147,29 @@ $mc-mono-radius: 0px !default;
 // entry; sidebar with a thick ink border at its end, part headers under an
 // ink rule, and a square before the current page.
 @include mc-preset(mono) {
-  #TOC > #toc-title {
+  #TOC:not(.kit-toc-card) > #toc-title {
     color: var(--mc-ink);
   }
 
-  #TOC li {
+  #TOC:not(.kit-toc-card) li {
     border-top: 1px solid var(--mc-line);
   }
 
-  #TOC a.nav-link {
+  #TOC:not(.kit-toc-card) a.nav-link {
     position: relative;
     padding-block: 0.25rem;
     padding-inline-start: 0.9rem;
   }
 
-  #TOC ul ul a.nav-link {
+  #TOC:not(.kit-toc-card) ul ul a.nav-link {
     padding-inline-start: 1.65rem;
   }
 
-  #TOC ul ul ul a.nav-link {
+  #TOC:not(.kit-toc-card) ul ul ul a.nav-link {
     padding-inline-start: 2.4rem;
   }
 
-  #TOC a.nav-link.active::before {
+  #TOC:not(.kit-toc-card) a.nav-link.active::before {
     content: "";
     position: absolute;
     top: 0.7em;
@@ -179,11 +179,11 @@ $mc-mono-radius: 0px !default;
     background-color: var(--mc-ink);
   }
 
-  #TOC ul ul a.nav-link.active::before {
+  #TOC:not(.kit-toc-card) ul ul a.nav-link.active::before {
     inset-inline-start: 0.75rem;
   }
 
-  #TOC ul ul ul a.nav-link.active::before {
+  #TOC:not(.kit-toc-card) ul ul ul a.nav-link.active::before {
     inset-inline-start: 1.5rem;
   }
 
@@ -208,13 +208,13 @@ $mc-mono-radius: 0px !default;
     background-color: var(--mc-ink);
   }
 
-  .mc-chapter-contents {
+  .kit-chapter-contents {
     border-inline-start: 0;
     border-top: 2px solid var(--mc-ink);
     background-color: transparent;
   }
 
-  .mc-chapter-contents .mc-chapter-contents-title {
+  .kit-chapter-contents .kit-chapter-contents-title {
     color: var(--mc-ink);
   }
 }
