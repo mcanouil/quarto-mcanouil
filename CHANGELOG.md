@@ -71,7 +71,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.
 - fix: Keep the padding of every slide in a PDF export of a deck, so text no longer starts at the page edge.
 - build: Update the embedded typst-extras to 0.4.0, which keeps the `fig-alt` text of a Typst image that Quarto drops, and the vendored Lua modules to 2.19.0.
-- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option or a value of the wrong type now gives a warning that names it.
+- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option gives a warning, and a value that the schema rejects, such as a wrong type or an unknown choice, gives an error. Both name the option.
 - fix: Link the ORCID badge of the Typst title block to the profile of the author.
 - build: Vendor only the Lua modules that a filter loads.
 - fix: Put the floating colour scheme toggle of an HTML page first in the focus order, where it used to come last.
