@@ -144,8 +144,6 @@ local function rewrite(quote)
   return nil
 end
 
-M.convert = convert
-
 --- @type table Filter step of the entry filter.
 M.filter = { BlockQuote = ctx.guard(rewrite) }
 
