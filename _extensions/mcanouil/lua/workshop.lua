@@ -22,7 +22,6 @@ local ctx = kit.ctx
 local workshop = kit.loader.common('workshop')
 local terminal = kit.loader.common('terminal')
 local document = require('document')
-local preset = require('preset')
 
 local M = {}
 
@@ -85,17 +84,13 @@ function M.duration_field(meta)
   }
 end
 
---- Answer how the PDF shows the solutions, `extensions.mcanouil.solutions`.
---- An unknown value stops the render.
+--- Answer how the PDF shows the solutions, `extensions.mcanouil.solutions`,
+--- with the common `answers_mode`: an unknown value stops the render.
 --- @param meta table Document metadata
 --- @return 'end'|'inline'|'hide'
 local function solutions_mode(meta)
   local value = kit.options(meta).solutions
-  local text = workshop.strip_rewrite(value ~= nil and pandoc.utils.stringify(value) or '')
-  if text ~= '' and not pandoc.List(workshop.MODES):includes(text) then
-    ctx.stop(string.format('unknown solutions "%s"; use %s.', text, table.concat(workshop.MODES, ', ')))
-  end
-  return workshop.answers_mode({ answers = text }, format, ctx)
+  return workshop.answers_mode({ answers = value ~= nil and pandoc.utils.stringify(value) or nil }, format, ctx)
 end
 
 --- Note the output format, and whether the document is a workshop in it.
@@ -165,7 +160,6 @@ local function arrange(doc)
     objectives = 'list',
     mode = mode,
     group = M.GROUP,
-    dashed = preset.name(doc.meta) == 'terminal',
     theme = format == 'typst' and TYPST_THEME or nil,
   }, ctx)
   local blocks = workshop.number_exercises(doc.blocks, { session = document.session_number(doc.meta) })

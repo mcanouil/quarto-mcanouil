@@ -19,9 +19,13 @@
   }
 }
 
+.reveal .kit-ws-label {
+  padding: 0.5em 0.75em;
+}
+
 .reveal .kit-ws-label > .kit-ws-head {
-  margin: 0;
-  padding: 0.72em 1.07em 0;
+  margin: 0 0 0.4em;
+  padding: 0;
   color: var(--mc-accent-text);
   font-family: var(--mc-font-ui);
   font-size: 0.7em;
@@ -32,8 +36,8 @@
   line-height: 1;
 }
 
-.reveal .kit-ws-body {
-  padding: 0.28em 0.75em 0.5em;
+.reveal .kit-ws-label > .kit-ws-body {
+  padding: 0;
 
   > :first-child {
     margin-top: 0;

@@ -38,6 +38,7 @@
 //   - bar: width of the checkpoint bar, 3pt by default.
 //   - gutter: gap between the parts of the head, 0.5em by default.
 //   - body-size: text size of the body, or none to keep the size.
+//   - dashed: dashed block edges when the settings do not set `dashed`.
 #let kit-ws-block(kind, title, body, settings) = {
   let theme = settings.at("theme", default: (:))
   let style = kit-ws-style(kind) + theme.at("style", default: (:)).at(kind, default: (:))
@@ -55,7 +56,7 @@
   let edge = (
     paint: style.edge,
     thickness: 0.75pt,
-    dash: if answer or settings.at("dashed", default: false) { "dashed" } else { none },
+    dash: if answer or settings.at("dashed", default: theme.at("dashed", default: false)) { "dashed" } else { none },
   )
   let stroke = if kind == "checkpoint" {
     (rest: edge + (paint: kit-surface-at("line")), left: theme.at("bar", default: 3pt) + style.edge)

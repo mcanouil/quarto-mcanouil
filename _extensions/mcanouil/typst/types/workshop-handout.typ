@@ -18,8 +18,8 @@
 // The look of the workshop blocks, which `lua/workshop.lua` names in each
 // `kit-ws-block` and `kit-ws-objectives` call: tinted objectives,
 // prerequisites and checkpoints, exercises on the paper with an accent edge,
-// and square corners in the mono preset, and square duration pills in the
-// mono and terminal presets.
+// square corners in the mono preset, square duration pills in the mono and
+// terminal presets, and dashed edges in the terminal preset.
 #let mc-ws-theme = {
   let colours = tokens()
   (
@@ -36,6 +36,7 @@
       text(fill: ink, size: 0.85em, time),
     ),
     radius: if mc-preset == "mono" { 0pt } else { 2pt },
+    dashed: mc-preset == "terminal",
     objective-radius: if mc-preset == "mono" { 0pt } else { 2pt },
   )
 }
