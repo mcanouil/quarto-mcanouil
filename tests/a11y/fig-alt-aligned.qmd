@@ -1,0 +1,20 @@
+---
+title: Aligned figure alt text
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An aligned image with fig-alt and no caption keeps its alt text in Typst, so PDF/UA-1 passes.
+        warnings: exhaustive
+        errors: strict
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#align\(center\)\[#box\(image\("figure\.svg", alt: "A centred figure\."\)\)\]']
+        - []
+---
+
+![](figure.svg){fig-align="center" fig-alt="A centred figure."}

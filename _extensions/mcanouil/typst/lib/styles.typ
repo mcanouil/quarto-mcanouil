@@ -1,7 +1,7 @@
 // mcanouil - Typst structured elements
 // Quarto's structured elements in the style of the preset, all colours from
 // the tokens: callouts, code, tables, highlights, rules, footnotes, term
-// lists, theorems and proofs, task lists, keys and details. Quarto's own
+// lists, theorems and proofs, keys and details. Quarto's own
 // definitions come before the template, so a function here with the same
 // name, such as callout or a highlighting token, takes the place of Quarto's.
 // lua/typst-elements.lua writes the calls to the mc- functions. Glyphs,
@@ -14,9 +14,12 @@
 // Corner radius of the boxes of the preset, as --mc-radius in HTML.
 #let mc-radius = (gold: 5pt, mono: 0pt, quarto: 6pt, terminal: 0pt).at(mc-preset)
 
-// Corner radius of the small boxes in a line of text: inline code, keys and
-// task boxes.
+// Corner radius of the small boxes in a line of text: inline code and keys.
 #let mc-small-radius = calc.min(mc-radius, 3pt)
+
+// Size and corner radius of the task boxes of common/typst/elements.typ: the
+// radius is 2 units of a 16-unit box in gold and 3 units in quarto.
+#let mc-task-box = (size: 0.85em, radius: (gold: 0.10625em, mono: 0pt, quarto: 0.159375em, terminal: 0pt).at(mc-preset))
 
 // Highlighting: the colour of each token class from the tokens, as in the HTML
 // style sheet, so that every token reads on the tint of the code blocks in
@@ -300,37 +303,6 @@
   align(left, mc-callout-box(spec + (title: title, titled: true), tokens()))
 }
 
-// Task lists
-
-// Answer the box of a task: a box in the muted colour, or a box in the
-// accent colour with a check, drawn as an image whose alternative text gives
-// the state.
-// - done: true when the task is done.
-#let mc-task(done) = {
-  let colours = tokens()
-  let radius = (gold: 2, mono: 0, quarto: 3, terminal: 0).at(mc-preset)
-  let edge = if done { colours.accent } else { colours.muted }
-  let fill = if done { colours.accent.to-hex() } else { "none" }
-  let check = if done {
-    "<path d='M4.3 8.4 6.9 11 11.7 5.4' fill='none' stroke='" + colours.paper.to-hex() + "' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/>"
-  } else { "" }
-  let svg = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'>"
-      + "<rect x='1' y='1' width='14' height='14' rx='" + str(radius) + "' fill='" + fill + "' stroke='" + edge.to-hex() + "' stroke-width='1.5'/>"
-      + check
-      + "</svg>"
-  )
-  let alt = mc-labels.at(if done { "mcanouil-task-done" } else { "mcanouil-task-open" })
-  box(baseline: 0.1em, image(bytes(svg), format: "svg", height: 0.85em, alt: alt))
-}
-
-// A task list: no bullet, the box of each task at the start of the line.
-// - body: the list.
-#let mc-task-list(body) = {
-  set list(marker: none, indent: 0pt, body-indent: 0pt)
-  body
-}
-
 // Keys and details
 
 // A key, as the HTML kbd element: on the tint, in a frame with a heavier
@@ -451,5 +423,6 @@
     block(above: 0.9em, below: 0.35em, sticky: true, text(weight: "bold", fill: colours.ink, it.term))
     block(above: 0.35em, below: 0.9em, inset: (left: 0.9em, y: 0.1em), stroke: (left: 2pt + colours.line), it.description)
   }
+  kit-task-stack.update(((mc-task-box),))
   body
 }

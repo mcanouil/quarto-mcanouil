@@ -441,9 +441,9 @@ check_title() {
 		expect "html-${name}-${preset}" "${name}, see the line above" structure_ok "${name}"
 	done
 	expect "html-skip-link-style-${preset}" "a visible focus style for the skip link" \
-		css_has "${light_css}" '#quarto-skip-link:focus\{[^}]*var\(--mc-link\)'
-	expect "html-focus-ring-${preset}" "focus rings in the link colour" \
-		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:[^;}]*var\(--mc-link\)'
+		css_has "${light_css}" '#quarto-skip-link:focus\{[^}]*var\(--kit-link\)'
+	expect "html-focus-ring-${preset}" "3px focus rings in the link colour" \
+		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:3px solid var\(--kit-link\)'
 
 	for name in title-block-mc-kicker title-block-h1 title-block-mc-title-rule title-block-subtitle title-block-kit-authors \
 		title-block-kit-affiliations title-block-kit-author-legends title-block-mc-meta title-block-mc-abstract \
@@ -455,8 +455,8 @@ check_title() {
 
 	expect "html-motif-in-title-block-${preset}" "the motif in the title block" structure_ok motif-in-title-block
 	expect "html-motif-hidden-aria-${preset}" "aria-hidden on the motif" structure_ok motif-aria-hidden
-	expect "html-motif-hidden-reduced-motion-${preset}" "a prefers-reduced-motion guard" \
-		css_has "${light_css}" '@media ?\(prefers-reduced-motion: ?reduce\) ?\{[^{]*\.mc-motif'
+	expect "html-motif-hidden-reduced-motion-${preset}" "the global prefers-reduced-motion guard" \
+		css_has "${light_css}" '@media ?\(prefers-reduced-motion: ?reduce\) ?\{\*,\*::before,\*::after\{animation-duration:\.01ms'
 	expect "html-motif-corner-${preset}" "the motif shapes at the corner of the view box" motif_corner
 
 	browser="$(find_browser)"
@@ -811,7 +811,7 @@ check_toc() {
 	measures="$(measure 1440 900 print nav)"
 	expect "html-toc-print-hidden-${preset}" "no contents in print" measured "${measures}" '"none" in m["toc"]["printDisplay"]' 'm["toc"]["printDisplay"]'
 	measures="$(measure 1440 900 reduced nav)"
-	expect "html-toc-reduced-motion-${preset}" "no transition under reduced motion" measured "${measures}" 'not any(m["toc"]["motion"])' 'm["toc"]["motion"]'
+	expect "html-toc-reduced-motion-${preset}" "no transition longer than 0.01 ms under reduced motion" measured "${measures}" 'all(d <= 1e-05 for d in m["toc"]["motion"])' 'm["toc"]["motion"]'
 	ltr="$(measure 1440 900 "" nav)"
 	measures="$(measure 1440 900 rtl nav)"
 	expect "html-toc-rtl-${preset}" "indents from the right edge in a right-to-left page" toc_levels "${measures}"
@@ -887,7 +887,7 @@ check_book() {
 	expect "html-book-print-hidden" "no sidebar and no contents in print" \
 		measured "${measures}" 'm["sidebar"]["printDisplay"] == "none" and "none" in m["toc"]["printDisplay"]' '(m["sidebar"]["printDisplay"], m["toc"]["printDisplay"])'
 	measures="$(output="${page}" measure 1440 900 reduced nav)"
-	expect "html-book-reduced-motion" "no sidebar transition under reduced motion" measured "${measures}" 'not any(m["sidebar"]["motion"])' 'm["sidebar"]["motion"]'
+	expect "html-book-reduced-motion" "no sidebar transition longer than 0.01 ms under reduced motion" measured "${measures}" 'all(d <= 1e-05 for d in m["sidebar"]["motion"])' 'm["sidebar"]["motion"]'
 	measures="$(output="${page}" measure 800 900 "" nav)"
 	expect "html-book-drawer-closed" "below 992 pixels, the sidebar is a closed drawer behind a menu button of 24 pixels or more" \
 		measured "${measures}" 'not m["sidebar"]["shown"] and m["menu"]["shown"] and m["menu"]["width"] >= 24 and m["menu"]["height"] >= 24 and m["menuColour"]["ratio"] >= 3' '(m["sidebar"]["shown"], m.get("menu"), m.get("menuColour"))'

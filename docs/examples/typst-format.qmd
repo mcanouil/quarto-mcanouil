@@ -17,14 +17,15 @@ The [demos](../demos.qmd) show the report in each preset.
 The format sets `pdf-standard: ua-1`, so every PDF is tagged for PDF/UA-1.
 Decoration is an artefact in the tags.
 Logos and the ORCID badge have alternative text, and tables have tagged header cells.
+Each box of a task list has an alternative text that gives its state, "Done" or "Not done".
+A formula with no alt text takes its TeX source as alt text.
+For a better text, see the maths alt text of [typst-extras](../reference.qmd#typst-extras).
 
 Typst stops the render when the document breaks the standard:
 
 - A heading level is skipped, for example a `###` after a `#`.
 - An image has no alt text.
   Use `fig-alt` or a caption.
-- A formula has no alt text.
-  See the maths alt text of [typst-extras](../reference.qmd#typst-extras).
 
 Quarto checks each PDF with veraPDF when it is installed.
 To install veraPDF, run this command:

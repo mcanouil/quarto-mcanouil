@@ -53,8 +53,12 @@ contributes:
       title-block-banner: true
       template-partials:
         - html/partials/title-block.html
+      include-after-body:
+        - file: common/html/a11y-document.html
       theme:
         light:
+          - common/scss/mixins.scss
+          - common/scss/a11y.scss
           - html/tokens.scss
           - html/base.scss
           - html/motifs.scss
@@ -68,6 +72,8 @@ contributes:
           - html/workshop.scss
           - html/decoration.scss
         dark:
+          - common/scss/mixins.scss
+          - common/scss/a11y.scss
           - html/tokens.scss
           - html/base.scss
           - html/motifs.scss
@@ -91,14 +97,19 @@ contributes:
       extensions:
         offset-headings:
           quarto-shift-warning: false
+        # PDF/UA-1 needs alt text on every formula, so a formula with none
+        # takes its TeX source.
+        typst-extras:
+          math-alt-fallback: tex
       template-partials:
         - common/typst/tokens.typ
+        - common/typst/elements.typ
         - typst/lib/preset.typ
         - typst/lib/labels.typ
         - typst/lib/decoration.typ
         - typst/lib/quote.typ
         - typst/lib/code-window.typ
-        - typst/lib/elements.typ
+        - typst/lib/styles.typ
         - typst/lib/motifs.typ
         - typst/lib/chrome.typ
         - typst/lib/slots.typ
@@ -140,6 +151,8 @@ contributes:
       margin: 0
       center-title-slide: false
       theme:
+        - common/scss/mixins.scss
+        - common/scss/a11y.scss
         - revealjs/theme.scss
         - revealjs/slides.scss
         - revealjs/workshop.scss

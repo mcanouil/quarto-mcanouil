@@ -15,10 +15,10 @@ _quarto:
       noErrors: true
       printsMessage:
         - level: WARN
-          regex: '\[mcanouil\] figure "figure\.svg" has no alt text\. Add fig-alt\.'
+          regex: '\[mcanouil\] Figure "figure\.svg" has no alt text\. Add fig-alt\.'
           count: 1
         - level: WARN
-          regex: '\[mcanouil\] figure "fig-plain" has no alt text\. Add fig-alt\.'
+          regex: '\[mcanouil\] Figure "fig-plain" has no alt text\. Add fig-alt\.'
           count: 1
     mcanouil-revealjs: *warns
     mcanouil-typst:
@@ -26,10 +26,10 @@ _quarto:
       shouldError: true
       printsMessage:
         - level: WARN
-          regex: '\[mcanouil\] figure "figure\.svg" has no alt text\. Add fig-alt\.'
+          regex: '\[mcanouil\] Figure "figure\.svg" has no alt text\. Add fig-alt\.'
           count: 1
         - level: WARN
-          regex: '\[mcanouil\] figure "fig-plain" has no alt text\. Add fig-alt\.'
+          regex: '\[mcanouil\] Figure "fig-plain" has no alt text\. Add fig-alt\.'
           count: 1
         - level: ERROR
           regex: 'PDF/UA-1 error: missing alt text'

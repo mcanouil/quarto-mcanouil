@@ -1,0 +1,51 @@
+---
+title: Task lists and maths in PDF/UA-1
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A Typst document with task lists, one of them mixed with a plain item, and maths passes veraPDF PDF/UA-1, with the task state and the TeX source as alternative texts.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/accessibility.sh tasklist-maths
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - - '#kit-task-list\(settings: \(:\)\)\['
+          - '#kit-task\(true, "Done"\)'
+          - '#kit-task\(false, "Not done"\)'
+          - '#kit-task\(true, "Done", \.\.\(:\)\) Later done task'
+          - 'math\.equation\(block: false, alt: "E = mc\^2"'
+          - 'math\.equation\(alt: "\\\\sum_\{n=1\}\^3 n = 6", block: true'
+          - 'math\.equation\(block: false, alt: "area of a circle"'
+        - ['☐', '☒']
+---
+
+## Tasks
+
+- [x] Done task
+- [ ] Open task
+  - [ ] Nested open task
+
+A list whose first item is plain keeps its bullets, and its later task gets its box:
+
+- Plain item
+- [x] Later done task
+
+A plain list stays as it is:
+
+- First
+- Second
+
+## Maths
+
+Energy: $E = mc^2$.
+
+$$
+\sum_{n=1}^3 n = 6
+$$ {#eq-sum}
+
+See @eq-sum, and [$\pi r^2$]{alt="area of a circle"}.

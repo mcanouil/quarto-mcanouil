@@ -6,7 +6,7 @@
 // them in the theme. The selectors repeat those of the rules they undo.
 
 // Decoration is not content: forced colours remove it.
-@media (forced-colors: active) {
+@include kit-forced-colours {
   #title-block-header > .mc-motif,
   .mc-title-rule,
   .mc-title-block .title::before,
@@ -52,28 +52,5 @@
   .panel-tabset .nav-tabs .nav-link.active {
     text-decoration: underline 2px;
     text-underline-offset: 0.3em;
-  }
-
-  // The toggle icon is a mask over its background colour, which forced
-  // colours would replace with the canvas colour.
-  .quarto-color-scheme-toggle:not(.alternate).top-right .bi::before,
-  .quarto-color-scheme-toggle.alternate.top-right .bi::before {
-    forced-color-adjust: none;
-    background-color: ButtonText;
-  }
-}
-
-// No decoration moves by default; this keeps it so if a later rule animates it.
-@media (prefers-reduced-motion: reduce) {
-  #title-block-header > .mc-motif,
-  .mc-title-rule,
-  .mc-title-block .title::after,
-  #TOC a.nav-link,
-  #quarto-sidebar,
-  #quarto-sidebar-glass,
-  #quarto-sidebar .sidebar-item-toggle .bi::before,
-  .quarto-sidebar-toggle-contents {
-    animation: none;
-    transition: none;
   }
 }

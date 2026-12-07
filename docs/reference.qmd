@@ -283,6 +283,7 @@ typst-extras adds these features to `mcanouil-typst`, under `extensions: typst-e
 - Numbering of `.appendix` and `.supplementary` sections, with their floats, equations and cross-references.
 - Chapter numbering of floats with Quarto's `crossref.chapters: true`.
 - Alt text for maths: an `alt` attribute on a span or a div that holds one formula.
+  `mcanouil-typst` sets `math-alt-fallback: tex`, so a formula with no `alt` takes its TeX source.
 
 ```yaml
 extensions:

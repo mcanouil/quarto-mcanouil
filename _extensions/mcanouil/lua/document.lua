@@ -18,6 +18,7 @@ local slots = kit.loader.common('slots')
 local authors = kit.loader.common('authors')
 local logo = kit.loader.common('logo')
 local escape = kit.loader.common('escape')
+local typst_pdfua = kit.loader.common('typst-pdfua')
 
 local M = {}
 
@@ -490,9 +491,6 @@ local function disable_gitlink(meta)
   end
 end
 
---- @type string Message when a document that needs a title has none.
-M.NO_TITLE_MESSAGE = 'the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter.'
-
 --- Answer the text of a metadata value, or nil when it is unset or empty.
 --- @param value any Metadata value
 --- @return string|nil Text
@@ -533,7 +531,7 @@ local function deliver_document_title(meta, doc_type)
   if title then
     meta['mcanouil-document-title'] = pandoc.MetaInlines({ pandoc.RawInline('typst', escape.typst_string(title)) })
   else
-    ctx.stop(M.NO_TITLE_MESSAGE)
+    typst_pdfua.require_title(meta, ctx)
   end
 end
 

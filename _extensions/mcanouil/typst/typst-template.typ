@@ -1,5 +1,7 @@
 $tokens.typ()$
 
+$elements.typ()$
+
 $preset.typ()$
 
 $labels.typ()$
@@ -12,7 +14,7 @@ $code-window.typ()$
 
 $motifs.typ()$
 
-$elements.typ()$
+$styles.typ()$
 
 $chrome.typ()$
 
