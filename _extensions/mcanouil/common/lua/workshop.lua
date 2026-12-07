@@ -485,6 +485,20 @@ local function other_attr(div, kind)
   return classes, attributes
 end
 
+--- Wrap the body of an HTML or Reveal.js block in a `kit-ws-body` div.
+--- Pandoc turns a div that starts with a heading into the section of that
+--- heading, and Reveal.js reads every section as a slide, so a body that
+--- starts with a heading starts with an empty raw block.
+--- @param blocks pandoc.Blocks
+--- @return pandoc.Div
+local function body_div(blocks)
+  local body = pandoc.Blocks(blocks)
+  if body[1] ~= nil and body[1].t == 'Header' then
+    body:insert(1, pandoc.RawBlock('html', ''))
+  end
+  return pandoc.Div(body, pandoc.Attr('', { 'kit-ws-body' }))
+end
+
 --- Escape text for HTML.
 --- @param text string
 --- @return string
@@ -568,7 +582,7 @@ function M.writer(format, settings, ctx)
     attributes[#attributes + 1] = { 'role', 'group' }
     attributes[#attributes + 1] = { 'aria-labelledby', id }
     return pandoc.Div(
-      { head_html(kind, head, id), pandoc.Div(body, pandoc.Attr('', { 'kit-ws-body' })) },
+      { head_html(kind, head, id), body_div(body) },
       pandoc.Attr(div.identifier, classes, attributes)
     )
   end
@@ -659,7 +673,7 @@ function M.writer(format, settings, ctx)
           pandoc.Span(pandoc.Inlines(head.title)),
           pandoc.RawInline('html', '</summary>'),
         }),
-        pandoc.Div(div.content, pandoc.Attr('', { 'kit-ws-body' })),
+        body_div(div.content),
         pandoc.RawBlock('html', '</details>'),
       })
       local classes, attributes = other_attr(div, 'answer')

@@ -290,6 +290,21 @@ cases['workshop-writer-revealjs'] = function()
   equal(writer.group_used, true, 'group used')
 end
 
+cases['workshop-writer-body-starts-with-heading'] = function()
+  local ctx = helpers.ctx(LABELS)
+  local writer = workshop.writer('revealjs', {}, ctx)
+  local blocks = pandoc.Blocks({
+    div({ 'exercise' }, nil, { pandoc.Header(3, 'Steps', pandoc.Attr('steps')), pandoc.Para('Body') }),
+    div({ 'answer' }, { name = 'Worked' }, { pandoc.Header(3, 'Step by step', pandoc.Attr('step')), pandoc.Para('Text') }),
+  })
+  workshop.number_exercises(blocks)
+  local html = pandoc.write(pandoc.Pandoc(writer.blocks(blocks)), 'revealjs', { slide_level = 2, wrap_text = 'none' })
+  local _, sections = html:gsub('<section', '')
+  equal(sections, 1, 'one slide, no body turned into a section')
+  contains(html, '<h3 id="steps">Steps</h3>', 'exercise heading kept')
+  contains(html, '<h3 id="step">Step by step</h3>', 'answer heading kept')
+end
+
 cases['workshop-writer-typst-end'] = function()
   local ctx = helpers.ctx(LABELS)
   local writer = workshop.writer('typst', { mode = 'end' }, ctx)

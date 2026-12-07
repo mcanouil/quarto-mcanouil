@@ -28,8 +28,9 @@
 // - title: title of the block, for example "Exercise 2.1 · Add a page".
 // - body: content of the block.
 // - settings: dictionary with `time` (duration text or none), `look`
-//   (`band`: a filled head band, or `label`: a small label line), `dashed`
-//   (dashed edges) and `theme`, a dictionary that changes the look:
+//   (`band`: a filled head band, or `label`: a small label line on a filled
+//   block), `dashed` (dashed edges) and `theme`, a dictionary that changes the
+//   look:
 //   - style: dictionary by kind of `fill`, `ink` and `edge`, over `kit-ws-style`.
 //   - mark: function of the kind and the ink that answers the mark, or none.
 //   - time: function of the duration text and the ink that answers the duration.
@@ -76,7 +77,7 @@
       block(width: 100%, below: 0pt, sticky: true, fill: style.fill, inset: (x: 1em, y: 0.6em), text(size: 0.95em, head))
       block(width: 100%, above: 0pt, inset: (x: 1em, top: 0.8em, bottom: 0.9em), content)
     } else {
-      block(width: 100%, inset: 0.8em, {
+      block(width: 100%, inset: 0.8em, fill: style.fill, {
         block(below: 0.6em, sticky: true, text(size: 0.8em, tracking: 0.06em, head))
         content
       })
