@@ -12,6 +12,12 @@
   background-position: top right;
 }
 
+// A section slide keeps the background colour that its author sets: Reveal.js
+// paints it on the slide background, under the ground gradient.
+.reveal .slide-background.kit-ground.mc-own-background {
+  background-image: none;
+}
+
 // Ground slides: title, section and closing slides, full height, with no
 // padding above or below, so the section grid has its middle line on the
 // middle of the slide, and the gilded rule under their titles.

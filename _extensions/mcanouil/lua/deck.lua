@@ -45,6 +45,9 @@ M.NUMBER_STYLES = { terminal = 'padded' }
 --- @type string Class of the closing slide.
 M.CLOSING_CLASS = 'mc-closing'
 
+--- @type string Class of a section slide whose background colour the author sets, so the ground gradient does not cover it.
+M.OWN_BACKGROUND_CLASS = 'mc-own-background'
+
 --- Answer whether the right footer slot of a deck holds the slide number,
 --- alone or in a list. Reveal.js draws the slide number in one place only, at
 --- the end of the right slot.
@@ -203,6 +206,9 @@ local function arrange(doc)
     if block.t == 'Header' and deck.is_section(block, slide_level) then
       if not block.classes:includes('unnumbered') then
         sections = sections + 1
+      end
+      if block.attributes['background-color'] ~= nil or block.attributes['data-background-color'] ~= nil then
+        block.classes:insert(M.OWN_BACKGROUND_CLASS)
       end
       blocks:extend(deck.section_slide(block, sections, section_settings))
     elseif block.t == 'Header' and block.classes:includes(deck.DARK_CLASS) then

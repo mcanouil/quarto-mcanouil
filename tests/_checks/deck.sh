@@ -693,6 +693,8 @@ slide-level-one)
 author-attributes)
 	expect deck-author-background "the author's background colour on the dark slide" test "$(slide_field dark 4)" = '#123456'
 	expect deck-author-state "the author's state, then the dark state, on the dark slide" test "$(slide_field dark 6)" = 'custom kit-dark'
+	expect deck-author-section-background "the author's background colour on the section slide, with no ground gradient over it" \
+		test "$(slide_field own 4)/$(slide_has_class own mc-own-background && echo own)" = '#654321/own'
 	;;
 scroll-state)
 	find_browser

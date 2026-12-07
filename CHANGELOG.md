@@ -85,6 +85,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Show the code annotations of a deck when you select a marker, as codefrag gives them no tooltip.
 - fix: Show the dark scheme logo in the footer of a `brand-mode: dark` deck, where the light scheme logo was hard to see.
 - fix: Hide the section number of a deck section slide from screen readers, which read the section title.
+- fix: Let the keyboard reach the chalkboard buttons of a deck, announced as buttons.
 
 ## 0.22.0 (2026-09-23)
 

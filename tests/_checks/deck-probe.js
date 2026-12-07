@@ -204,7 +204,9 @@
     if (style.content === "none") { return null; }
     var rect = background.getBoundingClientRect();
     var size = parseFloat(style.width);
-    return { top: rect.top, right: rect.right, left: rect.right - size, bottom: rect.top + size, image: style.backgroundImage };
+    var top = rect.top + parseFloat(style.top);
+    var right = rect.right - parseFloat(style.right);
+    return { top: top, right: right, left: right - size, bottom: top + size, image: style.backgroundImage };
   }
 
   // The boxes of the shapes of the motif, in window pixels: the SVG of the
