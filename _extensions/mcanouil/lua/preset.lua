@@ -73,8 +73,8 @@ local read_cache = {}
 --- @param meta table Document metadata
 --- @return string Preset name
 function M.name(meta)
-  local options = meta.extensions and meta.extensions.mcanouil
-  local name = options and options.preset and pandoc.utils.stringify(options.preset)
+  local option = kit.options(meta).preset
+  local name = option and pandoc.utils.stringify(option)
   if name == nil or name == '' then
     return M.DEFAULT
   end
