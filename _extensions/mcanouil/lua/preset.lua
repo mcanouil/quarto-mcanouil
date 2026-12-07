@@ -134,6 +134,9 @@ function M.overrides(scheme, user_colour)
   return result
 end
 
+--- @type table<string, table> Tokens and lifted colours already resolved in this render, by preset name.
+local resolved_cache = {}
+
 --- Resolve the colour tokens of a preset in each scheme, with the user brand
 --- colours as overrides. A dark only preset answers its dark tokens for both
 --- schemes.
@@ -142,14 +145,19 @@ end
 --- @return table<string, table<string, string>> tokens Hex colour of each token, by scheme
 --- @return table<string, KitLift[]> lifted Lifted preset and user colours, by scheme
 local function resolve_tokens(name, data)
-  local tokens, lifted = {}, { light = {} }
-  for _, scheme in ipairs(own_schemes(data)) do
-    tokens[scheme], lifted[scheme] = palette.resolve(
-      { preset = name }, scheme, M.overrides(scheme, quarto.brand.get_color_css), nil, ctx
-    )
+  local cached = resolved_cache[name]
+  if cached == nil then
+    local tokens, lifted = {}, { light = {} }
+    for _, scheme in ipairs(own_schemes(data)) do
+      tokens[scheme], lifted[scheme] = palette.resolve(
+        { preset = name }, scheme, M.overrides(scheme, quarto.brand.get_color_css), nil, ctx
+      )
+    end
+    tokens.light = tokens.light or tokens.dark
+    cached = { tokens = tokens, lifted = lifted }
+    resolved_cache[name] = cached
   end
-  tokens.light = tokens.light or tokens.dark
-  return tokens, lifted
+  return cached.tokens, cached.lifted
 end
 
 --- Answer the resolved colour tokens of a document, by scheme.
