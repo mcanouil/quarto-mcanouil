@@ -1,0 +1,16 @@
+---
+title: Page with a DOI
+doi: 10.5281/zenodo.1234567
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The DOI of a page shows in a meta group of the HTML title block, as a link.
+    mcanouil-html:
+      ensureFileRegexMatches:
+        - ['aria-labelledby="kit-meta-doi"', '<a href="https://doi.org/10.5281/zenodo.1234567">10.5281/zenodo.1234567</a>']
+        - []
+---
+
+A paragraph.

@@ -109,8 +109,11 @@ class Page(HTMLParser):
         if tag == "footer":
             self.footers.append((attrs, not SECTIONING & set(ancestors)))
         in_title = any(a.get("id") == "title-block-header" for _, a in self.stack)
-        if tag == "svg" and "mc-motif" in attrs.get("class", "").split():
-            self.motifs.append((attrs, self.stack[-1][1].get("id") if self.stack else None))
+        if tag == "svg" and "kit-motif" in attrs.get("class", "").split():
+            parent = self.stack[-1][1] if self.stack else {}
+            holder = self.stack[-2][1] if len(self.stack) > 1 else {}
+            in_motif = "kit-title-motif" in parent.get("class", "").split()
+            self.motifs.append((attrs, holder.get("id") if in_motif else None))
         if in_title:
             for name in attrs.get("class", "").split():
                 self.title_parts.add(name)
@@ -118,7 +121,7 @@ class Page(HTMLParser):
                 self.title_parts.add("h1")
             if tag == "a" and attrs.get("href", "").startswith("https://orcid.org/"):
                 self.title_parts.add("orcid:" + attrs.get("aria-label", ""))
-            if tag == "img" and any("mc-title-logo" in a.get("class", "").split() for _, a in self.stack):
+            if tag == "img" and any("kit-title-logo" in a.get("class", "").split() for _, a in self.stack):
                 self.title_logos.append(attrs)
         if tag not in {"meta", "link", "img", "br", "hr", "input", "source", "path", "circle", "rect", "stop"}:
             self.stack.append((tag, attrs))
@@ -153,9 +156,9 @@ report(
     f"the first focusable element is the skip link to main, found <{tag} {attrs}>",
 )
 in_header = [m for m, parent in page.motifs if parent == "title-block-header"]
-report("motif-in-title-block", len(in_header) == 1, "one svg.mc-motif as a child of header#title-block-header")
-report("motif-aria-hidden", all(m.get("aria-hidden") == "true" for m, _ in page.motifs) and page.motifs, "every svg.mc-motif has aria-hidden=true")
-for part in ["mc-kicker", "h1", "mc-title-rule", "subtitle", "kit-authors", "kit-affiliations", "kit-author-legends", "mc-meta", "mc-abstract", "mc-keywords"]:
+report("motif-in-title-block", len(in_header) == 1, "one svg.kit-motif in the div.kit-title-motif of header#title-block-header")
+report("motif-aria-hidden", all(m.get("aria-hidden") == "true" for m, _ in page.motifs) and page.motifs, "every svg.kit-motif has aria-hidden=true")
+for part in ["kit-kicker", "h1", "kit-title-rule-gilded", "subtitle", "kit-authors", "kit-affiliations", "kit-author-legends", "kit-meta", "kit-abstract", "kit-keywords"]:
     report(f"title-block-{part}", part in page.title_parts, f"{part} in the title block")
 orcid = [p for p in page.title_parts if p.startswith("orcid:")]
 logos = {a.get("class", ""): a for a in page.title_logos}
@@ -163,7 +166,7 @@ report(
     "title-logo",
     set(logos) in ({"mc-logo-light", "mc-logo-dark"}, {"mc-logo"})
     and all(a.get("src", "").startswith("data:image/") and a.get("alt") for a in logos.values()),
-    f"an mc-logo-light and an mc-logo-dark image, or one mc-logo image, with a data URI and alt text in div.mc-title-logo, found {list(logos)}",
+    f"an mc-logo-light and an mc-logo-dark image, or one mc-logo image, with a data URI and alt text in div.kit-title-logo, found {list(logos)}",
 )
 report(
     "title-logo-pair",
@@ -172,7 +175,7 @@ report(
     and all(a.get("alt") == "A rectangle." for a in logos.values()),
     f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
 )
-report("title-logo-absent", not page.title_logos, f"no image in div.mc-title-logo, found {len(page.title_logos)}")
+report("title-logo-absent", not page.title_logos, f"no image in div.kit-title-logo, found {len(page.title_logos)}")
 report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
 PY
 }
@@ -228,7 +231,7 @@ import re
 import sys
 
 html = open(sys.argv[1], encoding="utf-8").read()
-svg = re.search(r'<svg[^>]*class="[^"]*\bmc-motif\b[^"]*" data-motif="(\w+)"[^>]*>(.*?)</svg>', html, re.S)
+svg = re.search(r'<svg[^>]*class="[^"]*\bkit-motif\b[^"]*" data-motif="(\w+)"[^>]*>(.*?)</svg>', html, re.S)
 if not svg:
     sys.exit("# no motif svg")
 kind, body = svg.group(1), svg.group(2)
@@ -445,13 +448,13 @@ check_title() {
 	expect "html-focus-ring-${preset}" "3px focus rings in the link colour" \
 		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:3px solid var\(--kit-link\)'
 
-	for name in title-block-mc-kicker title-block-h1 title-block-mc-title-rule title-block-subtitle title-block-kit-authors \
-		title-block-kit-affiliations title-block-kit-author-legends title-block-mc-meta title-block-mc-abstract \
-		title-block-mc-keywords title-block-orcid-name; do
+	for name in title-block-kit-kicker title-block-h1 title-block-kit-title-rule-gilded title-block-subtitle title-block-kit-authors \
+		title-block-kit-affiliations title-block-kit-author-legends title-block-kit-meta title-block-kit-abstract \
+		title-block-kit-keywords title-block-orcid-name; do
 		expect "html-${name}-${preset}" "${name}, see the line above" structure_ok "${name}"
 	done
 	expect "html-title-logo-${preset}" "title-logo, see the line above" structure_ok title-logo
-	expect "html-kicker-default-${preset}" "the report kicker" has "${output}" '<p class="mc-kicker">Report</p>'
+	expect "html-kicker-default-${preset}" "the report kicker" has "${output}" '<p class="kit-kicker">Report</p>'
 
 	expect "html-motif-in-title-block-${preset}" "the motif in the title block" structure_ok motif-in-title-block
 	expect "html-motif-hidden-aria-${preset}" "aria-hidden on the motif" structure_ok motif-aria-hidden
@@ -477,23 +480,23 @@ check_title() {
 	expect "html-fonts-local-${preset}" "local @font-face files and no font service" html_fonts_local
 	expect "html-axe-${preset}" "no axe-core finding in light and dark, at 1440 and 320 pixels" axe_clean
 
-	expect "html-preset-style-${preset}" "rules scoped to the ${preset} preset" preset_rule "${light_css}" "${preset}" '\.mc-kicker'
+	expect "html-preset-style-${preset}" "rules scoped to the ${preset} preset" preset_rule "${light_css}" "${preset}" '\.kit-kicker'
 	case "${preset}" in
 	gold)
-		expect "html-gold-kicker-small-caps" "a small-caps kicker" preset_rule "${light_css}" gold '\.mc-kicker\{[^}]*small-caps'
+		expect "html-gold-kicker-small-caps" "a small-caps kicker" preset_rule "${light_css}" gold '\.kit-kicker\{[^}]*small-caps'
 		expect "html-gold-h2-gilded" "a gilded rule under H2" preset_rule "${light_css}" gold 'h2::?after\{[^}]*linear-gradient'
 		;;
 	mono)
-		expect "html-mono-kicker-inverted" "an inverted label kicker" preset_rule "${light_css}" mono '\.mc-kicker\{[^}]*background(-color)?:var\(--mc-ink\)'
+		expect "html-mono-kicker-inverted" "an inverted label kicker" preset_rule "${light_css}" mono '\.kit-kicker\{[^}]*background(-color)?:var\(--mc-ink\)'
 		expect "html-mono-h2-top-rule" "uppercase H2 under a top rule" preset_rule "${light_css}" mono 'h2\{[^}]*border-top[^}]*text-transform:uppercase'
 		;;
 	quarto)
-		expect "html-quarto-kicker-pill" "a pill kicker" preset_rule "${light_css}" quarto '\.mc-kicker\{[^}]*border-radius:999px'
+		expect "html-quarto-kicker-pill" "a pill kicker" preset_rule "${light_css}" quarto '\.kit-kicker\{[^}]*border-radius:999px'
 		expect "html-quarto-h2-bar" "an accent bar beside H2" preset_rule "${light_css}" quarto 'h2::?before\{[^}]*var\(--mc-accent\)'
 		;;
 	terminal)
 		expect "html-terminal-prompt-hidden" "a \$ prompt with empty alternative text" preset_rule "${light_css}" terminal '\.title::?before\{[^}]*content:"\$ ?"/""'
-		expect "html-terminal-kicker-brackets" "[ ] around the kicker, not read" preset_rule "${light_css}" terminal '\.mc-kicker::?before\{[^}]*content:"\[ ?"/""'
+		expect "html-terminal-kicker-brackets" "[ ] around the kicker, not read" preset_rule "${light_css}" terminal '\.kit-kicker::?before\{[^}]*content:"\[ ?"/""'
 		expect "html-terminal-h2-hashes" "## before H2, not read" preset_rule "${light_css}" terminal 'h2::?before\{[^}]*content:"## ?"/""'
 		;;
 	esac
@@ -789,7 +792,7 @@ check_toc() {
 	expect "html-toc-wrap-${preset}" "long titles wrap, and nothing overflows the contents" \
 		measured "${measures}" 'any(e["lines"] >= 2 for e in m["toc"]["entries"]) and not any(e["overflow"] for e in m["toc"]["entries"] if e["shown"]) and not m["toc"]["overflowX"]' \
 		'([(e["text"], e["lines"], e["overflow"]) for e in m["toc"]["entries"]], m["toc"]["overflowX"])'
-	expect_todo "html-toc-aria-current-${preset}" "quarto-cli: active contents entry has no aria-current (draft)" \
+	expect "html-toc-aria-current-${preset}" "aria-current on the current contents entry, from common/html/toc-card.html" \
 		measured "${measures}" 'm["toc"]["current"]["ariaCurrent"] == "location"' 'm["toc"]["current"]'
 	expect "html-toc-current-cue-${preset}" "the current entry told from the others by more than colour" \
 		measured "${measures}" "set(m['toc']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["toc"]["current"]'
@@ -1029,7 +1032,7 @@ class Banner(HTMLParser):
             return
         if tag not in VOID:
             self.depth += 1
-        if tag == "p" and "mc-kicker" in classes:
+        if tag == "p" and "kit-kicker" in classes:
             self.target = "kicker"
         elif tag == "dl" and "mc-memo-fields" in classes:
             self.lists += 1
@@ -1168,10 +1171,10 @@ if found != want:
 for ident, _ in labels:
     if not re.search(r'<div[^>]*role="group"[^>]*aria-labelledby="%s"|<div[^>]*aria-labelledby="%s"[^>]*role="group"' % (ident, ident), html):
         problems.append("no group named by #%s" % ident)
-kicker = re.search(r'<p class="mc-kicker">(.*?)</p>', html, re.S)
+kicker = re.search(r'<p class="kit-kicker">(.*?)</p>', html, re.S)
 if not kicker or kicker.group(1).strip() != "Session 2 of 7":
     problems.append("kicker %r, expected 'Session 2 of 7'" % (kicker.group(1) if kicker else None))
-if not re.search(r"<dt>Duration</dt>\s*<dd[^>]*>90 min</dd>", html):
+if not re.search(r'id="kit-meta-duration">Duration</div>\s*<div class="quarto-title-meta-contents"><p class="kit-meta-duration">90 min</p>', html):
     problems.append("no Duration 90 min in the title block metadata")
 footer = re.search(r'<footer class="mc-page-footer[^"]*".*?</footer>', html, re.S)
 text = re.sub(r"<[^>]+>", "|", footer.group(0)) if footer else ""

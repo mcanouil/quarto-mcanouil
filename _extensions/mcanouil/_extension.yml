@@ -46,22 +46,27 @@ contributes:
         - path: bundled/mobile-toc.lua
         - path: bundled/collapse-output.lua
         - path: bundled/remember.lua
+        - path: bundled/code-window-post-render.lua
+          at: post-render
       extensions:
         remember:
           enabled: false
       respect-user-color-scheme: true
       title-block-banner: true
       template-partials:
-        - html/partials/title-block.html
+        - common/html/title-block.html
       include-after-body:
         - file: common/html/a11y-document.html
       theme:
         light:
           - common/scss/mixins.scss
           - common/scss/a11y.scss
+          - common/scss/code.scss
+          - common/scss/content.scss
+          - common/scss/print.scss
+          - common/scss/title-block.scss
           - html/tokens.scss
           - html/base.scss
-          - html/motifs.scss
           - html/components.scss
           - html/navigation.scss
           - html/presets/_gold.scss
@@ -74,9 +79,12 @@ contributes:
         dark:
           - common/scss/mixins.scss
           - common/scss/a11y.scss
+          - common/scss/code.scss
+          - common/scss/content.scss
+          - common/scss/print.scss
+          - common/scss/title-block.scss
           - html/tokens.scss
           - html/base.scss
-          - html/motifs.scss
           - html/components.scss
           - html/navigation.scss
           - html/presets/_gold.scss

@@ -1,0 +1,17 @@
+---
+title: Page with no title block
+subtitle: A subtitle
+title-block-style: none
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A page with title-block-style none gets the plain title block of Pandoc, not the kit title block.
+    mcanouil-html:
+      ensureFileRegexMatches:
+        - ['<header id="title-block-header">', '<h1 class="title[^"]*">Page with no title block</h1>', '<p class="subtitle[^"]*">A subtitle</p>']
+        - ['<header[^>]*kit-title-block', 'class="kit-title-rule']
+---
+
+A paragraph.

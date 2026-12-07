@@ -2,25 +2,37 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Title block data, page footer and end matter of the HTML format
---- @description Delivers to the title block partial the corner motif of the
---- preset, the kicker, the logo and the author display of the common
---- `authors` module, and adds the page footer with its three slots. Runs for
---- `mcanouil-html` only, after the preset step. After Quarto's own filters, a
---- page that is not part of a website or a book gets the end matter of the
---- common `end-matter` module: the funding and the CRediT table, which Quarto
---- moves into its appendix.
+--- @brief Title block, page scripts, chapter header, page footer and end matter of the HTML format
+--- @description Writes the `kit-title-block` metadata of the common title
+--- block partial: the corner motif of the preset, the kicker, the gilded
+--- rule, the logo and the author display of the common `authors` module. A
+--- page with `title-block-style: none` gets the plain title block of Pandoc.
+--- Adds the common code block and contents card scripts, which read the
+--- `#kit-labels` element of `a11y.lua`, and the page footer with its three
+--- slots. Runs for `mcanouil-html` only, after the preset step. After
+--- Quarto's own filters, a full report gets the chapter contents lists of
+--- the common `chapter-header` module, and a page that is not part of a
+--- website or a book gets the end matter of the common `end-matter` module:
+--- the funding and the CRediT table, which Quarto moves into its appendix.
 
 local kit = require('kit')
 local document = require('document')
 local workshop = require('workshop')
+local sections = require('sections')
 local ctx = kit.ctx
 local slots = kit.loader.common('slots')
 local authors = kit.loader.common('authors')
 local end_matter = kit.loader.common('end-matter')
 local motifs = kit.loader.common('motifs')
+local chapter_header = kit.loader.common('chapter-header')
 
 local M = {}
+
+--- Answer whether the format is an HTML page, not a Reveal.js deck.
+--- @return boolean
+local function is_page()
+  return quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs')
+end
 
 --- @type table<string, string> Label key of the default kicker of each document type.
 M.KICKERS = { report = 'mcanouil-report' }
@@ -129,20 +141,21 @@ function M.footer(meta)
     .. table.concat(parts) .. '</div></footer>'
 end
 
---- Answer the banner fields of a memo for the title block partial: each has a
---- `label` and a `value`, and a field with no value is left out.
+--- Answer the HTML of the banner fields of a memo, or nil when it has none: a
+--- label and a value for each field, and a field with no value is left out.
 --- @param meta table Document metadata
 --- @param kind string Memo kind
---- @return pandoc.MetaList Fields
-local function memo_fields(meta, kind)
-  local fields = pandoc.List()
+--- @return string|nil HTML
+local function memo_fields_html(meta, kind)
+  local items = {}
   for _, field in ipairs(document.memo_fields(meta, kind)) do
-    fields:insert({
-      label = pandoc.MetaInlines({ pandoc.Str(ctx.label('mcanouil-memo-' .. field.key)) }),
-      value = pandoc.MetaInlines(field.value),
-    })
+    items[#items + 1] = '<div><dt>' .. inline_html({ pandoc.Str(ctx.label('mcanouil-memo-' .. field.key)) })
+      .. '</dt><dd>' .. inline_html(field.value) .. '</dd></div>'
   end
-  return pandoc.MetaList(fields)
+  if #items == 0 then
+    return nil
+  end
+  return '<dl class="mc-memo-fields">' .. table.concat(items) .. '</dl>'
 end
 
 --- Answer whether a page is part of a website or a book, whose pages share
@@ -153,45 +166,97 @@ local function in_site(meta)
   return meta.book ~= nil or meta.website ~= nil
 end
 
---- Deliver the title block data and add the page footer.
+--- Answer whether a page turns the title block off with
+--- `title-block-style: none` (or `false`).
 --- @param meta table Document metadata
---- @return table Metadata
-local function deliver(meta)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') then
-    return meta
+--- @return boolean
+local function title_block_off(meta)
+  local style = meta['title-block-style']
+  if style == false then
+    return true
   end
+  local text = style ~= nil and pandoc.utils.stringify(style) or nil
+  return text == 'none' or text == 'false'
+end
+
+--- Answer HTML as a metadata value.
+--- @param html string
+--- @return pandoc.MetaBlocks
+local function raw(html)
+  return pandoc.MetaBlocks({ pandoc.RawBlock('html', html) })
+end
+
+--- Answer the `kit-title-block` metadata that `common/html/title-block.html`
+--- reads: the corner motif of the preset, the kicker, the gilded rule, the
+--- logo, the authors, and the meta groups (dates, DOI, session duration). A
+--- memo shows its banner fields in place of the subtitle, the authors, the
+--- dates, the abstract and the keywords, which the partial would write on the
+--- ground of the banner, so the memo drops them from the page metadata.
+--- @param meta table Document metadata
+--- @param resolved table|nil Type, layout and kind of the document, see `document.resolve`
+--- @return table Title block metadata
+local function title_block(meta, resolved)
+  local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
+  local block = { rule = 'gilded', kicker = kicker(meta, resolved) }
   if meta['mcanouil-motif'] ~= nil then
-    local svg = M.motif_svg(pandoc.utils.stringify(meta['mcanouil-motif']))
-    meta['mcanouil-motif-svg'] = pandoc.MetaBlocks({ pandoc.RawBlock('html', svg) })
-    quarto.doc.include_text('in-header', '<style id="mcanouil-motif-mask">:root { --mc-motif-mask: '
-      .. M.motif_mask(pandoc.utils.stringify(meta['mcanouil-motif'])) .. '; }</style>')
-  end
-  local resolved = document.resolve(meta, 'mcanouil-html')
-  meta['mcanouil-kicker'] = kicker(meta, resolved)
-  if resolved ~= nil and resolved.type == 'memo' then
-    meta['mcanouil-memo'] = true
-    meta['mcanouil-memo-fields'] = memo_fields(meta, resolved.kind)
-  end
-  if resolved ~= nil and resolved.type == 'workshop' then
-    meta['mcanouil-duration'] = workshop.duration_field(meta)
+    block.motif = raw(motifs.svg(pandoc.utils.stringify(meta['mcanouil-motif']), {}, ctx))
   end
   -- A book or a website page has Quarto's header as its banner landmark, so
   -- the title block is not a second banner: its text is a region named by
   -- the title.
-  if in_site(meta) then
-    meta['mcanouil-site'] = true
-  end
-  local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
-  if meta.title ~= nil and not meta['mcanouil-site'] and M.TITLE_LOGO_TYPES[doc_type] then
+  block.region = in_site(meta)
+  if meta.title ~= nil and not block.region and M.TITLE_LOGO_TYPES[doc_type] then
     local resolved_logo = document.logo(meta)
-    meta['mcanouil-title-logo'] = resolved_logo and document.title_logo(resolved_logo, { 'light', 'dark' }) or nil
+    if resolved_logo ~= nil then
+      block.logo = raw(document.logo_html(resolved_logo, { 'light', 'dark' }))
+    end
+  end
+  if doc_type == 'memo' then
+    block.class = 'mc-memo-banner'
+    local fields = memo_fields_html(meta, resolved.kind)
+    block.contents = fields and raw(fields) or nil
+    for _, key in ipairs({ 'subtitle', 'description', 'abstract', 'keywords' }) do
+      meta[key] = nil
+    end
+    return block
   end
   local list = authors.collect(meta, ctx)
   if #list > 0 then
-    meta['mcanouil-authors-html'] = pandoc.MetaBlocks({
-      pandoc.RawBlock('html', authors.html(list, { photos = false, marks = true, grouped = false, address = true }, ctx)),
-    })
+    block.authors = raw(authors.html(list, { photos = false, marks = true, grouped = false, address = true }, ctx))
   end
+  if meta.doi ~= nil then
+    block.doi = pandoc.utils.stringify(meta.doi)
+  end
+  local duration = doc_type == 'workshop' and workshop.duration_field(meta) or nil
+  if duration ~= nil then
+    block.fields = pandoc.MetaList({ { id = 'duration', label = duration.label, value = duration.value } })
+  end
+  block['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or block.doi ~= nil or duration ~= nil
+  return block
+end
+
+--- Write the title block data, add the code block and contents scripts, and
+--- add the page footer. The extension sets `title-block-banner: true`, so
+--- that Quarto lays the title block out across the page; only a memo keeps
+--- the variable, which gives its title block the ground of the banner.
+--- @param meta table Document metadata
+--- @return table Metadata
+local function deliver(meta)
+  if not is_page() then
+    return meta
+  end
+  if meta['mcanouil-motif'] ~= nil then
+    quarto.doc.include_text('in-header', '<style id="mcanouil-motif-mask">:root { --mc-motif-mask: '
+      .. M.motif_mask(pandoc.utils.stringify(meta['mcanouil-motif'])) .. '; }</style>')
+  end
+  local resolved = document.resolve(meta, 'mcanouil-html')
+  local memo = resolved ~= nil and resolved.type == 'memo'
+  meta['title-block-banner'] = memo or nil
+  if not title_block_off(meta) then
+    meta['kit-title-block'] = title_block(meta, resolved)
+  end
+  quarto.doc.include_file('after-body', kit.dir .. '/common/html/code-blocks.html')
+  quarto.doc.include_file('after-body', kit.dir .. '/common/html/toc-card.html')
   local footer = M.footer(meta)
   if footer ~= nil then
     quarto.doc.include_text('after-body', footer)
@@ -199,12 +264,80 @@ local function deliver(meta)
   return meta
 end
 
+--- Answer the line spec of a code block as Code Window reads it:
+--- `code-window-lines` first, then `code-line-numbers` when it holds a line
+--- spec and not `true` or `false`.
+--- @param block pandoc.CodeBlock
+--- @return string|nil
+local function line_spec(block)
+  local spec = block.attributes['code-window-lines']
+  if spec ~= nil and spec ~= '' then
+    return spec
+  end
+  spec = block.attributes['code-line-numbers']
+  if spec == nil or spec == '' or spec == 'true' or spec == 'false' then
+    return nil
+  end
+  return spec
+end
+
+--- Copy the line spec of a code block to `data-kit-highlight`. Quarto
+--- highlights lines in Reveal.js only, so `common/html/code-blocks.html`
+--- marks them in an HTML page.
+--- @param block pandoc.CodeBlock
+--- @return pandoc.CodeBlock|nil
+local function mark_lines(block)
+  if not is_page() then
+    return nil
+  end
+  local spec = line_spec(block)
+  if spec == nil then
+    return nil
+  end
+  block.attributes['data-kit-highlight'] = spec
+  return block
+end
+
+--- Add the chapter contents lists of a full HTML report: after each numbered
+--- level 1 heading of a single document, or, in a book, in the title block
+--- of a chapter or an appendix page, with the kind of the page as kicker.
+--- Runs after Quarto's filters, when the headings carry their numbers.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc|nil
+local function chapter_headers(doc)
+  if not is_page() then
+    return nil
+  end
+  local meta = doc.meta
+  local resolved = document.resolve(meta, 'mcanouil-html')
+  if resolved == nil or resolved.type ~= 'report' or resolved.layout ~= 'full' then
+    return nil
+  end
+  local depth = sections.chapter_toc_depth(meta)
+  if meta.book == nil then
+    doc.blocks = chapter_header.insert(doc.blocks, depth, ctx)
+    return doc
+  end
+  local block = meta['kit-title-block']
+  local page = block ~= nil and chapter_header.book(doc.blocks, depth, ctx) or nil
+  if page == nil then
+    return nil
+  end
+  if page.html ~= nil then
+    block.contents = raw(page.html)
+  end
+  block.kicker = pandoc.MetaInlines({ pandoc.Str(ctx.label('kit-' .. page.kind)) })
+  meta['kit-title-block'] = block
+  doc.meta = meta
+  return doc
+end
+
 --- Add the end matter of a page after its references: the funding, then the
 --- CRediT table. A page of a website or a book has none.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
 local function finish(doc)
-  if not quarto.doc.is_format('html') or quarto.doc.is_format('revealjs') or in_site(doc.meta) then
+  if not is_page() or in_site(doc.meta) then
     return nil
   end
   local matter = end_matter.blocks(doc.meta, 'html', nil, ctx)
@@ -216,7 +349,10 @@ local function finish(doc)
 end
 
 --- @type table Filter step of the entry filter.
-M.filter = { Meta = ctx.guard(deliver) }
+M.filter = { Meta = ctx.guard(deliver), CodeBlock = mark_lines }
+
+--- @type table Filter step of the chapter header, after Quarto's own filters.
+M.chapter_filter = { Pandoc = ctx.guard(chapter_headers) }
 
 --- @type table Filter step of the closing filter, after Quarto's own filters.
 M.post_filter = { Pandoc = ctx.guard(finish) }

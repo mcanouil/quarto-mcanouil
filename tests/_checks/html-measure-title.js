@@ -7,7 +7,7 @@
 // @author Mickaël Canouil
 window.addEventListener("load", () => document.fonts.ready.then(() => {
   const header = document.getElementById("title-block-header");
-  const motif = header && header.querySelector(":scope > svg.mc-motif");
+  const motif = header && header.querySelector(":scope > .kit-title-motif");
   const out = { viewport: document.documentElement.clientWidth, overlaps: [] };
   const intersects = (a, b) => a.right > b.left && a.left < b.right && a.bottom > b.top && a.top < b.bottom;
   const textOver = (rect, label) => {
@@ -79,7 +79,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   const memoBand = document.querySelector(".mc-page-footer.mc-memo-band");
   if (memoBanner) {
     out.ground = [];
-    for (const [label, selector] of [["kicker", ".mc-kicker"], ["title", "h1.title"], ["term", "dl.mc-memo-fields dt"], ["description", "dl.mc-memo-fields dd"]]) {
+    for (const [label, selector] of [["kicker", ".kit-kicker"], ["title", "h1.title"], ["term", "dl.mc-memo-fields dt"], ["description", "dl.mc-memo-fields dd"]]) {
       for (const el of memoBanner.querySelectorAll(selector)) out.ground.push(ground(el, label));
     }
     if (memoBand) {
@@ -99,15 +99,15 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   };
   out.decorations = {
     motif: show(motif, null),
-    rule: show(header && header.querySelector(".mc-title-rule"), null),
+    rule: show(header && header.querySelector(".kit-title-rule"), null),
     "h2::before": show(h2, "::before"),
     "h2::after": show(h2, "::after"),
     "title::before": show(title, "::before"),
     "title::after": show(title, "::after"),
-    "kicker::before": show(header && header.querySelector(".mc-kicker"), "::before"),
-    "kicker::after": show(header && header.querySelector(".mc-kicker"), "::after"),
+    "kicker::before": show(header && header.querySelector(".kit-kicker"), "::before"),
+    "kicker::after": show(header && header.querySelector(".kit-kicker"), "::after"),
   };
-  out.logos = Array.from(document.querySelectorAll(".mc-title-logo img"))
+  out.logos = Array.from(document.querySelectorAll(".kit-title-logo img"))
     .filter((img) => getComputedStyle(img).display !== "none")
     .map((img) => img.className);
   if (memoBanner) {

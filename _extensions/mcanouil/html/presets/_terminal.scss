@@ -20,13 +20,13 @@ $mc-terminal-radius: 0px !default;
     --mc-radius: #{$mc-terminal-radius};
   }
 
-  .mc-title-block .title::before {
+  .kit-title-block .title::before {
     content: "$ ";
     content: "$ " / "";
     color: var(--mc-accent-high);
   }
 
-  .mc-title-block .title::after {
+  .kit-title-block .title::after {
     content: "";
     display: inline-block;
     width: 0.55em;
@@ -36,19 +36,20 @@ $mc-terminal-radius: 0px !default;
     background-color: var(--mc-accent-high);
   }
 
-  .mc-kicker::before {
+  .kit-kicker::before {
     content: "[ ";
     content: "[ " / "";
   }
 
-  .mc-kicker::after {
+  .kit-kicker::after {
     content: " ]";
     content: " ]" / "";
   }
 
-  .mc-title-rule {
+  .kit-title-rule {
     height: 2px;
     border-radius: 0;
+    background-color: transparent;
     background-image: repeating-linear-gradient(90deg, var(--mc-accent-high) 0 6px, transparent 6px 9px);
   }
 
@@ -58,7 +59,7 @@ $mc-terminal-radius: 0px !default;
     color: var(--mc-accent-high);
   }
 
-  .mc-abstract {
+  .kit-title-block .kit-abstract {
     border: 1px dashed var(--mc-accent);
     background-color: transparent;
   }
@@ -136,12 +137,12 @@ $mc-terminal-radius: 0px !default;
 @include mc-preset(terminal) {
   #quarto-margin-sidebar,
   #quarto-sidebar,
-  #TOC a.nav-link,
-  .mc-chapter-contents {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link,
+  .kit-chapter-contents {
     font-family: var(--mc-font-mono);
   }
 
-  #TOC {
+  #TOC:not(#quarto-margin-sidebar > *) {
     --mc-toc-current: var(--mc-accent-text);
   }
 
@@ -149,30 +150,30 @@ $mc-terminal-radius: 0px !default;
     color: var(--mc-accent-text);
   }
 
-  #TOC a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link {
     position: relative;
     padding-inline-start: 1.5ch;
   }
 
-  #TOC ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link {
     padding-inline-start: calc(1.5ch + 1.25rem);
   }
 
-  #TOC ul ul ul a.nav-link {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link {
     padding-inline-start: calc(1.5ch + 2rem);
   }
 
-  #TOC a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) a.nav-link.active::before {
     content: ">" / "";
     position: absolute;
     inset-inline-start: 0;
   }
 
-  #TOC ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul a.nav-link.active::before {
     inset-inline-start: 1.25rem;
   }
 
-  #TOC ul ul ul a.nav-link.active::before {
+  #TOC:not(#quarto-margin-sidebar > *) ul ul ul a.nav-link.active::before {
     inset-inline-start: 2rem;
   }
 
@@ -205,8 +206,21 @@ $mc-terminal-radius: 0px !default;
     transform: none;
   }
 
-  .mc-chapter-contents {
+  .kit-chapter-contents {
     border: 1px dashed var(--mc-line);
     background-color: transparent;
+  }
+}
+
+// The light scheme of terminal has dark paper too, so in print it takes the
+// ink of a light page, as `common/scss/print.scss` does for a dark page.
+@media print {
+  @include mc-preset(terminal) {
+    body {
+      @include kit-print-ink;
+
+      background: var(--kit-paper);
+      color: $kit-print-ink;
+    }
   }
 }

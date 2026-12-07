@@ -25,7 +25,7 @@ _quarto:
         check: bash _checks/tools.sh
     mcanouil-html:
       ensureFileRegexMatches:
-        - ['<section id="offset" class="level3">', 'id="TOC"', 'class="light-content"', '<iconify-icon', 'data-prism="yes"', 'sourceCode python cw-auto', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/mobile-toc\.css']
+        - ['<section id="offset" class="level3">', 'id="TOC"', 'class="light-content"', '<iconify-icon', 'data-prism="yes"', 'code-window-auto', 'assets/typst-render/', 'gitlink-badge', 'mobile-toc/mobile-toc\.css']
         - ['href="#hidden-from-contents" id="toc-', 'class="preview-colour"', 'collapse-output', 'quarto-remember']
     mcanouil-revealjs:
       ensureFileRegexMatches:

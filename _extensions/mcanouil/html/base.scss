@@ -1,14 +1,5 @@
 /*-- scss:defaults --*/
 
-// Geometry shared by the presets. The presets set the values that differ in
-// html/presets/, as custom properties on body.
-$mc-title-gutter: 1.5rem !default;
-$mc-title-pad-top: 2.5rem !default;
-$mc-title-measure: 50rem !default;
-
-// Room under the motif for the scheme toggle, which sits below the motif.
-$mc-toggle-room: 2.75rem !default;
-
 // Quarto colours the current contents entry with $toc-color, behind an
 // !important. Only these rules read it, so it holds a custom property that
 // html/navigation.scss sets to the ink and the presets may change.
@@ -41,7 +32,7 @@ $mc-toggle-off: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 $mc-toggle-on: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M5 3a5 5 0 0 0 0 10h6a5 5 0 0 0 0-10H5zm6 9a4 4 0 1 1 0-8 4 4 0 0 1 0 8z'/%3E%3C/svg%3E";
 
 button.quarto-color-scheme-toggle.top-right {
-  top: calc(var(--mc-motif-size) + 0.5rem);
+  top: calc(var(--kit-motif-size) + 0.5rem);
   z-index: 10;
   padding: 0.3rem 0.5rem;
   border: 1px solid var(--mc-line);
@@ -60,95 +51,28 @@ button.quarto-color-scheme-toggle.top-right {
   mask-image: url($mc-toggle-on);
 }
 
-// Title block: a band across the page, the first element of body. The text
-// starts at the body column, and a float as large as the motif keeps the
-// first lines clear of it. The parts of the title block use plain class
-// selectors, so a preset rule with the same selector wins by order.
-#title-block-header.mc-title-block {
-  position: relative;
-  overflow: hidden;
-  margin: 0 0 1.5rem;
-  padding-top: $mc-title-pad-top;
-  padding-bottom: 1.5rem;
-  border-bottom: 1px solid var(--mc-line);
-  background-color: var(--mc-paper);
-  color: var(--mc-ink);
-
-  > .mc-title-text {
-    grid-column: body-content-start / screen-end;
-    padding-inline-end: $mc-title-gutter;
-
-    > :not(.mc-motif-clear) {
-      max-width: $mc-title-measure;
-    }
-  }
-
-  // Quarto removes the underline of title block links, so a link in the
-  // muted text shows by colour alone.
-  a:not(.kit-orcid) {
-    text-decoration: underline;
-  }
-
-  .mc-motif-clear {
-    float: right;
-    width: calc(var(--mc-motif-size) - #{$mc-title-gutter});
-    height: calc(var(--mc-motif-size) + #{$mc-toggle-room} - #{$mc-title-pad-top});
-  }
-}
-
-.mc-title-logo img {
-  display: block;
-  height: 2.5rem;
-  width: auto;
-  margin: 0 0 1rem;
-}
-
-body.quarto-light .mc-title-logo .mc-logo-dark,
-body.quarto-dark .mc-title-logo .mc-logo-light {
+// Title block of `common/scss/title-block.scss` in the fonts and the corners
+// of the preset. The parts of the title block use plain class selectors, so
+// a preset rule with the same selector wins by order.
+body.quarto-light .kit-title-logo .mc-logo-dark,
+body.quarto-dark .kit-title-logo .mc-logo-light {
   display: none;
 }
 
-.mc-kicker {
-  margin: 0 0 0.5rem;
-  color: var(--mc-accent-text);
+.kit-kicker,
+.kit-block-title,
+.kit-title-block .quarto-title-meta.kit-meta .quarto-title-meta-heading {
   font-family: var(--mc-font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
-.mc-title-block .title {
-  margin: 0;
-  color: var(--mc-ink);
+.kit-title-block .title,
+.kit-title-block .subtitle {
   font-family: var(--mc-font-headings);
-  font-size: clamp(1.9rem, 1.4rem + 2vw, 2.75rem);
-  font-weight: 700;
-  line-height: 1.15;
-  overflow-wrap: break-word;
-}
-
-.mc-title-rule {
-  display: block;
-  width: min(45%, 16rem);
-  height: 3px;
-  margin: 0.75rem 0 1rem;
-  border-radius: 2px;
-  background-image: var(--mc-gilded);
-}
-
-.mc-title-block .subtitle {
-  margin: 0 0 1rem;
-  color: var(--mc-muted);
-  font-family: var(--mc-font-headings);
-  font-size: 1.2rem;
 }
 
 // Authors, as in the Typst title block: the name, the degrees in small type,
 // the affiliation numbers, the marks and the ORCID badge.
-.mc-byline {
-  margin-top: 1rem;
-
+.kit-byline {
   .kit-authors {
     margin: 0;
   }
@@ -205,57 +129,31 @@ body.quarto-dark .mc-title-logo .mc-logo-light {
   }
 }
 
-.mc-meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  margin: 1rem 0 0;
-  font-size: 0.9rem;
-
-  dt {
-    color: var(--mc-muted);
-    font-family: var(--mc-font-ui);
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-  }
-
-  dd {
-    margin: 0;
-  }
-}
-
-.mc-block-title {
-  margin: 0 0 0.35rem;
-  color: var(--mc-accent-text);
-  font-family: var(--mc-font-ui);
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.mc-abstract {
-  display: flow-root;
-  margin: 1.25rem 0 0;
-  padding: 0.9rem 1.1rem;
-  border-inline-start: 3px solid var(--mc-accent);
+.kit-title-block .kit-abstract {
   border-radius: var(--mc-radius);
-  background-color: var(--mc-tint);
-
-  > :last-child {
-    margin-bottom: 0;
-  }
 }
 
-.mc-keywords {
-  margin: 0.9rem 0 0;
-  color: var(--mc-muted);
-  font-size: 0.9rem;
-
-  .mc-block-title {
+// Keywords on one line after their label, separated by commas, as in the
+// Typst title block.
+.kit-title-block .keywords {
+  .kit-block-title {
+    display: inline;
     margin-inline-end: 0.4em;
+  }
+
+  .kit-keywords {
+    display: inline;
+  }
+
+  .kit-keyword {
+    display: inline;
+    padding: 0;
+    background: none;
+    font-size: inherit;
+  }
+
+  .kit-keyword:not(:last-child)::after {
+    content: ", ";
   }
 }
 

@@ -11,7 +11,7 @@ _quarto:
         description: The labels dictionary of the Typst output for lang es.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
-        - ['"mcanouil-in-this-chapter": "In this chapter"']
+        - ['"mcanouil-exercise": "Exercise"']
         - []
 ---
 

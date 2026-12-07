@@ -1,0 +1,27 @@
+---
+title: Quarto 1.11 migration
+subtitle: A subtitle the banner leaves out
+abstract: An abstract the banner leaves out.
+keywords: [migration, Quarto]
+format: mcanouil-html
+extensions:
+  mcanouil:
+    preset: gold
+    type: memo
+    kind: note
+    memo:
+      to: Data team
+      from: M. Canouil
+      date: 11 Nov 2026
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In HTML, a memo banner shows its fields, not the subtitle, the abstract or the keywords, which would sit on the ground.
+    mcanouil-html:
+      ensureFileRegexMatches:
+        - ['<header id="title-block-header"[^>]*mc-memo-banner', '<dl class="mc-memo-fields">']
+        - ['class="subtitle', 'class="[^"]*kit-abstract', 'class="kit-keywords']
+---
+
+The memo body.

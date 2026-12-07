@@ -1,0 +1,24 @@
+---
+title: Code lines
+format: mcanouil-html
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The line spec of `code-line-numbers` and of `code-window-lines` reaches `data-kit-highlight` for the code block script, and an auto window is marked `code-window-auto`.
+    mcanouil-html:
+      ensureFileRegexMatches:
+        - ['<script id="kit-code-blocks"', 'data-kit-highlight="2"', 'data-kit-highlight="1,3"', 'code-with-filename[^"]*code-window-auto']
+        - []
+---
+
+```{.python filename="analysis.py" code-line-numbers="2"}
+x = 1
+y = 2
+```
+
+```{.r code-window-lines="1,3"}
+a <- 1
+b <- 2
+c <- 3
+```
