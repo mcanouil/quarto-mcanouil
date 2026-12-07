@@ -47,6 +47,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Show the `doi` of a page in the title block of an HTML page.
 - feat: Link each affiliation that has a `url` on the title slide of a deck.
 - feat: Put the menu button, the footer text, the logo and the slide number of a deck on one centre line.
+- feat: Number each workshop solution with its exercise, such as "Solution 2.1", and each solution of an exercise with several, such as "Solution 2.1.1". A solution after an exercise takes the number of that exercise.
+- feat: Show the `duration` of a workshop block beside its label, written as `15 min`, `1 h` or `1 h 30 min`, and warn when it is not a duration. The `title` attribute of an exercise adds to its label.
+- feat: Draw the prompts of a `.terminal` code block as decoration in every format, so a copy of the code leaves them out.
 
 ### Bug Fixes
 
