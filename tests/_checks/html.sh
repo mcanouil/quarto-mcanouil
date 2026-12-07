@@ -277,11 +277,13 @@ find_browser() {
 # pixels. With "forced", the page uses copies of its stylesheets in which the
 # forced-colors media query always applies, so the computed styles are those
 # of forced colours mode; "print" and "reduced" do the same for the print and
-# the prefers-reduced-motion queries. With "rtl", the page is right to left.
+# the prefers-reduced-motion queries. With "early", the page has no script of
+# the contents card after the body, so it shows the page as at the first
+# paint. With "rtl", the page is right to left.
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
-# $1 width. $2 height. $3 "forced", "print", "reduced", "rtl", "open", "dark"
+# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark"
 # or nothing. $4 kind: title (default), components or nav.
 measure() {
 	local page frame dump scheme=light
@@ -314,6 +316,8 @@ if mode in QUERIES:
         open(page + ".copies", "a", encoding="utf-8").write(copy + "\n")
         return match.group(0).replace(href, os.path.join(os.path.dirname(href), ".forced-" + os.path.basename(href)))
     html = re.sub(r'<link\b[^>]*href="([^"]+)"[^>]*>', media_copy, html)
+if mode == "early":
+    html = re.sub(r'<script id="kit-toc-card".*?</script>', "", html, count=1, flags=re.S)
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
@@ -800,7 +804,12 @@ check_toc() {
 		measured "${measures}" 'm["toc"]["ring"]["focused"] and m["toc"]["ring"]["style"] == "solid" and m["toc"]["ring"]["width"] >= 2 and m["toc"]["ring"]["ratio"] >= 3' 'm["toc"]["ring"]'
 	expect "html-toc-sticky-${preset}" "a sticky contents with its own scroll" \
 		measured "${measures}" 'm["toc"]["position"] == "sticky" and m["toc"]["overflowY"] in ("auto", "scroll") and m["toc"]["maxHeight"] != "none"' 'm["toc"]'
+	expect "html-toc-card-rows-${preset}" "one meta row with the reading time, shown, and one copy link" \
+		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and m["toc"]["card"]["metaHidden"] is None and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["readingTime"][0] and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'
 	expect "html-toc-actions-${preset}" "the actions row: edit, source and issue" measured "${measures}" 'm["toc"]["actions"] == 3' 'm["toc"]["actions"]'
+	measures="$(measure 1440 900 early nav)"
+	expect "html-toc-card-first-paint-${preset}" "the card rows come from the head, so the card has its final layout at the first paint" \
+		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'
 	for scheme in light dark; do
 		expected="${scheme}"
 		[ "${preset}" = terminal ] && expected=dark

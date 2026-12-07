@@ -1,0 +1,78 @@
+<!--
+@license MIT
+@copyright 2026 Mickaël Canouil
+@author Mickaël Canouil
+-->
+<script id="mcanouil-toc-early" type="text/javascript">
+	(function () {
+		// This script is in the head. It adds the rows of the contents card as
+		// soon as the parser has written the margin column, before the first
+		// paint, so the card does not grow after the page shows.
+		// `common/html/toc-card.html` runs after the body: it keeps these rows,
+		// with their classes, fills the reading time, and shows the meta row.
+		function element(tag, className) {
+			var node = document.createElement(tag);
+			node.className = className;
+			return node;
+		}
+
+		function readLabels() {
+			var node = document.getElementById("kit-labels");
+			if (!node) return {};
+			try {
+				return JSON.parse(node.textContent) || {};
+			} catch (error) {
+				console.warn("[mcanouil] The labels in #kit-labels are not valid JSON.", error);
+				return {};
+			}
+		}
+
+		function addCard(toc, labels) {
+			toc.classList.add("kit-toc-card");
+			if (labels["kit-toc-reading-time"]) {
+				var meta = element("div", "kit-toc-meta");
+				meta.setAttribute("aria-hidden", "true");
+				meta.appendChild(element("span", "kit-toc-reading-time"));
+				var title = toc.querySelector("#toc-title");
+				if (title) title.after(meta);
+				else toc.prepend(meta);
+			}
+
+			// Quarto writes the actions list only when the page has actions.
+			var actions = toc.querySelector(".toc-actions");
+			if (!actions) {
+				actions = element("div", "toc-actions");
+				toc.appendChild(actions);
+			}
+			var list = actions.querySelector("ul");
+			if (!list) {
+				list = document.createElement("ul");
+				actions.appendChild(list);
+			}
+			var button = element("button", "toc-action kit-copy-link");
+			button.type = "button";
+			button.innerHTML = '<i class="bi bi-link-45deg" aria-hidden="true"></i>';
+			button.appendChild(document.createTextNode(labels["kit-toc-copy-link"] || ""));
+			var item = document.createElement("li");
+			item.appendChild(button);
+			list.appendChild(item);
+
+			var status = element("span", "visually-hidden");
+			status.setAttribute("aria-live", "polite");
+			toc.appendChild(status);
+		}
+
+		// A mutation observer callback runs before the next paint. The margin
+		// column is complete once the main column starts.
+		var observer = new MutationObserver(function () {
+			if (!document.getElementById("quarto-document-content")) return;
+			observer.disconnect();
+			var toc = document.querySelector("#quarto-margin-sidebar #TOC");
+			if (toc) addCard(toc, readLabels());
+		});
+		observer.observe(document, { childList: true, subtree: true });
+		document.addEventListener("DOMContentLoaded", function () {
+			observer.disconnect();
+		}, { once: true });
+	})();
+</script>

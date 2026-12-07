@@ -7,7 +7,8 @@
 --- block partial: the corner motif of the preset, the kicker, the gilded
 --- rule, the logo and the author display of the common `authors` module. A
 --- page with `title-block-style: none` gets the plain title block of Pandoc.
---- Adds the common code block and contents card scripts, which read the
+--- Adds the common code block and contents card scripts, with the rows of
+--- the card from `html/scripts/toc-early.html` in the head, which read the
 --- `#kit-labels` element of `a11y.lua`, and the page footer with its three
 --- slots. Runs for `mcanouil-html` only, after the preset step. After
 --- Quarto's own filters, a full report gets the chapter contents lists of
@@ -253,6 +254,7 @@ local function deliver(meta)
     meta['kit-title-block'] = title_block(meta, resolved)
   end
   quarto.doc.include_file('after-body', kit.dir .. '/common/html/code-blocks.html')
+  quarto.doc.include_file('in-header', kit.dir .. '/html/scripts/toc-early.html')
   quarto.doc.include_file('after-body', kit.dir .. '/common/html/toc-card.html')
   local footer = M.footer(meta)
   if footer ~= nil then

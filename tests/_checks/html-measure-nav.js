@@ -134,6 +134,16 @@ const mcMeasure = () => {
       overflowX: toc.scrollWidth > toc.clientWidth + 1,
       printDisplay: [getComputedStyle(column).display, getComputedStyle(toc).display],
     };
+    // Rows of the contents card: the meta row with the reading time, and the
+    // copy link.
+    const meta = toc.querySelectorAll(".kit-toc-meta");
+    out.toc.card = {
+      card: toc.classList.contains("kit-toc-card"),
+      meta: meta.length,
+      metaHidden: meta.length ? meta[0].getAttribute("aria-hidden") : null,
+      readingTime: [...toc.querySelectorAll(".kit-toc-reading-time")].map((el) => el.textContent.trim()),
+      copyLinks: toc.querySelectorAll(".kit-copy-link").length,
+    };
     const links = [...toc.querySelectorAll(":scope > ul a.nav-link")];
     // Indent of an entry from the start edge of the contents, from the
     // computed styles, so that it holds for the levels Quarto keeps closed.
