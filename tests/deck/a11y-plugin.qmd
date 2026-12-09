@@ -1,0 +1,19 @@
+---
+title: Accessibility plugin
+author: Test Author
+format: mcanouil-revealjs
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The deck loads the embedded revealjs-a11y plugin, with its script, its style sheet and its configuration.
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['a11y/a11y\.js', 'a11y/a11y\.css', 'RevealjsA11y', 'revealjsA11y']
+        - []
+---
+
+## Slide
+
+Text.

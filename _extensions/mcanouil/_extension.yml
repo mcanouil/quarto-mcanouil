@@ -149,6 +149,7 @@ contributes:
         remember:
           enabled: false
       revealjs-plugins:
+        - a11y
         - veil
         - tabset
         - codefrag

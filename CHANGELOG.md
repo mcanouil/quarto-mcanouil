@@ -51,6 +51,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Show the `duration` of a workshop block beside its label, written as `15 min`, `1 h` or `1 h 30 min`, and warn when it is not a duration. The `title` attribute of an exercise adds to its label.
 - feat: Draw the prompts of a `.terminal` code block as decoration in every format, so a copy of the code leaves them out.
 - style: Give the Typst workshop blocks a square mark before each label, a box before each objective, a frame round every block, and a dashed box round an inline solution, as in HTML.
+- feat: Embed quarto-revealjs-a11y in decks, for a skip link, focus indicators, text controls and screen reader announcements. Set `revealjs-a11y: enabled: false` to turn it off.
 
 ### Bug Fixes
 

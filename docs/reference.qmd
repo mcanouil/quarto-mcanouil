@@ -217,7 +217,7 @@ For Typst, your copy of code-window must be version 1.10.0 or later, because the
 
 Some tools also give a Reveal.js plugin or a shortcode, and Quarto loads these parts in a different way:
 
-- Reveal.js plugins: the `mcanouil-revealjs` format always loads the embedded plugins of veil, tabset, and codefrag.
+- Reveal.js plugins: the `mcanouil-revealjs` format always loads the embedded plugins of a11y, veil, tabset, and codefrag.
   When you name your copy in `revealjs-plugins:`, the deck also loads the plugin files of your copy, after the embedded files.
   A file of your copy replaces an embedded file with the same name.
   For veil, codefrag, and tabset, name your copy in `filters:` and in `revealjs-plugins:`.
@@ -227,7 +227,7 @@ Some tools also give a Reveal.js plugin or a shortcode, and Quarto loads these p
 Each embedded tool has an `enabled` option that is `true` by default.
 To turn a tool off for one page, set `enabled: false` under its options key.
 For veil, cascade and mobile-toc the key is `extensions.<name>`.
-For codefrag and tabset the key is `revealjs-codefrag` and `revealjs-tabset`.
+For a11y, codefrag and tabset the key is `revealjs-a11y`, `revealjs-codefrag` and `revealjs-tabset`.
 
 The render shows a warning that starts with `[embedded]` in two cases.
 The first case is a deck that names your copy of veil, codefrag, or tabset in only one of `filters:` and `revealjs-plugins:`.
@@ -247,6 +247,7 @@ The second case is a project that has a copy of iconify that `filters:` does not
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.23.0 | all | on |
 | [veil](https://github.com/mcanouil/quarto-veil) | 0.5.0 | all | on |
 | [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.3.0 | HTML | on |
+| [revealjs-a11y](https://github.com/mcanouil/quarto-revealjs-a11y) | 0.4.1 | Reveal.js | on |
 | [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.0 | Reveal.js | on |
 | [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.4.0 | Reveal.js | on |
 | [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.7.0 | Reveal.js | on |

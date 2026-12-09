@@ -139,6 +139,7 @@ See [Header and footer](../reference.qmd#header-and-footer).
 
 ## Embedded Reveal.js tools
 
+- [revealjs-a11y](https://github.com/mcanouil/quarto-revealjs-a11y) adds a skip link, an accessibility settings panel, text size keys and screen reader announcements of each slide.
 - [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) repeats the heading chain on continuation slides that start with `---`.
 - [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) steps through code annotations as fragments.
 - [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) makes tabsets work in decks.
