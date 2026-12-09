@@ -1,0 +1,38 @@
+---
+title: End matter
+author:
+  - name: Ana Author
+    email: ana@example.org
+    roles:
+      - conceptualization: lead
+      - software
+  - name: Bo Builder
+    roles: software
+license: CC BY 4.0
+bibliography: ../types/references.bib
+csl: short.csl
+funding:
+  - statement: "Funded by the Agency."
+citation:
+  type: report
+  issued: 2026-03-04
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: article
+    closing:
+      title: Thank you
+      text: Questions are *welcome*.
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With a `csl` style, the citation of the end matter uses that style.
+        check: bash _checks/typst-parts.sh end-matter-csl
+    mcanouil-typst:
+      noErrors: true
+---
+
+{{< include _end-matter.qmd >}}

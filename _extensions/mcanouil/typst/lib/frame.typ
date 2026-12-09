@@ -83,10 +83,14 @@
   }
 }
 
+// Whether the title shows the terminal prompt and cursor: always for the
+// terminal preset.
+#let mc-terminal = kit-preset == "terminal"
+
 // Settings of kit-title-block() in the mcanouil look: the kicker, the title,
 // a gilded rule, one line for each author with numbered affiliations below
 // and an ORCID badge named for the author, the mark legends, the abstract on
-// the tint and the keywords on one line.
+// the tint, the keywords on one line, and the terminal decoration.
 #let mc-title-settings = (
   photos: false,
   grid: false,
@@ -97,6 +101,7 @@
   abstract: "plain",
   rule: "gilded",
   title-size: 1.9em,
+  terminal: mc-terminal,
 )
 
 // Answer the document as the title block reads it, see kit-title-block().

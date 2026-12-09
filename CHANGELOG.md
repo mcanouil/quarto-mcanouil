@@ -52,6 +52,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Draw the prompts of a `.terminal` code block as decoration in every format, so a copy of the code leaves them out.
 - style: Give the Typst workshop blocks a square mark before each label, a box before each objective, a frame round every block, and a dashed box round an inline solution, as in HTML.
 - feat: Embed quarto-revealjs-a11y in decks, for a skip link, focus indicators, text controls and screen reader announcements. Set `revealjs-a11y: enabled: false` to turn it off.
+- feat: Show the funding, the CRediT table and the citation after the references of a Typst report, article, memo and workshop handout, in the same order as in HTML and decks.
+- feat: Show the `closing` option as a closing section at the end of a Typst compact report, article, memo and workshop handout.
+- feat: Draw the terminal prompt and cursor round the title of a Typst document and of a report cover in the `terminal` preset.
 
 ### Bug Fixes
 

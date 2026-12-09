@@ -55,6 +55,7 @@ extensions:
   Each entry is a link.
 - The closing page shows the contact of each author with an email or an ORCID, the licence and copyright, and a colophon.
 - The `closing` option adds a title, a text or a file, and links at the top of the closing page, as on the closing slide of a deck.
+- In a compact report, an article, a memo or a workshop handout, the `closing` option adds a closing section at the end of the body instead.
 
 ```markdown
 # Methods {description="How the study was designed and run."}
@@ -171,9 +172,11 @@ author:
 - A corresponding author gets an envelope mark, and an equal contributor an asterisk, each with a legend line.
 - An ORCID shows as a badge that links to the profile, with a text alternative.
 
-In an article, the CRediT roles give a table at the end: one row per role, one column per author.
-The marks are L (lead), E (equal) and S (supporting), with a legend.
-In `mcanouil-html` and in decks, every type shows the Quarto `funding` key and the CRediT roles in the end matter, after the references.
+The CRediT roles give a table: one row per role, one column per author.
+In a Typst PDF, the marks are L (lead), E (equal) and S (supporting), with a legend.
+The end matter comes after the references, in the same order in every format: the Quarto `funding` key, the CRediT table, then the `citation` entry.
+In a Typst PDF, reports, articles, memos and workshop handouts show it.
+In `mcanouil-html` and in decks, every type shows the funding and the CRediT table, and Quarto shows its own citation in HTML.
 
 ## Block quotes
 

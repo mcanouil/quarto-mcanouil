@@ -15,16 +15,23 @@
 --- `chapters` module, so it starts no chapter page and no running header names
 --- it. In the full layout of a report, the common module also marks the book
 --- parts and the chapters, with the introduction line of each chapter: its
---- `description`, or else the first sentence of its first paragraph; and the
---- closing of `extensions.mcanouil.closing` goes to the closing page.
+--- `description`, or else the first sentence of its first paragraph.
+--- A report, an article, a memo and a workshop handout get the common end
+--- matter after the bibliography (funding, CRediT table, citation), then the
+--- closing of `extensions.mcanouil.closing`: on the closing page of a full
+--- report, in a closing section at the end of the body otherwise.
 
 local kit = require('kit')
 local ctx = kit.ctx
 local escape = kit.loader.common('escape')
 local chapters = kit.loader.common('chapters')
 local closing = kit.loader.common('closing')
+local end_matter = kit.loader.common('end-matter')
 
 local M = {}
+
+--- @type table<string, boolean> Document types whose Typst output gets the end matter and the closing.
+local CLOSING_TYPES = { report = true, article = true, memo = true, workshop = true }
 
 --- @type string[] Special section kinds that a class marks.
 M.SPECIAL = { 'references' }
@@ -248,7 +255,7 @@ local function meta_text(meta, key)
 end
 
 --- Answer the Typst blocks that store the closing of
---- `extensions.mcanouil.closing` for the closing page: the title, the content
+--- `extensions.mcanouil.closing` for the closing page or section: the title, the content
 --- of `text` or `file`, and the links. A level-1 heading of the content is
 --- nested, so it starts no chapter page.
 --- @param meta table Document metadata
@@ -272,8 +279,59 @@ local function closing_blocks(meta)
   return closing.typst(model, ctx)
 end
 
+--- Answer the end matter at the top level: each part div gives way to its
+--- heading and content, so a level-1 heading of a part is not nested and, in
+--- the full layout of a report, starts a chapter page.
+--- @param matter pandoc.Blocks Result of `end_matter.blocks`
+--- @return pandoc.Blocks
+local function top_level(matter)
+  local blocks = pandoc.Blocks({})
+  for _, block in ipairs(matter) do
+    if block.t == 'Div' and block.classes:includes('kit-end-matter') then
+      blocks:extend(block.content)
+    else
+      blocks:insert(block)
+    end
+  end
+  return blocks
+end
+
+--- Add the closing of `extensions.mcanouil.closing` at the end of a Typst
+--- document: a full report shows it on its closing page, any other type in a
+--- closing section.
+--- @param doc pandoc.Pandoc
+--- @param full boolean Whether the document is a full report
+local function add_closing(doc, full)
+  local stored = closing_blocks(doc.meta)
+  doc.blocks:extend(stored)
+  if #stored > 0 and not full then
+    doc.blocks:insert(pandoc.RawBlock('typst', '#context kit-closing-section(kit-closing-data.final())'))
+  end
+end
+
+--- Add a references section at the end of a document that cites its
+--- bibliography and has no `refs` div, so the end matter and the closing
+--- section, which come at the end, follow the references.
+--- @param doc pandoc.Pandoc
+local function add_references(doc)
+  if doc.meta.bibliography == nil then
+    return
+  end
+  local cites, refs = false, false
+  doc.blocks:walk({
+    Cite = function() cites = true end,
+    Div = function(div) refs = refs or div.identifier == 'refs' end,
+  })
+  if cites and not refs then
+    doc.blocks:insert(pandoc.Header(1, pandoc.Inlines(ctx.label('section-title-references')),
+      pandoc.Attr('', { 'references', 'unnumbered' })))
+    doc.blocks:insert(pandoc.Div({}, pandoc.Attr('refs')))
+  end
+end
+
 --- Arrange a Typst document: the references move to the end with their headings unnumbered, in every type,
---- and the bibliography goes in the `refs` div. A book numbers its appendices instead.
+--- the end matter of the types of `CLOSING_TYPES` follows them (with a references section added when the
+--- document cites a bibliography but has no `refs` div), and the bibliography goes in the `refs` div. A book numbers its appendices instead.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function arrange(doc)
@@ -281,6 +339,14 @@ local function arrange(doc)
     return doc
   end
   doc.blocks = number_book(doc.blocks) or M.reorder(doc.blocks)
+  if CLOSING_TYPES[meta_text(doc.meta, 'mcanouil-type')] then
+    local matter = top_level(end_matter.blocks(doc.meta, 'typst', { framed = true }, ctx))
+    local closing_set = kit.options(doc.meta).closing
+    if #matter > 0 or (closing_set ~= nil and closing_set ~= false) then
+      add_references(doc)
+    end
+    doc.blocks = end_matter.place(doc.blocks, matter)
+  end
   return place_bibliography(doc)
 end
 
@@ -296,17 +362,22 @@ function M.chapter_toc_depth(meta)
 end
 
 --- Mark the chapters of a Typst document, after typst-extras has moved the appendix and supplementary sections:
---- level-1 headings inside a block are nested. The full layout of a report also gets its parts, its chapters, the
---- depth of its chapter contents as `mcanouil-chapter-toc-depth`, and its closing.
+--- level-1 headings inside a block are nested. The types of `CLOSING_TYPES` get their closing first.
+--- The full layout of a report also gets its parts, its chapters and the depth of its chapter contents as
+--- `mcanouil-chapter-toc-depth`.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function mark_chapters(doc)
   if not quarto.doc.is_format('typst') then
     return doc
   end
-  if meta_text(doc.meta, 'mcanouil-type') == 'report' and meta_text(doc.meta, 'mcanouil-layout') == 'full' then
+  local doc_type = meta_text(doc.meta, 'mcanouil-type')
+  local full = doc_type == 'report' and meta_text(doc.meta, 'mcanouil-layout') == 'full'
+  if CLOSING_TYPES[doc_type] then
+    add_closing(doc, full)
+  end
+  if full then
     doc.meta['mcanouil-chapter-toc-depth'] = tostring(M.chapter_toc_depth(doc.meta))
-    doc.blocks:extend(closing_blocks(doc.meta))
     doc.blocks = chapters.mark_chapters(chapters.mark_nested(chapters.mark_parts(doc.blocks)))
   else
     doc.blocks = chapters.mark_nested(doc.blocks)

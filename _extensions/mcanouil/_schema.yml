@@ -120,7 +120,7 @@ options:
     type: [object, boolean]
     default: false
     additionalProperties: false
-    description: "Closing slide of a Reveal.js deck, on the ground of the preset, and top of the closing page of a full Typst report. `true` adds the slide with the default title; a map sets its parts. Links are shown as plain text, so they read in a PDF export too."
+    description: "Closing slide of a Reveal.js deck, on the ground of the preset, top of the closing page of a full Typst report, and closing section at the end of a compact Typst report, an article, a memo or a workshop handout. `true` adds the slide with the default title; a map sets its parts. Links are shown as plain text, so they read in a PDF export too."
     properties:
       title:
         type: string

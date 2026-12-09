@@ -1,0 +1,38 @@
+---
+title: End matter
+author:
+  - name: Ana Author
+    email: ana@example.org
+    roles:
+      - conceptualization: lead
+      - software
+  - name: Bo Builder
+    roles: software
+license: CC BY 4.0
+bibliography: ../types/references.bib
+funding:
+  - statement: "Funded by the Agency."
+citation:
+  type: report
+  issued: 2026-03-04
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: report
+    layout: full
+    closing:
+      title: Thank you
+      text: Questions are *welcome*.
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A full report shows, after the references, the funding, the CRediT table and the citation, in that order, then the closing on the closing page, with no closing section.
+        check: bash _checks/typst-parts.sh end-matter-full
+    mcanouil-typst:
+      noErrors: true
+---
+
+{{< include _end-matter.qmd >}}
