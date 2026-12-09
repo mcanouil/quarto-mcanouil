@@ -90,7 +90,8 @@ $workshop-handout.typ()$
 //   abstract, keywords, lang, region (none when unset), licence, copyright,
 //   rights, toc-depth, chapter-toc-depth, tokens, fonts, header,
 //   footer, page-line (true when the page number goes on its own line below
-//   the footer; the report, article and workshop types read it), and for a
+//   the footer; the report, article and workshop types read it), photos (true
+//   when the title block shows the author photos), and for a
 //   workshop session and duration.
 // - body: the content of the document.
 #let mcanouil-document(type, layout, kind, meta, body) = {

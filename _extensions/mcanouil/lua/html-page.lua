@@ -220,7 +220,7 @@ local function title_block(meta, resolved)
   end
   local list = authors.collect(meta, ctx)
   if #list > 0 then
-    block.authors = raw(authors.html(list, { photos = false, marks = true, grouped = false, address = true }, ctx))
+    block.authors = raw(authors.html(list, { photos = kit.options(meta).photos == true, marks = true, grouped = false, address = true }, ctx))
   end
   if meta.doi ~= nil then
     block.doi = pandoc.utils.stringify(meta.doi)

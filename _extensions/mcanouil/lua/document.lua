@@ -488,7 +488,7 @@ end
 
 --- Deliver the type, the resolved slots, the authors and the logo to Typst as
 --- `mcanouil-type`, `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header`,
---- `mcanouil-footer`, `mcanouil-authors` and `mcanouil-logo`.
+--- `mcanouil-footer`, `mcanouil-page-line`, `mcanouil-photos`, `mcanouil-authors` and `mcanouil-logo`.
 --- Stops the render, with a message, when the type cannot be rendered.
 --- @param meta table Document metadata
 --- @return table Metadata
@@ -533,6 +533,7 @@ local function deliver(meta)
     meta['mcanouil-' .. part] = delivered
   end
   meta['mcanouil-page-line'] = slots.page_line(furniture)
+  meta['mcanouil-photos'] = kit.options(meta).photos == true
   local rights = slots.rights(meta)
   if #rights > 0 then
     meta['mcanouil-rights'] = pandoc.MetaInlines(rights)

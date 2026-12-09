@@ -95,7 +95,7 @@
 #let mc-memo(meta, body) = {
   let colours = meta.tokens
   set page(
-    paper: "a4",
+    paper: mc-paper,
     margin: mc-page-margin,
     fill: colours.paper,
     footer-descent: 0pt,

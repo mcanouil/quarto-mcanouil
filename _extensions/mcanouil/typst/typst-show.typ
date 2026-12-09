@@ -38,6 +38,7 @@ $if(mcanouil-rights)$
     rights: [$mcanouil-rights$],
 $endif$
     page-line: $if(mcanouil-page-line)$true$else$false$endif$,
+    photos: $if(mcanouil-photos)$true$else$false$endif$,
 $if(toc-depth)$
     toc-depth: $toc-depth$,
 $endif$

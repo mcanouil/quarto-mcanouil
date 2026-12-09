@@ -8,8 +8,35 @@
 // @copyright 2026 Mickaël Canouil
 // @author Mickaël Canouil
 
-// Page margins of every document type.
-#let mc-page-margin = (top: 25mm, bottom: 25mm, left: 20mm, right: 20mm)
+// Paper size of the report, article, workshop and memo types: the Quarto
+// `papersize` option, A4 by default.
+#let mc-paper = "$if(papersize)$$papersize$$else$a4$endif$"
+
+// Page margins of the report, article, workshop and memo types: 25 mm at the
+// top and bottom and 20 mm at the sides, which the Quarto `margin` option
+// changes. Its keys are those of the Typst page margin: `x`, `y`, `top`,
+// `bottom`, `left`, `right` and `rest`; a side key wins over `x`, `y` and
+// `rest`.
+#let mc-page-margin = {
+  let given = (:)
+$for(margin/pairs)$
+  given.insert("$margin.key$", $margin.value$)
+$endfor$
+  let margin = (top: 25mm, bottom: 25mm, left: 20mm, right: 20mm)
+  let sides-of = (
+    rest: ("top", "bottom", "left", "right"),
+    x: ("left", "right"),
+    y: ("top", "bottom"),
+    top: ("top",),
+    bottom: ("bottom",),
+    left: ("left",),
+    right: ("right",),
+  )
+  for (key, sides) in sides-of {
+    if key in given { for side in sides { margin.insert(side, given.at(key)) } }
+  }
+  margin
+}
 
 // Space kept between the shapes of a corner motif and the text.
 #let mc-motif-gap = 3mm
@@ -104,6 +131,11 @@
   terminal: mc-terminal,
 )
 
+// Answer the title block settings of the `photos` option: the common title
+// block shows photos only in its author grid, so photos turn the grid on.
+// - meta: the document, see mcanouil-document().
+#let mc-photo-settings(meta) = if meta.photos { (photos: true, grid: true) } else { (:) }
+
 // Answer the document as the title block reads it, see kit-title-block().
 // - meta: the document, see mcanouil-document().
 #let mc-title-meta(meta) = (
@@ -123,7 +155,7 @@
 // - kicker: text above the title, or none.
 // - room: room of the corner motif, from mc-motif-room(), or none.
 #let mc-title-block(meta, kicker: none, room: none) = {
-  kit-title-block(mc-title-meta(meta), settings: mc-title-settings + (kicker: kicker, motif-room: room))
+  kit-title-block(mc-title-meta(meta), settings: mc-title-settings + mc-photo-settings(meta) + (kicker: kicker, motif-room: room))
   mc-clear-motif(room)
 }
 
@@ -138,7 +170,7 @@
 // - body: the content of the document.
 #let mc-page(meta, corner: none, margin: mc-page-margin, body) = {
   let footer = if meta.page-line { stack(spacing: 7pt, meta.footer, align(center, kit-page-number())) } else { meta.footer }
-  show: kit-page.with(margin: margin, header: meta.header, footer: footer, edge: "gilded")
+  show: kit-page.with(paper: mc-paper, margin: margin, header: meta.header, footer: footer, edge: "gilded")
   if corner != none { kit-page-surface("first", background: corner) }
   body
 }

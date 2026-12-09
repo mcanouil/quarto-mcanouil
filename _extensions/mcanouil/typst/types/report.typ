@@ -69,7 +69,7 @@
   kit-cover(
     title-meta + (rights: rights),
     settings: (motif: mc-corner(top + right, mc-cover-motif-size), bottom: 1fr, terminal: mc-terminal),
-    title-settings: mc-title-settings + (kicker: kit-label("mcanouil-report"), title-size: 2.6em),
+    title-settings: mc-title-settings + mc-photo-settings(meta) + (kicker: kit-label("mcanouil-report"), title-size: 2.6em),
   )
   if title-meta.abstract != none {
     kit-abstract(title-meta, settings: mc-title-settings)
