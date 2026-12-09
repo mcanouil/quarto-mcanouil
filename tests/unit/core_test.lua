@@ -67,7 +67,7 @@ cases['labels-common-files-same-keys'] = function()
   local labels = loader.common('labels')
   local dir = loader.common_dir() .. 'labels/'
   local english = labels.read(dir .. '_language.yml') or {}
-  for _, name in ipairs({ '_language-fr.yml', '_language-de.yml' }) do
+  for _, name in ipairs({ '_language-fr.yml', '_language-de.yml', '_language-es.yml' }) do
     local other = labels.read(dir .. name) or {}
     for key in pairs(english) do
       if other[key] == nil then error('missing in ' .. name .. ': ' .. key) end
