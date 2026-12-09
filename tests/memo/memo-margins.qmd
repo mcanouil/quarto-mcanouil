@@ -1,0 +1,33 @@
+---
+title: Quarto 1.11 migration
+margin:
+  left: 12mm
+  right: 40mm
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+    type: memo
+    memo:
+      to: Data team
+      from: M. Canouil
+      date: 11 Nov 2026
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With unequal side margins, the banner of a memo and the band of every page run from edge to edge.
+        check: bash _checks/memo.sh margins gold
+---
+
+{{< include _note.qmd >}}
+
+## Background
+
+{{< lipsum 6 >}}
+
+## Details
+
+{{< lipsum 6 >}}
