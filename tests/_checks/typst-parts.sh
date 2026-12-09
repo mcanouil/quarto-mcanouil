@@ -5,7 +5,7 @@ set -euo pipefail
 # Check hook: the PDF text of the typst-parts cases.
 #
 # Usage: typst-parts.sh <case>
-#   <case> end-matter, end-matter-full, nested-heading, running-header or closing.
+#   <case> end-matter, end-matter-csl, end-matter-full, nested-heading, running-header or closing.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -149,6 +149,10 @@ end-matter)
 		in_order 'A cohort study' 'Funding' 'Funded by the Agency.' 'Author contributions (CRediT)' \
 		'For attribution, please cite this work as:' 'Thank you' 'Questions are welcome.'
 	expect "end-matter-credit-once" "one CRediT table" lines_with 'Author contributions (CRediT)' 1
+	;;
+end-matter-csl)
+	expect "end-matter-csl" "the citation in the style of the csl option" \
+		pdf_matches 'SHORT: Author & Builder, End matter'
 	;;
 end-matter-full)
 	expect "end-matter-order" "the references, then the funding, the CRediT table and the citation, then the closing page" \

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<style xmlns="http://purl.org/net/xbiblio/csl" class="in-text" version="1.0">
+  <info>
+    <title>Short test style</title>
+    <id>short-test-style</id>
+    <updated>2026-12-09T00:00:00+00:00</updated>
+  </info>
+  <citation>
+    <layout>
+      <text variable="title"/>
+    </layout>
+  </citation>
+  <bibliography>
+    <layout>
+      <text value="SHORT: "/>
+      <names variable="author">
+        <name form="short" and="symbol" delimiter=" "/>
+      </names>
+      <text variable="title" prefix=", "/>
+    </layout>
+  </bibliography>
+</style>
