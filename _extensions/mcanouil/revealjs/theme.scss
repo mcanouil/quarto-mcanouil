@@ -90,6 +90,14 @@ $mc-callout: ".reveal .slides div.callout.callout";
   text-underline-offset: 0.15em;
 }
 
+// The revealjs-a11y panels sit outside `.reveal`, so their accent is set on
+// the root, in the colour of the deck focus ring. The plugin style sheet
+// loads after the theme and sets the accent on `:root`, so this rule needs
+// the higher specificity of `:root:root`.
+:root:root {
+  --a11y-accent: var(--mc-link);
+}
+
 .reveal .slides section :focus-visible,
 .reveal .footer :focus-visible,
 .reveal .slide-number a:focus-visible,
