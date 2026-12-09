@@ -14,11 +14,9 @@ _quarto:
     run:
       extension-test:
         description: An article with a margin map that names no top or bottom keeps its 25 mm top and bottom margins.
+        check: bash _checks/pdf.sh article-margin
     mcanouil-typst:
       noErrors: true
-      ensureTypstFileRegexMatches:
-        - ['top: 25mm,\s*bottom: 25mm,']
-        - []
 ---
 
-Text.
+{{< include _report.qmd >}}

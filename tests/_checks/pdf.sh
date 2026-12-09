@@ -16,6 +16,7 @@ set -euo pipefail
 #        pdf.sh running-header
 #        pdf.sh photo <shown|hidden>
 #        pdf.sh paper-margin
+#        pdf.sh article-margin
 #
 # Exits 77 for a format other than Typst.
 #
@@ -363,7 +364,24 @@ margin_respected() {
 		}'
 }
 
+# Succeed when page 2 of an article keeps the 25 mm top and bottom margins:
+# the first body line starts above 80 pt and the footer starts below 786 pt.
+# With a 1.25 in margin (90 pt) the body starts at 86 pt and the footer at
+# 779 pt. The header is the first line of the page and the footer is the last
+# two lines.
+article_margin() {
+	pdf_page_words "${output}" 2 | awk '{ print $2 }' | sort -n -u | awk '
+		{ top[++n] = $1 }
+		END {
+			printf "# body top %.1f, footer top %.1f\n", top[2], top[n - 1]
+			exit !(n > 4 && top[2] < 80 && top[n - 1] > 786)
+		}'
+}
+
 case "${1:-}" in
+article-margin)
+	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin
+	;;
 photo)
 	expect "photo-${2:?photo needs shown or hidden}" "the author photo ${2} in the title block" photo_alt "$2"
 	;;
