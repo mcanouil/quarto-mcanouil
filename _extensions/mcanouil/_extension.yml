@@ -19,11 +19,11 @@ contributes:
         - path: bundled/iconify.lua
         - path: bundled/prism.lua
           at: pre-ast
-        - path: bundled/code-window.lua
-          at: pre-quarto
         - path: bundled/veil.lua
           at: pre-quarto
         - path: bundled/typst-render.lua
+          at: pre-quarto
+        - path: bundled/code-window.lua
           at: pre-quarto
         - path: bundled/typst-render-math.lua
           at: post-quarto

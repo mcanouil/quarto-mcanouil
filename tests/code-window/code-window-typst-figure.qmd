@@ -1,0 +1,32 @@
+---
+title: Typst figure
+author: Test Author
+date: 2026-01-01
+engine: markdown
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A labelled Typst cell with a caption becomes a figure, and no code window wraps it.
+    mcanouil-html:
+      noErrorsOrWarnings: true
+      ensureFileRegexMatches:
+        - ['id="fig-typst-cell"', 'class="quarto-float']
+        - ['<div class="code-with-filename']
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+      ensureTypstFileRegexMatches:
+        - ['<fig-typst-cell>']
+        - ['#code-window\(filename: "\{typst\}"']
+---
+
+```{typst}
+//| label: fig-typst-cell
+//| fig-cap: A figure drawn by Typst.
+//| fig-alt: Bold text rendered by Typst.
+#strong[Rendered by Typst]
+```
