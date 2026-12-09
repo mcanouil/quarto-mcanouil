@@ -1,10 +1,10 @@
 ---
-title: Etiquetas
-lang: es
-abstract: Un resumen corto.
-keywords: [ríos, muestreo]
+title: Etichette
+lang: it
+abstract: Un breve riassunto.
+keywords: [fiumi, campionamento]
 language:
-  kit-doi: Identificador
+  kit-doi: Identificativo
 format:
   mcanouil-typst:
     keep-typ: true
@@ -17,8 +17,8 @@ _quarto:
     mcanouil-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['"kit-abstract": "Resumen"', '"kit-keywords": "Palabras clave"', '"kit-doi": "Identificador"']
+        - ['"kit-abstract": "Sommario"', '"kit-keywords": "Parole chiave"', '"kit-doi": "Identificativo"']
         - ['"kit-abstract": "Abstract"', '"kit-keywords": "Keywords"']
 ---
 
-Un párrafo.
+Un paragrafo.

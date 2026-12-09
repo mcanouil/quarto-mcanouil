@@ -15,7 +15,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Embed the document tools, such as code-window, gitlink, veil and prism, pinned at their releases and run in a fixed order. Don't list them again in your own `filters:`. (#142)
 - feat: Add the `gold`, `mono`, `quarto` and `terminal` presets, picked with `extensions: mcanouil: preset:` for all three formats. A `_brand.yml` file overrides any colour, font or logo of the preset. (#143)
 - feat: Hold every text colour at 4.5:1 on its surfaces at render time. A brand colour below that ratio is lifted and logged with the token, the surface, both colours and the ratio, and the render goes on. (#143)
-- feat: Add English and French labels, which a language file of your own can override. (#143)
+- feat: Add English, French, German and Spanish labels, which a language file of your own can override. (#143)
 - feat: Tag every PDF for PDF/UA-1 by default, and give Typst pages a header and a footer with three slots each. (#145)
 - feat: Add the Typst title block, with degrees, affiliations, ORCID badges and marks for corresponding and equal authors. (#147)
 - feat: Add the `report` type in a compact and a full layout, the `article` type with margin notes and a CRediT table, and styled block quotes. A Quarto book renders as a full report. (#148)
@@ -57,7 +57,6 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Draw the terminal prompt and cursor round the title of a Typst document and of a report cover in the `terminal` preset.
 - feat: Add the `photos` option, which shows the author photos in the HTML and Typst title blocks. It is off by default.
 - feat: Read the Quarto `papersize` and `margin` options in a Typst report, article, memo and workshop handout. Letters and invoices keep A4 and the margins of their standard.
-- feat: Labels are now available in German and Spanish, in addition to English and French.
 
 ### Bug Fixes
 
@@ -88,7 +87,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Build a full Typst report that has a level-1 heading inside a callout, a div or the closing text. Such a heading no longer starts a chapter, takes a chapter number or gets a contents entry.
 - fix: Name the chapter at the top of the page in the running header of a Typst PDF. Nested and unlisted headings no longer count, and an article with its own top margin gets the right chapter.
 - fix: Pass the type and the appearance of each callout to Typst, so a `callout` function of your own can style it.
-- fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Resumen" in Spanish.
+- fix: Use the Quarto translation of the abstract and keywords labels in a Typst PDF when the extension has none for the language, such as "Sommario" in Italian.
 - fix: Show the language of a code window in its title bar, and no longer show `default` as the name of a window whose code has no language.
 - fix: Give an HTML page with `title-block-style: none` the plain title block of Pandoc, as Quarto does.
 - fix: Print a dark HTML page, or a page of the `terminal` preset, in dark ink on white paper.
