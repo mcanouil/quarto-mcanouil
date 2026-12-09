@@ -31,7 +31,9 @@ jobs:
       pull-requests: write
       pages: write
       id-token: write
-    secrets: inherit
+    secrets:
+      GH_TOKEN: ${{ secrets.GH_TOKEN }}
+      APP_KEY: ${{ secrets.APP_KEY }}
     with:
       gh-app-id: ${{ vars.APP_ID }}
       version: ${{ inputs.version }}
