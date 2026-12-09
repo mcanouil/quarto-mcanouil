@@ -365,7 +365,8 @@ function M.letter_standard(meta)
 end
 
 --- Set the margin note column of a document type that has one, so Quarto sets up the margin
---- layout whether or not the document has a margin note.
+--- layout whether or not the document has a margin note. The top and bottom margins take the `top`, `y` or `rest`
+--- key of the document `margin`, in that order, else the default of the type.
 --- @param meta table Document metadata
 --- @param doc_type string Document type
 local function deliver_margin(meta, doc_type)
@@ -374,7 +375,15 @@ local function deliver_margin(meta, doc_type)
     return
   end
   meta['margin-geometry'] = geometry
-  meta.margin = meta.margin or M.MARGIN_VERTICAL[doc_type]
+  local given = meta.margin or {}
+  local margin = {}
+  for key, value in pairs(given) do
+    margin[key] = value
+  end
+  for side, default in pairs(M.MARGIN_VERTICAL[doc_type]) do
+    margin[side] = given[side] or given.y or given.rest or default
+  end
+  meta.margin = margin
 end
 
 --- @type string[] Fields of `invoice` that Typst reads as strings.

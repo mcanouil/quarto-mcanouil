@@ -19,7 +19,7 @@ _quarto:
       noErrors: true
       ensureFileRegexMatches:
         - []
-        - ['kit-author-photo']
+        - ['kit-author-photo', 'kit-title-photos']
     mcanouil-typst:
       noErrors: true
 ---

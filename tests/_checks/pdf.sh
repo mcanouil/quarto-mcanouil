@@ -352,14 +352,14 @@ us_letter_pages() {
 
 # Succeed when the text of page 2 starts at the 30 mm left margin (85 pt,
 # with 2 pt of tolerance), the header starts in the 40 mm top margin
-# (113 pt), and the footer ends in the 25 mm bottom margin (below 721 pt).
+# (113 pt), and the footer ends in the 10 mm bottom margin (below 764 pt).
 margin_respected() {
 	pdf_page_words "${output}" 2 | awk '
 		NR == 1 { left = $1; top = $2; bottom = $4 }
 		{ if ($1 < left) left = $1; if ($2 < top) top = $2; if ($4 > bottom) bottom = $4 }
 		END {
 			printf "# left %.1f, top %.1f, bottom %.1f\n", left, top, bottom
-			exit !(left > 83 && left < 87 && top < 113 && bottom > 721)
+			exit !(left > 83 && left < 87 && top < 113 && bottom > 764)
 		}'
 }
 

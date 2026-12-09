@@ -21,7 +21,7 @@ _quarto:
     mcanouil-html:
       noErrors: true
       ensureFileRegexMatches:
-        - ['<img class="kit-author-photo"[^>]*alt="Portrait of Ana Author"']
+        - ['<header id="title-block-header" class="[^"]*kit-title-photos', '<img class="kit-author-photo"[^>]*alt="Portrait of Ana Author"']
         - []
     mcanouil-typst:
       noErrors: true

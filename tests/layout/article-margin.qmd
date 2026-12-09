@@ -1,0 +1,24 @@
+---
+title: Article margins
+author: Test Author
+margin:
+  x: 30mm
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: article
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An article with a margin map that names no top or bottom keeps its 25 mm top and bottom margins.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['top: 25mm,\s*bottom: 25mm,']
+        - []
+---
+
+Text.

@@ -4,6 +4,7 @@ author: Test Author
 papersize: us-letter
 margin:
   x: 30mm
+  y: 10mm
   top: 40mm
 format:
   mcanouil-typst:
@@ -18,7 +19,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A compact report reads papersize and margin, and keeps the header, the footer and the text inside the margins.
+        description: A compact report reads papersize and margin, where top wins over y, and keeps the header, the footer and the text inside the margins.
         check: bash _checks/pdf.sh paper-margin
     mcanouil-typst:
       noErrors: true

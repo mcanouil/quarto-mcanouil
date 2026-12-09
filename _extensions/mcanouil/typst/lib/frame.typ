@@ -32,8 +32,8 @@ $endfor$
     left: ("left",),
     right: ("right",),
   )
-  for (key, sides) in sides-of {
-    if key in given { for side in sides { margin.insert(side, given.at(key)) } }
+  for key in ("rest", "x", "y", "top", "bottom", "left", "right") {
+    if key in given { for side in sides-of.at(key) { margin.insert(side, given.at(key)) } }
   }
   margin
 }
