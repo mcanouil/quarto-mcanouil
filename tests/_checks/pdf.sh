@@ -14,6 +14,9 @@ set -euo pipefail
 #        pdf.sh rights-forms
 #        pdf.sh footer-link
 #        pdf.sh running-header
+#        pdf.sh photo <shown|hidden>
+#        pdf.sh paper-margin
+#        pdf.sh article-margin
 #
 # Exits 77 for a format other than Typst.
 #
@@ -330,7 +333,62 @@ doc_title() {
 	}
 }
 
+# Succeed when the PDF holds the alt text of the author photo, for "shown",
+# or does not, for "hidden".
+# $1 shown or hidden.
+photo_alt() {
+	if pdf_alt_texts "${output}" | grep -qF 'Portrait of Ana Author'; then
+		[ "$1" = shown ]
+	else
+		[ "$1" = hidden ]
+	fi
+}
+
+# Succeed when every page is US Letter (612 by 792 points).
+us_letter_pages() {
+	local sizes
+	sizes="$(pdfinfo -f 1 -l "$(pdf_page_count "${output}")" "${output}" | grep -E '^Page +[0-9]+ size:')"
+	[ -n "${sizes}" ] && ! grep -vqE 'size: +612 x 792 pts' <<<"${sizes}"
+}
+
+# Succeed when the text of page 2 starts at the 30 mm left margin (85 pt,
+# with 2 pt of tolerance), the header starts in the 40 mm top margin
+# (113 pt), and the footer ends in the 10 mm bottom margin (below 764 pt).
+margin_respected() {
+	pdf_page_words "${output}" 2 | awk '
+		NR == 1 { left = $1; top = $2; bottom = $4 }
+		{ if ($1 < left) left = $1; if ($2 < top) top = $2; if ($4 > bottom) bottom = $4 }
+		END {
+			printf "# left %.1f, top %.1f, bottom %.1f\n", left, top, bottom
+			exit !(left > 83 && left < 87 && top < 113 && bottom > 764)
+		}'
+}
+
+# Succeed when page 2 of an article keeps the 25 mm top and bottom margins:
+# the first body line starts above 80 pt and the footer starts below 786 pt.
+# With a 1.25 in margin (90 pt) the body starts at 86 pt and the footer at
+# 779 pt. The header is the first line of the page and the footer is the last
+# two lines.
+article_margin() {
+	pdf_page_words "${output}" 2 | awk '{ print $2 }' | sort -n -u | awk '
+		{ top[++n] = $1 }
+		END {
+			printf "# body top %.1f, footer top %.1f\n", top[2], top[n - 1]
+			exit !(n > 4 && top[2] < 80 && top[n - 1] > 786)
+		}'
+}
+
 case "${1:-}" in
+article-margin)
+	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin
+	;;
+photo)
+	expect "photo-${2:?photo needs shown or hidden}" "the author photo ${2} in the title block" photo_alt "$2"
+	;;
+paper-margin)
+	expect "paper-us-letter" "every page in US Letter" us_letter_pages
+	expect "paper-margin-text" "page 2 text from the 30 mm left margin, with the header in the top margin and the footer in the bottom margin" margin_respected
+	;;
 doc-title)
 	find_verapdf
 	expect "doc-title" "the PDF title '${2:?doc-title needs a title}'" doc_title "$2"

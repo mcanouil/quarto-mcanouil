@@ -71,6 +71,7 @@ extensions:
 | `kind` | `note`, `minutes`, `agenda`, `brief` | `note` | Kind of a `memo`. |
 | `memo` | map | none | Banner fields of a memo. See [Memo](examples/memo.qmd). |
 | `chapter-toc-depth` | number, 1 or more | `2` | Heading levels under a chapter that the chapter contents list. `1` lists the sections only. |
+| `photos` | `true`, `false` | `false` | Show the `photo` of each author in the HTML and Typst title blocks. In Typst, the authors then sit side by side, each with the photo. A deck always shows the speaker photos. |
 | `letter-standard` | `nf`, `din` | from `lang` | Geometry of a letter or an invoice. See [Letter and invoice](examples/letter-invoice.qmd). |
 
 : Options for the preset and the document type. {.striped .hover tbl-colwidths="[20,30,12,38]"}
@@ -166,12 +167,13 @@ The extension also reads these Quarto and Pandoc keys.
 | Key | Used by | Description |
 | --- | --- | --- |
 | `title`, `subtitle`, `date` | all | Title block. A Typst document needs a `title`, which is also the PDF title. A letter without a `title` uses its `subject`. An invoice without a `title` uses "Invoice" and its number. Any other type without a `title` stops the render. |
-| `author`, `affiliations` | all | Authors, as Quarto normalises them. The `photo` and `photo-alt` of an author show on the title slide of a deck. See [Authors](examples/report-article.qmd#authors). |
+| `author`, `affiliations` | all | Authors, as Quarto normalises them. The `photo` and `photo-alt` of an author show on the title slide of a deck, and in the title block when `photos` is `true`. See [Authors](examples/report-article.qmd#authors). |
 | `abstract`, `keywords` | report, article | Abstract box and keywords. |
 | `kicker` | report, article | Small line above the title. A report shows "Report" when it is not set. |
 | `version` | all | `version` field of the slots. |
 | `license`, `copyright` | report, deck | Licence and copyright, in the `rights` footer field, on the closing page of a full report, and on the title and closing slides of a deck. |
 | `logo` | report, article, workshop, deck | Logo above the kicker of the title block, in the PDF and on the HTML page, and on the title slide of a deck. It is a path, a map with `path` and `alt`, or a map with `light`, `dark` and `alt`. Give `alt` so that a screen reader can name the logo. If you do not set it, the logo of `_brand.yml` shows, else the logo of the preset. `logo: false` removes the logo. A deck shows it on its title slide only, not on every slide. The title slide of a deck and a dark PDF use the `dark` image, so give a `dark` image when your logo has dark ink. A book or a website page shows no logo in its title block. |
+| `papersize`, `margin` | report, article, memo, workshop | Paper size (A4 by default) and page margins of the PDF. `margin` takes the keys `x`, `y`, `top`, `bottom`, `left`, `right` and `rest`; the default is 25 mm at the top and bottom and 20 mm at the sides. An article keeps its margin note column. A letter and an invoice always use A4 and the margins of their standard. |
 | `brand-mode` | Typst, Reveal.js | `dark` gives a dark PDF or a dark deck. |
 | `lang` | all | Labels and date order. See [Labels and dates](examples/typst-format.qmd#labels-and-dates). |
 | `sender`, `address`, `place`, `reference`, `your-reference`, `subject`, `opening`, `closing`, `signature-image`, `cc`, `encl`, `ps` | letter | Letter fields. |

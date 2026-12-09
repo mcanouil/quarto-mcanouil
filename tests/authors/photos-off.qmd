@@ -1,0 +1,27 @@
+---
+title: Author photos off
+author:
+  - name: Ana Author
+    photo: speaker.svg
+    photo-alt: Portrait of Ana Author
+format:
+  mcanouil-html: default
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: By default, the HTML and Typst title blocks show no author photo.
+        warnings: exhaustive
+        check: bash _checks/pdf.sh photo hidden
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - []
+        - ['kit-author-photo', 'kit-title-photos']
+    mcanouil-typst:
+      noErrors: true
+---
+
+Text.

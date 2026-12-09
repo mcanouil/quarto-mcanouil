@@ -365,7 +365,8 @@ function M.letter_standard(meta)
 end
 
 --- Set the margin note column of a document type that has one, so Quarto sets up the margin
---- layout whether or not the document has a margin note.
+--- layout whether or not the document has a margin note. The top and bottom margins take the `top`, `y` or `rest`
+--- key of the document `margin`, in that order, else the default of the type.
 --- @param meta table Document metadata
 --- @param doc_type string Document type
 local function deliver_margin(meta, doc_type)
@@ -374,7 +375,15 @@ local function deliver_margin(meta, doc_type)
     return
   end
   meta['margin-geometry'] = geometry
-  meta.margin = meta.margin or M.MARGIN_VERTICAL[doc_type]
+  local given = meta.margin or {}
+  local margin = {}
+  for key, value in pairs(given) do
+    margin[key] = value
+  end
+  for side, default in pairs(M.MARGIN_VERTICAL[doc_type]) do
+    margin[side] = given[side] or given.y or given.rest or default
+  end
+  meta.margin = margin
 end
 
 --- @type string[] Fields of `invoice` that Typst reads as strings.
@@ -488,7 +497,7 @@ end
 
 --- Deliver the type, the resolved slots, the authors and the logo to Typst as
 --- `mcanouil-type`, `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header`,
---- `mcanouil-footer`, `mcanouil-authors` and `mcanouil-logo`.
+--- `mcanouil-footer`, `mcanouil-page-line`, `mcanouil-photos`, `mcanouil-authors` and `mcanouil-logo`.
 --- Stops the render, with a message, when the type cannot be rendered.
 --- @param meta table Document metadata
 --- @return table Metadata
@@ -533,6 +542,7 @@ local function deliver(meta)
     meta['mcanouil-' .. part] = delivered
   end
   meta['mcanouil-page-line'] = slots.page_line(furniture)
+  meta['mcanouil-photos'] = kit.options(meta).photos == true
   local rights = slots.rights(meta)
   if #rights > 0 then
     meta['mcanouil-rights'] = pandoc.MetaInlines(rights)

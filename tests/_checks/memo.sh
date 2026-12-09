@@ -6,6 +6,7 @@ set -euo pipefail
 #
 # Usage: memo.sh kind <note|minutes|agenda|brief> <preset>
 #        memo.sh band <preset>
+#        memo.sh margins <preset>
 #        memo.sh missing <preset>
 #        memo.sh long-title <preset>
 #
@@ -167,7 +168,20 @@ long_title_clear() {
 	[ "$(page_words 1 | awk -v y="${last_y}" '$5 == "Context" { print ($2 > y) ? 1 : 0; exit }')" = 1 ]
 }
 
+# Succeed when the banner of page 1 reaches both page edges: the ground at
+# its top left corner and no paper at its top right corner.
+banner_full_width() {
+	local preset="$1" mode=light
+	[ "${preset}" != terminal ] || mode=dark
+	banner_ground "${preset}" &&
+		[ "$(colour_distance "$(page_pixel 1 -3 2)" "$(hex_rgb "$(preset_value "${preset}" "${mode}" paper)")")" -ge 40 ]
+}
+
 case "${1:-}" in
+margins)
+	expect "memo-margins-banner" "the banner from edge to edge with unequal side margins" banner_full_width "${2:?margins needs a preset}"
+	expect "memo-margins-band" "the band from edge to edge at the bottom of every page with unequal side margins" band_every_page "$2"
+	;;
 kind)
 	find_verapdf
 	expect "memo-kind-${2:?kind needs a memo kind}" "the ${2} label and its banner fields on page 1" kind_fields "$2"

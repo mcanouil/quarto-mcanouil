@@ -23,7 +23,7 @@ _quarto:
 
 # Alpha
 
-{{< lipsum 7 >}}
+{{< lipsum 6 >}}
 
 # Beta
 

@@ -48,7 +48,7 @@
   let colours = kit-tokens
   let margin = mc-page-margin
   let space = mc-memo-motif-size * (100 - mc-motif-extent().left) / 100 + mc-memo-motif-gap
-  pad(top: -margin.top, x: -margin.left, block(
+  pad(top: -margin.top, left: -margin.left, right: -margin.right, block(
     width: 100%,
     clip: true,
     fill: gradient.linear(colours.at("ground-1"), colours.at("ground-2"), angle: 45deg),
@@ -80,10 +80,10 @@
 #let memo-band(footer) = {
   let colours = kit-tokens
   let margin = mc-page-margin
-  align(bottom, pad(x: -margin.left, block(
+  align(bottom, pad(left: -margin.left, right: -margin.right, block(
     width: 100%,
     height: mc-memo-band-height,
-    inset: (x: margin.left),
+    inset: (left: margin.left, right: margin.right),
     fill: gradient.linear(colours.at("ground-1"), colours.at("ground-2"), angle: 0deg),
     align(horizon, text(size: 8pt, fill: colours.at("on-ground-text"), footer)),
   )))
@@ -95,7 +95,7 @@
 #let mc-memo(meta, body) = {
   let colours = meta.tokens
   set page(
-    paper: "a4",
+    paper: mc-paper,
     margin: mc-page-margin,
     fill: colours.paper,
     footer-descent: 0pt,
