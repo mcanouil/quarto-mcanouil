@@ -247,7 +247,7 @@ The second case is a project that has a copy of iconify that `filters:` does not
 | [typst-render](https://github.com/mcanouil/quarto-typst-render) | 0.23.0 | all | on |
 | [veil](https://github.com/mcanouil/quarto-veil) | 0.5.0 | all | on |
 | [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.3.0 | HTML | on |
-| [revealjs-a11y](https://github.com/mcanouil/quarto-revealjs-a11y) | 0.4.0 | Reveal.js | on |
+| [revealjs-a11y](https://github.com/mcanouil/quarto-revealjs-a11y) | 0.4.1 | Reveal.js | on |
 | [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.0 | Reveal.js | on |
 | [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.4.0 | Reveal.js | on |
 | [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.7.0 | Reveal.js | on |

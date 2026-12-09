@@ -671,8 +671,10 @@ window.RevealjsA11y =
     }
 
     function setupSlideLandmarks() {
-      const slides = getLandmarkSlides();
-      slides.forEach((slide, index) => {
+      const leafSlides = [...getLandmarkSlides()].filter(
+        (slide) => !slide.querySelector(":scope > section"),
+      );
+      leafSlides.forEach((slide, index) => {
         if (!slide.getAttribute("role")) {
           slide.setAttribute("role", "region");
         }
