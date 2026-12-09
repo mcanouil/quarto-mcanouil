@@ -5,7 +5,7 @@ set -euo pipefail
 # Check hook: the PDF text of the typst-parts cases.
 #
 # Usage: typst-parts.sh <case>
-#   <case> nested-heading, running-header or closing.
+#   <case> end-matter, end-matter-full, nested-heading, running-header or closing.
 #
 # Exits 77 for a format other than Typst.
 #
@@ -115,7 +115,49 @@ closing_parts() {
 		grep -qF 'CC BY 4.0' <<<"${last}"
 }
 
+# Succeed when each text first shows on a later line of the PDF text than the
+# text before it.
+# $@ texts, in reading order.
+in_order() {
+	local previous=0 line item
+	for item in "$@"; do
+		line="$(printf '%s' "${text}" | grep -nF -- "${item}" | head -n 1 | cut -d: -f1)"
+		[ -n "${line}" ] && [ "${line}" -gt "${previous}" ] || return 1
+		previous="${line}"
+	done
+}
+
+# Succeed when a text shows on exactly a number of lines of the PDF text.
+# $1 text. $2 number of lines.
+lines_with() {
+	[ "$(printf '%s' "${text}" | grep -cF -- "$1")" -eq "$2" ]
+}
+
+# Succeed when the last page holds every text.
+# $@ texts.
+last_page_has() {
+	local last item
+	last="$(page_lines "${pages}")"
+	for item in "$@"; do
+		grep -qF -- "${item}" <<<"${last}" || return 1
+	done
+}
+
 case "${1:-}" in
+end-matter)
+	expect "end-matter-order" "the references, then the funding, the CRediT table and the citation, then the closing section" \
+		in_order 'A cohort study' 'Funding' 'Funded by the Agency.' 'Author contributions (CRediT)' \
+		'For attribution, please cite this work as:' 'Thank you' 'Questions are welcome.'
+	expect "end-matter-credit-once" "one CRediT table" lines_with 'Author contributions (CRediT)' 1
+	;;
+end-matter-full)
+	expect "end-matter-order" "the references, then the funding, the CRediT table and the citation, then the closing page" \
+		in_order 'A cohort study' 'Funded by the Agency.' 'Author contributions (CRediT)' \
+		'For attribution, please cite this work as:' 'Thank you'
+	expect "end-matter-closing-once" "the closing title on the closing page only" lines_with 'Thank you' 1
+	expect "end-matter-closing-last" "the closing on the last page" \
+		last_page_has 'Thank you' 'Questions are welcome.'
+	;;
 nested-heading)
 	expect "nested-callout-kept" "the level-1 heading of the callout in the body" \
 		pdf_matches 'A level-1 heading in a callout\.'

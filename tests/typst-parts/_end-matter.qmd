@@ -1,0 +1,8 @@
+# Introduction
+
+A finding from the literature [@doe2020].
+
+# References {.references}
+
+::: {#refs}
+:::

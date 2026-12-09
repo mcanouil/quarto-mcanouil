@@ -302,6 +302,19 @@ references_last() {
 		}
 }
 
+# Succeed when page 1 shows the terminal prompt and cursor round the title
+# for the terminal preset, and neither for another preset.
+# $1 preset.
+terminal_marks() {
+	local text
+	text="$(pdf_page_text "${output}" 1)"
+	if [ "$1" = terminal ]; then
+		grep -qF '█' <<<"${text}" && grep -qE '^[[:space:]]*\$' <<<"${text}"
+	elif grep -qF '█' <<<"${text}"; then
+		return 1
+	fi
+}
+
 case "${1:-}" in
 references-last)
 	expect "references-last" "Introduction, then the unnumbered References and the first reference, then Appendix A" references_last
@@ -311,6 +324,7 @@ compact)
 	expect "compact-headings-inline" "two level 1 headings on page 1" compact_headings_inline
 	expect "compact-no-gap" "the abstract less than 15 mm below the author line" compact_no_gap
 	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact needs a preset} motif" clear_of_motif
+	expect "compact-terminal-marks" "the terminal prompt and cursor round the title for the terminal preset only" terminal_marks "$2"
 	;;
 compact-short)
 	expect "compact-clear-of-motif" "no text inside the shapes of the ${2:?compact-short needs a preset} motif" clear_of_motif
@@ -323,6 +337,7 @@ full)
 	expect "references-same-page" "the references heading and the first reference on the same page" references_same_page
 	expect "full-closing-page" "the contact, the ORCID, the licence and the colophon on the last page" closing_page
 	expect "chapter-toc-links" "one link annotation for each entry of the chapter contents page" chapter_toc_links 4
+	expect "full-terminal-marks" "the terminal prompt and cursor round the cover title for the terminal preset only" terminal_marks "${2:?full needs a preset}"
 	expect "appendix-numbering" "unnumbered references, then Appendix A with A.1 sections, then S1 with S1.1 sections, in that order" appendix_numbering
 	;;
 full-depth)
