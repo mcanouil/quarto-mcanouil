@@ -1,0 +1,39 @@
+---
+title: End matter
+author:
+  - name: Ana Author
+    email: ana@example.org
+    roles:
+      - conceptualization: lead
+      - software
+  - name: Bo Builder
+    roles: software
+license: CC BY 4.0
+bibliography: ../types/references.bib
+funding:
+  - statement: "Funded by the Agency."
+citation:
+  type: report
+  issued: 2026-03-04
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: article
+    closing:
+      title: Thank you
+      text: Questions are *welcome*.
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With a bibliography and no refs div, an article shows the references, then the funding, the CRediT table and the citation, then the closing section.
+        check: bash _checks/typst-parts.sh end-matter-no-refs
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Introduction
+
+A finding from the literature [@doe2020].

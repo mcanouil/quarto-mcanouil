@@ -309,8 +309,29 @@ local function add_closing(doc, full)
   end
 end
 
+--- Add a references section at the end of a document that cites its
+--- bibliography and has no `refs` div, so the end matter and the closing
+--- section, which come at the end, follow the references.
+--- @param doc pandoc.Pandoc
+local function add_references(doc)
+  if doc.meta.bibliography == nil then
+    return
+  end
+  local cites, refs = false, false
+  doc.blocks:walk({
+    Cite = function() cites = true end,
+    Div = function(div) refs = refs or div.identifier == 'refs' end,
+  })
+  if cites and not refs then
+    doc.blocks:insert(pandoc.Header(1, pandoc.Inlines(ctx.label('section-title-references')),
+      pandoc.Attr('', { 'references', 'unnumbered' })))
+    doc.blocks:insert(pandoc.Div({}, pandoc.Attr('refs')))
+  end
+end
+
 --- Arrange a Typst document: the references move to the end with their headings unnumbered, in every type,
---- the end matter of the types of `CLOSING_TYPES` follows them, and the bibliography goes in the `refs` div. A book numbers its appendices instead.
+--- the end matter of the types of `CLOSING_TYPES` follows them (with a references section added when the
+--- document cites a bibliography but has no `refs` div), and the bibliography goes in the `refs` div. A book numbers its appendices instead.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function arrange(doc)
@@ -319,7 +340,12 @@ local function arrange(doc)
   end
   doc.blocks = number_book(doc.blocks) or M.reorder(doc.blocks)
   if CLOSING_TYPES[meta_text(doc.meta, 'mcanouil-type')] then
-    doc.blocks = end_matter.place(doc.blocks, top_level(end_matter.blocks(doc.meta, 'typst', { framed = true }, ctx)))
+    local matter = top_level(end_matter.blocks(doc.meta, 'typst', { framed = true }, ctx))
+    local closing_set = kit.options(doc.meta).closing
+    if #matter > 0 or (closing_set ~= nil and closing_set ~= false) then
+      add_references(doc)
+    end
+    doc.blocks = end_matter.place(doc.blocks, matter)
   end
   return place_bibliography(doc)
 end
