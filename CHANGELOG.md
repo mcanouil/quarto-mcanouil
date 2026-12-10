@@ -99,6 +99,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Give the contents card of an HTML page its reading time and copy link before the page shows, so the card no longer grows as the page loads.
 - fix: Line the page footer slots up with the body column of an HTML page.
 - fix: Paint the ground of the title, section and closing slides of a deck with the dark ground colours of a `_brand.yml` that sets a ground for each scheme.
+- fix: Draw a Typst cell with a caption as a figure, with no code window around it.
 
 ## 0.22.0 (2026-09-23)
 
