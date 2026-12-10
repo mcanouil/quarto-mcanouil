@@ -8,11 +8,11 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The labels dictionary of the Typst output for lang es.
+        description: The labels dictionary of the Typst output for lang es is in Spanish.
     mcanouil-typst:
       ensureTypstFileRegexMatches:
+        - ['"kit-ws-exercise": "Ejercicio"', '"kit-ws-answer": "Solución"']
         - ['"kit-ws-exercise": "Exercise"']
-        - []
 ---
 
-A paragraph.
+Un párrafo.

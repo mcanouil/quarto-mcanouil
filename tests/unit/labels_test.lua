@@ -18,35 +18,40 @@ local cases = {}
 
 local assert_equal = helpers.equal
 
+--- @type string[] Languages that have a full translation of the local labels.
+local LANGUAGES = { 'fr', 'de', 'es' }
+
+--- List the placeholder names of a label, sorted.
+--- @param text string Label text, for example `Solution: page {page}`
+--- @return string Comma-separated names
+local function placeholders(text)
+  local found = {}
+  for name in text:gmatch('{([%w-]+)}') do found[#found + 1] = name end
+  table.sort(found)
+  return table.concat(found, ',')
+end
+
 cases['labels-files-same-keys'] = function()
-  local english, french = labels.read('_language.yml'), labels.read('_language-fr.yml')
-  for key in pairs(english) do
-    if french[key] == nil then error('missing in _language-fr.yml: ' .. key) end
-  end
-  for key in pairs(french) do
-    if english[key] == nil then error('missing in _language.yml: ' .. key) end
+  local english = labels.read('_language.yml')
+  for _, lang in ipairs(LANGUAGES) do
+    local name = '_language-' .. lang .. '.yml'
+    local other = labels.read(name)
+    for key in pairs(english) do
+      if other[key] == nil then error('missing in ' .. name .. ': ' .. key) end
+    end
+    for key in pairs(other) do
+      if english[key] == nil then error('missing in _language.yml: ' .. key .. ' (from ' .. name .. ')') end
+    end
   end
 end
 
 cases['labels-files-same-placeholders'] = function()
-  local english, french = labels.read('_language.yml'), labels.read('_language-fr.yml')
-  for key, value in pairs(english) do
-    local function placeholders(text)
-      local found = {}
-      for name in text:gmatch('{([%w-]+)}') do found[#found + 1] = name end
-      table.sort(found)
-      return table.concat(found, ',')
-    end
-    assert_equal(placeholders(french[key]), placeholders(value), 'placeholders of ' .. key)
-  end
-end
-
-cases['labels-german-letter-terms'] = function()
-  local english, german = labels.read('_language.yml'), labels.read('_language-de.yml')
-  for key in pairs(german) do
-    if english[key] == nil then error('missing in _language.yml: ' .. key) end
-    if not key:find('^mcanouil%-letter%-') and not key:find('^kit%-ws%-answer') then
-      error('_language-de.yml holds only the letter terms and the solution labels: ' .. key)
+  local english = labels.read('_language.yml')
+  for _, lang in ipairs(LANGUAGES) do
+    local name = '_language-' .. lang .. '.yml'
+    local other = labels.read(name)
+    for key, value in pairs(english) do
+      assert_equal(placeholders(other[key] or ''), placeholders(value), 'placeholders of ' .. key .. ' in ' .. name)
     end
   end
 end
