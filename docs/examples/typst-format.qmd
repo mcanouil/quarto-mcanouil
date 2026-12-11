@@ -70,8 +70,7 @@ See @sec-intro for the context.
 
 ## Labels and dates {#labels-and-dates}
 
-The labels (Exercise, Contents, Invoice and others) exist in English and French.
-German has the letter labels and the shared `kit-` labels.
+The labels (Exercise, Contents, Invoice and others) exist in English, French, German, and Spanish.
 `lang` selects the language.
 
 To change a label, write a language file and give its path in the Quarto `language` key.
@@ -88,6 +87,12 @@ language: my-labels.yml
 ```
 
 The other labels keep their values.
+
+::: {.callout-important}
+Put each key under the language code that matches `lang`, for example `fr:` or `en:`.
+A key at the top level of `language` applies only to a language that the format does not translate.
+For a language that it translates, the value of the format replaces your key ([quarto-dev/quarto-cli#15349](https://github.com/quarto-dev/quarto-cli/issues/15349)).
+:::
 
 The labels that all formats share start with `kit-`, for example `kit-keywords` and `kit-chapter`.
 The abstract and keyword labels follow the Quarto labels of the language, `section-title-abstract` and `title-block-keywords`, when the extension has no label in that language.
