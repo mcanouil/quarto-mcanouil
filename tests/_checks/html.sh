@@ -402,10 +402,17 @@ sys.exit(1 if shown else 0)
 axe_clean() {
 	local report status=0
 	report="$(mktemp -d)"
+	# quarto call axe writes no report when the scan stops before the end, for
+	# example when Chrome does not start. Its --quiet flag also hides the error
+	# line that gives the cause, so the output goes to a log file instead.
 	quarto call axe "${3:-$(dirname "${output}")}" --pages "${1:-$(basename "${output}")}" --settle 500 \
-		--viewports "${2:-1440x900,320x568}" --fail-on minor --quiet --report "${report}/report.md" || status=$?
+		--viewports "${2:-1440x900,320x568}" --fail-on minor --report "${report}/report.md" \
+		>"${report}/scan.log" 2>&1 || status=$?
 	if [ "${status}" -ne 0 ] && [ -f "${report}/report.md" ]; then
 		sed 's/^/# /' "${report}/report.md" | head -n 40
+	elif [ "${status}" -ne 0 ]; then
+		printf '# quarto call axe exited %s and wrote no report:\n' "${status}"
+		sed -e $'s/\033\\[[0-9;]*m//g' -e 's/^/# /' "${report}/scan.log" | tail -n 20
 	fi
 	rm -rf "${report}"
 	return "${status}"
