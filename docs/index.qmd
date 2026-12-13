@@ -69,7 +69,7 @@ The targets are WCAG 2.2 AA in HTML and Reveal.js, and PDF/UA-1 in PDF.
 
 [See each preset in each format](demos.qmd), or [open the report below](demos/gold.pdf).
 
-![](demos/gold.pdf){.embed-art loading="lazy" title="A report rendered by mcanouil-typst with the gold preset"}
+![](demos/gold.pdf){.embed-art fig-alt="A report rendered by mcanouil-typst with the gold preset: the title block, a callout, a table and a bar chart." loading="lazy" title="A report rendered by mcanouil-typst with the gold preset"}
 
 The extension needs Quarto 1.12.1 or later.
 To check the PDF tags, install veraPDF with `quarto install verapdf`.
