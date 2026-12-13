@@ -515,17 +515,13 @@ colours_readable() {
 # Succeed when axe-core finds no violation in the deck. The scan runs on a
 # copy, so its artefacts stay out of the tests directory.
 axe_clean() {
-	local scratch name findings
+	local scratch name status=0
 	scratch="$(mktemp -d)"
 	name="$(basename "${output}")"
 	command cp -R "${output}" "${output%.html}_files" "${scratch}/"
-	(cd "${scratch}" && quarto call axe . --pages "${name}" --quiet --fail-on minor >/dev/null 2>&1) || {
-		findings="${scratch}/_axe-checks/report.md"
-		[ -f "${findings}" ] && sed -n '/## New findings/,$p' "${findings}" | head -n 40 | sed 's/^/# /'
-		rm -rf "${scratch}"
-		return 1
-	}
+	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}") || status=$?
 	rm -rf "${scratch}"
+	return "${status}"
 }
 
 # Answer the path of the Reveal.js theme stylesheet that the deck links.

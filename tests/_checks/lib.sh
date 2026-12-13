@@ -105,6 +105,29 @@ count() {
 	grep -cF -- "$2" "$1" || true
 }
 
+# Run quarto call axe, and answer its exit status. If the scan fails, print the
+# start of its report. quarto call axe writes no report when the scan stops
+# before the end, for example when Chrome does not start, and its --quiet flag
+# hides the error line that gives the cause. So the output goes to a log file,
+# and the end of that log is printed when there is no report.
+# $1 report file, in a directory that the caller removes. The rest are the
+# arguments of quarto call axe.
+axe_scan() {
+	local report="$1" log status=0
+	shift
+	log="$(dirname "${report}")/scan.log"
+	quarto call axe "$@" --fail-on minor --report "${report}" >"${log}" 2>&1 || status=$?
+	if [ "${status}" -ne 0 ]; then
+		if [ -f "${report}" ]; then
+			sed 's/^/# /' "${report}" | head -n 40
+		else
+			printf '# quarto call axe exited %s and wrote no report:\n' "${status}"
+			tail -n 20 "${log}" | sed -e $'s/\033\\[[0-9;]*m//g' -e 's/^/# /'
+		fi
+	fi
+	return "${status}"
+}
+
 # Succeed when every @font-face URL of the fonts.css linked from the HTML
 # output names a file that exists, and the output makes no request to a font
 # service.
