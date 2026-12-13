@@ -228,7 +228,7 @@ footer_own() {
 	centres="$(grep -oE '<span class="kit-slot kit-slot-centre">[^<]*</span>' "${output}")"
 	[ "$(footer_slot left)" = 'Own footer' ] &&
 		grep -qF '>My own footer<' <<<"${centres}" && grep -qF '>Slide footer<' <<<"${centres}" &&
-		tr -d '\n' <"${output}" | grep -qE 'class="kit-closing-licence"[^>]*>(<[^>]+>)*CC0' &&
+		grep -qE 'class="kit-closing-licence"[^>]*>(<[^>]+>)*CC0' <<<"$(tr -d '\n' <"${output}")" &&
 		grep -qE 'class="kit-title-rights">CC0<' "${output}"
 }
 
@@ -276,7 +276,7 @@ slide_number_at_bottom() {
 
 # Succeed when the last paragraph of the quote, without its dash, is the caption of the quote figure.
 quote_attribution() {
-	tr -s '\n' ' ' <"${output}" | grep -qE '<figcaption class="mc-quote-attribution"[^>]*> ?Mickaël Canouil, 2026 ?</figcaption> ?</figure>' &&
+	grep -qE '<figcaption class="mc-quote-attribution"[^>]*> ?Mickaël Canouil, 2026 ?</figcaption> ?</figure>' <<<"$(tr -s '\n' ' ' <"${output}")" &&
 		lacks "${output}" '– Mickaël Canouil, 2026' && lacks "${output}" '-- Mickaël Canouil, 2026'
 }
 
