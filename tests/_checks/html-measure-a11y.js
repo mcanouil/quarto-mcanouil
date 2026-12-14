@@ -7,7 +7,10 @@
 window.addEventListener("load", () => {
   const out = {
     cslEntries: document.querySelectorAll(".csl-entry").length,
-    cslOrphans: [...document.querySelectorAll('.csl-entry[role="listitem"]')].filter((el) => el.parentElement?.getAttribute("role") !== "list").length,
+    // Every orphan listitem but the one that the author writes on purpose.
+    orphans: [...document.querySelectorAll('[role="listitem"]:not(#author-orphan)')].filter(
+      (el) => el.parentElement?.getAttribute("role") !== "list",
+    ).length,
     authorItem: document.getElementById("author-item")?.getAttribute("role") ?? null,
     authorOrphan: document.getElementById("author-orphan")?.getAttribute("role") ?? null,
   };

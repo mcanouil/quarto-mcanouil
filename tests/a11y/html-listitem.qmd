@@ -16,9 +16,11 @@ _quarto:
 A cohort study gives the estimate [@doe2020].
 
 ::: {role="list"}
+
 ::: {#author-item role="listitem"}
 An item that the author marks up.
 :::
+
 :::
 
 ```{=html}

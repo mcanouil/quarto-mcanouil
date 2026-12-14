@@ -946,8 +946,8 @@ check_listitem() {
 		exit 1
 	fi
 	measures="$(measure 1440 900 "" a11y)"
-	expect "html-listitem-csl" "no bibliography entry keeps role=listitem without a list parent" \
-		measured "${measures}" 'm["cslEntries"] > 0 and m["cslOrphans"] == 0' 'm'
+	expect "html-listitem-csl" "no role=listitem without a list parent, but the author's own" \
+		measured "${measures}" 'm["cslEntries"] > 0 and m["orphans"] == 0' 'm'
 	expect "html-listitem-author" "the listitem roles that the author writes stay as written" \
 		measured "${measures}" 'm["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
 }
