@@ -100,6 +100,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Line the page footer slots up with the body column of an HTML page.
 - fix: Paint the ground of the title, section and closing slides of a deck with the dark ground colours of a `_brand.yml` that sets a ground for each scheme.
 - fix: Draw a Typst cell with a caption as a figure, with no code window around it.
+- fix: Keep the skip link of a deck inside a narrow window, with revealjs-a11y 0.4.2. At 320 px it ran past the right edge.
 
 ## 0.22.0 (2026-09-23)
 
