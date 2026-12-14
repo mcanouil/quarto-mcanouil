@@ -198,8 +198,10 @@ const mcMeasure = () => {
     }
   }
 
-  // Quarto hides back-to-top at the top of the page, so scroll down first,
-  // where every Quarto version keeps it in the Tab order.
+  // Quarto 1.13 hides back-to-top at the top of the page, and after a scroll
+  // down keeps it transparent but in the Tab order. Quarto 1.12 hides it after
+  // a scroll down, and `common/scss/a11y.scss` keeps the patched link in reach.
+  // So scroll down first, where both markups can take focus.
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
     window.scrollTo(0, 200);
