@@ -1,11 +1,9 @@
 ---
 title: Bibliography roles in HTML
 format: mcanouil-html
-bibliography: listitem.bib
+bibliography: ../types/references.bib
 reference-location: margin
-citation:
-  type: article-journal
-  container-title: Journal of Studies
+citation: true
 appendix-cite-as: display
 _quarto:
   tests:
@@ -17,7 +15,7 @@ _quarto:
 
 A cohort study gives the estimate [@doe2020].
 
-::: {#author-list role="list"}
+::: {role="list"}
 ::: {#author-item role="listitem"}
 An item that the author marks up.
 :::

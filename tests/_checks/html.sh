@@ -936,10 +936,8 @@ check_full() {
 	expect "html-axe-full" "no axe-core finding in light and dark, at 1440 and 320 pixels" axe_clean
 }
 
-# Check the bibliography roles. Quarto moves a bibliography entry to the
-# margin or to the appendix "cite as" block without its role="list" parent
-# (quarto-cli#14755, quarto-cli#15171): the script removes the orphan role from
-# those entries only, and leaves the roles that the author writes alone.
+# Check the listitem roles that the document script repairs: only the
+# bibliography entries lose an orphan role, see a11y-document.html.
 check_listitem() {
 	local measures
 	browser="$(find_browser)"

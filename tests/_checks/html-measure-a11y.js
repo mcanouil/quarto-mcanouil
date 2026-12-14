@@ -5,10 +5,9 @@
 // @copyright 2026 Mickaël Canouil
 // @author Mickaël Canouil
 window.addEventListener("load", () => {
-  const orphan = (el) => el.parentElement?.getAttribute("role") !== "list";
   const out = {
     cslEntries: document.querySelectorAll(".csl-entry").length,
-    cslOrphans: [...document.querySelectorAll('.csl-entry[role="listitem"]')].filter(orphan).length,
+    cslOrphans: [...document.querySelectorAll('.csl-entry[role="listitem"]')].filter((el) => el.parentElement?.getAttribute("role") !== "list").length,
     authorItem: document.getElementById("author-item")?.getAttribute("role") ?? null,
     authorOrphan: document.getElementById("author-orphan")?.getAttribute("role") ?? null,
   };
