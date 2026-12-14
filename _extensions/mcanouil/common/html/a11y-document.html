@@ -221,7 +221,7 @@
 		// but not a Markdown table).
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
-		const tableLabel = labels["kit-table-scroll"] || "Table";
+		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
 			const scrolls = box.scrollWidth > box.clientWidth + 1;
@@ -231,7 +231,7 @@
 					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
 				box.setAttribute("tabindex", "0");
 				box.setAttribute("role", "region");
-				box.setAttribute("aria-label", caption?.textContent.trim() || `${tableLabel} ${box.dataset.kitTableIndex}`);
+				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel.replace("{n}", box.dataset.kitTableIndex));
 			} else {
 				box.removeAttribute("tabindex");
 				box.removeAttribute("role");

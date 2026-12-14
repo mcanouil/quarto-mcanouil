@@ -698,7 +698,7 @@ check_components() {
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
 		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named region in the Tab order" \
-			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 3 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "region" and t["name"]) == t["scrolls"] for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 3 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "region" and t["name"]) == t["scrolls"] for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
 		case "${preset}" in
 		gold | mono)
 			expect "html-callout-motif-${preset}-${size%,*}" "a corner motif on each callout, with no text over it" \
