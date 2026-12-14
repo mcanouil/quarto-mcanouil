@@ -271,5 +271,20 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     out.activeCues = Object.keys(a).filter((key) => a[key] !== b[key]);
   }
   out.codeWindow = codeWindowFacts(document.querySelector("main .code-with-filename"));
-  parent.postMessage(JSON.stringify(out), "*");
+  // The document script syncs each table box from a ResizeObserver, whose
+  // callback runs at a later rendering step.
+  setTimeout(() => {
+    out.pageOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
+    out.tables = [...document.querySelectorAll("main table")].map((table) => {
+      const box = table.parentElement;
+      return {
+        boxed: box.classList.contains("kit-table-scroll"),
+        scrolls: box.scrollWidth > box.clientWidth,
+        tabindex: box.getAttribute("tabindex"),
+        role: box.getAttribute("role"),
+        name: box.getAttribute("aria-label"),
+      };
+    });
+    parent.postMessage(JSON.stringify(out), "*");
+  }, 200);
 }));

@@ -214,5 +214,44 @@
 				document.body.removeAttribute("tabindex");
 			});
 		}
+
+		// Wide tables: Quarto puts a table straight in the page, so a table wider
+		// than the window makes the whole page scroll sideways. Wrap each table
+		// in a box that scrolls on its own. While the box scrolls, it is a named
+		// region in the Tab order, so the keyboard can scroll it.
+		// Upstream: none filed (Quarto gives code and cell output a scroll box,
+		// but not a Markdown table).
+		// Remove when: Quarto gives every table a scroll box.
+		const tableLabel = labels["kit-table-scroll"] || "Table";
+		const syncTableBox = (box) => {
+			const scrolls = box.scrollWidth > box.clientWidth;
+			if (scrolls === box.hasAttribute("tabindex")) return;
+			if (scrolls) {
+				const caption =
+					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
+				box.setAttribute("tabindex", "0");
+				box.setAttribute("role", "region");
+				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel);
+			} else {
+				box.removeAttribute("tabindex");
+				box.removeAttribute("role");
+				box.removeAttribute("aria-label");
+			}
+		};
+		// A late web font widens the table but not the box, so watch both.
+		const tableBoxes = new ResizeObserver((entries) =>
+			entries.forEach((entry) => syncTableBox(entry.target.closest(".kit-table-scroll"))),
+		);
+		document.querySelectorAll("main table").forEach((table) => {
+			const parent = table.parentElement;
+			if (parent.classList.contains("kit-table-scroll") || getComputedStyle(parent).overflowX !== "visible") return;
+			const box = document.createElement("div");
+			box.className = "kit-table-scroll";
+			table.before(box);
+			box.append(table);
+			syncTableBox(box);
+			tableBoxes.observe(box);
+			tableBoxes.observe(table);
+		});
 	});
 </script>

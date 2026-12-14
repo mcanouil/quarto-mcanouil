@@ -697,6 +697,8 @@ check_components() {
 	# quarto-atelier does, and have no corner motif.
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
+		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a named region in the Tab order" \
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 2 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "region" and t["name"]) == t["scrolls"] for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
 		case "${preset}" in
 		gold | mono)
 			expect "html-callout-motif-${preset}-${size%,*}" "a corner motif on each callout, with no text over it" \
