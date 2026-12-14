@@ -140,8 +140,9 @@ body.quarto-dark a.lightbox:has(> img.light-content) {
 // reach of the pointer, until it has focus. The rule matches only these two
 // hidden states, and only after `common/html/a11y-document.html` has put the
 // pill in the Tab order, so any other display that Quarto sets wins.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
-// Remove when: the minimum Quarto version includes the fix.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187, fixed by
+// https://github.com/quarto-dev/quarto-cli/pull/15494 (not in a release yet).
+// Remove when: the minimum Quarto version includes quarto-cli#15494.
 #quarto-back-to-top[data-kit-focusable]:is(:not([style*="display"]), [style*="display: none"]) {
   display: inline-block !important;
 

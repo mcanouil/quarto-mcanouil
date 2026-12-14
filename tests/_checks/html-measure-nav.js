@@ -198,21 +198,30 @@ const mcMeasure = () => {
     }
   }
 
+  // Quarto hides back-to-top at the top of the page, so scroll down first,
+  // where every Quarto version keeps it in the Tab order.
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
+    window.scrollTo(0, 200);
+    document.dispatchEvent(new Event("scroll"));
     const idle = opacity(backToTop);
     backToTop.focus({ focusVisible: true });
     out.backToTop = {
-      tabindex: backToTop.getAttribute("tabindex"),
+      tag: backToTop.tagName.toLowerCase(),
+      patched: backToTop.hasAttribute("data-kit-focusable"),
+      tabIndex: backToTop.tabIndex,
       idleOpacity: idle,
       focused: document.activeElement === backToTop,
       focusedOpacity: opacity(backToTop),
       focusedShown: shown(backToTop),
-      role: backToTop.getAttribute("role"),
+      role: backToTop.getAttribute("role") ?? (backToTop.tagName === "BUTTON" ? "button" : null),
     };
     backToTop.click();
     out.backToTop.clickFocusesBody = document.activeElement === document.body;
+    document.body.blur();
     out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new Event("scroll"));
   }
 
   // Sidebar.

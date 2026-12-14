@@ -196,12 +196,14 @@
 		// keyboard cannot reach it. Put it in the Tab order, with Enter and
 		// Space, and after it scrolls the page, start the next Tab from the top
 		// of the page. `common/scss/a11y.scss` keeps it visible while it has
-		// focus.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
-		// Remove when: the minimum Quarto version includes the fix.
+		// focus. The fixed Quarto writes a <button> with its own Tab and focus
+		// handling, which the selector leaves alone.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187, fixed by
+		// https://github.com/quarto-dev/quarto-cli/pull/15494 (not in a release yet).
+		// Remove when: the minimum Quarto version includes quarto-cli#15494.
 		// Not SCSS: tab stops, key handlers and focus are DOM changes, which CSS cannot make.
 		const backToTop = document.getElementById("quarto-back-to-top");
-		if (backToTop && !backToTop.hasAttribute("href") && !backToTop.hasAttribute("tabindex")) {
+		if (backToTop?.matches("a:not([href]):not([tabindex])")) {
 			backToTop.setAttribute("tabindex", "0");
 			backToTop.dataset.kitFocusable = "";
 			pressOnEnterAndSpace(backToTop);
