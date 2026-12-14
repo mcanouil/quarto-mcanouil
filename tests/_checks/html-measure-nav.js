@@ -220,6 +220,8 @@ const mcMeasure = () => {
     };
     backToTop.click();
     out.backToTop.clickFocusesBody = document.activeElement === document.body;
+    out.backToTop.bodyTabindexAfterClick = document.body.hasAttribute("tabindex");
+    // Quarto 1.13 removes the tabindex it gives the body only on blur.
     document.body.blur();
     out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
     window.scrollTo(0, 0);
