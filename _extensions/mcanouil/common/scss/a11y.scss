@@ -133,3 +133,31 @@ body.quarto-light a.lightbox:has(> img.dark-content),
 body.quarto-dark a.lightbox:has(> img.light-content) {
   display: none !important;
 }
+
+// Quarto hides the back-to-top pill with its stylesheet before the first
+// scroll, and with an inline `display: none` after it, and focus cannot reach
+// a hidden element. Keep the pill in the layout, but transparent and out of
+// reach of the pointer, until it has focus. The rule matches only these two
+// hidden states, and only after `common/html/a11y-document.html` has put the
+// pill in the Tab order, so any other display that Quarto sets wins.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
+// Remove when: the minimum Quarto version includes the fix.
+#quarto-back-to-top[data-kit-focusable]:is(:not([style*="display"]), [style*="display: none"]) {
+  display: inline-block !important;
+
+  &:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+}
+
+// Quarto puts a Markdown table straight in the page, so a wide table makes the
+// page scroll sideways (WCAG 1.4.10). `common/html/a11y-document.html` wraps
+// each table in this box.
+// Upstream: none filed (Quarto gives code and cell output a scroll box, but
+// not a Markdown table).
+// Remove when: Quarto gives every table a scroll box.
+.kit-table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+}

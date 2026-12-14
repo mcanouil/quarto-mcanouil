@@ -12,6 +12,7 @@ book:
     - name: Ben Writer
     - name: Cleo Third
   date: 2026-11-11
+  back-to-top-navigation: true
   chapters:
     - index.qmd
     - sections/01-design.qmd

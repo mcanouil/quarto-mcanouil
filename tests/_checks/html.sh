@@ -697,6 +697,8 @@ check_components() {
 	# quarto-atelier does, and have no corner motif.
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
+		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named region in the Tab order" \
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 3 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "region" and t["name"]) == t["scrolls"] for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
 		case "${preset}" in
 		gold | mono)
 			expect "html-callout-motif-${preset}-${size%,*}" "a corner motif on each callout, with no text over it" \
@@ -880,6 +882,8 @@ check_book() {
 		measured "${measures}" "set(m['sidebar']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["sidebar"]["current"]'
 	expect "html-book-sidebar-focus-ring" "a solid focus ring of 2 pixels or more, at 3:1 or more on the sidebar" \
 		measured "${measures}" 'm["sidebar"]["ring"]["focused"] and m["sidebar"]["ring"]["style"] == "solid" and m["sidebar"]["ring"]["width"] >= 2 and m["sidebar"]["ring"]["ratio"] >= 3' 'm["sidebar"]["ring"]'
+	expect "html-book-back-to-top" "the back-to-top button in the Tab order with a button role, hidden until it has focus, then shown, and a press moves focus to the top of the page" \
+		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["tabindex"] == "0" and m["backToTop"]["role"] == "button" and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexLeft"]' 'm.get("backToTop")'
 	expect "html-full-chapter-header-book" "the chapter kicker and the In this chapter list of the chapter page" \
 		chapter_header "${measures}" Chapter '["1.1 Objectives", "1.2 Overall design", "1.2.1 Study periods", "1.3 Selection of the study population"]'
 	for scheme in light dark; do

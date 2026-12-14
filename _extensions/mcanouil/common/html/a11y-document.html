@@ -18,6 +18,18 @@
 			}
 		}
 
+		// Enter and Space press a control with role="button", as they press a
+		// button. Space would also scroll the page.
+		const pressOnEnterAndSpace = (control) => {
+			control.addEventListener("keydown", (event) => {
+				if (event.target !== control) return;
+				if (event.key !== "Enter" && event.key !== " ") return;
+				if (event.ctrlKey || event.altKey || event.metaKey) return;
+				event.preventDefault();
+				if (!event.repeat) control.click();
+			});
+		};
+
 		// CSL bibliography: Quarto emits role="listitem" without a role="list" parent.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14755 (bibliography)
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15171 (appendix cite as)
@@ -80,13 +92,7 @@
 			control.setAttribute("role", "button");
 			control.setAttribute("tabindex", "0");
 
-			control.addEventListener("keydown", (event) => {
-				if (event.target !== control) return;
-				if (event.key !== "Enter" && event.key !== " ") return;
-				if (event.ctrlKey || event.altKey || event.metaKey) return;
-				event.preventDefault();
-				if (!event.repeat) control.click();
-			});
+			pressOnEnterAndSpace(control);
 		});
 
 		// When content overlaps a side column, Quarto replaces the column with a
@@ -134,13 +140,8 @@
 			};
 			syncExpanded();
 			new MutationObserver(syncExpanded).observe(toggle, { attributes: true, attributeFilter: ["class"] });
-			title.addEventListener("keydown", (event) => {
-				if (event.key !== "Enter" && event.key !== " ") return;
-				if (event.ctrlKey || event.altKey || event.metaKey) return;
-				// Space scrolls the page, and Quarto closes the toggle on scroll.
-				event.preventDefault();
-				if (!event.repeat) title.click();
-			});
+			// Quarto closes the toggle on scroll, which Space would cause.
+			pressOnEnterAndSpace(title);
 		};
 		const enhanceTogglesIn = (node) => {
 			if (node.nodeType !== Node.ELEMENT_NODE) return;
@@ -190,5 +191,73 @@
 			if (anchor) anchor.after(floatingToggle);
 			else document.body.prepend(floatingToggle);
 		}
+
+		// Back to top: Quarto writes an <a> with no href and no tabindex, so the
+		// keyboard cannot reach it. Put it in the Tab order, with Enter and
+		// Space, and after it scrolls the page, start the next Tab from the top
+		// of the page. `common/scss/a11y.scss` keeps it visible while it has
+		// focus.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: tab stops, key handlers and focus are DOM changes, which CSS cannot make.
+		const backToTop = document.getElementById("quarto-back-to-top");
+		if (backToTop && !backToTop.hasAttribute("href") && !backToTop.hasAttribute("tabindex")) {
+			backToTop.setAttribute("tabindex", "0");
+			backToTop.dataset.kitFocusable = "";
+			pressOnEnterAndSpace(backToTop);
+			backToTop.addEventListener("click", () => {
+				if (document.activeElement !== backToTop) return;
+				document.body.setAttribute("tabindex", "-1");
+				document.body.focus({ preventScroll: true });
+				document.body.removeAttribute("tabindex");
+			});
+		}
+
+		// Wide tables: Quarto puts a table straight in the page, so a table wider
+		// than the window makes the whole page scroll sideways. Wrap each table
+		// in a box that scrolls on its own. While the box scrolls, it is a named
+		// region in the Tab order, so the keyboard can scroll it.
+		// Upstream: none filed (Quarto gives code and cell output a scroll box,
+		// but not a Markdown table).
+		// Remove when: Quarto gives every table a scroll box.
+		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
+		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
+		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
+		const syncTableBox = (box) => {
+			const scrolls = box.scrollWidth > box.clientWidth + 1;
+			if (scrolls === box.hasAttribute("tabindex")) return;
+			if (scrolls) {
+				const caption =
+					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
+				box.setAttribute("tabindex", "0");
+				box.setAttribute("role", "region");
+				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel.replace("{n}", box.dataset.kitTableIndex));
+			} else {
+				box.removeAttribute("tabindex");
+				box.removeAttribute("role");
+				box.removeAttribute("aria-label");
+			}
+		};
+		const inScrollBox = (table) => {
+			for (let node = table.parentElement; node && !node.matches("main"); node = node.parentElement) {
+				if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
+			}
+			return false;
+		};
+		// The observer reports each box once when it starts, which syncs it. A
+		// late web font widens the table but not the box, so watch both.
+		const tableBoxes = new ResizeObserver((entries) => {
+			new Set(entries.map((entry) => entry.target.closest(".kit-table-scroll"))).forEach(syncTableBox);
+		});
+		const unboxedTables = [...document.querySelectorAll("main table")].filter((table) => !inScrollBox(table));
+		unboxedTables.forEach((table, index) => {
+			const box = document.createElement("div");
+			box.className = "kit-table-scroll";
+			box.dataset.kitTableIndex = index + 1;
+			table.before(box);
+			box.append(table);
+			tableBoxes.observe(box);
+			tableBoxes.observe(table);
+		});
 	});
 </script>

@@ -76,6 +76,16 @@ summary(model)
 
 : Events per arm.
 
+| Visit | ALT | AST | ALP | Bilirubin | Creatinine | Urea | Sodium | Potassium | Chloride | Glucose | Albumin |
+|-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
+| Baseline | 22 | 24 | 71 | 0.6 | 0.9 | 5.1 | 140 | 4.2 | 102 | 5.4 | 42 |
+| Week 24 | 25 | 23 | 74 | 0.7 | 0.9 | 5.3 | 139 | 4.1 | 101 | 5.6 | 41 |
+
+| Visit | Haemoglobin | Platelets | Neutrophils | Lymphocytes | Monocytes | Eosinophils | Basophils | Ferritin | Calcium | Magnesium | Phosphate |
+|-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
+| Baseline | 138 | 250 | 4.1 | 1.9 | 0.5 | 0.2 | 0.03 | 120 | 2.4 | 0.85 | 1.1 |
+| Week 24 | 136 | 245 | 4.3 | 1.8 | 0.5 | 0.2 | 0.04 | 115 | 2.3 | 0.84 | 1.2 |
+
 ## Quotes
 
 > Design for the reader who cannot see the colours, and every reader benefits.
