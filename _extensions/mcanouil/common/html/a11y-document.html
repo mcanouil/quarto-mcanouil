@@ -222,15 +222,16 @@
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
 		const tableLabel = labels["kit-table-scroll"] || "Table";
+		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
-			const scrolls = box.scrollWidth > box.clientWidth;
+			const scrolls = box.scrollWidth > box.clientWidth + 1;
 			if (scrolls === box.hasAttribute("tabindex")) return;
 			if (scrolls) {
 				const caption =
 					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
 				box.setAttribute("tabindex", "0");
 				box.setAttribute("role", "region");
-				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel);
+				box.setAttribute("aria-label", caption?.textContent.trim() || `${tableLabel} ${box.dataset.kitTableIndex}`);
 			} else {
 				box.removeAttribute("tabindex");
 				box.removeAttribute("role");
@@ -249,9 +250,10 @@
 			new Set(entries.map((entry) => entry.target.closest(".kit-table-scroll"))).forEach(syncTableBox);
 		});
 		const unboxedTables = [...document.querySelectorAll("main table")].filter((table) => !inScrollBox(table));
-		unboxedTables.forEach((table) => {
+		unboxedTables.forEach((table, index) => {
 			const box = document.createElement("div");
 			box.className = "kit-table-scroll";
+			box.dataset.kitTableIndex = index + 1;
 			table.before(box);
 			box.append(table);
 			tableBoxes.observe(box);

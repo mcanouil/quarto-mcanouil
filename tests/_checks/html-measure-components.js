@@ -279,7 +279,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
       const box = table.parentElement;
       return {
         boxed: box.classList.contains("kit-table-scroll"),
-        scrolls: box.scrollWidth > box.clientWidth,
+        scrolls: box.scrollWidth > box.clientWidth + 1,
         tabindex: box.getAttribute("tabindex"),
         role: box.getAttribute("role"),
         name: box.getAttribute("aria-label"),
