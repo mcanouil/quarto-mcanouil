@@ -2,7 +2,7 @@
 title: Bibliography roles in HTML
 format: mcanouil-html
 bibliography: ../types/references.bib
-reference-location: margin
+citation-location: margin
 citation: true
 appendix-cite-as: display
 _quarto:

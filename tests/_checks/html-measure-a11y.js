@@ -6,7 +6,8 @@
 // @author Mickaël Canouil
 window.addEventListener("load", () => {
   const out = {
-    cslEntries: document.querySelectorAll(".csl-entry").length,
+    marginEntries: document.querySelectorAll(".column-margin .csl-entry, .margin-caption .csl-entry").length,
+    citeAsEntries: document.querySelectorAll(".quarto-appendix-citeas.csl-entry").length,
     // Every orphan listitem but the one that the author writes on purpose.
     orphans: [...document.querySelectorAll('[role="listitem"]:not(#author-orphan)')].filter(
       (el) => el.parentElement?.getAttribute("role") !== "list",

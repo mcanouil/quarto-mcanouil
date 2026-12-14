@@ -285,7 +285,7 @@ find_browser() {
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
 # $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark"
-# or nothing. $4 kind: title (default), components or nav.
+# or nothing. $4 kind: title (default), components, nav, workshop or a11y.
 measure() {
 	local page frame dump scheme=light
 	page="$(dirname "${output}")/.measure-$$-page.html"
@@ -947,7 +947,7 @@ check_listitem() {
 	fi
 	measures="$(measure 1440 900 "" a11y)"
 	expect "html-listitem-csl" "no role=listitem without a list parent, but the author's own" \
-		measured "${measures}" 'm["cslEntries"] > 0 and m["orphans"] == 0' 'm'
+		measured "${measures}" 'm["marginEntries"] > 0 and m["citeAsEntries"] > 0 and m["orphans"] == 0' 'm'
 	expect "html-listitem-author" "the listitem roles that the author writes stay as written" \
 		measured "${measures}" 'm["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
 }
