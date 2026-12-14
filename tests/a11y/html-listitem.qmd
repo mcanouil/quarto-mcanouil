@@ -25,4 +25,5 @@ An item that the author marks up.
 
 ```{=html}
 <div id="author-orphan" role="listitem">An orphan item that the author writes.</div>
+<div role="list"><div id="listed-entry" class="csl-entry" role="listitem">A bibliography entry inside its list.</div></div>
 ```

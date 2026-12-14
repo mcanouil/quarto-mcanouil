@@ -948,8 +948,8 @@ check_listitem() {
 	measures="$(measure 1440 900 "" a11y)"
 	expect "html-listitem-csl" "no role=listitem without a list parent, but the author's own" \
 		measured "${measures}" 'm["marginEntries"] > 0 and m["citeAsEntries"] > 0 and m["orphans"] == 0' 'm'
-	expect "html-listitem-author" "the listitem roles that the author writes stay as written" \
-		measured "${measures}" 'm["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
+	expect "html-listitem-author" "the listitem roles with a list parent, and those that the author writes, stay as written" \
+		measured "${measures}" 'm["listedEntry"] == "listitem" and m["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
 }
 
 # Check the overlap toggle that Quarto puts in place of the contents when
