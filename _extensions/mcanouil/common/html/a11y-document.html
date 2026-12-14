@@ -190,5 +190,29 @@
 			if (anchor) anchor.after(floatingToggle);
 			else document.body.prepend(floatingToggle);
 		}
+
+		// Back to top: Quarto writes an <a> with no href and no tabindex, so the
+		// keyboard cannot reach it. Put it in the Tab order, with Enter and
+		// Space, and after it scrolls the page, start the next Tab from the top
+		// of the page. `common/scss/a11y.scss` keeps it visible while it has
+		// focus.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187
+		// Remove when: the minimum Quarto version includes the fix.
+		const backToTop = document.getElementById("quarto-back-to-top");
+		if (backToTop && !backToTop.hasAttribute("href") && !backToTop.hasAttribute("tabindex")) {
+			backToTop.setAttribute("tabindex", "0");
+			backToTop.dataset.kitFocusable = "";
+			backToTop.addEventListener("keydown", (event) => {
+				if (event.key !== "Enter" && event.key !== " ") return;
+				event.preventDefault();
+				backToTop.click();
+			});
+			backToTop.addEventListener("click", () => {
+				if (document.activeElement !== backToTop) return;
+				document.body.setAttribute("tabindex", "-1");
+				document.body.focus({ preventScroll: true });
+				document.body.removeAttribute("tabindex");
+			});
+		}
 	});
 </script>

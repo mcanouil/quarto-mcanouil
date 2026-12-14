@@ -100,6 +100,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Line the page footer slots up with the body column of an HTML page.
 - fix: Paint the ground of the title, section and closing slides of a deck with the dark ground colours of a `_brand.yml` that sets a ground for each scheme.
 - fix: Draw a Typst cell with a caption as a figure, with no code window around it.
+- fix: Let the keyboard reach the back-to-top button of a book or website page, which shows while it has focus.
 
 ## 0.22.0 (2026-09-23)
 

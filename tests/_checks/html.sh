@@ -880,6 +880,8 @@ check_book() {
 		measured "${measures}" "set(m['sidebar']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["sidebar"]["current"]'
 	expect "html-book-sidebar-focus-ring" "a solid focus ring of 2 pixels or more, at 3:1 or more on the sidebar" \
 		measured "${measures}" 'm["sidebar"]["ring"]["focused"] and m["sidebar"]["ring"]["style"] == "solid" and m["sidebar"]["ring"]["width"] >= 2 and m["sidebar"]["ring"]["ratio"] >= 3' 'm["sidebar"]["ring"]'
+	expect "html-book-back-to-top" "the back-to-top button in the Tab order, hidden until it has focus, then shown" \
+		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["tabindex"] == "0" and m["backToTop"]["idleOpacity"] == "0" and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] != "0"' 'm.get("backToTop")'
 	expect "html-full-chapter-header-book" "the chapter kicker and the In this chapter list of the chapter page" \
 		chapter_header "${measures}" Chapter '["1.1 Objectives", "1.2 Overall design", "1.2.1 Study periods", "1.3 Selection of the study population"]'
 	for scheme in light dark; do

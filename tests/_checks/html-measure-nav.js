@@ -198,6 +198,20 @@ const mcMeasure = () => {
     }
   }
 
+  const backToTop = document.getElementById("quarto-back-to-top");
+  if (backToTop) {
+    const idle = getComputedStyle(backToTop).opacity;
+    backToTop.focus({ focusVisible: true });
+    out.backToTop = {
+      tabindex: backToTop.getAttribute("tabindex"),
+      idleOpacity: idle,
+      focused: document.activeElement === backToTop,
+      focusedOpacity: getComputedStyle(backToTop).opacity,
+      focusedShown: shown(backToTop),
+    };
+    backToTop.blur();
+  }
+
   // Sidebar.
   const sidebar = document.querySelector("#quarto-sidebar");
   if (sidebar) {
