@@ -103,7 +103,6 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the skip link of a deck inside a narrow window, with revealjs-a11y 0.4.2. At 320 px it ran past the right edge.
 - fix: Let the keyboard reach the back-to-top button of a book or website page, which shows while it has focus.
 - fix: Give each table of an HTML page a scroll box of its own, so a wide table no longer makes the page scroll sideways. While the box scrolls, the keyboard can reach and scroll it.
-- fix: Leave the back-to-top button to Quarto once Quarto makes it a keyboard button itself, so the two fixes no longer clash.
 
 ## 0.22.0 (2026-09-23)
 
