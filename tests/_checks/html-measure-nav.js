@@ -128,6 +128,7 @@ const mcMeasure = () => {
     out.toc = {
       shown: shown(toc),
       label: toc.querySelector("#toc-title") && shown(toc.querySelector("#toc-title")) ? toc.querySelector("#toc-title").innerText.trim() : "",
+      title: toc.querySelector("#toc-title")?.textContent.trim() ?? "",
       position: cs.position,
       overflowY: cs.overflowY,
       maxHeight: cs.maxHeight,
