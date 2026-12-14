@@ -205,7 +205,7 @@ const mcMeasure = () => {
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
     window.scrollTo(0, 200);
-    document.dispatchEvent(new Event("scroll"));
+    document.dispatchEvent(new Event("scroll", { bubbles: true }));
     const idle = opacity(backToTop);
     backToTop.focus({ focusVisible: true });
     out.backToTop = {
@@ -223,7 +223,7 @@ const mcMeasure = () => {
     document.body.blur();
     out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
     window.scrollTo(0, 0);
-    document.dispatchEvent(new Event("scroll"));
+    document.dispatchEvent(new Event("scroll", { bubbles: true }));
   }
 
   // Sidebar.
