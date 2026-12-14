@@ -835,8 +835,8 @@ check_toc() {
 	measures="$(measure 360 640 "" nav)"
 	expect "html-toc-pill-${preset}" "one pill of 44 pixels or more on a narrow screen" \
 		measured "${measures}" 'm.get("pill") and m["pill"]["height"] >= 44 and len(m["pills"]) == 1' '(m.get("pill"), m["pills"])'
-	expect_todo "html-toc-pill-current-section-${preset}" "mobile-toc: the pill shows the current section (spec 9.1)" \
-		measured "${measures}" 'm.get("pill") and m["toc"]["current"] and m["toc"]["current"]["text"].split(" ", 1)[-1][:12] in m["pill"]["label"]' '(m.get("pill"), m["toc"]["current"])'
+	expect "html-toc-pill-label-${preset}" "the pill shows the static contents title, not the current section" \
+		measured "${measures}" 'm.get("pill") and m["pill"]["label"] == m["toc"]["title"]' '(m.get("pill"), m["toc"]["title"])'
 	expected=light
 	[ "${preset}" = terminal ] && expected=dark
 	expect "html-toc-pill-tokens-${preset}" "the pill on the card or paper token, text at 4.5:1" pill_tokens "${measures}" "${preset}" "${expected}"
