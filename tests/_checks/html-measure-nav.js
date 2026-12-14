@@ -200,13 +200,13 @@ const mcMeasure = () => {
 
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
-    const idle = getComputedStyle(backToTop).opacity;
+    const idle = opacity(backToTop);
     backToTop.focus({ focusVisible: true });
     out.backToTop = {
       tabindex: backToTop.getAttribute("tabindex"),
       idleOpacity: idle,
       focused: document.activeElement === backToTop,
-      focusedOpacity: getComputedStyle(backToTop).opacity,
+      focusedOpacity: opacity(backToTop),
       focusedShown: shown(backToTop),
     };
     backToTop.blur();
