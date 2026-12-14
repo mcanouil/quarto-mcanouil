@@ -200,21 +200,34 @@ const mcMeasure = () => {
     }
   }
 
+  // Quarto 1.13 hides back-to-top at the top of the page, and after a scroll
+  // down keeps it transparent but in the Tab order. Quarto 1.12 hides it after
+  // a scroll down, and `common/scss/a11y.scss` keeps the patched link in reach.
+  // So scroll down first, where both markups can take focus.
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
+    window.scrollTo(0, 200);
+    document.dispatchEvent(new Event("scroll", { bubbles: true }));
     const idle = opacity(backToTop);
     backToTop.focus({ focusVisible: true });
     out.backToTop = {
-      tabindex: backToTop.getAttribute("tabindex"),
+      tag: backToTop.tagName.toLowerCase(),
+      patched: backToTop.hasAttribute("data-kit-focusable"),
+      tabIndex: backToTop.tabIndex,
       idleOpacity: idle,
       focused: document.activeElement === backToTop,
       focusedOpacity: opacity(backToTop),
       focusedShown: shown(backToTop),
-      role: backToTop.getAttribute("role"),
+      role: backToTop.getAttribute("role") ?? (backToTop.tagName === "BUTTON" ? "button" : null),
     };
     backToTop.click();
     out.backToTop.clickFocusesBody = document.activeElement === document.body;
+    out.backToTop.bodyTabindexAfterClick = document.body.hasAttribute("tabindex");
+    // Quarto 1.13 removes the tabindex it gives the body only on blur.
+    document.body.blur();
     out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
+    window.scrollTo(0, 0);
+    document.dispatchEvent(new Event("scroll", { bubbles: true }));
   }
 
   // Sidebar.
