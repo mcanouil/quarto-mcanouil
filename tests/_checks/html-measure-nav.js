@@ -208,8 +208,11 @@ const mcMeasure = () => {
       focused: document.activeElement === backToTop,
       focusedOpacity: opacity(backToTop),
       focusedShown: shown(backToTop),
+      role: backToTop.getAttribute("role"),
     };
-    backToTop.blur();
+    backToTop.click();
+    out.backToTop.clickFocusesBody = document.activeElement === document.body;
+    out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
   }
 
   // Sidebar.

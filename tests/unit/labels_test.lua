@@ -56,4 +56,16 @@ cases['labels-files-same-placeholders'] = function()
   end
 end
 
+cases['labels-common-files-same-placeholders'] = function()
+  local dir = helpers.loader.common_dir() .. 'labels/'
+  local english = assert(common_labels.read(dir .. '_language.yml'), 'cannot open common _language.yml')
+  for _, lang in ipairs(LANGUAGES) do
+    local name = '_language-' .. lang .. '.yml'
+    local other = assert(common_labels.read(dir .. name), 'cannot open common ' .. name)
+    for key, value in pairs(english) do
+      assert_equal(placeholders(other[key] or ''), placeholders(value), 'placeholders of ' .. key .. ' in common ' .. name)
+    end
+  end
+end
+
 return cases
