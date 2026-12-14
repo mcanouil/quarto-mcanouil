@@ -125,10 +125,11 @@ const mcMeasure = () => {
   if (toc) {
     const column = toc.closest("#quarto-margin-sidebar") || toc.parentElement;
     const cs = getComputedStyle(column);
+    const tocTitle = toc.querySelector("#toc-title");
     out.toc = {
       shown: shown(toc),
-      label: toc.querySelector("#toc-title") && shown(toc.querySelector("#toc-title")) ? toc.querySelector("#toc-title").innerText.trim() : "",
-      title: toc.querySelector("#toc-title")?.textContent.trim() ?? "",
+      label: tocTitle && shown(tocTitle) ? tocTitle.innerText.trim() : "",
+      title: tocTitle?.textContent.trim() ?? "",
       position: cs.position,
       overflowY: cs.overflowY,
       maxHeight: cs.maxHeight,
