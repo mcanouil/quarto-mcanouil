@@ -1,0 +1,28 @@
+---
+title: Bibliography roles in HTML
+format: mcanouil-html
+bibliography: listitem.bib
+reference-location: margin
+citation:
+  type: article-journal
+  container-title: Journal of Studies
+appendix-cite-as: display
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The script removes the orphan listitem role from the bibliography entries that Quarto moves, and leaves the roles that the author writes alone.
+        check: bash _checks/html.sh listitem
+---
+
+A cohort study gives the estimate [@doe2020].
+
+::: {#author-list role="list"}
+::: {#author-item role="listitem"}
+An item that the author marks up.
+:::
+:::
+
+```{=html}
+<div id="author-orphan" role="listitem">An orphan item that the author writes.</div>
+```

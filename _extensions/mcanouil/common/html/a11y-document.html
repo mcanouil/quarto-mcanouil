@@ -30,12 +30,16 @@
 			});
 		};
 
-		// CSL bibliography: Quarto emits role="listitem" without a role="list" parent.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14755 (bibliography)
+		// CSL bibliography: Quarto moves a bibliography entry to the margin or to
+		// the appendix "cite as" block without its role="list" parent, so the
+		// entry keeps an orphan role="listitem". Only bibliography entries are
+		// repaired: the roles that the author writes stay as written.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14755 (margin citations)
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15171 (appendix cite as)
-		// Remove when: the minimum Quarto version includes both fixes.
+		// Both fixed by https://github.com/quarto-dev/quarto-cli/pull/15470 (not in a release yet).
+		// Remove when: the minimum Quarto version includes quarto-cli#15470.
 		// Not SCSS: removing an ARIA role is a DOM change, which CSS cannot make.
-		document.querySelectorAll('[role="listitem"]').forEach((el) => {
+		document.querySelectorAll('.csl-entry[role="listitem"]').forEach((el) => {
 			if (el.parentElement && el.parentElement.getAttribute("role") === "list") return;
 			el.removeAttribute("role");
 		});
@@ -178,8 +182,11 @@
 		// focus reaches it last. Move the container after the fixed header, or
 		// after the skip link when there is no header. It stays a direct child of
 		// <body>, so its position does not change.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14838
-		// Remove when: the minimum Quarto version includes the fix.
+		// The fixed Quarto inserts the container at the same place, so the move
+		// then leaves it where it is.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14838, fixed by
+		// https://github.com/quarto-dev/quarto-cli/pull/15482 (not in a release yet).
+		// Remove when: the minimum Quarto version includes quarto-cli#15482.
 		// Not SCSS: focus order follows the DOM order, which CSS cannot change.
 		const floatingToggle = document
 			.querySelector(".top-right.quarto-color-scheme-toggle")

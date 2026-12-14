@@ -12,6 +12,7 @@ set -euo pipefail
 #        html.sh book
 #        html.sh full
 #        html.sh overlap
+#        html.sh listitem
 #        html.sh subdir
 #        html.sh measure <width> <height> [mode] [kind]   (prints the measures)
 #
@@ -935,6 +936,24 @@ check_full() {
 	expect "html-axe-full" "no axe-core finding in light and dark, at 1440 and 320 pixels" axe_clean
 }
 
+# Check the bibliography roles. Quarto moves a bibliography entry to the
+# margin or to the appendix "cite as" block without its role="list" parent
+# (quarto-cli#14755, quarto-cli#15171): the script removes the orphan role from
+# those entries only, and leaves the roles that the author writes alone.
+check_listitem() {
+	local measures
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	measures="$(measure 1440 900 "" a11y)"
+	expect "html-listitem-csl" "no bibliography entry keeps role=listitem without a list parent" \
+		measured "${measures}" 'm["cslEntries"] > 0 and m["cslOrphans"] == 0' 'm'
+	expect "html-listitem-author" "the listitem roles that the author writes stay as written" \
+		measured "${measures}" 'm["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
+}
+
 # Check the overlap toggle that Quarto puts in place of the contents when
 # margin content sits beside it. Quarto builds the toggle from an
 # IntersectionObserver, so html-overlap-probe.mjs opens the page in a browser
@@ -1254,6 +1273,7 @@ memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;
 workshop) check_workshop "${2:?workshop needs a preset}" ;;
 book) check_book ;;
 full) check_full ;;
+listitem) check_listitem ;;
 overlap) check_overlap ;;
 subdir) check_subdir ;;
 measure)
