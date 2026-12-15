@@ -1,9 +1,7 @@
-// The back-to-top handling of Quarto 1.12, for the "link" mode of measure() in
-// html.sh. That mode writes the link of Quarto 1.12 in place of the button of
-// Quarto 1.13, with a temporary id, so that the Quarto 1.13 script finds no
-// button and adds none of its own handlers. This script runs after it, gives
-// the link its id back, and hides and shows it on scroll as Quarto 1.12 does,
-// before the document script patches it.
+// The back-to-top scroll handling of Quarto 1.12, from quarto-nav.js of
+// quarto-cli v1.12.3, for the "link" mode of measure() in html.sh. That mode
+// gives the link a temporary id, so the Quarto 1.13 script adds no handlers to
+// it; this script gives the id back before the document script patches it.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil

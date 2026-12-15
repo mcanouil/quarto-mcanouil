@@ -334,9 +334,10 @@ if mode == "link" and not re.search(r'<a [^>]*id="quarto-back-to-top"', html):
     if changed == 0:
         sys.exit("measure link: the page has no back-to-top button or link")
     shim = open(os.path.join(os.path.dirname(script_file), "html-back-to-top-link.js"), encoding="utf-8").read()
-    html, changed = re.subn(r'(<script id="kit-a11y-document")', lambda m: "<script>" + shim + "</script>" + m.group(1), html, count=1)
-    if changed == 0:
+    marker = '<script id="kit-a11y-document"'
+    if marker not in html:
         sys.exit("measure link: the page has no #kit-a11y-document script")
+    html = html.replace(marker, "<script>" + shim + "</script>" + marker, 1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
 open(page, "w", encoding="utf-8").write(html.replace("</body>", script + "</body>", 1))
 open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="margin:0">
@@ -873,7 +874,7 @@ chapter_header() {
 # Check the HTML render of the test book: the sidebar in every state of the
 # spec, the book chrome, and the chapter header of the full layout.
 check_book() {
-	local site page light_css scheme expected measures
+	local site page light_css scheme expected measures link_measures
 	site="$(dirname "${output}")"
 	page="${site}/sections/01-design.html"
 	light_css="$(linked_css quarto-bootstrap 0)"
@@ -899,12 +900,9 @@ check_book() {
 		measured "${measures}" 'm["sidebar"]["ring"]["focused"] and m["sidebar"]["ring"]["style"] == "solid" and m["sidebar"]["ring"]["width"] >= 2 and m["sidebar"]["ring"]["ratio"] >= 3' 'm["sidebar"]["ring"]'
 	expect "html-book-back-to-top" "the back-to-top button in the Tab order with a button role, hidden until it has focus, then shown, a press moves focus to the top of the page, and the fix only on the link markup" \
 		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["patched"] == (m["backToTop"]["tag"] == "a") and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["role"] == "button" and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexLeft"] and not (m["backToTop"]["patched"] and m["backToTop"]["bodyTabindexAfterClick"])' 'm.get("backToTop")'
-	# Quarto 1.12 writes back-to-top as a link, which the workaround patches;
-	# Quarto 1.13 writes a button, which it leaves alone. The "link" mode turns
-	# the button back into the link, so the patched path stays tested.
-	measures="$(output="${page}" measure 1440 900 link nav)"
+	link_measures="$(output="${page}" measure 1440 900 link nav)"
 	expect "html-book-back-to-top-link" "the Quarto 1.12 back-to-top link patched: in the Tab order, hidden until it has focus, then shown, and a press moves focus to the top of the page" \
-		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["tag"] == "a" and m["backToTop"]["patched"] and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexAfterClick"]' 'm.get("backToTop")'
+		measured "${link_measures}" 'm.get("backToTop") and m["backToTop"]["tag"] == "a" and m["backToTop"]["patched"] and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexAfterClick"]' 'm.get("backToTop")'
 	expect "html-full-chapter-header-book" "the chapter kicker and the In this chapter list of the chapter page" \
 		chapter_header "${measures}" Chapter '["1.1 Objectives", "1.2 Overall design", "1.2.1 Study periods", "1.3 Selection of the study population"]'
 	for scheme in light dark; do
