@@ -12,6 +12,7 @@ set -euo pipefail
 #        html.sh book
 #        html.sh full
 #        html.sh overlap
+#        html.sh listitem
 #        html.sh subdir
 #        html.sh measure <width> <height> [mode] [kind]   (prints the measures)
 #
@@ -284,7 +285,7 @@ find_browser() {
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
 # $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark"
-# or nothing. $4 kind: title (default), components or nav.
+# or nothing. $4 kind: title (default), components, nav, workshop or a11y.
 measure() {
 	local page frame dump scheme=light
 	page="$(dirname "${output}")/.measure-$$-page.html"
@@ -935,6 +936,22 @@ check_full() {
 	expect "html-axe-full" "no axe-core finding in light and dark, at 1440 and 320 pixels" axe_clean
 }
 
+# Check the listitem roles that the document script repairs: only the
+# bibliography entries lose an orphan role, see a11y-document.html.
+check_listitem() {
+	local measures
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	measures="$(measure 1440 900 "" a11y)"
+	expect "html-listitem-csl" "no role=listitem without a list parent, but the author's own" \
+		measured "${measures}" 'm["marginEntries"] > 0 and m["citeAsEntries"] > 0 and m["orphans"] == 0' 'm'
+	expect "html-listitem-author" "the listitem roles with a list parent, and those that the author writes, stay as written" \
+		measured "${measures}" 'm["listedEntry"] == "listitem" and m["authorItem"] == "listitem" and m["authorOrphan"] == "listitem"' 'm'
+}
+
 # Check the overlap toggle that Quarto puts in place of the contents when
 # margin content sits beside it. Quarto builds the toggle from an
 # IntersectionObserver, so html-overlap-probe.mjs opens the page in a browser
@@ -1254,6 +1271,7 @@ memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;
 workshop) check_workshop "${2:?workshop needs a preset}" ;;
 book) check_book ;;
 full) check_full ;;
+listitem) check_listitem ;;
 overlap) check_overlap ;;
 subdir) check_subdir ;;
 measure)
