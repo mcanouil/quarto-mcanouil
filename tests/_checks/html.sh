@@ -281,8 +281,8 @@ find_browser() {
 # the prefers-reduced-motion queries. With "early", the page has no script of
 # the contents card after the body, so it shows the page as at the first
 # paint. With "rtl", the page is right to left. With "link", back-to-top is
-# the link of Quarto 1.12, with its scroll handling, not the button of Quarto
-# 1.13 (see html-back-to-top-link.js); a page that has the link keeps it.
+# the link of Quarto 1.12, with the scroll handling of Quarto 1.12 in place of
+# that of the Quarto of the render (see html-back-to-top-link.js).
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
@@ -325,12 +325,16 @@ if mode == "early":
         sys.exit("measure early: the page has no #kit-toc-card script to remove")
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
-if mode == "link" and not re.search(r'<a [^>]*id="quarto-back-to-top"', html):
+if mode == "link":
     html, changed = re.subn(
-        r'<button type="button" id="quarto-back-to-top">(.*?)</button>',
-        r'<a onclick="window.scrollTo(0, 0); return false;" role="button" id="kit-quarto-1-12-back-to-top">\1</a>',
-        html, count=1, flags=re.S,
+        r'(<a\b[^>]*\bid=")quarto-back-to-top(")', r"\1kit-quarto-1-12-back-to-top\2", html, count=1
     )
+    if changed == 0:
+        html, changed = re.subn(
+            r'<button\b[^>]*\bid="quarto-back-to-top"[^>]*>(.*?)</button>',
+            r'<a onclick="window.scrollTo(0, 0); return false;" role="button" id="kit-quarto-1-12-back-to-top">\1</a>',
+            html, count=1, flags=re.S,
+        )
     if changed == 0:
         sys.exit("measure link: the page has no back-to-top button or link")
     shim = open(os.path.join(os.path.dirname(script_file), "html-back-to-top-link.js"), encoding="utf-8").read()
