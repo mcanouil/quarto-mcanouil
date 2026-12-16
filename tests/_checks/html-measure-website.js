@@ -44,6 +44,7 @@ window.addEventListener("load", () => {
       name: container && container.getAttribute("aria-label"),
       behindInert: Boolean(overlay) && behind(overlay).every((el) => el.inert),
       status: Boolean(container && container.querySelector('[role="status"]')),
+      submitTabindex: container && container.querySelector(".aa-SubmitButton")?.getAttribute("tabindex"),
     };
     const input = overlay && overlay.querySelector(".aa-Input");
     if (input) key(input, "Escape");

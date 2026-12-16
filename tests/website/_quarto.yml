@@ -16,6 +16,8 @@ website:
           - href: reports/efficacy.qmd
       - href: posts.qmd
         text: News
+      - href: grid.qmd
+        text: Grid
   sidebar:
     - title: Reports
       contents:

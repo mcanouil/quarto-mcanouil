@@ -331,7 +331,7 @@ if mode in QUERIES:
         return match.group(0).replace(href, os.path.join(os.path.dirname(href), ".forced-" + os.path.basename(href)))
     html = re.sub(r'<link\b[^>]*href="([^"]+)"[^>]*>', media_copy, html)
 if mode == "row":
-    html, added = re.subn(r'(<div class="kit-title-text[^"]*"[^>]*>)', r'\1<div class="kit-title-tools"></div>', html, count=1)
+    html, added = re.subn(r'(<div class="kit-title-text[^"]*"[^>]*>\s*(?:<span class="kit-motif-clear"[^>]*></span>)?)', r'\1<div class="kit-title-tools"></div>', html, count=1)
     if added == 0:
         sys.exit("measure row: the page has no .kit-title-text to hold the title row")
 if mode == "early":
@@ -514,9 +514,11 @@ check_title() {
 	measures="$(measure 1440 900)"
 	expect "html-toggle-floating-${preset}" "with no title row, the scheme toggle floats in its container, which comes early in the focus order" \
 		measured "${measures}" 'm["toggleIn"] == "container" and m["toggleEarly"]' '(m.get("toggleIn"), m.get("toggleEarly"))'
-	measures="$(measure 1440 900 row)"
-	expect "html-toggle-title-row-${preset}" "with a title row, the scheme toggle in the row, and no container left" \
-		measured "${measures}" 'm["toggleIn"] == "row" and m["toggleContainers"] == 0' '(m.get("toggleIn"), m.get("toggleContainers"))'
+	for size in 1440,900 320,568; do
+		measures="$(measure "${size%,*}" "${size#*,}" row)"
+		expect "html-toggle-title-row-${preset}-${size%,*}" "with a title row, the scheme toggle in the row, clear of the motif, and no container left" \
+			measured "${measures}" 'm["toggleIn"] == "row" and m["toggleContainers"] == 0 and not m.get("toggleOverMotif")' '(m.get("toggleIn"), m.get("toggleContainers"), m.get("toggle"), m.get("motif"))'
+	done
 	measures="$(measure 1440 900 forced)"
 	expect "html-motif-hidden-forced-colors-${preset}" "motif, title rule, H2 and title decorations hidden in forced colours" \
 		decorations_hidden "${measures}"
@@ -1053,8 +1055,8 @@ check_website() {
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
 	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
 		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
-	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region, the page behind it inert" \
-		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"]' 'm["search"]'
+	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region and no Tab stop on the magnifier, the page behind it inert" \
+		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
 	expect "website-nav-search-close" "closing the search overlay gives focus back to the search button and leaves nothing inert" \
 		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"]' 'm["search"]'
 	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
@@ -1064,6 +1066,9 @@ check_website() {
 		measured "${measures}" 'all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm["listing"]["categories"]'
 	expect "website-listing-enter" "Enter on a category of the list makes it the active, pressed one" \
 		measured "${measures}" 'm["listing"]["enter"]["active"] and m["listing"]["enter"]["pressed"] == "true"' 'm["listing"].get("enter")'
+	measures="$(output="${site}/grid.html" measure 1440 900 "" website)"
+	expect "website-listing-grid-buttons" "in a grid listing, each category a button in the Tab order, and each one in the list pressed only when active" \
+		measured "${measures}" 'm["listing"]["categories"] and all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm.get("listing")'
 	measures="$(output="${site}/reports/safety.html" measure 320 568 "" website)"
 	expect "website-sidebar-measured" "the sidebar bar at 320 pixels, opened and closed" \
 		measured "${measures}" 'm["sidebarBar"]["open"]["button"] == "true" and m["sidebarBar"]["closed"]["button"] == "false"' 'm.get("sidebarBar")'

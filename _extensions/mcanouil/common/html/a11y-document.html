@@ -184,8 +184,8 @@
 		// <body>, so its position does not change.
 		// The fixed Quarto inserts the container at the same place, so the move
 		// then leaves it where it is.
-		// A title block with a `.kit-title-tools` row, as the extension writes
-		// one, takes the toggle in that row instead, at the start of the title.
+		// An extension can write a `.kit-title-tools` row in the title block, at
+		// the start of the title. When the row is there, the toggle moves into it.
 		// There the announcement bar does not cover it and it stays clear of the
 		// motif. The empty container is removed.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14838, fixed by
@@ -394,7 +394,8 @@
 		// sidebar are also collapse triggers for the sidebar, and Bootstrap writes
 		// aria-expanded on every trigger when it opens or closes. Neither element
 		// has a role, which does not allow the attribute. The sidebar button next
-		// to the click area keeps it. Remove it from the other two each time.
+		// to the click area keeps it. Remove it from the other two each time,
+		// while they have no role.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15229
 		// Remove when: the minimum Quarto version includes the fix.
 		// Not SCSS: removing an attribute is a DOM change, which CSS cannot make.
@@ -402,7 +403,9 @@
 			records.forEach((record) => record.target.removeAttribute("aria-expanded"));
 		});
 		document
-			.querySelectorAll('nav.quarto-secondary-nav a[data-bs-toggle="collapse"]:not([href]), #quarto-sidebar-glass')
+			.querySelectorAll(
+				'nav.quarto-secondary-nav a[data-bs-toggle="collapse"]:not([href]):not([role]), #quarto-sidebar-glass:not([role])',
+			)
 			.forEach((element) => {
 				element.removeAttribute("aria-expanded");
 				expandedObserver.observe(element, { attributes: true, attributeFilter: ["aria-expanded"] });
