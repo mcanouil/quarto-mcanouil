@@ -736,8 +736,12 @@ check_components() {
 	# quarto-atelier does, and have no corner motif.
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
-		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order, unless the links of its table scroll it" \
-			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all((t["boxed"] or t["case"] == "responsive") and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["tabindex"]}) == sum(bool(t["tabindex"]) for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a named group in the Tab order, unless the links of its table scroll it" \
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all((t["boxed"] or t["case"] == "responsive") and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+		# Quarto numbers only the cross-referenced tables, so a number in the
+		# name of an uncaptioned box can repeat the number of another table.
+		expect "html-table-scroll-unnumbered-${preset}-${size%,*}" "a scrolling box of an uncaptioned table named without a number, so it cannot clash with the table numbers of Quarto" \
+			measured "${measures}" 'any(t["tabindex"] and not t["caption"] for t in m["tables"]) and not any(c.isdigit() for t in m["tables"] if t["tabindex"] and not t["caption"] for c in t["name"])' 'm["tables"]'
 		# At 320 pixels the captioned table in the table-responsive box scrolls,
 		# so the rule is not empty there.
 		caption_rule='all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["tabindex"])'

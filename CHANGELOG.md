@@ -102,7 +102,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Draw a Typst cell with a caption as a figure, with no code window around it.
 - fix: Keep the skip link of a deck inside a narrow window, with revealjs-a11y 0.4.2. At 320 px it ran past the right edge.
 - fix: Let the keyboard reach the back-to-top button of a book or website page, which shows while it has focus.
-- fix: Give each table of an HTML page a scroll box of its own, so a wide table no longer makes the page scroll sideways. While the box scrolls, the keyboard can reach and scroll it.
+- fix: Give each table of an HTML page a scroll box of its own, so a wide table no longer makes the page scroll sideways. While the box scrolls, the keyboard can reach and scroll it, and it takes the name of the table caption, or "Scrollable table" when the table has none.
 - fix: Leave the `role="listitem"` that you write in an HTML page as it is. Only the bibliography entries that Quarto moves to the margin or to the "cite as" block lose it.
 - fix: Keep one title block in a website page with `title-block-style: none`, and let a page rule on `header#title-block-header` hide the title block of a page with no banner.
 - fix: Make each navbar menu of a website a button that Space opens.

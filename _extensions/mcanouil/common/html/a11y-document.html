@@ -442,7 +442,9 @@
 		// but not a Markdown table).
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
-		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
+		// The name of a box with no caption has no number: Quarto numbers only the
+		// cross-referenced tables, so a number here could repeat one of theirs.
+		const tableLabel = labels["kit-table-scroll"] || "Scrollable table";
 		// The elements that Quarto's scrollable-regions.js (quarto-cli 1.12) counts as focusable.
 		const focusable = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex="-1"]):not(:disabled)';
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
@@ -461,7 +463,7 @@
 					if (!caption.id) caption.id = `kit-table-caption-${box.dataset.kitTableIndex}`;
 					box.setAttribute("aria-labelledby", caption.id);
 				} else {
-					box.setAttribute("aria-label", tableLabel.replace("{n}", box.dataset.kitTableIndex));
+					box.setAttribute("aria-label", tableLabel);
 				}
 			} else if (box !== document.activeElement) {
 				box.removeAttribute("tabindex");
