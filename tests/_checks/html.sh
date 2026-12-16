@@ -272,6 +272,15 @@ find_browser() {
 	done
 }
 
+# Set browser to a Chromium browser, or bail out when there is none.
+require_browser() {
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+}
+
 # Measure the page in the browser, in a frame of one size, with one of the
 # measure scripts (html-measure-<kind>.js), and print the measures as JSON. The
 # page runs in a frame because a headless window is never narrower than 500
@@ -495,11 +504,7 @@ check_title() {
 		css_has "${light_css}" '@media ?\(prefers-reduced-motion: ?reduce\) ?\{\*,\*::before,\*::after\{animation-duration:\.01ms'
 	expect "html-motif-corner-${preset}" "the motif shapes at the corner of the view box" motif_corner
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	for size in 1440,900 768,1024 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}")"
 		expect "html-motif-flush-${preset}-${size%,*}" "the motif flush in the top right corner, no text over it or the toggle" \
@@ -715,11 +720,7 @@ check_components() {
 	expect "html-quote-label-${preset}" "the label of the quote decoration on every quote" structure_ok quote-label
 	expect "html-no-important-${preset}" "no !important in the extension stylesheets without an upstream issue" no_important
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	measures="$(measure 1440 900 "" components)"
 	expect "html-callout-label-text-${preset}" "a visible text title on each of the six callouts" \
 		measured "${measures}" 'len(m["callouts"]) == 6 and all(c["title"] for c in m["callouts"])' 'm["callouts"]'
@@ -832,11 +833,7 @@ check_toc() {
 	light_css="$(linked_css quarto-bootstrap 0)"
 	expect "html-toc-nav-label-${preset}" "a labelled nav for the contents" structure_ok landmark-nav
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	light="$(measure 1440 900 "" nav)"
 	measures="${light}"
 	expect "html-toc-label-${preset}" "a visible contents label" measured "${measures}" 'm["toc"]["label"]' 'm["toc"]'
@@ -914,11 +911,7 @@ check_book() {
 	expect "html-book-no-title-logo" "title-logo-absent: the book chrome carries the logo, see the line above" \
 		structure_ok title-logo-absent
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	measures="$(output="${page}" measure 1440 900 "" nav)"
 	expect "html-book-sidebar-buttons-expanded" "part headers as buttons with aria-expanded and aria-controls" \
 		measured "${measures}" 'm["sidebar"]["toggles"] and all(t["tag"] == "BUTTON" and t["expanded"] in ("true", "false") and t["target"] for t in m["sidebar"]["toggles"])' 'm["sidebar"]["toggles"]'
@@ -973,11 +966,7 @@ check_book() {
 # level 1 heading has its "In this chapter" list.
 check_full() {
 	local measures
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	measures="$(measure 1440 900 "" nav)"
 	expect "html-full-chapter-header" "a chapter list after each chapter heading, one link for each section" \
 		measured "${measures}" 'm.get("chapters") == [["1.1 Objectives", "1.1.1 Secondary objectives", "1.2 Design"], ["2.1 Primary outcome", "2.2 Safety"]] and all(c["ratio"] >= 4.5 for c in m["chapter"]["colours"])' '(m.get("chapters"), m.get("chapter"))'
@@ -990,11 +979,7 @@ check_full() {
 # bibliography entries lose an orphan role, see a11y-document.html.
 check_listitem() {
 	local measures
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	measures="$(measure 1440 900 "" a11y)"
 	expect "html-listitem-csl" "no role=listitem without a list parent, but the author's own" \
 		measured "${measures}" 'm["marginEntries"] > 0 and m["citeAsEntries"] > 0 and m["orphans"] == 0' 'm'
@@ -1011,11 +996,7 @@ check_listitem() {
 check_overlap() {
 	local probe status=0
 	need node
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	probe="$(node "${tests_dir}/_checks/html-overlap-probe.mjs" "${browser}" "${output}" 1440 900)" || status=$?
 	[ -n "${probe}" ] || probe='{}'
 	expect "html-toc-overlap-probe" "the probe ran on a page with margin content beside the contents" \
@@ -1042,11 +1023,7 @@ check_title_logo_map() {
 	local scheme measures
 	structure="$(structure_report)"
 	expect "html-title-logo-map" "title-logo-pair, see the line above" structure_ok title-logo-pair
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	for scheme in light dark; do
 		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)")"
 		expect "html-title-logo-map-${scheme}" "only the mc-logo-${scheme} image shows in the ${scheme} scheme" \
@@ -1055,28 +1032,23 @@ check_title_logo_map() {
 }
 
 # Check that a page rule on the title block header still hides it in a main
-# that is not a page grid, as on a standalone page.
+# that is not a page grid, on the hidden.html page of the test website.
 check_title_hidden() {
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	local measures
-	measures="$(measure 1440 900)"
+	measures="$(output="$(dirname "${output}")/hidden.html" measure 1440 900)"
 	expect "html-title-hidden" "the title block hidden by a page rule on header#title-block-header" \
 		measured "${measures}" 'm["headerDisplay"] == "none"' 'm["headerDisplay"]'
 }
 
-# Check the navbar menu and the search overlay of a website page.
-check_website_nav() {
-	local measures
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
-	measures="$(measure 1440 900 "" website)"
+# Check the website controls of the test website: the navbar menu and the
+# search overlay on the home page, the listing categories on the news page,
+# and the bar that replaces the sidebar on a narrow screen on a report page.
+check_website() {
+	local site measures
+	site="$(dirname "${output}")"
+	require_browser
+	measures="$(output="${site}/index.html" measure 1440 900 "" website)"
 	expect "website-nav-measured" "a navbar menu and a search overlay on the page" \
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
 	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
@@ -1085,34 +1057,14 @@ check_website_nav() {
 		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"]' 'm["search"]'
 	expect "website-nav-search-close" "closing the search overlay gives focus back to the search button and leaves nothing inert" \
 		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"]' 'm["search"]'
-}
-
-# Check the listing categories of a website page.
-check_website_listing() {
-	local measures
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
-	measures="$(measure 1440 900 "" website)"
+	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
 	expect "website-listing-measured" "listing categories in the list and on the items" \
 		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'
 	expect "website-listing-buttons" "each category a button in the Tab order, and each one in the list pressed only when active" \
 		measured "${measures}" 'all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm["listing"]["categories"]'
 	expect "website-listing-enter" "Enter on a category of the list makes it the active, pressed one" \
 		measured "${measures}" 'm["listing"]["enter"]["active"] and m["listing"]["enter"]["pressed"] == "true"' 'm["listing"].get("enter")'
-}
-
-# Check the bar that replaces the sidebar of a website page on a narrow screen.
-check_website_sidebar() {
-	local measures
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
-	measures="$(measure 320 568 "" website)"
+	measures="$(output="${site}/reports/safety.html" measure 320 568 "" website)"
 	expect "website-sidebar-measured" "the sidebar bar at 320 pixels, opened and closed" \
 		measured "${measures}" 'm["sidebarBar"]["open"]["button"] == "true" and m["sidebarBar"]["closed"]["button"] == "false"' 'm.get("sidebarBar")'
 	expect "website-sidebar-bar-no-landmark" "the bar no navigation landmark, with no name" \
@@ -1266,11 +1218,7 @@ check_memo() {
 	expect "memo-html-motif-aria-${case}-${preset}" "aria-hidden on the motif" structure_ok motif-aria-hidden
 	expect "memo-html-band-${case}-${preset}" "the footer slots in the band" has "${output}" 'class="mc-page-footer mc-memo-band'
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}")"
 		expect "memo-html-motif-flush-${case}-${preset}-${size%,*}" "the motif flush in the top right corner, no text over it or the toggle" \
@@ -1349,11 +1297,7 @@ check_workshop() {
 	expect "workshop-reduced-motion-html-${preset}" "workshop motion only inside prefers-reduced-motion: no-preference" \
 		motion_guarded "${light_css}"
 
-	browser="$(find_browser)"
-	if [ -z "${browser}" ]; then
-		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
-		exit 1
-	fi
+	require_browser
 	measures="$(measure 1440 900 "" workshop)"
 	expect "workshop-html-labels-shown-${preset}" "a visible label on every block, the same text as the name of its group" \
 		measured "${measures}" 'len(m["blocks"]) == 7 and all(b["label"] and (b["group"] == "details" or b["named"] == b["label"]) for b in m["blocks"])' 'm["blocks"]'
@@ -1383,9 +1327,7 @@ title) check_title "${2:?title needs a preset}" ;;
 title-logo-off) check_title_logo_off ;;
 title-logo-map) check_title_logo_map ;;
 title-hidden) check_title_hidden ;;
-website-nav) check_website_nav ;;
-website-listing) check_website_listing ;;
-website-sidebar) check_website_sidebar ;;
+website) check_website ;;
 components) check_components "${2:?components needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;

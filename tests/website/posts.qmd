@@ -3,12 +3,4 @@ title: News
 listing:
   contents: posts
   categories: true
-_quarto:
-  tests:
-    run:
-      extension-test:
-        description: The categories of a listing are buttons that the keyboard reaches and presses, and the list shows the active one.
-        check: bash _checks/html.sh website-listing
-    mcanouil-html:
-      noErrorsOrWarnings: true
 ---

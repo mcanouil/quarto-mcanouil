@@ -5,7 +5,8 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A website page with title-block-style none has one title block header, which keeps the title.
+        description: A website page with title-block-style none has one title block header, which keeps the title, and on a page with no banner a page rule on header#title-block-header hides the title block.
+        check: bash _checks/html.sh title-hidden
     mcanouil-html:
       noErrors: true
       ensureFileRegexMatches:

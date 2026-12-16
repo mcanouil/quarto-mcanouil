@@ -119,13 +119,10 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   };
   out.headerDisplay = header ? getComputedStyle(header).display : null;
   const toggleButton = document.querySelector(".quarto-color-scheme-toggle.top-right");
-  out.toggleIn = !toggleButton
-    ? null
-    : toggleButton.closest(".kit-title-tools")
-      ? "row"
-      : toggleButton.closest(".quarto-color-scheme-toggle-container")
-        ? "container"
-        : "elsewhere";
+  out.toggleIn = null;
+  if (toggleButton?.closest(".kit-title-tools")) out.toggleIn = "row";
+  else if (toggleButton?.closest(".quarto-color-scheme-toggle-container")) out.toggleIn = "container";
+  else if (toggleButton) out.toggleIn = "elsewhere";
   out.toggleContainers = document.querySelectorAll(".quarto-color-scheme-toggle-container").length;
   // The toggle comes before the main content, so focus reaches it early.
   const main = document.querySelector("main");

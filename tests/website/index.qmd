@@ -4,8 +4,8 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The navbar menu of a website opens as a button and the search overlay opens as a modal dialog.
-        check: bash _checks/html.sh website-nav
+        description: In a website, the navbar menu opens as a button, the search overlay opens as a modal dialog, the listing categories are buttons with a pressed state, and on a narrow screen the bar that replaces the sidebar is no landmark and only the sidebar button carries the expanded state.
+        check: bash _checks/html.sh website
     mcanouil-html:
       noErrorsOrWarnings: true
 ---
