@@ -1,0 +1,13 @@
+---
+title: Study site
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The navbar menu of a website opens as a button and the search overlay opens as a modal dialog.
+        check: bash _checks/html.sh website-nav
+    mcanouil-html:
+      noErrorsOrWarnings: true
+---
+
+The home page of the study.

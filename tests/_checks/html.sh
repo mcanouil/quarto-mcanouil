@@ -1056,6 +1056,45 @@ check_title_hidden() {
 		measured "${measures}" 'm["headerDisplay"] == "none"' 'm["headerDisplay"]'
 }
 
+# Check the navbar menu and the search overlay of a website page.
+check_website_nav() {
+	local measures
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	measures="$(measure 1440 900 "" website)"
+	expect "website-nav-measured" "a navbar menu and a search overlay on the page" \
+		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
+}
+
+# Check the listing categories of a website page.
+check_website_listing() {
+	local measures
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	measures="$(measure 1440 900 "" website)"
+	expect "website-listing-measured" "listing categories in the list and on the items" \
+		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'
+}
+
+# Check the bar that replaces the sidebar of a website page on a narrow screen.
+check_website_sidebar() {
+	local measures
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	measures="$(measure 320 568 "" website)"
+	expect "website-sidebar-measured" "the sidebar bar at 320 pixels, opened and closed" \
+		measured "${measures}" 'm["sidebarBar"]["open"]["button"] == "true" and m["sidebarBar"]["closed"]["button"] == "false"' 'm.get("sidebarBar")'
+}
+
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
 check_subdir() {
 	structure="$(structure_report)"
@@ -1318,6 +1357,9 @@ title) check_title "${2:?title needs a preset}" ;;
 title-logo-off) check_title_logo_off ;;
 title-logo-map) check_title_logo_map ;;
 title-hidden) check_title_hidden ;;
+website-nav) check_website_nav ;;
+website-listing) check_website_listing ;;
+website-sidebar) check_website_sidebar ;;
 components) check_components "${2:?components needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;

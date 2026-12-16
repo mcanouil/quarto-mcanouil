@@ -1,0 +1,13 @@
+---
+title: Safety report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: On a narrow screen, the bar that replaces the sidebar is no landmark, and only the sidebar button carries the expanded state.
+        check: bash _checks/html.sh website-sidebar
+    mcanouil-html:
+      noErrorsOrWarnings: true
+---
+
+The safety report.
