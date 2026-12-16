@@ -96,7 +96,15 @@ summary(model)
 
 :::
 
-::: {.table-responsive-sm data-kit-case="responsive"}
+::: {.table-responsive-sm data-kit-case="responsive-sm"}
+
+| Visit | Systolic | Diastolic | Heart rate | Temperature | Respiratory rate | Weight | Height | Waist | Hip | Oxygen saturation | Pain score |
+|-------|---------:|----------:|-----------:|------------:|-----------------:|-------:|-------:|------:|----:|------------------:|-----------:|
+| Baseline | 128 | 82 | 72 | 36.6 | 14 | 81.2 | 172.4 | 96.1 | 104.3 | 98 | 1 |
+
+:::
+
+::: {.table-responsive data-kit-case="responsive"}
 
 | Arm | N |
 |-----|---|

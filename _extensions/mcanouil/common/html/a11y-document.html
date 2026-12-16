@@ -262,10 +262,10 @@
 			}
 		};
 		// A Bootstrap `table-responsive-*` box scrolls only below its
-		// breakpoint, so it counts at every width.
+		// breakpoint, so it does not count, even when the page loads narrow.
 		const inScrollBox = (table) => {
 			for (let node = table.parentElement; node && !node.matches("main"); node = node.parentElement) {
-				if ([...node.classList].some((name) => /^table-responsive(-|$)/.test(name))) return true;
+				if ([...node.classList].some((name) => name.startsWith("table-responsive-"))) continue;
 				if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
 			}
 			return false;

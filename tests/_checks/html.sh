@@ -699,11 +699,11 @@ check_components() {
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
 		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order, unless the links of its table scroll it" \
-			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 5 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"] if t["case"] != "responsive") and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"] if t["case"] != "responsive") and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
 		expect "html-table-scroll-caption-${preset}-${size%,*}" "a scrolling box of a captioned table named by its caption" \
-			measured "${measures}" 'all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["scrolls"]) and any(t["caption"] for t in m["tables"])' 'm["tables"]'
-		expect "html-table-scroll-responsive-${preset}-${size%,*}" "a table in a Bootstrap table-responsive box left as it is" \
-			measured "${measures}" '[t["boxed"] for t in m["tables"] if t["case"] == "responsive"] == [False]' 'm["tables"]'
+			measured "${measures}" "all(t['name'] == t['caption'] for t in m['tables'] if t['caption'] and t['scrolls'])$([ "${size%,*}" = 320 ] && printf '%s' " and any(t['caption'] and t['scrolls'] for t in m['tables'])")" 'm["tables"]'
+		expect "html-table-scroll-responsive-${preset}-${size%,*}" "a table in a Bootstrap table-responsive box left as it is, and one in a table-responsive-sm box, which scrolls only on small screens, boxed" \
+			measured "${measures}" '[(t["case"], t["boxed"]) for t in m["tables"] if t["case"] in ("responsive", "responsive-sm")] == [("responsive-sm", True), ("responsive", False)]' 'm["tables"]'
 		case "${preset}" in
 		gold | mono)
 			expect "html-callout-motif-${preset}-${size%,*}" "a corner motif on each callout, with no text over it" \
