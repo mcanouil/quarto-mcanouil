@@ -282,7 +282,12 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
         scrolls: box.scrollWidth > box.clientWidth + 1,
         tabindex: box.getAttribute("tabindex"),
         role: box.getAttribute("role"),
-        name: box.getAttribute("aria-label"),
+        name:
+          box.getAttribute("aria-label") ??
+          document.getElementById(box.getAttribute("aria-labelledby") ?? "")?.textContent.trim() ??
+          null,
+        case: table.closest("[data-kit-case]")?.dataset.kitCase ?? null,
+        caption: table.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption")?.textContent.trim() ?? null,
       };
     });
     parent.postMessage(JSON.stringify(out), "*");

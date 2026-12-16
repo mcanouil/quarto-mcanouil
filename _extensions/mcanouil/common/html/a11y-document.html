@@ -225,30 +225,50 @@
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named
-		// region in the Tab order, so the keyboard can scroll it.
+		// group in the Tab order, so the keyboard can scroll it (WCAG 2.1.1), as
+		// Quarto does for code. A group adds no landmark for each wide table. A
+		// table with links or other focusable content needs no tab stop, as that
+		// content scrolls the box. The box keeps its tab stop while it has focus,
+		// so focus does not move from under the user.
 		// Upstream: none filed (Quarto gives code and cell output a scroll box,
 		// but not a Markdown table).
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
 		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
+		// The same selector as Quarto's scrollable-regions.js.
+		const focusable =
+			'a[href]:not([tabindex="-1"]), button:not([tabindex="-1"]):not(:disabled), ' +
+			'input:not([tabindex="-1"]):not(:disabled), select:not([tabindex="-1"]):not(:disabled), ' +
+			'textarea:not([tabindex="-1"]):not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
-			const scrolls = box.scrollWidth > box.clientWidth + 1;
+			if (box.dataset.kitTableFocusable !== undefined) return;
+			const scrolls = box.scrollWidth - box.clientWidth > 1 && box.clientHeight > 1;
 			if (scrolls === box.hasAttribute("tabindex")) return;
 			if (scrolls) {
 				const caption =
-					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
+					box.querySelector(":scope > table > caption") ??
+					box.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption");
 				box.setAttribute("tabindex", "0");
-				box.setAttribute("role", "region");
-				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel.replace("{n}", box.dataset.kitTableIndex));
-			} else {
+				box.setAttribute("role", "group");
+				if (caption) {
+					if (!caption.id) caption.id = `kit-table-caption-${box.dataset.kitTableIndex}`;
+					box.setAttribute("aria-labelledby", caption.id);
+				} else {
+					box.setAttribute("aria-label", tableLabel.replace("{n}", box.dataset.kitTableIndex));
+				}
+			} else if (box !== document.activeElement) {
 				box.removeAttribute("tabindex");
 				box.removeAttribute("role");
+				box.removeAttribute("aria-labelledby");
 				box.removeAttribute("aria-label");
 			}
 		};
+		// A Bootstrap `table-responsive-*` box scrolls only below its
+		// breakpoint, so it counts at every width.
 		const inScrollBox = (table) => {
 			for (let node = table.parentElement; node && !node.matches("main"); node = node.parentElement) {
+				if (node.matches('[class*="table-responsive"]')) return true;
 				if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
 			}
 			return false;
@@ -263,8 +283,10 @@
 			const box = document.createElement("div");
 			box.className = "kit-table-scroll";
 			box.dataset.kitTableIndex = index + 1;
+			if (table.querySelector(focusable)) box.dataset.kitTableFocusable = "";
 			table.before(box);
 			box.append(table);
+			box.addEventListener("focusout", () => syncTableBox(box));
 			tableBoxes.observe(box);
 			tableBoxes.observe(table);
 		});
