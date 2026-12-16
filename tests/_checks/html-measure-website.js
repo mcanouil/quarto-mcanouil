@@ -52,6 +52,24 @@ window.addEventListener("load", () => {
     out.search.closed = !document.querySelector(".aa-DetachedOverlay");
     out.search.focusBack = document.activeElement === trigger;
     out.search.inertLeft = [...document.body.children].some((el) => el.inert);
+    // A result taken closes the overlay too. Search results need a server,
+    // so the measure adds a stand-in result to the open overlay and clicks it.
+    trigger.click();
+    await wait(500);
+    const reopened = document.querySelector(".aa-DetachedOverlay");
+    const panel = reopened && (reopened.querySelector(".aa-Panel") || reopened.querySelector(".aa-DetachedContainer"));
+    if (panel) {
+      const item = document.createElement("div");
+      item.className = "aa-Item";
+      item.tabIndex = -1;
+      panel.append(item);
+      item.focus();
+      item.click();
+      document.activeElement.blur();
+      reopened.remove();
+      await wait(300);
+      out.search.focusAfterResult = document.activeElement === trigger ? "trigger" : "kept";
+    }
   };
 
   const measureListing = async (out) => {
@@ -85,7 +103,7 @@ window.addEventListener("load", () => {
       glass: glass && glass.getAttribute("aria-expanded"),
       button: button && button.getAttribute("aria-expanded"),
     });
-    out.sidebarBar = { role: bar.getAttribute("role"), label: bar.getAttribute("aria-label") };
+    out.sidebarBar = { role: bar.getAttribute("role"), label: bar.getAttribute("aria-label"), glassPresent: Boolean(glass) };
     if (!area) return;
     area.click();
     await wait(800);

@@ -254,13 +254,26 @@
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15189
 		// Remove when: the minimum Quarto version includes the fix.
 		// Not SCSS: roles, inert, focus and a live region are DOM changes, which CSS cannot make.
+		// A result taken closes the overlay too. Then the browser moves focus to
+		// the result, so the focus stays where it is.
 		let overlayTrigger = null;
 		let overlayObserver = null;
+		let resultTaken = false;
 		document.addEventListener(
 			"click",
 			(event) => {
 				const trigger = event.target.closest(".aa-DetachedSearchButton");
 				if (trigger) overlayTrigger = trigger;
+				if (event.target.closest(".aa-DetachedOverlay .aa-Item")) resultTaken = true;
+			},
+			true,
+		);
+		document.addEventListener(
+			"keydown",
+			(event) => {
+				if (event.key !== "Enter") return;
+				const overlay = event.target instanceof Element ? event.target.closest(".aa-DetachedOverlay") : null;
+				if (overlay?.querySelector('.aa-Item[aria-selected="true"]')) resultTaken = true;
 			},
 			true,
 		);
@@ -301,6 +314,7 @@
 			selectFocusedResult();
 		};
 		const openOverlay = (overlay) => {
+			resultTaken = false;
 			Array.from(document.body.children).forEach((child) => {
 				if (child === overlay || child.inert || child.tagName === "SCRIPT") return;
 				child.inert = true;
@@ -331,7 +345,7 @@
 					: Array.from(document.querySelectorAll(".aa-DetachedSearchButton")).find(
 							(button) => button.offsetParent !== null,
 						);
-			if (focusLost && trigger) trigger.focus();
+			if (focusLost && trigger && !resultTaken) trigger.focus();
 		};
 		new MutationObserver((records) => {
 			records.forEach((record) => {

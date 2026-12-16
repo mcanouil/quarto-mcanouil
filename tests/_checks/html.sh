@@ -1059,6 +1059,8 @@ check_website() {
 		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
 	expect "website-nav-search-close" "closing the search overlay gives focus back to the search button and leaves nothing inert" \
 		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"]' 'm["search"]'
+	expect "website-nav-search-result-focus" "taking a search result leaves focus where the result put it, not on the search button" \
+		measured "${measures}" 'm["search"].get("focusAfterResult") == "kept"' 'm["search"]'
 	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
 	expect "website-listing-measured" "listing categories in the list and on the items" \
 		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'
@@ -1075,7 +1077,7 @@ check_website() {
 	expect "website-sidebar-bar-no-landmark" "the bar no navigation landmark, with no name" \
 		measured "${measures}" 'm["sidebarBar"]["role"] == "none" and m["sidebarBar"]["label"] is None' 'm["sidebarBar"]'
 	expect "website-sidebar-expanded-button-only" "the expanded state on the sidebar button only, not on the click area or the backdrop, open and closed" \
-		measured "${measures}" 'all(m["sidebarBar"][state]["area"] is None and m["sidebarBar"][state]["glass"] is None for state in ("open", "closed"))' 'm["sidebarBar"]'
+		measured "${measures}" 'm["sidebarBar"]["glassPresent"] and all(m["sidebarBar"][state]["area"] is None and m["sidebarBar"][state]["glass"] is None for state in ("open", "closed"))' 'm["sidebarBar"]'
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
