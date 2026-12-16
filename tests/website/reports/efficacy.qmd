@@ -1,0 +1,5 @@
+---
+title: Efficacy report
+---
+
+The efficacy report.

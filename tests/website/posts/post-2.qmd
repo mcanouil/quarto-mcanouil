@@ -1,0 +1,7 @@
+---
+title: Interim analysis
+date: 2026-02-15
+categories: [analysis, study]
+---
+
+A short news item.

@@ -1,0 +1,17 @@
+---
+title: Home with no title block
+title-block-style: none
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A website page with title-block-style none has one title block header, which keeps the title, and on a page with no banner a page rule on header#title-block-header hides the title block.
+        check: bash _checks/html.sh title-hidden
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<header id="title-block-header" class="quarto-title-block">\s*<h1 class="title[^"]*">Home with no title block</h1>']
+        - ['id="title-block-header"[\s\S]*id="title-block-header"']
+---
+
+A paragraph.

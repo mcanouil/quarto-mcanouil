@@ -1,0 +1,6 @@
+---
+title: News
+listing:
+  contents: posts
+  categories: true
+---

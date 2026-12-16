@@ -1,0 +1,7 @@
+---
+title: Enrolment complete
+date: 2026-01-15
+categories: [enrolment, study]
+---
+
+A short news item.

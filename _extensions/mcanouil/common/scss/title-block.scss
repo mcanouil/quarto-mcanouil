@@ -80,7 +80,9 @@ body {
 // spans the screen, which it does when `main` is a page grid too. In a `main`
 // that is not, the block is as wide as the body, so it holds its text in the
 // normal flow and its motif in the top right corner of the body.
-main:not(.page-columns) > #title-block-header.kit-title-block {
+// `:where()` keeps the weight of the selector at one id, so a page rule such
+// as `header#title-block-header { display: none; }` still hides the block.
+:where(main:not(.page-columns)) > #title-block-header:where(.kit-title-block) {
   display: block;
 }
 
@@ -111,6 +113,43 @@ main:not(.page-columns) > #title-block-header.kit-title-block {
   width: auto;
   height: 2.5rem;
   margin: 0 0 1rem;
+}
+
+// The title row that an extension can write above the title, for its logo
+// and for the colour scheme toggle that `common/html/a11y-document.html`
+// moves into it on a page with no navbar. The row is a flex box, so it sits
+// beside the motif float. An empty row takes no space, except on a page that
+// gets the floating toggle: a dark scheme and no toggle in the markup. There
+// the row keeps one line for the toggle from the first paint, so the title
+// does not move down when the script adds the toggle. Without scripts, no
+// toggle comes, so the row keeps no line.
+.kit-title-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: fit-content;
+  margin-block-end: 1rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (scripting: enabled) {
+  html:has(link.quarto-color-alternate):not(:has(.quarto-color-scheme-toggle)) .kit-title-tools:empty {
+    display: flex;
+    min-height: 1lh;
+  }
+}
+
+// The toggle that the script moves into the title row loses its floating position.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15294 (announcement bar)
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/1918 (toggle position)
+// Remove when: the minimum Quarto version includes both fixes.
+.kit-title-tools .top-right.quarto-color-scheme-toggle {
+  position: static;
+  margin-top: 0;
+  color: inherit;
 }
 
 .kit-kicker {

@@ -1,0 +1,7 @@
+---
+title: News grid
+listing:
+  contents: posts
+  type: grid
+  categories: true
+---
