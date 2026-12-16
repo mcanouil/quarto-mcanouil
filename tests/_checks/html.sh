@@ -1086,6 +1086,10 @@ check_website_listing() {
 	measures="$(measure 1440 900 "" website)"
 	expect "website-listing-measured" "listing categories in the list and on the items" \
 		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'
+	expect "website-listing-buttons" "each category a button in the Tab order, and each one in the list pressed only when active" \
+		measured "${measures}" 'all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm["listing"]["categories"]'
+	expect "website-listing-enter" "Enter on a category of the list makes it the active, pressed one" \
+		measured "${measures}" 'm["listing"]["enter"]["active"] and m["listing"]["enter"]["pressed"] == "true"' 'm["listing"].get("enter")'
 }
 
 # Check the bar that replaces the sidebar of a website page on a narrow screen.

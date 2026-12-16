@@ -334,6 +334,54 @@
 			});
 		}).observe(document.body, { childList: true });
 
+		// Listing categories: Quarto emits <div> elements with a click handler, so
+		// Tab never reaches them and a screen reader does not call them controls.
+		// Give them a button role, a place in the Tab order and Enter or Space.
+		// Quarto re-renders listing items after a filter or a page change, so the
+		// attributes are set only on elements that do not have them yet.
+		// The categories in the list are toggles: Quarto marks the active one by
+		// its class only, so `aria-pressed` follows the class. The chips on each
+		// item set the filter and do not toggle it, so they take no pressed state.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15067
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: a role, a tab stop, and a pressed state are attributes, which CSS cannot set.
+		const categorySelector = ".quarto-listing-category .category, .listing-category";
+		const makeCategoriesButtons = (root) => {
+			root.querySelectorAll(categorySelector).forEach((el) => {
+				if (!el.hasAttribute("role")) {
+					el.setAttribute("role", "button");
+					el.setAttribute("tabindex", "0");
+				}
+				if (el.closest(".quarto-listing-category")) {
+					const pressed = el.classList.contains("active") ? "true" : "false";
+					if (el.getAttribute("aria-pressed") !== pressed) el.setAttribute("aria-pressed", pressed);
+				}
+			});
+		};
+		makeCategoriesButtons(document);
+		document.querySelectorAll(".quarto-listing").forEach((listing) => {
+			new MutationObserver(() => makeCategoriesButtons(listing)).observe(listing, {
+				childList: true,
+				subtree: true,
+			});
+		});
+		document.querySelectorAll(".quarto-listing-category").forEach((list) => {
+			new MutationObserver(() => makeCategoriesButtons(list)).observe(list, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ["class"],
+			});
+		});
+		document.addEventListener("keydown", (event) => {
+			if (event.key !== "Enter" && event.key !== " ") return;
+			if (event.ctrlKey || event.altKey || event.metaKey) return;
+			const target = event.target instanceof Element ? event.target.closest(categorySelector) : null;
+			if (!target) return;
+			event.preventDefault();
+			if (!event.repeat) target.click();
+		});
+
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named
