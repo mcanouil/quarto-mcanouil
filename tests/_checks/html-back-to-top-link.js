@@ -2,6 +2,7 @@
 // quarto-cli v1.12.3, for the "link" mode of measure() in html.sh. That mode
 // gives the link a temporary id, so the Quarto 1.13 script adds no handlers to
 // it; this script gives the id back before the document script patches it.
+// Remove when: the minimum Quarto version includes quarto-cli#15494.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil

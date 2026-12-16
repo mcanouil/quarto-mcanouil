@@ -341,6 +341,10 @@ if mode == "link":
     marker = '<script id="kit-a11y-document"'
     if marker not in html:
         sys.exit("measure link: the page has no #kit-a11y-document script")
+    # Quarto's back-to-top handling must run first, so that it finds no element.
+    nav = re.search(r'<script\b[^>]*src="[^"]*quarto-nav\.js"[^>]*>', html)
+    if not nav or re.search(r"\b(defer|async)\b", nav.group(0)) or nav.start() > html.index(marker):
+        sys.exit("measure link: quarto-nav.js is not a plain script before #kit-a11y-document")
     html = html.replace(marker, "<script>" + shim + "</script>" + marker, 1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
 open(page, "w", encoding="utf-8").write(html.replace("</body>", script + "</body>", 1))
