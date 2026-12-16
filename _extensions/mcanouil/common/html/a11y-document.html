@@ -184,14 +184,24 @@
 		// <body>, so its position does not change.
 		// The fixed Quarto inserts the container at the same place, so the move
 		// then leaves it where it is.
+		// A title block with a `.kit-title-tools` row, as the extension writes
+		// one, takes the toggle in that row instead, at the start of the title.
+		// There the announcement bar does not cover it and it stays clear of the
+		// motif. The empty container is removed.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14838, fixed by
 		// https://github.com/quarto-dev/quarto-cli/pull/15482 (not in a release yet).
-		// Remove when: the minimum Quarto version includes quarto-cli#15482.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15294 (announcement bar)
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/1918 (toggle position)
+		// Remove when: the minimum Quarto version includes quarto-cli#15482, and
+		// the title row when it includes the fixes of #15294 and #1918.
 		// Not SCSS: focus order follows the DOM order, which CSS cannot change.
-		const floatingToggle = document
-			.querySelector(".top-right.quarto-color-scheme-toggle")
-			?.closest(".quarto-color-scheme-toggle-container");
-		if (floatingToggle) {
+		const toggleButton = document.querySelector(".top-right.quarto-color-scheme-toggle");
+		const floatingToggle = toggleButton?.closest(".quarto-color-scheme-toggle-container");
+		const titleRow = document.querySelector("#title-block-header .kit-title-tools");
+		if (floatingToggle && titleRow) {
+			titleRow.append(toggleButton);
+			floatingToggle.remove();
+		} else if (floatingToggle) {
 			const anchor =
 				document.body.querySelector(":scope > #quarto-header") ??
 				document.body.querySelector(":scope > #quarto-skip-link");

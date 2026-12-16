@@ -115,6 +115,43 @@ body {
   margin: 0 0 1rem;
 }
 
+// The title row that an extension can write above the title, for its logo
+// and for the colour scheme toggle that `common/html/a11y-document.html`
+// moves into it on a page with no navbar. The row is a flex box, so it sits
+// beside the motif float. An empty row takes no space, except on a page that
+// gets the floating toggle: a dark scheme and no toggle in the markup. There
+// the row keeps one line for the toggle from the first paint, so the title
+// does not move down when the script adds the toggle. Without scripts, no
+// toggle comes, so the row keeps no line.
+.kit-title-tools {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: fit-content;
+  margin-block-end: 1rem;
+
+  &:empty {
+    display: none;
+  }
+}
+
+@media (scripting: enabled) {
+  html:has(link.quarto-color-alternate):not(:has(.quarto-color-scheme-toggle)) .kit-title-tools:empty {
+    display: flex;
+    min-height: 1lh;
+  }
+}
+
+// The toggle that the script moves into the title row loses its floating position.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15294 (announcement bar)
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/1918 (toggle position)
+// Remove when: the minimum Quarto version includes both fixes.
+.kit-title-tools .top-right.quarto-color-scheme-toggle {
+  position: static;
+  margin-top: 0;
+  color: inherit;
+}
+
 .kit-kicker {
   margin: 0 0 0.5rem;
   color: var(--kit-accent-text);

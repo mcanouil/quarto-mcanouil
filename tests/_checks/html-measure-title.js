@@ -118,6 +118,18 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     "kicker::after": show(header && header.querySelector(".kit-kicker"), "::after"),
   };
   out.headerDisplay = header ? getComputedStyle(header).display : null;
+  const toggleButton = document.querySelector(".quarto-color-scheme-toggle.top-right");
+  out.toggleIn = !toggleButton
+    ? null
+    : toggleButton.closest(".kit-title-tools")
+      ? "row"
+      : toggleButton.closest(".quarto-color-scheme-toggle-container")
+        ? "container"
+        : "elsewhere";
+  out.toggleContainers = document.querySelectorAll(".quarto-color-scheme-toggle-container").length;
+  // The toggle comes before the main content, so focus reaches it early.
+  const main = document.querySelector("main");
+  out.toggleEarly = Boolean(toggleButton && main && toggleButton.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING);
   out.logos = Array.from(document.querySelectorAll(".kit-title-logo img"))
     .filter((img) => getComputedStyle(img).display !== "none")
     .map((img) => img.className);

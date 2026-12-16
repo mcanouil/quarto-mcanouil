@@ -283,10 +283,12 @@ find_browser() {
 # paint. With "rtl", the page is right to left. With "link", back-to-top is
 # the link of Quarto 1.12, with the scroll handling of Quarto 1.12 in place of
 # that of the Quarto of the render (see html-back-to-top-link.js).
+# With "row", the title block gets an empty `.kit-title-tools` row, as the
+# title block of quarto-atelier has, for the toggle to move into.
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
-# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "link", "open", "dark"
+# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "link", "open", "dark", "row"
 # or nothing. $4 kind: title (default), components, nav, workshop or a11y.
 measure() {
 	local page frame dump scheme=light
@@ -319,6 +321,10 @@ if mode in QUERIES:
         open(page + ".copies", "a", encoding="utf-8").write(copy + "\n")
         return match.group(0).replace(href, os.path.join(os.path.dirname(href), ".forced-" + os.path.basename(href)))
     html = re.sub(r'<link\b[^>]*href="([^"]+)"[^>]*>', media_copy, html)
+if mode == "row":
+    html, added = re.subn(r'(<div class="kit-title-text[^"]*"[^>]*>)', r'\1<div class="kit-title-tools"></div>', html, count=1)
+    if added == 0:
+        sys.exit("measure row: the page has no .kit-title-text to hold the title row")
 if mode == "early":
     html, removed = re.subn(r'<script id="kit-toc-card".*?</script>', "", html, count=1, flags=re.S)
     if removed == 0:
@@ -500,6 +506,12 @@ check_title() {
 			flush_corner "${measures}"
 		expect "html-toggle-clear-${preset}-${size%,*}" "the scheme toggle clear of the motif" toggle_clear "${measures}"
 	done
+	measures="$(measure 1440 900)"
+	expect "html-toggle-floating-${preset}" "with no title row, the scheme toggle floats in its container, which comes early in the focus order" \
+		measured "${measures}" 'm["toggleIn"] == "container" and m["toggleEarly"]' '(m.get("toggleIn"), m.get("toggleEarly"))'
+	measures="$(measure 1440 900 row)"
+	expect "html-toggle-title-row-${preset}" "with a title row, the scheme toggle in the row, and no container left" \
+		measured "${measures}" 'm["toggleIn"] == "row" and m["toggleContainers"] == 0' '(m.get("toggleIn"), m.get("toggleContainers"))'
 	measures="$(measure 1440 900 forced)"
 	expect "html-motif-hidden-forced-colors-${preset}" "motif, title rule, H2 and title decorations hidden in forced colours" \
 		decorations_hidden "${measures}"
