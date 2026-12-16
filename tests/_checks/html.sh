@@ -700,10 +700,11 @@ check_components() {
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
 		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order, unless the links of its table scroll it" \
 			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all((t["boxed"] or t["case"] == "responsive") and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["tabindex"]}) == sum(bool(t["tabindex"]) for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
-		# At 320 pixels a captioned table scrolls, so the rule is not empty there.
-		caption_rule='all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["scrolls"])'
+		# At 320 pixels the captioned table in the table-responsive box scrolls,
+		# so the rule is not empty there.
+		caption_rule='all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["tabindex"])'
 		if [ "${size%,*}" = 320 ]; then
-			caption_rule="${caption_rule}"' and any(t["caption"] and t["scrolls"] for t in m["tables"])'
+			caption_rule="${caption_rule}"' and any(t["caption"] and t["tabindex"] and t["case"] == "responsive" for t in m["tables"])'
 		fi
 		expect "html-table-scroll-focus-${preset}-${size%,*}" "a focused box keeps its tab stop when it stops scrolling, and loses it when focus leaves" \
 			measured "${measures}" 'm.get("tableFocus") == {"kept": True, "dropped": True}' 'm.get("tableFocus")'

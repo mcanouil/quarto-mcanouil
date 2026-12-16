@@ -276,7 +276,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   setTimeout(() => {
     out.pageOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
     out.tables = [...document.querySelectorAll("main table")].map((table) => {
-      const box = table.parentElement;
+      const box = table.closest(".kit-table-scroll, .table-responsive") ?? table.parentElement;
       return {
         boxed: box.classList.contains("kit-table-scroll"),
         scrolls: box.scrollWidth > box.clientWidth + 1,

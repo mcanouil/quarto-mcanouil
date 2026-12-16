@@ -240,12 +240,13 @@
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
 			const scrolls = box.scrollWidth - box.clientWidth > 1 && box.clientHeight > 1;
-			const needsTabStop = scrolls && !box.querySelector(`:scope > table ${focusable}`);
+			const needsTabStop = scrolls && !box.querySelector(`table ${focusable}`);
 			if (needsTabStop === box.hasAttribute("tabindex")) return;
 			if (needsTabStop) {
+				const table = tableOfBox.get(box);
 				const caption =
-					box.querySelector(":scope > table > caption") ??
-					box.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption");
+					table.querySelector(":scope > caption") ??
+					table.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption");
 				box.setAttribute("tabindex", "0");
 				box.setAttribute("role", "group");
 				if (caption) {
@@ -273,26 +274,33 @@
 		// The observer reports each box once when it starts, which syncs it. A
 		// late web font widens the table but not the box, so watch both.
 		const boxOfTable = new Map();
+		const tableOfBox = new Map();
 		const tableBoxes = new ResizeObserver((entries) => {
 			new Set(entries.map((entry) => boxOfTable.get(entry.target) ?? entry.target)).forEach(syncTableBox);
 		});
 		let tableCount = 0;
 		document.querySelectorAll("main table").forEach((table) => {
 			// A Bootstrap `table-responsive` box around the table scrolls at every
-			// width, so it is the box of the table.
-			let box = table.parentElement;
-			if (!box.classList.contains("table-responsive")) {
+			// width, so it is the box of the table, and of the first table only
+			// when it holds more than one.
+			let box = table.closest("main .table-responsive");
+			if (box) {
+				boxOfTable.set(table, box);
+				tableBoxes.observe(table);
+				if (tableOfBox.has(box)) return;
+			} else {
 				if (inScrollBox(table)) return;
 				box = document.createElement("div");
 				box.className = "kit-table-scroll";
 				table.before(box);
 				box.append(table);
+				boxOfTable.set(table, box);
+				tableBoxes.observe(table);
 			}
+			tableOfBox.set(box, table);
 			box.dataset.kitTableIndex = ++tableCount;
-			boxOfTable.set(table, box);
 			box.addEventListener("focusout", () => syncTableBox(box));
 			tableBoxes.observe(box);
-			tableBoxes.observe(table);
 		});
 	});
 </script>
