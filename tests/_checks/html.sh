@@ -1103,6 +1103,10 @@ check_website_sidebar() {
 	measures="$(measure 320 568 "" website)"
 	expect "website-sidebar-measured" "the sidebar bar at 320 pixels, opened and closed" \
 		measured "${measures}" 'm["sidebarBar"]["open"]["button"] == "true" and m["sidebarBar"]["closed"]["button"] == "false"' 'm.get("sidebarBar")'
+	expect "website-sidebar-bar-no-landmark" "the bar no navigation landmark, with no name" \
+		measured "${measures}" 'm["sidebarBar"]["role"] == "none" and m["sidebarBar"]["label"] is None' 'm["sidebarBar"]'
+	expect "website-sidebar-expanded-button-only" "the expanded state on the sidebar button only, not on the click area or the backdrop, open and closed" \
+		measured "${measures}" 'all(m["sidebarBar"][state]["area"] is None and m["sidebarBar"][state]["glass"] is None for state in ("open", "closed"))' 'm["sidebarBar"]'
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.

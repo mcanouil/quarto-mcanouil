@@ -382,6 +382,35 @@
 			if (!event.repeat) target.click();
 		});
 
+		// The bar that replaces the sidebar on narrow screens is a nav element,
+		// but its links, if any, are in the breadcrumbs nav inside it. Remove its
+		// landmark role and its label.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14868
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: ARIA roles are attributes, which CSS cannot set.
+		document.querySelectorAll("nav.quarto-secondary-nav").forEach((bar) => {
+			bar.setAttribute("role", "none");
+			bar.removeAttribute("aria-label");
+		});
+
+		// The click area of the narrow-screen bar and the backdrop of the open
+		// sidebar are also collapse triggers for the sidebar, and Bootstrap writes
+		// aria-expanded on every trigger when it opens or closes. Neither element
+		// has a role, which does not allow the attribute. The sidebar button next
+		// to the click area keeps it. Remove it from the other two each time.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15229
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: removing an attribute is a DOM change, which CSS cannot make.
+		const expandedObserver = new MutationObserver((records) => {
+			records.forEach((record) => record.target.removeAttribute("aria-expanded"));
+		});
+		document
+			.querySelectorAll('nav.quarto-secondary-nav a[data-bs-toggle="collapse"]:not([href]), #quarto-sidebar-glass')
+			.forEach((element) => {
+				element.removeAttribute("aria-expanded");
+				expandedObserver.observe(element, { attributes: true, attributeFilter: ["aria-expanded"] });
+			});
+
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named
