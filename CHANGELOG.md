@@ -106,7 +106,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Leave the `role="listitem"` that you write in an HTML page as it is. Only the bibliography entries that Quarto moves to the margin or to the "cite as" block lose it.
 - fix: Keep one title block in a website page with `title-block-style: none`, and let a page rule on `header#title-block-header` hide the title block of a page with no banner.
 - fix: Make each navbar menu of a website a button that Space opens.
-- fix: Open the search overlay of a website as a modal dialog. The page behind it is out of reach, a status region repeats the result count, and closing it gives focus back to the search button.
+- fix: Open the search overlay of a website as a modal dialog, named with the `search-label` of the document language. The page behind it is out of reach, a status region repeats the result count, and closing it gives focus back to the search button.
 - fix: Make the listing categories of a website buttons that Tab reaches and Enter or Space presses, and mark the active category as pressed.
 - fix: Drop the landmark of the bar that replaces the sidebar on a narrow screen, and keep the expanded state on the sidebar button only.
 

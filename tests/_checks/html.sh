@@ -1059,8 +1059,8 @@ check_website() {
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
 	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
 		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
-	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region and no Tab stop on the magnifier, the page behind it inert" \
-		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
+	expect "website-nav-search-dialog" "the open search overlay a modal dialog named with the search label of Quarto, with a status region and no Tab stop on the magnifier, the page behind it inert" \
+		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["name"] == m["search"]["quartoName"] and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
 	expect "website-nav-search-close" "closing the search overlay, with Esc or with Enter on Cancel, gives focus back to the search button and leaves nothing inert" \
 		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"] and m["search"].get("focusAfterCancel") == "trigger"' 'm["search"]'
 	expect "website-nav-search-result-focus" "taking a search result leaves focus where the result put it, not on the search button" \

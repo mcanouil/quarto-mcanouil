@@ -294,6 +294,16 @@
 			}
 		};
 		document.addEventListener("focusin", selectFocusedResult);
+		// The dialog takes the search label of Quarto, in the document language.
+		let searchName = "";
+		const searchOptions = document.getElementById("quarto-search-options");
+		if (searchOptions) {
+			try {
+				searchName = JSON.parse(searchOptions.textContent).language?.["search-label"] || "";
+			} catch (problem) {
+				console.error("[kit-a11y-document] the search options are not valid JSON:", problem);
+			}
+		}
 		const setAttributeOnce = (element, name, value) => {
 			if (element.getAttribute(name) !== value) element.setAttribute(name, value);
 		};
@@ -302,7 +312,7 @@
 			if (!container) return;
 			setAttributeOnce(container, "role", "dialog");
 			setAttributeOnce(container, "aria-modal", "true");
-			if (labels["kit-search"]) setAttributeOnce(container, "aria-label", labels["kit-search"]);
+			if (searchName) setAttributeOnce(container, "aria-label", searchName);
 			overlay.querySelectorAll(".aa-SubmitButton").forEach((button) => {
 				setAttributeOnce(button, "tabindex", "-1");
 			});

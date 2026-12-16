@@ -42,6 +42,7 @@ window.addEventListener("load", () => {
       role: container && container.getAttribute("role"),
       modal: container && container.getAttribute("aria-modal"),
       name: container && container.getAttribute("aria-label"),
+      quartoName: JSON.parse(document.getElementById("quarto-search-options")?.textContent || "{}").language?.["search-label"],
       behindInert: Boolean(overlay) && behind(overlay).every((el) => el.inert),
       status: Boolean(container && container.querySelector('[role="status"]')),
       submitTabindex: container && container.querySelector(".aa-SubmitButton")?.getAttribute("tabindex"),
