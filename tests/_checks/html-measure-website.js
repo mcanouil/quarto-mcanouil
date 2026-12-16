@@ -69,6 +69,24 @@ window.addEventListener("load", () => {
       reopened.remove();
       await wait(300);
       out.search.focusAfterResult = document.activeElement === trigger ? "trigger" : "kept";
+      // Enter on another control, with a result selected, takes no result.
+      trigger.click();
+      await wait(500);
+      const third = document.querySelector(".aa-DetachedOverlay");
+      const cancel = third && third.querySelector(".aa-DetachedCancelButton");
+      const host = third && (third.querySelector(".aa-Panel") || third.querySelector(".aa-DetachedContainer"));
+      if (cancel && host) {
+        const selected = document.createElement("div");
+        selected.className = "aa-Item";
+        selected.setAttribute("aria-selected", "true");
+        host.append(selected);
+        cancel.focus();
+        key(cancel, "Enter");
+        document.activeElement.blur();
+        third.remove();
+        await wait(300);
+        out.search.focusAfterCancel = document.activeElement === trigger ? "trigger" : "lost";
+      }
     }
   };
 

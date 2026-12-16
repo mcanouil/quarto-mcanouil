@@ -272,8 +272,13 @@
 			"keydown",
 			(event) => {
 				if (event.key !== "Enter") return;
-				const overlay = event.target instanceof Element ? event.target.closest(".aa-DetachedOverlay") : null;
-				if (overlay?.querySelector('.aa-Item[aria-selected="true"]')) resultTaken = true;
+				const source =
+					event.target instanceof Element
+						? event.target.closest(".aa-DetachedOverlay .aa-Input, .aa-DetachedOverlay .aa-Item")
+						: null;
+				if (source?.closest(".aa-DetachedOverlay").querySelector('.aa-Item[aria-selected="true"]')) {
+					resultTaken = true;
+				}
 			},
 			true,
 		);

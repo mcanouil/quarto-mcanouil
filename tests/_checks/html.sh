@@ -465,7 +465,7 @@ expect_todo() {
 # Check the title page of one preset.
 # $1 preset.
 check_title() {
-	local preset="$1" light_css dark_css size measures
+	local preset="$1" light_css dark_css size measures wide_measures
 	structure="$(structure_report)"
 	light_css="$(linked_css quarto-bootstrap 0)"
 	dark_css="$(linked_css quarto-bootstrap 1)"
@@ -507,13 +507,13 @@ check_title() {
 	require_browser
 	for size in 1440,900 768,1024 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}")"
+		[ "${size}" = 1440,900 ] && wide_measures="${measures}"
 		expect "html-motif-flush-${preset}-${size%,*}" "the motif flush in the top right corner, no text over it or the toggle" \
 			flush_corner "${measures}"
 		expect "html-toggle-clear-${preset}-${size%,*}" "the scheme toggle clear of the motif" toggle_clear "${measures}"
 	done
-	measures="$(measure 1440 900)"
 	expect "html-toggle-floating-${preset}" "with no title row, the scheme toggle floats in its container, which comes early in the focus order" \
-		measured "${measures}" 'm["toggleIn"] == "container" and m["toggleEarly"]' '(m.get("toggleIn"), m.get("toggleEarly"))'
+		measured "${wide_measures}" 'm["toggleIn"] == "container" and m["toggleEarly"]' '(m.get("toggleIn"), m.get("toggleEarly"))'
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" row)"
 		expect "html-toggle-title-row-${preset}-${size%,*}" "with a title row, the scheme toggle in the row, clear of the motif, and no container left" \
@@ -1057,8 +1057,8 @@ check_website() {
 		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
 	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region and no Tab stop on the magnifier, the page behind it inert" \
 		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
-	expect "website-nav-search-close" "closing the search overlay gives focus back to the search button and leaves nothing inert" \
-		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"]' 'm["search"]'
+	expect "website-nav-search-close" "closing the search overlay, with Esc or with Enter on Cancel, gives focus back to the search button and leaves nothing inert" \
+		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"] and m["search"].get("focusAfterCancel") == "trigger"' 'm["search"]'
 	expect "website-nav-search-result-focus" "taking a search result leaves focus where the result put it, not on the search button" \
 		measured "${measures}" 'm["search"].get("focusAfterResult") == "kept"' 'm["search"]'
 	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
