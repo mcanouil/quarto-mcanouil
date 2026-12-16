@@ -255,7 +255,8 @@
 		// Remove when: the minimum Quarto version includes the fix.
 		// Not SCSS: roles, inert, focus and a live region are DOM changes, which CSS cannot make.
 		// A result taken closes the overlay too. Then the browser moves focus to
-		// the result, so the focus stays where it is.
+		// the result, so the focus stays where it is. The "more matches" item
+		// only expands in place and keeps the overlay open, so it takes no result.
 		let overlayTrigger = null;
 		let overlayObserver = null;
 		let resultTaken = false;
@@ -264,7 +265,8 @@
 			(event) => {
 				const trigger = event.target.closest(".aa-DetachedSearchButton");
 				if (trigger) overlayTrigger = trigger;
-				if (event.target.closest(".aa-DetachedOverlay .aa-Item")) resultTaken = true;
+				const item = event.target.closest(".aa-DetachedOverlay .aa-Item");
+				if (item && !item.querySelector(".search-result-more")) resultTaken = true;
 			},
 			true,
 		);
@@ -276,9 +278,8 @@
 					event.target instanceof Element
 						? event.target.closest(".aa-DetachedOverlay .aa-Input, .aa-DetachedOverlay .aa-Item")
 						: null;
-				if (source?.closest(".aa-DetachedOverlay").querySelector('.aa-Item[aria-selected="true"]')) {
-					resultTaken = true;
-				}
+				const selected = source?.closest(".aa-DetachedOverlay").querySelector('.aa-Item[aria-selected="true"]');
+				if (selected && !selected.querySelector(".search-result-more")) resultTaken = true;
 			},
 			true,
 		);

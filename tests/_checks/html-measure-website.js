@@ -67,6 +67,8 @@ window.addEventListener("load", () => {
       item.focus();
       item.click();
       document.activeElement.blur();
+      // The library can append the same overlay again, so remove each stand-in.
+      item.remove();
       reopened.remove();
       await wait(300);
       out.search.focusAfterResult = document.activeElement === trigger ? "trigger" : "kept";
@@ -84,10 +86,37 @@ window.addEventListener("load", () => {
         cancel.focus();
         key(cancel, "Enter");
         document.activeElement.blur();
+        selected.remove();
         third.remove();
         await wait(300);
         out.search.focusAfterCancel = document.activeElement === trigger ? "trigger" : "lost";
       }
+      // The "more matches" item expands in place and keeps the overlay open,
+      // so it takes no result: a later dismissal gives focus back.
+      const dismissAfterMore = async (activate) => {
+        trigger.click();
+        await wait(500);
+        const open = document.querySelector(".aa-DetachedOverlay");
+        const place = open && (open.querySelector(".aa-Panel") || open.querySelector(".aa-DetachedContainer"));
+        if (!place) return undefined;
+        const more = document.createElement("div");
+        more.className = "aa-Item";
+        more.setAttribute("aria-selected", "true");
+        const card = document.createElement("div");
+        card.className = "search-result-more search-item";
+        more.append(card);
+        place.append(more);
+        activate(more, card);
+        document.activeElement.blur();
+        more.remove();
+        open.remove();
+        await wait(300);
+        return document.activeElement === trigger ? "trigger" : "lost";
+      };
+      // Enter goes to the item: on the search field, the library would submit
+      // the stand-in and close the overlay itself.
+      out.search.focusAfterMoreClick = await dismissAfterMore((more, card) => card.click());
+      out.search.focusAfterMoreEnter = await dismissAfterMore((more) => key(more, "Enter"));
     }
   };
 
