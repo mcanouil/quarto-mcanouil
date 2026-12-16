@@ -222,6 +222,17 @@
 			});
 		}
 
+		// Navbar menus: Quarto gives each dropdown toggle role="link", but the
+		// control opens a menu and goes to no page. Use the button role, as
+		// Bootstrap does, with the Space key of a button.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: an ARIA role and a key handler are DOM changes, which CSS cannot make.
+		document.querySelectorAll('.dropdown-toggle[role="link"]').forEach((toggle) => {
+			toggle.setAttribute("role", "button");
+			pressOnEnterAndSpace(toggle);
+		});
+
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named

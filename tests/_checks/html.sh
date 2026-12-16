@@ -1067,6 +1067,8 @@ check_website_nav() {
 	measures="$(measure 1440 900 "" website)"
 	expect "website-nav-measured" "a navbar menu and a search overlay on the page" \
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
+	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
+		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
 }
 
 # Check the listing categories of a website page.
