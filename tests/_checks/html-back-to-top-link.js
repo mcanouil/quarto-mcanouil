@@ -5,6 +5,7 @@
 // Remove when: the minimum Quarto version includes quarto-cli#15494.
 //
 // @license MIT
+// @copyright 2020-2024 Posit Software, PBC (the scroll handling, from quarto-cli)
 // @copyright 2026 Mickaël Canouil
 // @author Mickaël Canouil
 document.addEventListener("DOMContentLoaded", () => {
