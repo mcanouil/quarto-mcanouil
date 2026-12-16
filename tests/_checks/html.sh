@@ -671,7 +671,7 @@ no_important() {
 # Check the components page of one preset.
 # $1 preset.
 check_components() {
-	local preset="$1" light_css scheme expected size measures
+	local preset="$1" light_css scheme expected size measures caption_rule
 	structure="$(components_report)"
 	light_css="$(linked_css quarto-bootstrap 0)"
 
@@ -699,9 +699,16 @@ check_components() {
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
 		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order, unless the links of its table scroll it" \
-			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"] if t["case"] != "responsive") and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 6 and all((t["boxed"] or t["case"] == "responsive") and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"]) and len({t["name"] for t in m["tables"] if t["tabindex"]}) == sum(bool(t["tabindex"]) for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+		# At 320 pixels a captioned table scrolls, so the rule is not empty there.
+		caption_rule='all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["scrolls"])'
+		if [ "${size%,*}" = 320 ]; then
+			caption_rule="${caption_rule}"' and any(t["caption"] and t["scrolls"] for t in m["tables"])'
+		fi
+		expect "html-table-scroll-focus-${preset}-${size%,*}" "a focused box keeps its tab stop when it stops scrolling, and loses it when focus leaves" \
+			measured "${measures}" 'm.get("tableFocus") == {"kept": True, "dropped": True}' 'm.get("tableFocus")'
 		expect "html-table-scroll-caption-${preset}-${size%,*}" "a scrolling box of a captioned table named by its caption" \
-			measured "${measures}" "all(t['name'] == t['caption'] for t in m['tables'] if t['caption'] and t['scrolls'])$([ "${size%,*}" = 320 ] && printf '%s' " and any(t['caption'] and t['scrolls'] for t in m['tables'])")" 'm["tables"]'
+			measured "${measures}" "${caption_rule}" 'm["tables"]'
 		expect "html-table-scroll-responsive-${preset}-${size%,*}" "a table in a Bootstrap table-responsive box left as it is, and one in a table-responsive-sm box, which scrolls only on small screens, boxed" \
 			measured "${measures}" '[(t["case"], t["boxed"]) for t in m["tables"] if t["case"] in ("responsive", "responsive-sm")] == [("responsive-sm", True), ("responsive", False)]' 'm["tables"]'
 		case "${preset}" in

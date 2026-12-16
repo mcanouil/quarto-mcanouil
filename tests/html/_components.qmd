@@ -106,9 +106,9 @@ summary(model)
 
 ::: {.table-responsive data-kit-case="responsive"}
 
-| Arm | N |
-|-----|---|
-| A   | 1 |
+| Arm | Screened | Randomised | Treated | Completed | Withdrawn | Lost to follow-up | Adverse events | Serious adverse events | Deaths | Protocol deviations | Analysed |
+|-----|---------:|-----------:|--------:|----------:|----------:|------------------:|---------------:|-----------------------:|-------:|--------------------:|---------:|
+| A   | 412 | 200 | 198 | 181 | 12 | 5 | 96 | 14 | 1 | 22 | 198 |
 
 :::
 
