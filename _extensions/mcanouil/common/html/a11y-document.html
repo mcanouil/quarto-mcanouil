@@ -225,48 +225,82 @@
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named
-		// region in the Tab order, so the keyboard can scroll it.
+		// group in the Tab order, so the keyboard can scroll it (WCAG 2.1.1), as
+		// Quarto does for code. A group adds no landmark for each wide table. A
+		// table with links or other focusable content needs no tab stop, as that
+		// content scrolls the box. The box keeps its tab stop while it has focus,
+		// so focus does not move from under the user.
 		// Upstream: none filed (Quarto gives code and cell output a scroll box,
 		// but not a Markdown table).
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
 		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
+		// The elements that Quarto's scrollable-regions.js (quarto-cli 1.12) counts as focusable.
+		const focusable = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex="-1"]):not(:disabled)';
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
-			const scrolls = box.scrollWidth > box.clientWidth + 1;
-			if (scrolls === box.hasAttribute("tabindex")) return;
-			if (scrolls) {
+			const scrolls = box.scrollWidth - box.clientWidth > 1 && box.clientHeight > 1;
+			const needsTabStop = scrolls && !box.querySelector(`table ${focusable}`);
+			if (needsTabStop === box.hasAttribute("tabindex")) return;
+			if (needsTabStop) {
+				const table = tableOfBox.get(box);
 				const caption =
-					box.querySelector(":scope > table > caption") ?? box.closest("figure")?.querySelector(":scope > figcaption");
+					table.querySelector(":scope > caption") ??
+					table.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption");
 				box.setAttribute("tabindex", "0");
-				box.setAttribute("role", "region");
-				box.setAttribute("aria-label", caption?.textContent.trim() || tableLabel.replace("{n}", box.dataset.kitTableIndex));
-			} else {
+				box.setAttribute("role", "group");
+				if (caption) {
+					if (!caption.id) caption.id = `kit-table-caption-${box.dataset.kitTableIndex}`;
+					box.setAttribute("aria-labelledby", caption.id);
+				} else {
+					box.setAttribute("aria-label", tableLabel.replace("{n}", box.dataset.kitTableIndex));
+				}
+			} else if (box !== document.activeElement) {
 				box.removeAttribute("tabindex");
 				box.removeAttribute("role");
+				box.removeAttribute("aria-labelledby");
 				box.removeAttribute("aria-label");
 			}
 		};
+		// A Bootstrap `table-responsive-*` box scrolls only below its
+		// breakpoint, so it does not count, even when the page loads narrow.
 		const inScrollBox = (table) => {
 			for (let node = table.parentElement; node && !node.matches("main"); node = node.parentElement) {
+				if ([...node.classList].some((name) => name.startsWith("table-responsive-"))) continue;
 				if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
 			}
 			return false;
 		};
 		// The observer reports each box once when it starts, which syncs it. A
 		// late web font widens the table but not the box, so watch both.
+		const boxOfTable = new Map();
+		const tableOfBox = new Map();
 		const tableBoxes = new ResizeObserver((entries) => {
-			new Set(entries.map((entry) => entry.target.closest(".kit-table-scroll"))).forEach(syncTableBox);
+			new Set(entries.map((entry) => boxOfTable.get(entry.target) ?? entry.target)).forEach(syncTableBox);
 		});
-		const unboxedTables = [...document.querySelectorAll("main table")].filter((table) => !inScrollBox(table));
-		unboxedTables.forEach((table, index) => {
-			const box = document.createElement("div");
-			box.className = "kit-table-scroll";
-			box.dataset.kitTableIndex = index + 1;
-			table.before(box);
-			box.append(table);
+		let tableCount = 0;
+		document.querySelectorAll("main table").forEach((table) => {
+			// A Bootstrap `table-responsive` box around the table scrolls at every
+			// width, so it is the box of the table, and of the first table only
+			// when it holds more than one.
+			let box = table.closest("main .table-responsive");
+			if (box) {
+				boxOfTable.set(table, box);
+				tableBoxes.observe(table);
+				if (tableOfBox.has(box)) return;
+			} else {
+				if (inScrollBox(table)) return;
+				box = document.createElement("div");
+				box.className = "kit-table-scroll";
+				table.before(box);
+				box.append(table);
+				boxOfTable.set(table, box);
+				tableBoxes.observe(table);
+			}
+			tableOfBox.set(box, table);
+			box.dataset.kitTableIndex = ++tableCount;
+			box.addEventListener("focusout", () => syncTableBox(box));
 			tableBoxes.observe(box);
-			tableBoxes.observe(table);
 		});
 	});
 </script>

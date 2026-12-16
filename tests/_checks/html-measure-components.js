@@ -276,15 +276,43 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   setTimeout(() => {
     out.pageOverflow = document.documentElement.scrollWidth > document.documentElement.clientWidth;
     out.tables = [...document.querySelectorAll("main table")].map((table) => {
-      const box = table.parentElement;
+      const box = table.closest(".kit-table-scroll, .table-responsive") ?? table.parentElement;
       return {
         boxed: box.classList.contains("kit-table-scroll"),
         scrolls: box.scrollWidth > box.clientWidth + 1,
         tabindex: box.getAttribute("tabindex"),
         role: box.getAttribute("role"),
-        name: box.getAttribute("aria-label"),
+        name:
+          box.getAttribute("aria-label") ??
+          document.getElementById(box.getAttribute("aria-labelledby") ?? "")?.textContent.trim() ??
+          null,
+        case: table.closest("[data-kit-case]")?.dataset.kitCase ?? null,
+        hasLinks: table.querySelector("a[href]") !== null,
+        caption:
+          table.querySelector(":scope > caption")?.textContent.trim() ??
+          table.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption")?.textContent.trim() ??
+          null,
       };
     });
-    parent.postMessage(JSON.stringify(out), "*");
+    // A focused box keeps its tab stop when it stops scrolling, and loses it
+    // when focus leaves. Hide all but two columns, so the box stops scrolling.
+    // The resize observer does not run in the headless frame, so a focusout
+    // event while the box still has focus makes the script sync the box.
+    const box = document.querySelector("main .kit-table-scroll[tabindex]");
+    if (!box) {
+      parent.postMessage(JSON.stringify(out), "*");
+      return;
+    }
+    box.focus();
+    box.querySelectorAll("tr > :nth-child(n+3)").forEach((cell) => {
+      cell.style.display = "none";
+    });
+    box.dispatchEvent(new FocusEvent("focusout"));
+    setTimeout(() => {
+      out.tableFocus = { kept: box.getAttribute("tabindex") === "0" && box.scrollWidth - box.clientWidth <= 1 };
+      box.blur();
+      out.tableFocus.dropped = !box.hasAttribute("tabindex") && !box.hasAttribute("role");
+      parent.postMessage(JSON.stringify(out), "*");
+    }, 200);
   }, 200);
 }));

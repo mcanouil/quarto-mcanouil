@@ -81,10 +81,38 @@ summary(model)
 | Baseline | 22 | 24 | 71 | 0.6 | 0.9 | 5.1 | 140 | 4.2 | 102 | 5.4 | 42 |
 | Week 24 | 25 | 23 | 74 | 0.7 | 0.9 | 5.3 | 139 | 4.1 | 101 | 5.6 | 41 |
 
+: Liver and kidney panel {#tbl-panel}
+
 | Visit | Haemoglobin | Platelets | Neutrophils | Lymphocytes | Monocytes | Eosinophils | Basophils | Ferritin | Calcium | Magnesium | Phosphate |
 |-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
 | Baseline | 138 | 250 | 4.1 | 1.9 | 0.5 | 0.2 | 0.03 | 120 | 2.4 | 0.85 | 1.1 |
 | Week 24 | 136 | 245 | 4.3 | 1.8 | 0.5 | 0.2 | 0.04 | 115 | 2.3 | 0.84 | 1.2 |
+
+::: {data-kit-case="links"}
+
+| Site | Investigator | Registry | Protocol | Ethics committee | Laboratory | Pharmacy | Monitor |
+|------|--------------|----------|----------|------------------|------------|----------|---------|
+| Lille | [Ana Author](https://example.org/ana) | [Registry entry](https://example.org/registry) | [Protocol version 3](https://example.org/protocol) | [Committee decision](https://example.org/ethics) | [Central laboratory](https://example.org/lab) | [Pharmacy manual](https://example.org/pharmacy) | [Monitoring plan](https://example.org/monitor) |
+
+:::
+
+::: {.table-responsive-sm data-kit-case="responsive-sm"}
+
+| Visit | Systolic | Diastolic | Heart rate | Temperature | Respiratory rate | Weight | Height | Waist | Hip | Oxygen saturation | Pain score |
+|-------|---------:|----------:|-----------:|------------:|-----------------:|-------:|-------:|------:|----:|------------------:|-----------:|
+| Baseline | 128 | 82 | 72 | 36.6 | 14 | 81.2 | 172.4 | 96.1 | 104.3 | 98 | 1 |
+
+:::
+
+::: {.table-responsive data-kit-case="responsive"}
+
+| Arm | Screened | Randomised | Treated | Completed | Withdrawn | Lost to follow-up | Adverse events | Serious adverse events | Deaths | Protocol deviations | Analysed |
+|-----|---------:|-----------:|--------:|----------:|----------:|------------------:|---------------:|-----------------------:|-------:|--------------------:|---------:|
+| A   | 412 | 200 | 198 | 181 | 12 | 5 | 96 | 14 | 1 | 22 | 198 |
+
+: Participant flow {#tbl-flow}
+
+:::
 
 ## Quotes
 
