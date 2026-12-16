@@ -10,7 +10,7 @@ _quarto:
         description: A page with title-block-style none gets the plain title block of Pandoc, not the kit title block.
     mcanouil-html:
       ensureFileRegexMatches:
-        - ['<header id="title-block-header">', '<h1 class="title[^"]*">Page with no title block</h1>', '<p class="subtitle[^"]*">A subtitle</p>']
+        - ['<header id="title-block-header" class="quarto-title-block">', '<h1 class="title[^"]*">Page with no title block</h1>', '<p class="subtitle[^"]*">A subtitle</p>']
         - ['<header[^>]*kit-title-block', 'class="kit-title-rule']
 ---
 

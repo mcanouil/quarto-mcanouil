@@ -117,6 +117,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     "kicker::before": show(header && header.querySelector(".kit-kicker"), "::before"),
     "kicker::after": show(header && header.querySelector(".kit-kicker"), "::after"),
   };
+  out.headerDisplay = header ? getComputedStyle(header).display : null;
   out.logos = Array.from(document.querySelectorAll(".kit-title-logo img"))
     .filter((img) => getComputedStyle(img).display !== "none")
     .map((img) => img.className);

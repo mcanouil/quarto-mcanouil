@@ -1042,6 +1042,20 @@ check_title_logo_map() {
 	done
 }
 
+# Check that a page rule on the title block header still hides it in a main
+# that is not a page grid, as on a standalone page.
+check_title_hidden() {
+	browser="$(find_browser)"
+	if [ -z "${browser}" ]; then
+		printf 'Bail out! no Chromium browser; set CHROME_PATH\n'
+		exit 1
+	fi
+	local measures
+	measures="$(measure 1440 900)"
+	expect "html-title-hidden" "the title block hidden by a page rule on header#title-block-header" \
+		measured "${measures}" 'm["headerDisplay"] == "none"' 'm["headerDisplay"]'
+}
+
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
 check_subdir() {
 	structure="$(structure_report)"
@@ -1303,6 +1317,7 @@ case "${1:-}" in
 title) check_title "${2:?title needs a preset}" ;;
 title-logo-off) check_title_logo_off ;;
 title-logo-map) check_title_logo_map ;;
+title-hidden) check_title_hidden ;;
 components) check_components "${2:?components needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;
