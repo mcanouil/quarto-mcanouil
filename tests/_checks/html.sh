@@ -1069,6 +1069,10 @@ check_website_nav() {
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
 	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
 		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
+	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region, the page behind it inert" \
+		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"]' 'm["search"]'
+	expect "website-nav-search-close" "closing the search overlay gives focus back to the search button and leaves nothing inert" \
+		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"]' 'm["search"]'
 }
 
 # Check the listing categories of a website page.

@@ -233,6 +233,107 @@
 			pressOnEnterAndSpace(toggle);
 		});
 
+		// Search overlay: Quarto opens it as a plain <div> over the page. Screen
+		// readers and Tab still reach the page behind it, the result count is not
+		// announced, the magnifier is a Tab stop that only closes the overlay, and
+		// Esc or Cancel drops focus on <body>. Make the overlay a modal dialog:
+		// set the page behind it inert, add a status region that repeats the
+		// result header, and give focus back to the search button on close.
+		// The autocomplete library renders the overlay again on each key, so
+		// every step checks the current value before it writes.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15189
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: roles, inert, focus and a live region are DOM changes, which CSS cannot make.
+		let overlayTrigger = null;
+		let overlayObserver = null;
+		document.addEventListener(
+			"click",
+			(event) => {
+				const trigger = event.target.closest(".aa-DetachedSearchButton");
+				if (trigger) overlayTrigger = trigger;
+			},
+			true,
+		);
+		// The selection highlight follows the arrow keys only, so a result that
+		// Tab reaches looks inactive beside the highlighted one. Move the
+		// selection to the focused result with the event the library already
+		// selects on, and again when the library resets the selection.
+		const selectFocusedResult = () => {
+			const focused = document.activeElement;
+			const item = focused && focused.closest(".aa-DetachedOverlay .aa-Item");
+			if (item && item.getAttribute("aria-selected") !== "true") {
+				item.dispatchEvent(new MouseEvent("mousemove", { bubbles: true }));
+			}
+		};
+		document.addEventListener("focusin", selectFocusedResult);
+		const setAttributeOnce = (element, name, value) => {
+			if (element.getAttribute(name) !== value) element.setAttribute(name, value);
+		};
+		const syncOverlay = (overlay) => {
+			const container = overlay.querySelector(".aa-DetachedContainer");
+			if (!container) return;
+			setAttributeOnce(container, "role", "dialog");
+			setAttributeOnce(container, "aria-modal", "true");
+			if (labels["kit-search"]) setAttributeOnce(container, "aria-label", labels["kit-search"]);
+			overlay.querySelectorAll(".aa-SubmitButton").forEach((button) => {
+				setAttributeOnce(button, "tabindex", "-1");
+			});
+			let status = container.querySelector(":scope > .kit-search-status");
+			if (!status) {
+				status = document.createElement("div");
+				status.className = "kit-search-status visually-hidden";
+				status.setAttribute("role", "status");
+				container.appendChild(status);
+			}
+			const header = overlay.querySelector(".aa-Panel .search-result-header, .aa-Panel .quarto-search-no-results");
+			const message = header ? header.textContent.trim() : "";
+			if (status.textContent !== message) status.textContent = message;
+			selectFocusedResult();
+		};
+		const openOverlay = (overlay) => {
+			Array.from(document.body.children).forEach((child) => {
+				if (child === overlay || child.inert || child.tagName === "SCRIPT") return;
+				child.inert = true;
+				child.dataset.kitInert = "";
+			});
+			syncOverlay(overlay);
+			overlayObserver = new MutationObserver(() => syncOverlay(overlay));
+			overlayObserver.observe(overlay, {
+				childList: true,
+				subtree: true,
+				attributes: true,
+				attributeFilter: ["aria-selected", "aria-label"],
+			});
+		};
+		const closeOverlay = () => {
+			if (overlayObserver) overlayObserver.disconnect();
+			overlayObserver = null;
+			document.querySelectorAll("[data-kit-inert]").forEach((child) => {
+				child.inert = false;
+				delete child.dataset.kitInert;
+			});
+			const focusLost = !document.activeElement || document.activeElement === document.body;
+			// The keyboard shortcut opens the overlay without a click, so fall
+			// back to the search button that is on screen.
+			const trigger =
+				overlayTrigger && overlayTrigger.isConnected
+					? overlayTrigger
+					: Array.from(document.querySelectorAll(".aa-DetachedSearchButton")).find(
+							(button) => button.offsetParent !== null,
+						);
+			if (focusLost && trigger) trigger.focus();
+		};
+		new MutationObserver((records) => {
+			records.forEach((record) => {
+				record.addedNodes.forEach((node) => {
+					if (node.classList && node.classList.contains("aa-DetachedOverlay")) openOverlay(node);
+				});
+				record.removedNodes.forEach((node) => {
+					if (node.classList && node.classList.contains("aa-DetachedOverlay")) closeOverlay();
+				});
+			});
+		}).observe(document.body, { childList: true });
+
 		// Wide tables: Quarto puts a table straight in the page, so a table wider
 		// than the window makes the whole page scroll sideways. Wrap each table
 		// in a box that scrolls on its own. While the box scrolls, it is a named
