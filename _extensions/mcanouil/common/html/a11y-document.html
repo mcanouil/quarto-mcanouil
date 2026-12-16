@@ -235,17 +235,14 @@
 		// Remove when: Quarto gives every table a scroll box.
 		// Not SCSS: a wrapper element, a tab stop and a name are DOM changes, which CSS cannot make.
 		const tableLabel = labels["kit-table-scroll"] || "Table {n}";
-		// The same selector as Quarto's scrollable-regions.js.
-		const focusable =
-			'a[href]:not([tabindex="-1"]), button:not([tabindex="-1"]):not(:disabled), ' +
-			'input:not([tabindex="-1"]):not(:disabled), select:not([tabindex="-1"]):not(:disabled), ' +
-			'textarea:not([tabindex="-1"]):not(:disabled), [tabindex]:not([tabindex="-1"]):not(:disabled)';
+		// The elements that Quarto's scrollable-regions.js (quarto-cli 1.12) counts as focusable.
+		const focusable = ':is(a[href], button, input, select, textarea, [tabindex]):not([tabindex="-1"]):not(:disabled)';
 		// Sub-pixel layout can leave scrollWidth one pixel over clientWidth.
 		const syncTableBox = (box) => {
-			if (box.dataset.kitTableFocusable !== undefined) return;
 			const scrolls = box.scrollWidth - box.clientWidth > 1 && box.clientHeight > 1;
-			if (scrolls === box.hasAttribute("tabindex")) return;
-			if (scrolls) {
+			const needsTabStop = scrolls && !box.querySelector(`:scope > table ${focusable}`);
+			if (needsTabStop === box.hasAttribute("tabindex")) return;
+			if (needsTabStop) {
 				const caption =
 					box.querySelector(":scope > table > caption") ??
 					box.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption");
@@ -268,7 +265,7 @@
 		// breakpoint, so it counts at every width.
 		const inScrollBox = (table) => {
 			for (let node = table.parentElement; node && !node.matches("main"); node = node.parentElement) {
-				if (node.matches('[class*="table-responsive"]')) return true;
+				if ([...node.classList].some((name) => /^table-responsive(-|$)/.test(name))) return true;
 				if (/auto|scroll/.test(getComputedStyle(node).overflowX)) return true;
 			}
 			return false;
@@ -283,7 +280,6 @@
 			const box = document.createElement("div");
 			box.className = "kit-table-scroll";
 			box.dataset.kitTableIndex = index + 1;
-			if (table.querySelector(focusable)) box.dataset.kitTableFocusable = "";
 			table.before(box);
 			box.append(table);
 			box.addEventListener("focusout", () => syncTableBox(box));

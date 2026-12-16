@@ -287,6 +287,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
           document.getElementById(box.getAttribute("aria-labelledby") ?? "")?.textContent.trim() ??
           null,
         case: table.closest("[data-kit-case]")?.dataset.kitCase ?? null,
+        hasLinks: table.querySelector("a[href]") !== null,
         caption: table.closest("figure.quarto-float-tbl")?.querySelector(":scope > figcaption")?.textContent.trim() ?? null,
       };
     });

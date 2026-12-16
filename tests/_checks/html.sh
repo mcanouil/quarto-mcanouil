@@ -698,12 +698,10 @@ check_components() {
 	# quarto-atelier does, and have no corner motif.
 	for size in 1440,900 320,568; do
 		measures="$(measure "${size%,*}" "${size#*,}" "" components)"
-		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order" \
-			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 5 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == t["scrolls"] for t in m["tables"] if t["case"] is None) and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
+		expect "html-table-scroll-${preset}-${size%,*}" "each table in its own scroll box, the page not wider than the window, and a scrolling box a uniquely named group in the Tab order, unless the links of its table scroll it" \
+			measured "${measures}" 'not m["pageOverflow"] and len(m["tables"]) == 5 and all(t["boxed"] and bool(t["tabindex"] == "0" and t["role"] == "group" and t["name"]) == (t["scrolls"] and not t["hasLinks"]) for t in m["tables"] if t["case"] != "responsive") and len({t["name"] for t in m["tables"] if t["scrolls"]}) == sum(t["scrolls"] for t in m["tables"]) and not any("{" in (t["name"] or "") for t in m["tables"])' '(m["pageOverflow"], m["tables"])'
 		expect "html-table-scroll-caption-${preset}-${size%,*}" "a scrolling box of a captioned table named by its caption" \
 			measured "${measures}" 'all(t["name"] == t["caption"] for t in m["tables"] if t["caption"] and t["scrolls"]) and any(t["caption"] for t in m["tables"])' 'm["tables"]'
-		expect "html-table-scroll-links-${preset}-${size%,*}" "a table with links in a scroll box with no tab stop, as its links scroll it" \
-			measured "${measures}" '[(t["boxed"], t["tabindex"]) for t in m["tables"] if t["case"] == "links"] == [(True, None)]' 'm["tables"]'
 		expect "html-table-scroll-responsive-${preset}-${size%,*}" "a table in a Bootstrap table-responsive box left as it is" \
 			measured "${measures}" '[t["boxed"] for t in m["tables"] if t["case"] == "responsive"] == [False]' 'm["tables"]'
 		case "${preset}" in
