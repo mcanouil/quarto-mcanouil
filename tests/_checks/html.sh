@@ -280,11 +280,13 @@ find_browser() {
 # of forced colours mode; "print" and "reduced" do the same for the print and
 # the prefers-reduced-motion queries. With "early", the page has no script of
 # the contents card after the body, so it shows the page as at the first
-# paint. With "rtl", the page is right to left.
+# paint. With "rtl", the page is right to left. With "link", back-to-top is
+# the link of Quarto 1.12, with the scroll handling of Quarto 1.12 in place of
+# that of the Quarto of the render (see html-back-to-top-link.js).
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
-# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark"
+# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "link", "open", "dark"
 # or nothing. $4 kind: title (default), components, nav, workshop or a11y.
 measure() {
 	local page frame dump scheme=light
@@ -323,6 +325,27 @@ if mode == "early":
         sys.exit("measure early: the page has no #kit-toc-card script to remove")
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
+if mode == "link":
+    html, changed = re.subn(
+        r'(<a\b[^>]*\bid=")quarto-back-to-top(")', r"\1kit-quarto-1-12-back-to-top\2", html, count=1
+    )
+    if changed == 0:
+        html, changed = re.subn(
+            r'<button\b[^>]*\bid="quarto-back-to-top"[^>]*>(.*?)</button>',
+            r'<a onclick="window.scrollTo(0, 0); return false;" role="button" id="kit-quarto-1-12-back-to-top">\1</a>',
+            html, count=1, flags=re.S,
+        )
+    if changed == 0:
+        sys.exit("measure link: the page has no back-to-top button or link")
+    shim = open(os.path.join(os.path.dirname(script_file), "html-back-to-top-link.js"), encoding="utf-8").read()
+    marker = '<script id="kit-a11y-document"'
+    if marker not in html:
+        sys.exit("measure link: the page has no #kit-a11y-document script")
+    # Quarto's back-to-top handling must run first, so that it finds no element.
+    nav = re.search(r'<script\b[^>]*src="[^"]*quarto-nav\.js"[^>]*>', html)
+    if not nav or re.search(r"\b(defer|async)\b", nav.group(0)) or nav.start() > html.index(marker):
+        sys.exit("measure link: quarto-nav.js is not a plain script before #kit-a11y-document")
+    html = html.replace(marker, "<script>" + shim + "</script>" + marker, 1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
 open(page, "w", encoding="utf-8").write(html.replace("</body>", script + "</body>", 1))
 open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="margin:0">
@@ -859,7 +882,7 @@ chapter_header() {
 # Check the HTML render of the test book: the sidebar in every state of the
 # spec, the book chrome, and the chapter header of the full layout.
 check_book() {
-	local site page light_css scheme expected measures
+	local site page light_css scheme expected measures link_measures
 	site="$(dirname "${output}")"
 	page="${site}/sections/01-design.html"
 	light_css="$(linked_css quarto-bootstrap 0)"
@@ -885,6 +908,9 @@ check_book() {
 		measured "${measures}" 'm["sidebar"]["ring"]["focused"] and m["sidebar"]["ring"]["style"] == "solid" and m["sidebar"]["ring"]["width"] >= 2 and m["sidebar"]["ring"]["ratio"] >= 3' 'm["sidebar"]["ring"]'
 	expect "html-book-back-to-top" "the back-to-top button in the Tab order with a button role, hidden until it has focus, then shown, a press moves focus to the top of the page, and the fix only on the link markup" \
 		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["patched"] == (m["backToTop"]["tag"] == "a") and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["role"] == "button" and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexLeft"] and not (m["backToTop"]["patched"] and m["backToTop"]["bodyTabindexAfterClick"])' 'm.get("backToTop")'
+	link_measures="$(output="${page}" measure 1440 900 link nav)"
+	expect "html-book-back-to-top-link" "the Quarto 1.12 back-to-top link patched: in the Tab order, hidden until it has focus, then shown, and a press moves focus to the top of the page" \
+		measured "${link_measures}" 'm.get("backToTop") and m["backToTop"]["tag"] == "a" and m["backToTop"]["patched"] and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexAfterClick"]' 'm.get("backToTop")'
 	expect "html-full-chapter-header-book" "the chapter kicker and the In this chapter list of the chapter page" \
 		chapter_header "${measures}" Chapter '["1.1 Objectives", "1.2 Overall design", "1.2.1 Study periods", "1.3 Selection of the study population"]'
 	for scheme in light dark; do

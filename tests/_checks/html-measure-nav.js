@@ -2,7 +2,7 @@
 // narrow-screen contents pill and sheet, and the chapter header of an HTML
 // page, posted to the parent frame as JSON. Run by measure() in html.sh, which
 // sets window.mcMode to the mode of the measure: forced, print, reduced, rtl,
-// open, dark or nothing.
+// link, open, dark or nothing.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
