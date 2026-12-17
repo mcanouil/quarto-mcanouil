@@ -1061,7 +1061,7 @@ check_website() {
 	expect "website-title-no-logo" "title-logo-absent: the website chrome carries the logo, see the line above" \
 		structure_ok title-logo-absent
 	funded="${site}/reports/funded.html"
-	expect "website-authors-shown" "the authors of the page in its title block" has "${funded}" 'Ana Author'
+	expect "website-authors-shown" "the authors of the page in its title block" has "${funded}" '<span class="kit-author-name">Ana Author</span>'
 	expect "website-no-funding" "no funding section on a website page" lacks "${funded}" 'id="kit-funding"'
 	expect "website-no-credit" "no CRediT table on a website page" lacks "${funded}" 'id="kit-credit"'
 	require_browser

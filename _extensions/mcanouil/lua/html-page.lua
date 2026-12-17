@@ -159,7 +159,9 @@ end
 --- Quarto's header, their authors and their funding. Quarto 1 removes the
 --- `website` map from the metadata that filters read, so `engine.project_kind`
 --- reads the kind of the project from `QUARTO_EXECUTE_INFO`. The `book` map
---- stays in the metadata, also on a page from the freeze cache.
+--- stays in the metadata, also on a page from the freeze cache. Quarto 1 sets
+--- no `QUARTO_EXECUTE_INFO` for a frozen page, so a frozen website page that
+--- renders before any page that executes counts as outside the site.
 --- @param meta table Document metadata
 --- @return boolean
 local function in_site(meta)
