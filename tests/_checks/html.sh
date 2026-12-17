@@ -1086,6 +1086,8 @@ check_website() {
 		measured "${measures}" 'm["sidebarBar"]["role"] == "none" and m["sidebarBar"]["label"] is None' 'm["sidebarBar"]'
 	expect "website-sidebar-expanded-button-only" "the expanded state on the sidebar button only, not on the click area or the backdrop, open and closed" \
 		measured "${measures}" 'm["sidebarBar"]["glassPresent"] and all(m["sidebarBar"][state]["area"] is None and m["sidebarBar"][state]["glass"] is None for state in ("open", "closed"))' 'm["sidebarBar"]'
+	expect "website-axe" "no axe-core finding on the site pages in light and dark, at 1440, 768 and 320 pixels" \
+		axe_clean "*.html,posts/*.html,reports/*.html" 1440x900,768x1024,320x568 "${site}"
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.
