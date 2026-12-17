@@ -42,6 +42,7 @@ window.addEventListener("load", () => {
       role: container && container.getAttribute("role"),
       modal: container && container.getAttribute("aria-modal"),
       name: container && container.getAttribute("aria-label"),
+      quartoName: JSON.parse(document.getElementById("quarto-search-options")?.textContent || "{}").language?.["search-label"],
       behindInert: Boolean(overlay) && behind(overlay).every((el) => el.inert),
       status: Boolean(container && container.querySelector('[role="status"]')),
       submitTabindex: container && container.querySelector(".aa-SubmitButton")?.getAttribute("tabindex"),
@@ -66,6 +67,8 @@ window.addEventListener("load", () => {
       item.focus();
       item.click();
       document.activeElement.blur();
+      // The library can append the same overlay again, so remove each stand-in.
+      item.remove();
       reopened.remove();
       await wait(300);
       out.search.focusAfterResult = document.activeElement === trigger ? "trigger" : "kept";
@@ -83,10 +86,44 @@ window.addEventListener("load", () => {
         cancel.focus();
         key(cancel, "Enter");
         document.activeElement.blur();
+        selected.remove();
         third.remove();
         await wait(300);
         out.search.focusAfterCancel = document.activeElement === trigger ? "trigger" : "lost";
       }
+      // The "more matches" item expands in place, and a modifier key opens a
+      // result in a new tab or window. Both keep the overlay open, so they take
+      // no result: a later dismissal gives focus back.
+      const dismissAfterItem = async (withMore, activate) => {
+        trigger.click();
+        await wait(500);
+        const open = document.querySelector(".aa-DetachedOverlay");
+        const place = open && (open.querySelector(".aa-Panel") || open.querySelector(".aa-DetachedContainer"));
+        if (!place) return undefined;
+        const item = document.createElement("div");
+        item.className = "aa-Item";
+        item.setAttribute("aria-selected", "true");
+        const card = document.createElement("div");
+        card.className = withMore ? "search-result-more search-item" : "search-item";
+        item.append(card);
+        place.append(item);
+        activate(item, card);
+        document.activeElement.blur();
+        item.remove();
+        open.remove();
+        await wait(300);
+        return document.activeElement === trigger ? "trigger" : "lost";
+      };
+      // Enter goes to the item: on the search field, the library would submit
+      // the stand-in and close the overlay itself.
+      const press = (el, init) =>
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init }));
+      out.search.focusAfterMoreClick = await dismissAfterItem(true, (item, card) => card.click());
+      out.search.focusAfterMoreEnter = await dismissAfterItem(true, (item) => key(item, "Enter"));
+      out.search.focusAfterNewTabClick = await dismissAfterItem(false, (item, card) =>
+        card.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })),
+      );
+      out.search.focusAfterNewTabEnter = await dismissAfterItem(false, (item) => press(item, { metaKey: true }));
     }
   };
 

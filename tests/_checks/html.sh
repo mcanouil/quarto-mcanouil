@@ -1059,12 +1059,16 @@ check_website() {
 		measured "${measures}" 'm["menus"] and m["search"]["opened"]' 'm'
 	expect "website-nav-menu-button" "each navbar menu toggle a button that Space opens" \
 		measured "${measures}" 'all(t["role"] == "button" and t["openedBySpace"] for t in m["menus"])' 'm["menus"]'
-	expect "website-nav-search-dialog" "the open search overlay a named modal dialog with a status region and no Tab stop on the magnifier, the page behind it inert" \
-		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
+	expect "website-nav-search-dialog" "the open search overlay a modal dialog named with the search label of Quarto, with a status region and no Tab stop on the magnifier, the page behind it inert" \
+		measured "${measures}" 'm["search"]["role"] == "dialog" and m["search"]["modal"] == "true" and bool(m["search"]["name"]) and m["search"]["name"] == m["search"]["quartoName"] and m["search"]["behindInert"] and m["search"]["status"] and m["search"]["submitTabindex"] == "-1"' 'm["search"]'
 	expect "website-nav-search-close" "closing the search overlay, with Esc or with Enter on Cancel, gives focus back to the search button and leaves nothing inert" \
 		measured "${measures}" 'm["search"]["closed"] and m["search"]["focusBack"] and not m["search"]["inertLeft"] and m["search"].get("focusAfterCancel") == "trigger"' 'm["search"]'
 	expect "website-nav-search-result-focus" "taking a search result leaves focus where the result put it, not on the search button" \
 		measured "${measures}" 'm["search"].get("focusAfterResult") == "kept"' 'm["search"]'
+	expect "website-nav-search-more-focus" "expanding the more matches item takes no result, so a later Esc or Cancel gives focus back to the search button" \
+		measured "${measures}" 'm["search"].get("focusAfterMoreClick") == "trigger" and m["search"].get("focusAfterMoreEnter") == "trigger"' 'm["search"]'
+	expect "website-nav-search-new-tab-focus" "opening a result in a new tab, with Ctrl or Cmd, takes no result in this page, so a later Esc or Cancel gives focus back to the search button" \
+		measured "${measures}" 'm["search"].get("focusAfterNewTabClick") == "trigger" and m["search"].get("focusAfterNewTabEnter") == "trigger"' 'm["search"]'
 	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
 	expect "website-listing-measured" "listing categories in the list and on the items" \
 		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'

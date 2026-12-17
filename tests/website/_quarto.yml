@@ -25,3 +25,6 @@ website:
         - reports/efficacy.qmd
 
 format: mcanouil-html
+
+language:
+  search-label: Find in the study
