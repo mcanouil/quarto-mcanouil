@@ -1076,9 +1076,18 @@ check_website() {
 		measured "${measures}" 'all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm["listing"]["categories"]'
 	expect "website-listing-enter" "Enter on a category of the list makes it the active, pressed one" \
 		measured "${measures}" 'm["listing"]["enter"]["active"] and m["listing"]["enter"]["pressed"] == "true"' 'm["listing"].get("enter")'
+	expect "website-listing-title-reset" "a click on the category title still shows every item" \
+		measured "${measures}" 'm["listing"].get("titleReset") is True' 'm["listing"]'
+	expect "website-listing-headings" "the category title and the item titles keep their tags and read as level 2 headings" \
+		measured "${measures}" 'm["listing"]["categoryTitle"] == {"tag": "H5", "level": 2} and m["listing"]["items"] and all(h == {"tag": "H3", "level": 2} for h in m["listing"]["items"])' 'm["listing"]'
+	measures="$(output="${site}/paged.html" measure 1440 900 "" website)"
+	expect "website-listing-paged-headings" "after a page change, the item titles of a paged listing read as level 2 headings" \
+		measured "${measures}" 'm["listing"].get("itemsAfterPage") and all(h == {"tag": "H3", "level": 2} for h in m["listing"]["itemsAfterPage"])' 'm["listing"]'
 	measures="$(output="${site}/grid.html" measure 1440 900 "" website)"
 	expect "website-listing-grid-buttons" "in a grid listing, each category a button in the Tab order, and each one in the list pressed only when active" \
 		measured "${measures}" 'm["listing"]["categories"] and all(c["role"] == "button" and c["tabindex"] == "0" and c["pressed"] == (("true" if c["active"] else "false") if c["inList"] else None) for c in m["listing"]["categories"])' 'm.get("listing")'
+	expect "website-listing-grid-paged-headings" "after a page change, the card titles of a paged grid listing read as level 2 headings" \
+		measured "${measures}" 'm["listing"].get("itemsAfterPage") and all(h == {"tag": "H5", "level": 2} for h in m["listing"]["itemsAfterPage"])' 'm["listing"]'
 	measures="$(output="${site}/reports/safety.html" measure 320 568 "" website)"
 	expect "website-sidebar-measured" "the sidebar bar at 320 pixels, opened and closed" \
 		measured "${measures}" 'm["sidebarBar"]["open"]["button"] == "true" and m["sidebarBar"]["closed"]["button"] == "false"' 'm.get("sidebarBar")'
@@ -1086,6 +1095,8 @@ check_website() {
 		measured "${measures}" 'm["sidebarBar"]["role"] == "none" and m["sidebarBar"]["label"] is None' 'm["sidebarBar"]'
 	expect "website-sidebar-expanded-button-only" "the expanded state on the sidebar button only, not on the click area or the backdrop, open and closed" \
 		measured "${measures}" 'm["sidebarBar"]["glassPresent"] and all(m["sidebarBar"][state]["area"] is None and m["sidebarBar"][state]["glass"] is None for state in ("open", "closed"))' 'm["sidebarBar"]'
+	expect "website-axe" "no axe-core finding on the site pages in light and dark, at 1440, 768 and 320 pixels" \
+		axe_clean "*.html,posts/*.html,reports/*.html" 1440x900,768x1024,320x568 "${site}"
 }
 
 # Check that a document in a subdirectory of a project finds the fonts and the motif.

@@ -295,6 +295,14 @@ nav.quarto-secondary-nav,
   color: var(--mc-ink);
 }
 
+// Listing item date, author and categories: Quarto colours them in
+// Bootstrap's muted grey, below 4.5:1 on the light and dark grounds of the
+// presets.
+.quarto-grid-item .card-attribution,
+:is(.quarto-grid-item, div.quarto-post) .listing-categories .listing-category {
+  color: var(--mc-muted);
+}
+
 // The overlap toggle that Quarto puts in place of a side column under wide
 // content: the narrow-screen pill look.
 .quarto-sidebar-toggle {

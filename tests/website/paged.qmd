@@ -1,0 +1,7 @@
+---
+title: News pages
+listing:
+  contents: posts
+  categories: true
+  page-size: 1
+---

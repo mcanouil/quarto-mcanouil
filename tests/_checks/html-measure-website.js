@@ -138,12 +138,32 @@ window.addEventListener("load", () => {
       active: el.classList.contains("active"),
     });
     out.listing = { categories: categories.map(fact) };
+    // The heading of each item on the shown page: its tag and the level that
+    // assistive technology reads, from aria-level when it is set.
+    const heading = (el) => ({ tag: el.tagName, level: Number(el.getAttribute("aria-level") || el.tagName.slice(1)) });
+    const itemHeadings = () => [...document.querySelectorAll(".quarto-listing .listing-title")].map(heading);
+    out.listing.items = itemHeadings();
+    const title = document.querySelector(".quarto-listing-category-title");
+    if (title) out.listing.categoryTitle = heading(title);
+    const nextPage = document.querySelector(".quarto-listing .pagination li.page-item:not(.active) .page-link");
+    if (nextPage) {
+      nextPage.click();
+      await wait(300);
+      out.listing.itemsAfterPage = itemHeadings();
+    }
     const target = categories.find((el) => el.closest(".quarto-listing-category") && el.dataset.category && !el.classList.contains("active"));
     if (target) {
       target.focus();
       key(target, "Enter");
       await wait(300);
       out.listing.enter = fact(target);
+      // A click on the category title shows every item again.
+      const shownTitle = document.querySelector(".quarto-listing-category-title");
+      if (shownTitle) {
+        shownTitle.click();
+        await wait(300);
+        out.listing.titleReset = document.querySelector('.quarto-listing-category .category.active')?.dataset.category === "";
+      }
     }
   };
 
