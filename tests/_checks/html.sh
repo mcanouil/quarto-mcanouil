@@ -860,6 +860,11 @@ check_toc() {
 	expect "html-toc-card-rows-${preset}" "one meta row with the reading time, shown, and one copy link" \
 		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and m["toc"]["card"]["metaHidden"] is None and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["readingTime"][0] and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'
 	expect "html-toc-actions-${preset}" "the actions row: edit, source and issue" measured "${measures}" 'm["toc"]["actions"] == 3' 'm["toc"]["actions"]'
+	for size in 768,1024 1200,900; do
+		measures="$(measure "${size%,*}" "${size#*,}")"
+		expect "html-toc-title-clear-${preset}-${size%,*}" "the title text and its controls clear of the contents card" \
+			measured "${measures}" 'm.get("titleOverToc") == []' 'm.get("titleOverToc")'
+	done
 	measures="$(measure 1440 900 early nav)"
 	expect "html-toc-card-first-paint-${preset}" "the card rows come from the head, so the card has its final layout at the first paint" \
 		measured "${measures}" 'm["toc"]["card"]["card"] and m["toc"]["card"]["meta"] == 1 and len(m["toc"]["card"]["readingTime"]) == 1 and m["toc"]["card"]["copyLinks"] == 1' 'm["toc"]["card"]'

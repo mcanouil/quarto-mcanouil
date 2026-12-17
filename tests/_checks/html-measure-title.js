@@ -130,6 +130,28 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   out.logos = Array.from(document.querySelectorAll(".kit-title-logo img"))
     .filter((img) => getComputedStyle(img).display !== "none")
     .map((img) => img.className);
+  // Title text, and the code tools button in it, under the contents card.
+  const tocCard = document.querySelector("#quarto-margin-sidebar #TOC");
+  const titleText = header && header.querySelector(".kit-title-text");
+  if (tocCard && titleText && tocCard.getClientRects().length) {
+    const card = tocCard.getBoundingClientRect();
+    out.titleOverToc = [];
+    const walker = document.createTreeWalker(titleText, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (!node.textContent.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      if (Array.from(range.getClientRects()).some((r) => intersects(r, card))) {
+        out.titleOverToc.push(node.textContent.trim().slice(0, 30));
+      }
+    }
+    for (const button of titleText.querySelectorAll("button, .quarto-title-tools, #quarto-code-tools-source")) {
+      if (button.getClientRects().length && intersects(button.getBoundingClientRect(), card)) {
+        out.titleOverToc.push("control: " + (button.id || button.className));
+      }
+    }
+  }
   if (memoBanner) {
     out.decorations["memo banner ground"] = fill(memoBanner);
     out.decorations["memo band ground"] = memoBand ? fill(memoBand) : "missing";
