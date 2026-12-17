@@ -411,6 +411,91 @@
 			});
 		});
 
+		// Title block: in a website, Quarto's #quarto-header is the banner
+		// landmark, and the title block is a second <header> outside sectioning
+		// content, so a second banner. The title block is no landmark, and its
+		// text is a region named by the title, as the partial writes it in a book.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14375
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: ARIA roles are attributes, which CSS cannot set.
+		const titleHeader = document.querySelector("body > header#title-block-header:not([role])");
+		if (titleHeader && document.getElementById("quarto-header")) {
+			const titleHeading = titleHeader.querySelector("h1");
+			const titleText = titleHeader.querySelector(":scope > .kit-title-text") ?? titleHeader;
+			titleHeader.setAttribute("role", "none");
+			if (titleHeading) {
+				if (!titleHeading.id) titleHeading.id = "kit-title";
+				titleText.setAttribute("role", "region");
+				titleText.setAttribute("aria-labelledby", titleHeading.id);
+			}
+		}
+
+		// Listing category title: Quarto writes it as an <h5>, so on a page with
+		// only its <h1> the outline skips levels. It reads as a level 2 heading,
+		// and keeps its tag, its look and the click handler that Quarto puts on it.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14384
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: a heading level is an attribute, which CSS cannot set.
+		document.querySelectorAll("h5.quarto-listing-category-title:not([aria-level])").forEach((title) => {
+			title.setAttribute("role", "heading");
+			title.setAttribute("aria-level", "2");
+		});
+
+		// Listing item titles: Quarto writes them as <h3> (default listing) or
+		// <h5> (grid listing), whatever the heading before the listing is, so on
+		// a page with only its <h1> the outline skips levels. A title that skips
+		// levels reads as the level after the last heading before the listing,
+		// and keeps its tag and its look. The category title can be hidden on a
+		// narrow screen, so it does not count. list.js detaches the items of the
+		// other pages of a paged listing and attaches them on a page change, so
+		// the titles are set again each time the listing changes.
+		// Upstream: none filed (WCAG 1.3.1)
+		// Remove when: Quarto gives the item titles the level after the heading before the listing.
+		// Not SCSS: a heading level is an attribute, which CSS cannot set.
+		const outlineHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(
+			(heading) =>
+				!heading.closest(".quarto-listing, .quarto-listing-category-title, #quarto-margin-sidebar, #quarto-sidebar, nav"),
+		);
+		const itemTitleLevel = (listing) => {
+			const before = outlineHeadings.filter(
+				(heading) => heading.compareDocumentPosition(listing) & Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+			const last = before[before.length - 1];
+			return Math.min((last ? Number(last.tagName.slice(1)) : 1) + 1, 6);
+		};
+		document.querySelectorAll(".quarto-listing").forEach((listing) => {
+			const level = itemTitleLevel(listing);
+			const setItemTitleLevels = () => {
+				listing.querySelectorAll(":is(h1, h2, h3, h4, h5, h6).listing-title").forEach((title) => {
+					if (Number(title.tagName.slice(1)) <= level || title.getAttribute("aria-level") === String(level)) return;
+					title.setAttribute("role", "heading");
+					title.setAttribute("aria-level", String(level));
+				});
+			};
+			setItemTitleLevels();
+			new MutationObserver(setItemTitleLevels).observe(listing, { childList: true, subtree: true });
+		});
+
+		// Listing category list: it sits in the margin column, a plain <div>
+		// outside every landmark. Wrap the title and the list in a complementary
+		// landmark named by the text of the title. The name is not a reference
+		// to an id, as Quarto clones the margin column, with its ids, into the
+		// toggle that replaces it when content overlaps it.
+		// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/14377
+		// Remove when: Quarto puts the listing category list inside a landmark.
+		// Not SCSS: a wrapper element and a role are DOM changes, which CSS cannot make.
+		const listingLandmarks =
+			'main, [role="main"], aside, [role="complementary"], nav, [role="navigation"], section[aria-label], section[aria-labelledby]';
+		document.querySelectorAll(".quarto-listing-category-title").forEach((title) => {
+			const list = title.nextElementSibling;
+			if (!list?.classList.contains("quarto-listing-category") || title.parentElement.closest(listingLandmarks)) return;
+			const landmark = document.createElement("div");
+			landmark.setAttribute("role", "complementary");
+			landmark.setAttribute("aria-label", title.textContent.trim());
+			title.before(landmark);
+			landmark.append(title, list);
+		});
+
 		// The bar that replaces the sidebar on narrow screens is a nav element,
 		// but its links, if any, are in the breadcrumbs nav inside it. Remove its
 		// landmark role and its label.

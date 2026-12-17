@@ -109,7 +109,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Open the search overlay of a website as a modal dialog, named with the `search-label` of the document language. The page behind it is out of reach, a status region repeats the result count, and closing it gives focus back to the search button.
 - fix: Make the listing categories of a website buttons that Tab reaches and Enter or Space presses, and mark the active category as pressed.
 - fix: Drop the landmark of the bar that replaces the sidebar on a narrow screen, and keep the expanded state on the sidebar button only.
-- fix: Treat a website page as part of its site, as a book page already is. Its title block is no second banner and shows no logo, and the page leaves out the funding and the CRediT table.
+- fix: Give a website page one banner landmark, keep the headings of a listing page in order, and put the category list of a listing in a landmark of its own. (#214)
+- fix: Colour the dates and categories of a website listing with the muted colour of the preset, which holds 4.5:1 in both schemes. (#214)
+- fix: Treat a website page as part of its site, as a book page already is, also when it comes from the freeze cache. Its title block shows no logo, and the page leaves out the funding and the CRediT table. (#215)
 
 ## 0.22.0 (2026-09-23)
 

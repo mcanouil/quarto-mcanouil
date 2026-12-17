@@ -4,4 +4,5 @@ listing:
   contents: posts
   type: grid
   categories: true
+  page-size: 1
 ---
