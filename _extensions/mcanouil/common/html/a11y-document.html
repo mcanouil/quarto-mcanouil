@@ -411,6 +411,80 @@
 			});
 		});
 
+		// Title block: in a website, Quarto's #quarto-header is the banner
+		// landmark, and the title block is a second <header> outside sectioning
+		// content, so a second banner. The title block is no landmark, and its
+		// text is a region named by the title, as the partial writes it in a book.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14375
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: ARIA roles are attributes, which CSS cannot set.
+		const titleHeader = document.querySelector("body > header#title-block-header:not([role])");
+		if (titleHeader && document.getElementById("quarto-header")) {
+			const titleHeading = titleHeader.querySelector("h1");
+			const titleText = titleHeader.querySelector(":scope > .kit-title-text") ?? titleHeader;
+			titleHeader.setAttribute("role", "none");
+			if (titleHeading) {
+				if (!titleHeading.id) titleHeading.id = "kit-title";
+				titleText.setAttribute("role", "region");
+				titleText.setAttribute("aria-labelledby", titleHeading.id);
+			}
+		}
+
+		// Listing headings: Quarto writes the title of the category list as an
+		// <h5>, and the title of each item as an <h3> (default listing) or an
+		// <h5> (grid listing), whatever the heading before the listing is. A
+		// page with only its <h1> then skips heading levels. The category title
+		// becomes an <h2>. An item title that skips levels takes the level after
+		// the last heading of the page before the listing. The category list can
+		// be hidden on a narrow screen, so its title does not count.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14384 (category title)
+		// Upstream: none filed (item titles, WCAG 1.3.1)
+		// Remove when: the minimum Quarto version includes the fix of #14384, and
+		// Quarto gives the item titles the level after the heading before the listing.
+		// Not SCSS: a heading level is a tag name, which CSS cannot change.
+		const retagHeading = (heading, level) => {
+			const replacement = document.createElement(`h${level}`);
+			for (const attribute of heading.attributes) replacement.setAttribute(attribute.name, attribute.value);
+			replacement.append(...heading.childNodes);
+			heading.replaceWith(replacement);
+			return replacement;
+		};
+		const headingLevel = (heading) => Number(heading.tagName.slice(1));
+		const outlineHeadings = Array.from(document.querySelectorAll("h1, h2, h3, h4, h5, h6")).filter(
+			(heading) => !heading.closest(".quarto-listing, #quarto-margin-sidebar, #quarto-sidebar, nav"),
+		);
+		const levelBefore = (element) => {
+			const before = outlineHeadings.filter(
+				(heading) => heading.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_FOLLOWING,
+			);
+			return before.length ? headingLevel(before[before.length - 1]) : 1;
+		};
+		document.querySelectorAll(".quarto-listing").forEach((listing) => {
+			const level = Math.min(levelBefore(listing) + 1, 6);
+			listing.querySelectorAll(":is(h1, h2, h3, h4, h5, h6).listing-title").forEach((title) => {
+				if (headingLevel(title) > level) retagHeading(title, level);
+			});
+		});
+		// The category list sits in the margin column, a plain <div>, so it is
+		// outside every landmark. Wrap the title and the list in a complementary
+		// landmark named by the title.
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14377
+		// Remove when: the minimum Quarto version includes the fix.
+		// Not SCSS: a wrapper element and a role are DOM changes, which CSS cannot make.
+		document.querySelectorAll(".quarto-listing-category-title").forEach((heading, index) => {
+			const title = heading.tagName === "H5" ? retagHeading(heading, 2) : heading;
+			const list = title.nextElementSibling;
+			if (!list?.classList.contains("quarto-listing-category") || title.parentElement.closest("[role], aside, nav, main")) {
+				return;
+			}
+			if (!title.id) title.id = `kit-listing-categories-${index + 1}`;
+			const landmark = document.createElement("div");
+			landmark.setAttribute("role", "complementary");
+			landmark.setAttribute("aria-labelledby", title.id);
+			title.before(landmark);
+			landmark.append(title, list);
+		});
+
 		// The bar that replaces the sidebar on narrow screens is a nav element,
 		// but its links, if any, are in the breadcrumbs nav inside it. Remove its
 		// landmark role and its label.
