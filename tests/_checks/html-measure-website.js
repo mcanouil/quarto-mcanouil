@@ -91,32 +91,39 @@ window.addEventListener("load", () => {
         await wait(300);
         out.search.focusAfterCancel = document.activeElement === trigger ? "trigger" : "lost";
       }
-      // The "more matches" item expands in place and keeps the overlay open,
-      // so it takes no result: a later dismissal gives focus back.
-      const dismissAfterMore = async (activate) => {
+      // The "more matches" item expands in place, and a modifier key opens a
+      // result in a new tab or window. Both keep the overlay open, so they take
+      // no result: a later dismissal gives focus back.
+      const dismissAfterItem = async (withMore, activate) => {
         trigger.click();
         await wait(500);
         const open = document.querySelector(".aa-DetachedOverlay");
         const place = open && (open.querySelector(".aa-Panel") || open.querySelector(".aa-DetachedContainer"));
         if (!place) return undefined;
-        const more = document.createElement("div");
-        more.className = "aa-Item";
-        more.setAttribute("aria-selected", "true");
+        const item = document.createElement("div");
+        item.className = "aa-Item";
+        item.setAttribute("aria-selected", "true");
         const card = document.createElement("div");
-        card.className = "search-result-more search-item";
-        more.append(card);
-        place.append(more);
-        activate(more, card);
+        card.className = withMore ? "search-result-more search-item" : "search-item";
+        item.append(card);
+        place.append(item);
+        activate(item, card);
         document.activeElement.blur();
-        more.remove();
+        item.remove();
         open.remove();
         await wait(300);
         return document.activeElement === trigger ? "trigger" : "lost";
       };
       // Enter goes to the item: on the search field, the library would submit
       // the stand-in and close the overlay itself.
-      out.search.focusAfterMoreClick = await dismissAfterMore((more, card) => card.click());
-      out.search.focusAfterMoreEnter = await dismissAfterMore((more) => key(more, "Enter"));
+      const press = (el, init) =>
+        el.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true, ...init }));
+      out.search.focusAfterMoreClick = await dismissAfterItem(true, (item, card) => card.click());
+      out.search.focusAfterMoreEnter = await dismissAfterItem(true, (item) => key(item, "Enter"));
+      out.search.focusAfterNewTabClick = await dismissAfterItem(false, (item, card) =>
+        card.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ctrlKey: true })),
+      );
+      out.search.focusAfterNewTabEnter = await dismissAfterItem(false, (item) => press(item, { metaKey: true }));
     }
   };
 

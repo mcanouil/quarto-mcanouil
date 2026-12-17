@@ -256,7 +256,9 @@
 		// Not SCSS: roles, inert, focus and a live region are DOM changes, which CSS cannot make.
 		// A result taken closes the overlay too. Then the browser moves focus to
 		// the result, so the focus stays where it is. The "more matches" item
-		// only expands in place and keeps the overlay open, so it takes no result.
+		// only expands in place, and a modifier key opens the result in a new
+		// tab or window. Both keep the overlay open, so they take no result.
+		const modified = (event) => event.ctrlKey || event.metaKey || event.shiftKey || event.altKey;
 		let overlayTrigger = null;
 		let overlayObserver = null;
 		let resultTaken = false;
@@ -266,14 +268,14 @@
 				const trigger = event.target.closest(".aa-DetachedSearchButton");
 				if (trigger) overlayTrigger = trigger;
 				const item = event.target.closest(".aa-DetachedOverlay .aa-Item");
-				if (item && !item.querySelector(".search-result-more")) resultTaken = true;
+				if (item && !modified(event) && !item.querySelector(".search-result-more")) resultTaken = true;
 			},
 			true,
 		);
 		document.addEventListener(
 			"keydown",
 			(event) => {
-				if (event.key !== "Enter") return;
+				if (event.key !== "Enter" || modified(event)) return;
 				const source =
 					event.target instanceof Element
 						? event.target.closest(".aa-DetachedOverlay .aa-Input, .aa-DetachedOverlay .aa-Item")

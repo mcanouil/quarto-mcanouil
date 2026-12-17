@@ -1067,6 +1067,8 @@ check_website() {
 		measured "${measures}" 'm["search"].get("focusAfterResult") == "kept"' 'm["search"]'
 	expect "website-nav-search-more-focus" "expanding the more matches item takes no result, so a later Esc or Cancel gives focus back to the search button" \
 		measured "${measures}" 'm["search"].get("focusAfterMoreClick") == "trigger" and m["search"].get("focusAfterMoreEnter") == "trigger"' 'm["search"]'
+	expect "website-nav-search-new-tab-focus" "opening a result in a new tab, with Ctrl or Cmd, takes no result in this page, so a later Esc or Cancel gives focus back to the search button" \
+		measured "${measures}" 'm["search"].get("focusAfterNewTabClick") == "trigger" and m["search"].get("focusAfterNewTabEnter") == "trigger"' 'm["search"]'
 	measures="$(output="${site}/posts.html" measure 1440 900 "" website)"
 	expect "website-listing-measured" "listing categories in the list and on the items" \
 		measured "${measures}" 'any(c["inList"] for c in m["listing"]["categories"]) and any(not c["inList"] for c in m["listing"]["categories"])' 'm.get("listing")'
