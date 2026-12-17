@@ -1,0 +1,12 @@
+---
+title: Funded report
+author:
+  - name: Ana Author
+    roles:
+      - conceptualization: lead
+      - software
+funding:
+  - statement: "Funded by the Agency."
+---
+
+A website page with authors and funding.

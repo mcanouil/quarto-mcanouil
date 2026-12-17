@@ -109,6 +109,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Open the search overlay of a website as a modal dialog, named with the `search-label` of the document language. The page behind it is out of reach, a status region repeats the result count, and closing it gives focus back to the search button.
 - fix: Make the listing categories of a website buttons that Tab reaches and Enter or Space presses, and mark the active category as pressed.
 - fix: Drop the landmark of the bar that replaces the sidebar on a narrow screen, and keep the expanded state on the sidebar button only.
+- fix: Treat a website page as part of its site, as a book page already is. Its title block is no second banner and shows no logo, and the page leaves out the funding and the CRediT table.
 
 ## 0.22.0 (2026-09-23)
 

@@ -1047,12 +1047,23 @@ check_title_hidden() {
 		measured "${measures}" 'm["headerDisplay"] == "none"' 'm["headerDisplay"]'
 }
 
-# Check the website controls of the test website: the navbar menu and the
-# search overlay on the home page, the listing categories on the news page,
-# and the bar that replaces the sidebar on a narrow screen on a report page.
+# Check the test website: the title block, a region with no logo, and no end
+# matter on a page with authors and funding; then the website controls, the
+# navbar menu and the search overlay on the home page, the listing categories
+# on the news page, and the bar that replaces the sidebar on a narrow screen on
+# a report page.
 check_website() {
-	local site measures
+	local site measures funded structure
 	site="$(dirname "${output}")"
+	structure="$(output="${site}/index.html" structure_report)"
+	expect "website-title-region" "the title block header no second banner, its text a region named by the title" \
+		has "${site}/index.html" 'role="region" aria-labelledby="kit-title"'
+	expect "website-title-no-logo" "title-logo-absent: the website chrome carries the logo, see the line above" \
+		structure_ok title-logo-absent
+	funded="${site}/reports/funded.html"
+	expect "website-authors-shown" "the authors of the page in its title block" has "${funded}" 'Ana Author'
+	expect "website-no-funding" "no funding section on a website page" lacks "${funded}" 'id="kit-funding"'
+	expect "website-no-credit" "no CRediT table on a website page" lacks "${funded}" 'id="kit-credit"'
 	require_browser
 	measures="$(output="${site}/index.html" measure 1440 900 "" website)"
 	expect "website-nav-measured" "a navbar menu and a search overlay on the page" \

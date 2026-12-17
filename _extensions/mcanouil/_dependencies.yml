@@ -15,6 +15,9 @@ sources:
       embedded.lua:
         sha256: "4ae81fc6d277913e3d2d1baa156db8b04576fe3533be46ba3504c1904d31649a"
         runtime: any
+      engine.lua:
+        sha256: "91669c83461a46a02939c0e057f9385b8259190b581ae56c054b7ba4cbb71da1"
+        runtime: any
       logging.lua:
         sha256: "5d99ceb89c813fbe4491310e42b4a4cff62e11dda42f01b4f61f969aa58e0706"
         runtime: any
