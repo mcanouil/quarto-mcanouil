@@ -1,3 +1,9 @@
+/*-- scss:uses --*/
+
+// Quarto writes every uses section before the other layers, and its own files
+// load `sass:meta` under other names, so a namespace of our own avoids a clash.
+@use "sass:meta" as kit-meta;
+
 /*-- scss:defaults --*/
 
 // Size of the code copy button, the 24 px minimum target (WCAG 2.5.8).
@@ -14,7 +20,10 @@ $kit-code-header-font-size: 0.78rem !default;
 // into the 3em margin of the pre, or out of a code window.
 $_kit-number-shift: 4em;
 $_kit-pre-margin: 3em;
-$_kit-pad: if(global-variable-exists('code-block-bg-padding'), $code-block-bg-padding, 0.4em);
+$_kit-pad: 0.4em;
+@if kit-meta.global-variable-exists('code-block-bg-padding') {
+  $_kit-pad: $code-block-bg-padding;
+}
 $_kit-band: color-mix(in srgb, var(--kit-accent) 16%, var(--kit-code-bg));
 
 html pre.sourceCode > code {
@@ -244,7 +253,7 @@ html .code-copy-button-checked > .bi::before {
 // is masked from the text colour around it instead.
 // Upstream: https://github.com/quarto-dev/quarto-cli/issues/15060
 // Remove when: the minimum Quarto version includes the fix.
-@if global-variable-exists('btn-close-width') {
+@if kit-meta.global-variable-exists('btn-close-width') {
   .btn-close,
   .btn-close:hover {
     color: inherit;
