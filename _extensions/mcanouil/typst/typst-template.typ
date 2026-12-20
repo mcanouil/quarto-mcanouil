@@ -109,3 +109,13 @@ $workshop-handout.typ()$
   kit-kicker-tracking.update(0.14em)
   mc-types.at(type)(meta + (layout: layout, kind: kind), body)
 }
+$if(mcanouil-margin-column)$
+$else$
+
+// A type with no margin column shows Quarto's margin notes, margin figures
+// and margin footnotes in the text, in place of marginalia's notes, which
+// would print over the text.
+#let note(..args, body) = mc-flow-note(body)
+#let notefigure(..args, body) = mc-flow-figure(..args, body)
+#let column-sidenote(body) = mc-flow-sidenote(body)
+$endif$

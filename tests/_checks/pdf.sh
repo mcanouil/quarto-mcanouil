@@ -18,6 +18,7 @@ set -euo pipefail
 #        pdf.sh paper-margin
 #        pdf.sh article-margin
 #        pdf.sh wide-table
+#        pdf.sh margin-notes
 #
 # Exits 77 for a format other than Typst.
 #
@@ -436,7 +437,33 @@ wide_table_fits() {
 		}'
 }
 
+# Succeed when the margin note, the aside and the margin footnote of page 1
+# show in the text: the note and the aside start at the left of the text
+# column, within 20 pt, and no word of the page reaches another.
+margin_notes_in_text() {
+	pdf_page_words "${output}" 1 | awk '
+		{ x0[NR] = $1; y0[NR] = $2; x1[NR] = $3; y1[NR] = $4; w[NR] = $5 }
+		NR == 1 || $1 < left { left = $1 }
+		$5 == "Zebra" { zebra = $1 }
+		$5 == "Yak" { yak = $1 }
+		$5 ~ /Xerus/ { xerus = 1 }
+		END {
+			if (!zebra || !yak || !xerus) { print "# a note is missing from page 1"; exit 1 }
+			if (zebra > left + 20) { printf "# the margin note starts at %.1f, the text at %.1f\n", zebra, left; bad = 1 }
+			if (yak > left + 20) { printf "# the aside starts at %.1f, the text at %.1f\n", yak, left; bad = 1 }
+			for (i = 1; i <= NR; i++) for (j = i + 1; j <= NR; j++) {
+				if (y0[j] < y1[i] - 3 && y0[i] < y1[j] - 3 && x0[j] < x1[i] - 0.5 && x0[i] < x1[j] - 0.5) {
+					printf "# %s reaches %s\n", w[i], w[j]; bad = 1
+				}
+			}
+			exit bad
+		}'
+}
+
 case "${1:-}" in
+margin-notes)
+	expect "margin-notes-in-text" "the margin note, the aside and the margin footnote in the text, with no word over another" margin_notes_in_text
+	;;
 wide-table)
 	expect "wide-table-fits" "the 12 columns of the table in the text column, with no word over the next one" wide_table_fits
 	;;

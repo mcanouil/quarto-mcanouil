@@ -429,6 +429,60 @@
   if found == none { body } else { mc-fit-table-element(found) }
 }
 
+// Answer whether a content holds an element of a kind, at any depth.
+// - it: the content.
+// - kind: the element function, for example figure.caption.
+#let mc-holds(it, kind) = {
+  if type(it) != content { return false }
+  if it.func() == kind { return true }
+  if it.has("children") { return it.children.any(c => mc-holds(c, kind)) }
+  if it.has("child") { return mc-holds(it.child, kind) }
+  if it.has("body") { return mc-holds(it.body, kind) }
+  false
+}
+
+// Answer a margin note as a small block in the text, for a type with no margin
+// column. A figure caption that Quarto sends to the margin
+// (`cap-location: margin`) stays a plain caption.
+// - body: the content of the note.
+#let mc-flow-note(body) = {
+  if mc-holds(body, figure.caption) { return body }
+  block(
+    width: 100%,
+    above: 0.8em,
+    below: 0.8em,
+    inset: (left: 0.8em, y: 0.1em),
+    stroke: (left: 1.5pt + kit-tokens.line),
+    text(size: 0.85em, fill: kit-tokens.muted, body),
+  )
+}
+
+// Answer a margin figure as a figure in the text, for a type with no margin
+// column. The arguments are those of marginalia's notefigure().
+// - args: the placement of the note, which the text has no use for, and the
+//   kind, supplement and caption of the figure.
+// - body: the content of the figure.
+#let mc-flow-figure(..args, body) = {
+  let named = args.named()
+  figure(
+    body,
+    kind: named.at("kind", default: image),
+    supplement: named.at("supplement", default: auto),
+    caption: named.at("caption", default: none),
+  )
+}
+
+// Answer a footnote that Quarto sends to the margin (`reference-location:
+// margin`), for a type with no margin column: its number, then its text in
+// brackets, small, in the line. Quarto hides the footnote entries for margin
+// notes, and a float at the foot of the page would split the PDF/UA tag of
+// the footnote, so the note stays in its paragraph.
+// - body: the content of the footnote.
+#let mc-flow-sidenote(body) = context {
+  super(counter(footnote).display("1"))
+  text(size: 0.85em, fill: kit-tokens.muted, [ (#body)])
+}
+
 // Style the structured elements of a document with the tokens of the preset.
 // - meta: the document, see mcanouil-document().
 // - body: the content of the document.

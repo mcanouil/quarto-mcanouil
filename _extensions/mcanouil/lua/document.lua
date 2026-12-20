@@ -365,7 +365,8 @@ function M.letter_standard(meta)
 end
 
 --- Set the margin note column of a document type that has one, so Quarto sets up the margin
---- layout whether or not the document has a margin note. The top and bottom margins take the `top`, `y` or `rest`
+--- layout whether or not the document has a margin note, and mark it as `mcanouil-margin-column`
+--- for the Typst template, which shows the margin notes of the other types in the text. The top and bottom margins take the `top`, `y` or `rest`
 --- key of the document `margin`, in that order, else the default of the type.
 --- @param meta table Document metadata
 --- @param doc_type string Document type
@@ -375,6 +376,7 @@ local function deliver_margin(meta, doc_type)
     return
   end
   meta['margin-geometry'] = geometry
+  meta['mcanouil-margin-column'] = true
   local given = meta.margin or {}
   local margin = {}
   for key, value in pairs(given) do
