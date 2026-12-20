@@ -113,6 +113,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Colour the dates and categories of a website listing with the muted colour of the preset, which holds 4.5:1 in both schemes. (#214)
 - fix: Treat a website page as part of its site, as a book page already is, also when it comes from the freeze cache. Its title block shows no logo, and the page leaves out the funding and the CRediT table. (#215)
 - fix: End the title text with the body column on a wide HTML page with a contents card, so the title and the code tools button no longer go under the card.
+- fix: Fit a wide table to the text column of a Typst PDF, show margin notes in the text of the types with no margin column, and keep the footer logo clear of the page number. Cells and margin notes no longer print over each other.
 
 ## 0.22.0 (2026-09-23)
 
