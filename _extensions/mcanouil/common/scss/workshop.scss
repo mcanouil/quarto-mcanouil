@@ -18,6 +18,13 @@ $kit-ws-radius: 0.25rem !default;
   color: var(--kit-ink);
 }
 
+// Blocks side by side in a Quarto layout row (`layout-ncol`): Quarto sets no
+// gap between the cells, so the cards of the objectives and of the
+// prerequisites would touch.
+.quarto-layout-row:has(> .kit-ws) {
+  gap: 1rem;
+}
+
 .kit-ws-body {
   padding: 0.75rem 1rem;
 
