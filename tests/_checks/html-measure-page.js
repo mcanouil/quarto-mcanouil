@@ -72,14 +72,12 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   if (photo) {
     const name = photo.parentElement.querySelector(".kit-author-name");
     const style = getComputedStyle(photo.parentElement);
-    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
     const lineHeight = style.lineHeight === "normal" ? parseFloat(style.fontSize) * 1.2 : parseFloat(style.lineHeight);
     out.photo = {
       gap: box(name).left - box(photo).right,
       height: box(photo).height,
       lineHeight,
       em: parseFloat(style.fontSize),
-      rootSize,
     };
   }
 
