@@ -1,0 +1,104 @@
+---
+title: Bundled switch, half A, typst
+engine: markdown
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  gitlink:
+    repository-name: quarto-dev/quarto-cli
+  typst-extras:
+    list-of: true
+    enabled: false
+  iconify:
+    enabled: false
+  veil:
+    enabled: false
+  typst-render:
+    enabled: false
+  toc-depth:
+    enabled: false
+  prism:
+    enabled: false
+  highlight-text:
+    enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With highlight-text, iconify, prism, toc-depth, typst-extras, typst-render, veil set to enabled false, those bundled extensions leave no trace in the typst output, and the other bundled extensions still run.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#code-window\(', 'github\.com/quarto-dev/quarto-cli/issues/12', 'Reusable content\.[\s\S]*Reusable content\.', '(=== |level: 3[^\n]*\[)Offset heading']
+        - ['iconify-svg/mdi-home', 'typst-block-1\.png', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
+---
+
+## First section {#first}
+
+::: {.veil group="answers"}
+Hidden text.
+:::
+
+Icon {{< iconify mdi:home >}} and [highlighted]{fg="#b22222"} text.
+
+::: {#reuse-source}
+Reusable content.
+:::
+
+::: {reuse="reuse-source"}
+:::
+
+The colour `#b22222` has a preview.
+
+### Nested heading {toc-depth=0}
+
+```python
+x = 1 # <1>
+```
+
+1. A note.
+
+::: {.panel-tabset}
+
+### Tab one
+
+Content one.
+
+### Tab two
+
+Content two.
+
+:::
+
+```{typst}
+#rect(width: 2em, height: 1em)
+```
+
+```{.python}
+print("hello")
+```
+
+See issue #12 for details.
+
+[prism span]{html:data-prism="h" typst:data-prism="t" revealjs:data-prism="r"}
+
+### Offset heading {offset-headings-by=1}
+
+::: {.cell output-fold="true"}
+::: {.cell-output .cell-output-stdout}
+```
+output line
+```
+:::
+:::
+
+![A figure](../a11y/figure.svg){#fig-a fig-alt="A box."}
+
+## Cascade slide
+
+First part.
+
+---
+
+Second part.

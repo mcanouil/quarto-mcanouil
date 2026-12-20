@@ -1,0 +1,102 @@
+---
+title: Bundled switch, half B, typst
+engine: markdown
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  gitlink:
+    repository-name: quarto-dev/quarto-cli
+    enabled: false
+    widget:
+      enabled: false
+  typst-extras:
+    list-of: true
+  code-window:
+    enabled: false
+  div-reuse:
+    enabled: false
+  offset-headings:
+    enabled: false
+  preview-colour:
+    enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With code-window, div-reuse, gitlink, offset-headings, preview-colour set to enabled false, those bundled extensions leave no trace in the typst output, and the other bundled extensions still run.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['iconify-svg/mdi-home', 'typst-block-1\.png', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
+        - ['#code-window\(', 'github\.com/quarto-dev/quarto-cli/issues/12', 'Reusable content\.[\s\S]*Reusable content\.', '(=== |level: 3[^\n]*\[)Offset heading']
+---
+
+## First section {#first}
+
+::: {.veil group="answers"}
+Hidden text.
+:::
+
+Icon {{< iconify mdi:home >}} and [highlighted]{fg="#b22222"} text.
+
+::: {#reuse-source}
+Reusable content.
+:::
+
+::: {reuse="reuse-source"}
+:::
+
+The colour `#b22222` has a preview.
+
+### Nested heading {toc-depth=0}
+
+```python
+x = 1 # <1>
+```
+
+1. A note.
+
+::: {.panel-tabset}
+
+### Tab one
+
+Content one.
+
+### Tab two
+
+Content two.
+
+:::
+
+```{typst}
+#rect(width: 2em, height: 1em)
+```
+
+```{.python}
+print("hello")
+```
+
+See issue #12 for details.
+
+[prism span]{html:data-prism="h" typst:data-prism="t" revealjs:data-prism="r"}
+
+### Offset heading {offset-headings-by=1}
+
+::: {.cell output-fold="true"}
+::: {.cell-output .cell-output-stdout}
+```
+output line
+```
+:::
+:::
+
+![A figure](../a11y/figure.svg){#fig-a fig-alt="A box."}
+
+## Cascade slide
+
+First part.
+
+---
+
+Second part.
