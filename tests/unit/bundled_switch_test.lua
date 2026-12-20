@@ -14,10 +14,6 @@ local cases_dir = here .. '../bundled-switch/'
 
 local FORMATS = { 'html', 'typst', 'revealjs' }
 
---- Extensions with no case in a format, keyed `<extension>/<format>`, each
---- with the reason. An exempt pair is skipped by `bundled-switch-halves`.
-local EXEMPT = {}
-
 local cases = {}
 
 --- Answer the text of a file.
@@ -190,23 +186,12 @@ cases['bundled-switch-halves'] = function()
       b = switched_off(front_matter(cases_dir .. 'half-b-' .. format .. '.qmd'), switches),
     }
     for name in pairs(switches) do
-      local pair = name .. '/' .. format
-      local listed_here = formats_of[name] ~= nil and formats_of[name][format] == true
-      if not EXEMPT[pair] then
-        if listed_here then
-          equal(
-            (half.a[name] and 1 or 0) + (half.b[name] and 1 or 0),
-            1,
-            name .. ' is off in exactly one half of ' .. format
-          )
-        else
-          equal(
-            half.a[name] or half.b[name] or false,
-            false,
-            name .. ' is off in ' .. format .. ', which does not list it'
-          )
-        end
-      end
+      local listed_here = (formats_of[name] or {})[format] == true
+      equal(
+        (half.a[name] and 1 or 0) + (half.b[name] and 1 or 0),
+        listed_here and 1 or 0,
+        string.format('number of halves of %s that switch %s off', format, name)
+      )
     end
   end
 end
