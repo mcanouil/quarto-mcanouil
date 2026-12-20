@@ -14,6 +14,8 @@
 ---   embedded code-window, whose fill comes from the highlighting theme;
 --- - a `<kbd>` pair becomes `#mc-kbd[...]`, and a `<details>` with its
 ---   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise.
+--- - a table with column widths goes in `#mc-fit-table[...]`, which fits the
+---   widths to the text column.
 
 local ctx = require('kit').ctx
 local typst_pdfua = require('kit').loader.common('typst-pdfua')
@@ -181,6 +183,19 @@ local function rewrite_details(blocks)
   return result
 end
 
+--- Put a table that has column widths in `#mc-fit-table[...]`, which fits the
+--- widths to its content in Typst.
+--- @param tbl pandoc.Table
+--- @return pandoc.Blocks|nil
+local function fit_table(tbl)
+  for _, spec in ipairs(tbl.colspecs) do
+    if type(spec[2]) == 'number' then
+      return pandoc.Blocks({ pandoc.RawBlock('typst', '#mc-fit-table['), tbl, pandoc.RawBlock('typst', ']') })
+    end
+  end
+  return nil
+end
+
 --- Rewrite the structured elements of a Typst document.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc|nil
@@ -191,7 +206,7 @@ local function rewrite(doc)
   return doc:walk({
     Inlines = rewrite_inlines,
     Blocks = rewrite_details,
-  })
+  }):walk({ Table = fit_table })
 end
 
 --- @type table Filter step that marks callouts, before Quarto's filters.

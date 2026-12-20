@@ -1,0 +1,14 @@
+{{< lipsum 1 >}}
+
+| Visit | ALT | AST | ALP | Bilirubin | Creatinine | Urea | Sodium | Potassium | Chloride | Glucose | Albumin |
+|-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
+| Baseline | 22 | 24 | 71 | 0.6 | 0.9 | 5.1 | 140 | 4.2 | 102 | 5.4 | 42 |
+| Week 24 | 25 | 23 | 74 | 0.7 | 0.9 | 5.3 | 139 | 4.1 | 101 | 5.6 | 41 |
+
+: Liver and kidney panel. {#tbl-panel}
+
+| Term | Definition |
+|------|------------|
+| Hazard | The instantaneous rate of the event at a time, for a subject who has not had the event before that time, in the cohort that the study follows over the whole period of the follow-up. |
+
+{{< lipsum 1 >}}

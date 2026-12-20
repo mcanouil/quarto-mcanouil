@@ -17,6 +17,7 @@ set -euo pipefail
 #        pdf.sh photo <shown|hidden>
 #        pdf.sh paper-margin
 #        pdf.sh article-margin
+#        pdf.sh wide-table
 #
 # Exits 77 for a format other than Typst.
 #
@@ -378,7 +379,67 @@ article_margin() {
 		}'
 }
 
+# Answer the first page of a PDF that holds a word.
+# $1 PDF file. $2 word.
+pdf_page_of() {
+	local page total
+	total="$(pdf_page_count "$1")"
+	for ((page = 1; page <= total; page++)); do
+		if pdf_page_words "$1" "${page}" | awk -v word="$2" '$5 == word { found = 1 } END { exit !found }'; then
+			printf '%s\n' "${page}"
+			return
+		fi
+	done
+	return 1
+}
+
+# Succeed when the 12-column table sits in the text column: each header label
+# is a word of its own, no word of the table reaches the next word on its
+# line, and no word of the table leaves the span of the other words of the
+# page. The table runs from the header line, with "Visit", to the line below
+# the "Week 24" row.
+wide_table_fits() {
+	local page
+	page="$(pdf_page_of "${output}" Visit)" || {
+		printf '# no table found\n'
+		return 1
+	}
+	pdf_page_words "${output}" "${page}" | awk '
+		{ x0[NR] = $1; y0[NR] = $2; x1[NR] = $3; y1[NR] = $4; w[NR] = $5 }
+		$5 == "Visit" && !top { top = $2 }
+		$5 == "Week" { week = $2; bottom = $4 + ($4 - $2) }
+		END {
+			if (!top || !week) { print "# no table rows found"; exit 1 }
+			left = 1e9; right = 0
+			for (i = 1; i <= NR; i++) {
+				if (y0[i] >= top - 1 && y0[i] <= bottom) { table[++n] = i; continue }
+				if (x0[i] < left) left = x0[i]
+				if (x1[i] > right) right = x1[i]
+			}
+			split("Visit ALT AST ALP Bilirubin Creatinine Urea Sodium Potassium Chloride Glucose Albumin", labels, " ")
+			for (k in labels) want[labels[k]] = 1
+			for (j = 1; j <= n; j++) { i = table[j]; if (y0[i] < top + 1 && (w[i] in want)) { seen[w[i]] = 1 } }
+			for (k in labels) if (!(labels[k] in seen)) { printf "# header label %s is not a word of its own\n", labels[k]; bad = 1 }
+			for (j = 1; j <= n; j++) {
+				i = table[j]
+				if (x0[i] < left - 0.5 || x1[i] > right + 0.5) {
+					printf "# %s at %.1f to %.1f, out of %.1f to %.1f\n", w[i], x0[i], x1[i], left, right; bad = 1
+				}
+				for (m = 1; m <= n; m++) {
+					o = table[m]
+					if (o != i && y0[o] < y1[i] - 1 && y0[i] < y1[o] - 1 && x0[o] >= x0[i] && x0[o] < x1[i] + 1) {
+						printf "# %s touches %s\n", w[i], w[o]; bad = 1
+					}
+				}
+			}
+			exit bad
+		}'
+}
+
 case "${1:-}" in
+wide-table)
+	expect "wide-table-fits" "the 12 columns of the table in the text column, with no word over the next one" wide_table_fits
+	;;
 article-margin)
 	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin
 	;;

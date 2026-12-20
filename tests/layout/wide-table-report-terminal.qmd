@@ -1,0 +1,22 @@
+---
+title: Wide table
+author: Test Author
+logo: false
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: terminal
+    type: report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A report in terminal fits a pipe table of 12 columns, whose widths Pandoc sets from its long source lines, to the text column, with no cell over the next one or in the margin.
+        check: bash _checks/pdf.sh wide-table
+    mcanouil-typst:
+      noErrors: true
+---
+
+{{< include _wide-table.qmd >}}
