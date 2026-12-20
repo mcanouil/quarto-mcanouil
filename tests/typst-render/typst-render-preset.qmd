@@ -1,0 +1,40 @@
+---
+title: Typst blocks
+author: Test Author
+date: 2026-01-01
+engine: markdown
+format:
+  mcanouil-html: default
+  mcanouil-revealjs: default
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A typst block follows the preset, as native Typst in a PDF/UA-1 PDF and as an image in the text colour of the page in the HTML and the deck.
+        check: bash _checks/typst-render.sh preset
+    mcanouil-html:
+      noErrorsOrWarnings: true
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+      ensureTypstFileRegexMatches:
+        - ['#strong\[Rendered by Typst\]', '#set math\.equation\(alt: "Equation"\)']
+        - ['image\("\./assets/typst-render']
+---
+
+## A block
+
+```{typst}
+#strong[Rendered by Typst]
+$ sum_(i=1)^n i = (n(n+1))/2 $
+```
+
+## A block with its own colour
+
+```{typst}
+//| foreground: "#cc0000"
+#strong[Rendered in red]
+```

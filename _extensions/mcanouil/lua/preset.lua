@@ -297,6 +297,36 @@ local function has_code_block(doc)
   return found
 end
 
+--- Fill the options of typst-render that the document leaves unset, so a
+--- `{typst}` block follows the preset. typst-render reads its options once in
+--- its own `Meta`, after this filter, and has no preset to read. Options that
+--- the document sets, under `extensions.typst-render`, are never replaced.
+--- @param meta table Document metadata
+--- @param defaults table<string, any> Options to set when unset
+local function typst_render_defaults(meta, defaults)
+  local extensions = meta.extensions
+  if extensions == nil then
+    extensions = pandoc.MetaMap({})
+  end
+  local config = extensions['typst-render']
+  if config == nil then
+    config = pandoc.MetaMap({})
+  end
+  for key, value in pairs(defaults) do
+    if config[key] == nil then
+      config[key] = value
+    end
+  end
+  extensions['typst-render'] = config
+  meta.extensions = extensions
+end
+
+--- @type string Typst code that gives each equation of a `{typst}` block an alt text when the author sets
+--- none, so PDF/UA-1 compiles with a raw equation. A show rule cannot do it, because the PDF check reads the
+--- original element, so the `set` rule sits in the scope of the block, and an `alt` that the author passes to
+--- `math.equation` wins over it.
+M.EQUATION_ALT = '#set math.equation(alt: "Equation")'
+
 --- Deliver the tokens: CSS custom properties for HTML and Reveal.js,
 --- metadata for Typst.
 --- @param doc pandoc.Pandoc Document
@@ -322,6 +352,7 @@ local function deliver(doc)
       M.DARK_SLIDES .. ' { ' .. font_declarations(doc_fonts.dark) .. ' }',
       '</style>',
     }, '\n'))
+    typst_render_defaults(meta, { foreground = tokens[mode].ink })
   elseif quarto.doc.is_format('html') then
     render_mode(meta, data)
     report(lifted, all_schemes)
@@ -336,6 +367,7 @@ local function deliver(doc)
       '@media print { body { ' .. mapping() .. ' } }',
       '</style>',
     }, '\n'))
+    typst_render_defaults(meta, { foreground = pandoc.MetaMap({ light = tokens.light.ink, dark = tokens.dark.ink }) })
   elseif quarto.doc.is_format('typst') then
     local mode = render_mode(meta, data)
     report(lifted, { mode })
@@ -351,6 +383,17 @@ local function deliver(doc)
       typst_fonts[role] = fonts.typst_list(font.family, data.fonts[role], role)
     end
     meta['mcanouil-fonts'] = typst_fonts
+    typst_render_defaults(meta, { output = 'asis' })
+    local config = meta.extensions['typst-render']
+    local preamble = pandoc.MetaList({ pandoc.MetaString(M.EQUATION_ALT) })
+    local own = config.preamble
+    if own ~= nil then
+      if pandoc.utils.type(own) ~= 'List' then
+        own = pandoc.MetaList({ own })
+      end
+      preamble:extend(own)
+    end
+    config.preamble = preamble
     meta['mcanouil-motif'] = pandoc.RawInline('typst', '(name: ' .. escape.typst_string(data.motif)
       .. ', shapes: ' .. motifs.typst(data.motif, ctx) .. ')')
   end

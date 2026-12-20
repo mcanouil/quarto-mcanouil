@@ -5,6 +5,7 @@
 /generated/
 /code-window/assets/
 /tools/assets/
+/typst-render/assets/
 *_files/
 *.html
 *.pdf
