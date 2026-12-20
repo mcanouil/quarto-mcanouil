@@ -19,6 +19,7 @@ set -euo pipefail
 #        pdf.sh article-margin
 #        pdf.sh wide-table
 #        pdf.sh margin-notes
+#        pdf.sh footer-logo-gap
 #
 # Exits 77 for a format other than Typst.
 #
@@ -460,7 +461,53 @@ margin_notes_in_text() {
 		}'
 }
 
+# Succeed when the logo of the page 1 footer starts at least 8 pt to the
+# right of the page number. The page is read at 288 dpi in the band of the
+# last word of the footer line, the total of the page number: the logo is the
+# first column of pixels to the right of that word that differs from the paper.
+footer_logo_gap() {
+	local word dir x1 y0 y1
+	word="$(pdf_page_words "${output}" 1 | awk '$2 > y + 1 { y = $2; x = 0 } $2 >= y - 1 && $1 >= x { x = $1; line = $0 } END { print line }')"
+	[ -n "${word}" ] || {
+		printf '# no footer found\n'
+		return 1
+	}
+	read -r _ y0 x1 y1 _ <<<"${word}"
+	dir="$(mktemp -d)"
+	pdftoppm -r 288 -f 1 -l 1 -x "$(awk -v v="${x1}" 'BEGIN { printf "%d", v * 4 }')" -y "$(awk -v v="${y0}" 'BEGIN { printf "%d", v * 4 - 16 }')" \
+		-W 400 -H "$(awk -v a="${y0}" -v b="${y1}" 'BEGIN { printf "%d", (b - a) * 4 + 32 }')" -singlefile "${output}" "${dir}/band"
+	python3 -I - "${dir}/band.ppm" "$(preset_value gold light paper)" <<'PY'
+import sys
+
+path, paper_hex = sys.argv[1:3]
+with open(path, "rb") as handle:
+    data = handle.read()
+parts = data.split(b"\n", 3)
+width, height = map(int, parts[1].split())
+pixels = parts[3]
+paper = tuple(int(paper_hex.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
+
+def ink(x, y):
+    i = (y * width + x) * 3
+    return sum(abs(pixels[i + k] - paper[k]) for k in range(3)) > 60
+
+# The first columns hold the antialiased edge of the last glyph.
+column = next((x for x in range(4, width) if any(ink(x, y) for y in range(height))), None)
+if column is None:
+    sys.exit("# no logo found right of the page number")
+gap = column / 4
+print("# gap between the page number and the logo: %.1f pt" % gap)
+sys.exit(0 if gap >= 8 else 1)
+PY
+	local status=$?
+	rm -rf "${dir}"
+	return "${status}"
+}
+
 case "${1:-}" in
+footer-logo-gap)
+	expect "footer-logo-gap" "at least 8 pt between the page number and the logo of the page 1 footer" footer_logo_gap
+	;;
 margin-notes)
 	expect "margin-notes-in-text" "the margin note, the aside and the margin footnote in the text, with no word over another" margin_notes_in_text
 	;;

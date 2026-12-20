@@ -1,0 +1,25 @@
+---
+title: Footer logo
+author: Test Author
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+    type: workshop
+    event: Mastering Quarto CLI
+    session:
+      number: 2
+      total: 7
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The workshop footer keeps a clear gap between the page number and the logo of its right slot.
+        check: bash _checks/pdf.sh footer-logo-gap
+    mcanouil-typst:
+      noErrors: true
+---
+
+{{< lipsum 1 >}}

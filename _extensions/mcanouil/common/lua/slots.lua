@@ -296,12 +296,17 @@ local function author_names(meta, et_al)
   return result
 end
 
+--- @type string Typst space between the logo and the field next to it in a slot, wider than a
+--- word space so that the logo does not touch the page number.
+M.LOGO_GAP = '#h(0.75em)'
+
 --- Answer the content of a slot. A field with no value gives empty inlines.
 --- `title`, `subtitle`, `date` and `version` read the metadata key of the
 --- same name; `author` the authors; `event`, `session` and `logo` the
 --- settings; `speaker` the authors and the event, joined by a middle dot;
 --- `rights` see `slots.rights`; `chapter` and `page` are Typst calls, empty
---- in other formats.
+--- in other formats. A list of fields joins them with a space, or with
+--- `M.LOGO_GAP` beside the logo in Typst.
 --- @param slot KitSlot Slot from `slots.furniture`
 --- @param meta table Document metadata
 --- @param settings { format: 'typst'|'html'|'revealjs', et_al: string, event: any, session: string|nil, logo: string|nil }|nil `session` is the session text, for example "Session 2"; `logo` is the Typst function of `logo.typst`.
@@ -317,13 +322,16 @@ function M.resolve(slot, meta, settings)
   end
   if slot.kind == 'fields' then
     local joined = pandoc.Inlines({})
+    local previous = nil
     for _, name in ipairs(slot.value) do
       local part = M.resolve({ kind = 'field', value = name }, meta, settings)
       if #part > 0 then
         if #joined > 0 then
-          joined:insert(pandoc.Space())
+          local beside_logo = settings.format == 'typst' and (name == 'logo' or previous == 'logo')
+          joined:insert(beside_logo and pandoc.RawInline('typst', M.LOGO_GAP) or pandoc.Space())
         end
         joined:extend(part)
+        previous = name
       end
     end
     return joined
