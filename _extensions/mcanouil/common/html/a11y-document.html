@@ -232,13 +232,15 @@
 			});
 		}
 
-		// Navbar menus: Quarto gives each dropdown toggle role="link", but the
-		// control opens a menu and goes to no page. Use the button role, as
-		// Bootstrap does, with the Space key of a button.
+		// Navbar menus: Quarto 1.12.3 and older give each dropdown toggle
+		// role="link", but the control opens a menu and goes to no page. Use the
+		// button role, as Bootstrap does, with the Space key of a button.
+		// Newer Quarto sets role="button", but the toggle is still a link, which
+		// Space does not press, so the key handler stays.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
-		// Remove when: the minimum Quarto version includes the fix.
+		// Remove when: Quarto toggles are <button> elements, or open on Space.
 		// Not SCSS: an ARIA role and a key handler are DOM changes, which CSS cannot make.
-		document.querySelectorAll('.dropdown-toggle[role="link"]').forEach((toggle) => {
+		document.querySelectorAll("a.dropdown-toggle").forEach((toggle) => {
 			toggle.setAttribute("role", "button");
 			pressOnEnterAndSpace(toggle);
 		});

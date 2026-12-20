@@ -462,6 +462,16 @@ expect_todo() {
 	fi
 }
 
+# Succeed when the Quarto on the PATH is newer than a version. A development
+# build reports 99.9.9, so it counts as newer than any release.
+# $1 version.
+quarto_newer_than() {
+	local current
+	current="$(quarto --version 2>/dev/null)"
+	[ -n "${current}" ] && [ "${current}" != "$1" ] &&
+		[ "$(printf '%s\n%s\n' "$1" "${current}" | sort -V | tail -n 1)" = "${current}" ]
+}
+
 # Check the title page of one preset.
 # $1 preset.
 check_title() {
@@ -928,8 +938,14 @@ check_book() {
 		measured "${measures}" 'm["sidebar"]["toggles"] and all(t["tag"] == "BUTTON" and t["expanded"] in ("true", "false") and t["target"] for t in m["sidebar"]["toggles"])' 'm["sidebar"]["toggles"]'
 	expect "html-book-sidebar-expand-marker" "a plus and minus or chevron marker on each part header" \
 		measured "${measures}" 'all(t["marker"] not in ("none", "normal", "") for t in m["sidebar"]["toggles"])' 'm["sidebar"]["toggles"]'
-	expect_todo "html-book-sidebar-aria-current" "quarto-cli#15190" \
-		measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
+	# quarto-cli#15190 is fixed on the main branch after 1.12.3.
+	if quarto_newer_than 1.12.3; then
+		expect "html-book-sidebar-aria-current" "aria-current=\"page\" on the current sidebar link" \
+			measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
+	else
+		expect_todo "html-book-sidebar-aria-current" "quarto-cli#15190" \
+			measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
+	fi
 	expect "html-book-sidebar-current-cue" "the current page told from the others by more than colour" \
 		measured "${measures}" "set(m['sidebar']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["sidebar"]["current"]'
 	expect "html-book-sidebar-focus-ring" "a solid focus ring of 2 pixels or more, at 3:1 or more on the sidebar" \
