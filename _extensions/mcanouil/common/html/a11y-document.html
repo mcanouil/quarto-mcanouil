@@ -240,7 +240,7 @@
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
 		// Remove when: Quarto toggles are <button> elements, or open on Space.
 		// Not SCSS: an ARIA role and a key handler are DOM changes, which CSS cannot make.
-		document.querySelectorAll('a.dropdown-toggle[role="link"], a.dropdown-toggle[role="button"]').forEach((toggle) => {
+		document.querySelectorAll("a.dropdown-toggle").forEach((toggle) => {
 			toggle.setAttribute("role", "button");
 			pressOnEnterAndSpace(toggle);
 		});
