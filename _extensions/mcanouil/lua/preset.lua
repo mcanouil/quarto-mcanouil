@@ -303,6 +303,7 @@ end
 --- the document sets, under `extensions.typst-render`, are never replaced.
 --- @param meta table Document metadata
 --- @param defaults table<string, any> Options to set when unset
+--- @return table The `typst-render` options of the document
 local function typst_render_defaults(meta, defaults)
   local extensions = meta.extensions
   if extensions == nil then
@@ -319,6 +320,7 @@ local function typst_render_defaults(meta, defaults)
   end
   extensions['typst-render'] = config
   meta.extensions = extensions
+  return config
 end
 
 --- @type string Typst code that gives each equation of a `{typst}` block an alt text when the author sets
@@ -383,8 +385,7 @@ local function deliver(doc)
       typst_fonts[role] = fonts.typst_list(font.family, data.fonts[role], role)
     end
     meta['mcanouil-fonts'] = typst_fonts
-    typst_render_defaults(meta, { output = 'asis' })
-    local config = meta.extensions['typst-render']
+    local config = typst_render_defaults(meta, { output = 'asis' })
     local preamble = pandoc.MetaList({ pandoc.MetaString(M.EQUATION_ALT) })
     local own = config.preamble
     if own ~= nil then
