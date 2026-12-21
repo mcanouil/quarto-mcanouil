@@ -184,7 +184,11 @@ $if(region)$
 $endif$
     tokens: kit-tokens,
     fonts: mc-fonts,
+$if(mcanouil-header-empty)$
+    header: none,
+$else$
     header: kit-slots(left: [$mcanouil-header.left$], centre: [$mcanouil-header.centre$], right: [$mcanouil-header.right$]),
+$endif$
     footer: kit-slots(left: [$mcanouil-footer.left$], centre: [$mcanouil-footer.centre$], right: [$mcanouil-footer.right$]),
 $if(mcanouil-session)$
     session: [$mcanouil-session$],
