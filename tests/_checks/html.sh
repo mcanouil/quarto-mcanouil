@@ -797,17 +797,24 @@ check_components() {
 # columns, and the footer centre slot in the middle of the slot row.
 # $1 preset.
 check_page() {
-	local preset="$1" scheme measures
+	local preset="$1" scheme mode measures
 	require_browser
 	for scheme in light dark; do
-		measures="$(measure 1440 900 "$([ "${scheme}" = dark ] && echo dark || true)" page)"
-		expect "html-copy-icon-${preset}-${scheme}" "a painted copy icon of 12 pixels or more in each copy button at rest, at 3:1 or more against the button" 			measured "${measures}" 'm["copy"] and all(c["painted"] and c["width"] >= 12 and c["height"] >= 12 and c["contrast"] >= 3 for c in m["copy"])' 'm["copy"]'
-		expect "html-author-photo-${preset}-${scheme}" "the photo of an author at least a quarter of an em from the name and no taller than the line" 			measured "${measures}" 'm.get("photo") and m["photo"]["gap"] >= 0.25 * m["photo"]["em"] and m["photo"]["height"] <= m["photo"]["lineHeight"] + 0.5' 'm.get("photo")'
-		expect "html-appendix-heading-${preset}-${scheme}" "the heading of the appendix larger than its sub-headings" 			measured "${measures}" 'm.get("appendix") and m["appendix"]["top"] is not None and m["appendix"]["sub"] is not None and m["appendix"]["top"] > m["appendix"]["sub"]' 'm.get("appendix")'
-		expect "html-columns-gap-${preset}-${scheme}" "two columns side by side with 16 pixels or more between them" 			measured "${measures}" 'm.get("columns") and m["columns"]["sideBySide"] and m["columns"]["gap"] >= 16' 'm.get("columns")'
+		mode=""
+		[ "${scheme}" = dark ] && mode=dark
+		measures="$(measure 1440 900 "${mode}" page)"
+		expect "html-copy-icon-${preset}-${scheme}" "a painted copy icon of 12 pixels or more in each copy button at rest, at 3:1 or more against the button" \
+			measured "${measures}" 'm["copy"] and all(c["painted"] and c["width"] >= 12 and c["height"] >= 12 and c["contrast"] >= 3 for c in m["copy"])' 'm["copy"]'
+		expect "html-author-photo-${preset}-${scheme}" "the photo of an author at least a quarter of an em from the name and no taller than the line" \
+			measured "${measures}" 'm.get("photo") and m["photo"]["gap"] >= 0.25 * m["photo"]["em"] and m["photo"]["height"] <= m["photo"]["lineHeight"] + 0.5' 'm.get("photo")'
+		expect "html-appendix-heading-${preset}-${scheme}" "the heading of the appendix larger than its sub-headings" \
+			measured "${measures}" 'm.get("appendix") and m["appendix"]["top"] is not None and m["appendix"]["sub"] is not None and m["appendix"]["top"] > m["appendix"]["sub"]' 'm.get("appendix")'
+		expect "html-columns-gap-${preset}-${scheme}" "two columns side by side with 16 pixels or more between them" \
+			measured "${measures}" 'm.get("columns") and m["columns"]["sideBySide"] and m["columns"]["gap"] >= 16' 'm.get("columns")'
 		expect "html-scroll-bar-${preset}-${scheme}" "the scroll bar of a table box and of a code block styled, so that it shows at rest" \
 			measured "${measures}" 'm["scrollBars"] and all(h not in ("auto", "") for h in m["scrollBars"])' 'm["scrollBars"]'
-		expect "html-footer-centre-${preset}-${scheme}" "the centre slot of the footer in the middle of the slot row, within a pixel" 			measured "${measures}" 'm.get("footer") and abs(m["footer"]["offset"]) <= 1' 'm.get("footer")'
+		expect "html-footer-centre-${preset}-${scheme}" "the centre slot of the footer in the middle of the slot row, within a pixel" \
+			measured "${measures}" 'm.get("footer") and abs(m["footer"]["offset"]) <= 1' 'm.get("footer")'
 	done
 }
 

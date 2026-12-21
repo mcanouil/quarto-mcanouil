@@ -53,7 +53,7 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     const icon = getComputedStyle(button.querySelector(".bi"), "::before");
     const behind = background(button);
     const paint = parse(icon.backgroundColor);
-    const painted = (icon.maskImage !== "none" && icon.maskImage !== "") || icon.backgroundImage !== "none";
+    const painted = icon.maskImage !== "none" && icon.maskImage !== "";
     return {
       width: parseFloat(icon.width) || 0,
       height: parseFloat(icon.height) || 0,

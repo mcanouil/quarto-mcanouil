@@ -9,10 +9,6 @@
 // Size of the code copy button, the 24 px minimum target (WCAG 2.5.8).
 $kit-copy-button-size: 24px !default;
 
-// The clipboard and the check mark of Bootstrap Icons, as masks: the button
-// paints them in its own colour.
-$kit-copy-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z'/%3E%3Cpath d='M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z'/%3E%3C/svg%3E") !default;
-$kit-copy-checked-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z'/%3E%3C/svg%3E") !default;
 
 // Font size of the title bar of a code window.
 $kit-code-header-font-size: 0.78rem !default;
@@ -214,33 +210,6 @@ html .code-copy-outer-scaffold:has(pre.code-annotated) > .code-copy-button {
   font-size: 0.72rem;
 }
 
-// Quarto draws the clipboard on the hover of the code block only, in a fixed
-// grey that no preset or scheme can change, so the button is an empty box at
-// rest. The icon is a mask in the colour of the button, always shown, and the
-// check mark replaces it once the code is copied.
-// Upstream: none filed (the icon is drawn with a background image on hover).
-// Remove when: Quarto draws the copy icon at rest in the colour of the page.
-html :is(div.code-copy-outer-scaffold:hover > .code-copy-button:hover, div.code-copy-outer-scaffold:hover > .code-copy-button, .code-copy-button) > .bi::before {
-  content: "";
-  display: inline-block;
-  width: 1rem;
-  height: 1rem;
-  vertical-align: -0.125em;
-  background-color: currentcolor;
-  background-image: none;
-  mask: $kit-copy-icon no-repeat center / 1rem 1rem;
-}
-
-html :is(div.code-copy-outer-scaffold:hover > .code-copy-button-checked:hover, div.code-copy-outer-scaffold:hover > .code-copy-button-checked, .code-copy-button-checked) > .bi::before {
-  mask-image: $kit-copy-checked-icon;
-}
-
-@media (forced-colors: active) {
-  html .code-copy-button > .bi::before {
-    background-color: ButtonText;
-  }
-}
-
 html .code-copy-button:is(:hover, :focus-visible),
 html .code-copy-outer-scaffold:has(pre.code-annotated) > .code-copy-button:is(:hover, :focus-visible) {
   border-color: var(--kit-accent);
@@ -271,8 +240,13 @@ html .code-with-filename .code-copy-outer-scaffold > .code-copy-button {
 $kit-icon-copy: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M4 1.5H3a2 2 0 0 0-2 2V14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3.5a2 2 0 0 0-2-2h-1v1h1a1 1 0 0 1 1 1V14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V3.5a1 1 0 0 1 1-1h1v-1z"/><path d="M9.5 1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5h-3a.5.5 0 0 1-.5-.5v-1a.5.5 0 0 1 .5-.5h3zm-3-1A1.5 1.5 0 0 0 5 1.5v1A1.5 1.5 0 0 0 6.5 4h3A1.5 1.5 0 0 0 11 2.5v-1A1.5 1.5 0 0 0 9.5 0h-3z"/></svg>');
 $kit-icon-copied: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M13.854 3.646a.5.5 0 0 1 0 .708l-7 7a.5.5 0 0 1-.708 0l-3.5-3.5a.5.5 0 1 1 .708-.708L6.5 10.293l6.646-6.647a.5.5 0 0 1 .708 0z"/></svg>');
 
+// Quarto also draws the clipboard on the hover of the code block only, so the
+// button is an empty box at rest: give the icon its box here, always shown.
 html .code-copy-button > .bi::before {
+  content: "";
   display: block;
+  width: 1rem;
+  height: 1rem;
   @include kit-icon-mask($kit-icon-copy, $important: true);
 }
 
