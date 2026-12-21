@@ -309,124 +309,46 @@
   align(start, block(width: 100%, breakable: true, mc-trim-end(it.body) + h(1fr) + mark))
 }
 
-// Horizontal padding of a table cell, and the smaller padding of a table that
-// is too wide for the text column at full size.
+// Horizontal padding of a table cell, the smaller padding of a table that is
+// too wide for the text column, and the smallest text size of such a table.
 #let mc-table-inset-x = 0.7em
 #let mc-table-compact-inset-x = 0.35em
+#let mc-table-min-size = 8pt
 
-// Answer the words of a cell as a list: each word of its text as a string, and
-// each other element, such as an image or an equation, as it is, because it
-// does not break across lines.
-// - it: the body of a cell.
-#let mc-cell-words(it) = {
-  if type(it) == str { return it.split(regex("\s+")).filter(w => w != "") }
-  if type(it) != content { return () }
-  if it.func() == text { return mc-cell-words(it.text) }
-  if it.func() in (space, linebreak, parbreak) { return () }
-  if it.has("children") { return it.children.map(mc-cell-words).flatten() }
-  if it.has("body") and type(it.body) == content { return mc-cell-words(it.body) }
-  (it,)
-}
-
-// Answer the narrowest and the widest width of the body of a cell: the
-// widest word, in bold so that a header cell is not underestimated, and the
-// whole body on one line.
-// - body: the body of a cell.
-#let mc-cell-widths(body) = {
-  let words = mc-cell-words(body).map(w => measure(text(weight: "bold", w)).width)
-  (min: calc.max(0pt, ..words), max: measure(text(weight: "bold", body)).width)
-}
-
-// Answer the narrowest and the widest width of each column of a table, from
-// the cells that span one column, or none when a cell spans rows or sets its
-// own position, which this measure does not follow.
-// - it: the table.
-// - count: the number of columns.
-#let mc-column-widths(it, count) = {
-  let lines = (table.hline, table.vline)
-  let cells = it
-    .children
-    .map(c => if c.func() in (table.header, table.footer) { c.children } else { (c,) })
-    .flatten()
-    .filter(c => c.func() not in lines)
-  let widths = range(count).map(_ => (min: 0pt, max: 0pt))
-  let column = 0
-  for cell in cells {
-    let span = 1
-    let body = cell
-    if cell.func() == table.cell {
-      let at = cell.fields()
-      if at.at("rowspan", default: 1) != 1 or at.at("x", default: auto) != auto or at.at("y", default: auto) != auto {
-        return none
-      }
-      span = at.at("colspan", default: 1)
-      body = cell.body
-    }
-    if span == 1 {
-      let w = mc-cell-widths(body)
-      widths.at(column) = (
-        min: calc.max(widths.at(column).min, w.min),
-        max: calc.max(widths.at(column).max, w.max),
-      )
-    }
-    column = calc.rem(column + span, count)
-  }
-  widths
-}
-
-// Lay out a table whose columns are fractions of the text width so that no
-// cell spills into the next one or into the margin. Pandoc gives these widths
-// to a grid table, and to a pipe table with a source line longer than 72
-// characters. The table stays as it is when each column has room for its
-// widest word. Else each column gets its widest word, then a share of the
-// room left up to its content on one line, as in an HTML table, and the
-// columns still fill the text width. When the widest words do not fit, the
-// cells take the smaller padding, and the text shrinks until they fit.
-// - it: the table, before layout, so the result is one table.
-#let mc-fit-table-element(it) = layout(size => {
-  let given = it.at("columns", default: auto)
-  if type(given) != array or given.len() == 0 { return it }
-  if given.any(c => not (type(c) == ratio or type(c) == relative and c.length == 0pt)) { return it }
-  given = given.map(c => (if type(c) == relative { c.ratio } else { c }) / 100%)
-  let count = given.len()
-  let widths = mc-column-widths(it, count)
-  if widths == none { return it }
-  let available = size.width
-  let pad = 2 * mc-table-inset-x.to-absolute()
-  if range(count).all(i => widths.at(i).min + pad <= given.at(i) * available) { return it }
-  let narrowest = widths.map(w => w.min).sum()
-  let widest = widths.map(w => w.max).sum()
-  let scale = 1
-  if narrowest + count * pad > available {
-    pad = 2 * mc-table-compact-inset-x.to-absolute()
-    scale = calc.min(1, available / (narrowest + count * pad))
-  }
-  let room = available / scale - narrowest - count * pad
-  let wanted = widest - narrowest
-  let filled = if wanted > 0pt { calc.min(1, room / wanted) } else { 1 }
-  let extra = calc.max(0pt, room - wanted)
-  let total = given.sum()
-  let columns = range(count).map(i => {
-    let w = widths.at(i)
-    (w.min + filled * (w.max - w.min) + extra * given.at(i) / total + pad) * scale
-  })
-  let fields = it.fields()
-  let children = fields.remove("children")
-  fields.columns = columns
-  fields.inset = (x: pad / 2 * scale, y: 0.5em)
-  set text(size: scale * 1em)
-  table(..fields, ..children)
-})
-
-// Answer the table of a block with its columns fitted to the text width, see
-// mc-fit-table-element(). lua/typst-elements.lua puts each table that has
-// column widths in this call.
+// Answer a table whose columns take the width of their content, fitted to the
+// text column: as it is when it fits, else with the smaller padding and
+// smaller text, down to mc-table-min-size. A table that does not fit at that
+// size goes into `wide`, when the type has a margin column to use, else stays
+// at that size and breaks its long words. A table with widths of its own
+// (`tbl-colwidths`) stays as it is. lua/typst-elements.lua puts each table in
+// this call.
 // - body: a block that holds one table.
-#let mc-fit-table(body) = {
-  let found = if body.func() == table { body } else if body.has("children") {
+// - wide: function that widens a block into the margin column, or none.
+#let mc-fit-table(body, wide: none) = {
+  let it = if body.func() == table { body } else if body.has("children") {
     body.children.find(c => c.func() == table)
   }
-  if found == none { body } else { mc-fit-table-element(found) }
+  if it == none { return body }
+  let columns = it.at("columns", default: auto)
+  if type(columns) == array and columns.any(c => c != auto) { return body }
+  layout(size => {
+    if measure(it).width <= size.width { return it }
+    let compact = {
+      set table(inset: (x: mc-table-compact-inset-x, y: 0.5em))
+      it
+    }
+    let scale = size.width / measure(compact).width
+    let floor = mc-table-min-size / text.size
+    if scale >= floor {
+      set text(size: scale * 1em)
+      compact
+    } else if wide != none {
+      wide(mc-fit-table(body))
+    } else {
+      set text(size: floor * 1em, hyphenate: true)
+      compact
+    }
+  })
 }
 
 // Answer whether a content holds an element of a kind, at any depth.

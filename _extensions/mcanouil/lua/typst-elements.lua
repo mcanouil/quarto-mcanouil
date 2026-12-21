@@ -7,15 +7,15 @@
 --- the preset tokens.
 ---
 --- Before Quarto's filters, each callout gets the type marker of the common
---- `typst-pdfua` module, which `kit-callout-with` reads in Typst.
+--- `typst-pdfua` module, which `kit-callout-with` reads in Typst, and each table
+--- loses the column widths that Pandoc derives from its source.
 ---
 --- After Quarto's filters and the embedded tools:
 --- - inline code goes in `#mc-inline-code[...]`, in place of the box of the
 ---   embedded code-window, whose fill comes from the highlighting theme;
 --- - a `<kbd>` pair becomes `#mc-kbd[...]`, and a `<details>` with its
----   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise.
---- - a table with column widths goes in `#mc-fit-table[...]`, which fits the
----   widths to the text column.
+---   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise;
+--- - a table goes in `#mc-fit-table[...]`, which fits it to the text column.
 
 local ctx = require('kit').ctx
 local typst_pdfua = require('kit').loader.common('typst-pdfua')
@@ -183,17 +183,25 @@ local function rewrite_details(blocks)
   return result
 end
 
---- Put a table that has column widths in `#mc-fit-table[...]`, which fits the
---- widths to its content in Typst.
+--- Drop the column widths that Pandoc derives from the source of a table, so that Typst sizes
+--- the columns by their content. Quarto sets the widths of `tbl-colwidths` after this step.
 --- @param tbl pandoc.Table
---- @return pandoc.Blocks|nil
-local function fit_table(tbl)
-  for _, spec in ipairs(tbl.colspecs) do
-    if type(spec[2]) == 'number' then
-      return pandoc.Blocks({ pandoc.RawBlock('typst', '#mc-fit-table['), tbl, pandoc.RawBlock('typst', ']') })
-    end
+--- @return pandoc.Table|nil
+local function drop_widths(tbl)
+  if not quarto.doc.is_format('typst') then
+    return nil
   end
-  return nil
+  tbl.colspecs = tbl.colspecs:map(function(spec)
+    return { spec[1], pandoc.ColWidthDefault }
+  end)
+  return tbl
+end
+
+--- Put a table in `#mc-fit-table[...]`, which fits it to the text column.
+--- @param tbl pandoc.Table
+--- @return pandoc.Blocks
+local function fit_table(tbl)
+  return pandoc.Blocks({ pandoc.RawBlock('typst', '#mc-fit-table['), tbl, pandoc.RawBlock('typst', ']') })
 end
 
 --- Rewrite the structured elements of a Typst document.
@@ -206,11 +214,12 @@ local function rewrite(doc)
   return doc:walk({
     Inlines = rewrite_inlines,
     Blocks = rewrite_details,
-  }):walk({ Table = fit_table })
+    Table = fit_table,
+  })
 end
 
---- @type table Filter step that marks callouts, before Quarto's filters.
-M.pre_filter = { Callout = ctx.guard(mark_callout) }
+--- @type table Filter step that marks callouts and drops the derived table widths, before Quarto's filters.
+M.pre_filter = { Callout = ctx.guard(mark_callout), Table = ctx.guard(drop_widths) }
 
 --- @type table Filter step that rewrites the elements, after the embedded tools.
 M.post_filter = { Pandoc = ctx.guard(rewrite) }

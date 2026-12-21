@@ -11,4 +11,6 @@
 |------|------------|
 | Hazard | The instantaneous rate of the event at a time, for a subject who has not had the event before that time, in the cohort that the study follows over the whole period of the follow-up. |
 
+: Terms. {tbl-colwidths="[30,70]"}
+
 {{< lipsum 1 >}}

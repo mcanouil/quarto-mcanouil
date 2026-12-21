@@ -13,10 +13,12 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A article in gold fits a pipe table of 12 columns, whose widths Pandoc sets from its long source lines, to the text column, with no cell over the next one or in the margin.
-        check: bash _checks/pdf.sh wide-table
+        description: An article in gold fits a pipe table of 12 columns, whose widths Pandoc sets from its long source lines, to the text column, or the margin column when it does not fit at 8 pt, with text of 8 pt or more and no cell over the next one, and keeps the widths that tbl-colwidths sets.
+        check: bash _checks/pdf.sh wide-table margin
     mcanouil-typst:
       noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['columns: \(30%, 70%\)']
 ---
 
 {{< include _wide-table.qmd >}}

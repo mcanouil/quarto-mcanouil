@@ -17,7 +17,7 @@ set -euo pipefail
 #        pdf.sh photo <shown|hidden>
 #        pdf.sh paper-margin
 #        pdf.sh article-margin
-#        pdf.sh wide-table
+#        pdf.sh wide-table [margin]
 #        pdf.sh margin-notes
 #        pdf.sh footer-logo-gap
 #
@@ -381,49 +381,43 @@ article_margin() {
 		}'
 }
 
-# Answer the first page of a PDF that holds a word.
-# $1 PDF file. $2 word.
-pdf_page_of() {
-	local page total
-	total="$(pdf_page_count "$1")"
-	for ((page = 1; page <= total; page++)); do
-		if pdf_page_words "$1" "${page}" | awk -v word="$2" '$5 == word { found = 1 } END { exit !found }'; then
-			printf '%s\n' "${page}"
-			return
-		fi
-	done
-	return 1
-}
-
-# Succeed when the 12-column table sits in the text column: each header label
-# is a word of its own, no word of the table reaches the next word on its
-# line, and no word of the table leaves the span of the other words of the
-# page. The table runs from the header line, with "Visit", to the line below
-# the "Week 24" row.
+# Succeed when the 12-column table sits in its column, with text of at least
+# 8 pt: no word of the table reaches the next word on its line, no word is
+# longer than the longest header label (pdftotext joins the words that touch),
+# and no word leaves the text column, between the left edge of the other
+# words of the page and the same distance from the right page edge, or the
+# margin column with "margin". The table runs from the header line, with "Visit", to
+# the line below the "Week 24" row. The text size is read from the height of
+# the words, against the 11 pt body text.
+# $1 "margin" when the table may spread into the outer margin column, which
+# ends 8 mm from the page edge.
 wide_table_fits() {
-	local page
-	page="$(pdf_page_of "${output}" Visit)" || {
+	local page width
+	page="$(pdf_page_of_word "${output}" Visit)" || {
 		printf '# no table found\n'
 		return 1
 	}
-	pdf_page_words "${output}" "${page}" | awk '
+	width="$(pdfinfo -f "${page}" -l "${page}" "${output}" | awk '/^Page +[0-9]+ size:/ { print $4; exit }')"
+	pdf_page_words "${output}" "${page}" | awk -v margin="${1:-}" -v width="${width}" '
 		{ x0[NR] = $1; y0[NR] = $2; x1[NR] = $3; y1[NR] = $4; w[NR] = $5 }
 		$5 == "Visit" && !top { top = $2 }
+		$5 == "Baseline" { row = $4 - $2 }
 		$5 == "Week" { week = $2; bottom = $4 + ($4 - $2) }
+		$5 == "Lorem" { body = $4 - $2 }
 		END {
-			if (!top || !week) { print "# no table rows found"; exit 1 }
-			left = 1e9; right = 0
+			if (!top || !week || !body) { print "# no table rows or body text found"; exit 1 }
+			left = 1e9
 			for (i = 1; i <= NR; i++) {
 				if (y0[i] >= top - 1 && y0[i] <= bottom) { table[++n] = i; continue }
 				if (x0[i] < left) left = x0[i]
-				if (x1[i] > right) right = x1[i]
 			}
-			split("Visit ALT AST ALP Bilirubin Creatinine Urea Sodium Potassium Chloride Glucose Albumin", labels, " ")
-			for (k in labels) want[labels[k]] = 1
-			for (j = 1; j <= n; j++) { i = table[j]; if (y0[i] < top + 1 && (w[i] in want)) { seen[w[i]] = 1 } }
-			for (k in labels) if (!(labels[k] in seen)) { printf "# header label %s is not a word of its own\n", labels[k]; bad = 1 }
+			right = margin == "margin" ? width - 8 * 72 / 25.4 : width - left
+			size = 11 * row / body
+			printf "# table text %.1f pt, table words %d\n", size, n
+			if (size < 7.95) { print "# table text below 8 pt"; bad = 1 }
 			for (j = 1; j <= n; j++) {
 				i = table[j]
+				if (length(w[i]) > 11) { printf "# %s is more than one word\n", w[i]; bad = 1 }
 				if (x0[i] < left - 0.5 || x1[i] > right + 0.5) {
 					printf "# %s at %.1f to %.1f, out of %.1f to %.1f\n", w[i], x0[i], x1[i], left, right; bad = 1
 				}
@@ -462,11 +456,13 @@ margin_notes_in_text() {
 }
 
 # Succeed when the logo of the page 1 footer starts at least 8 pt to the
-# right of the page number. The page is read at 288 dpi in the band of the
-# last word of the footer line, the total of the page number: the logo is the
-# first column of pixels to the right of that word that differs from the paper.
+# right of the page number. The page is read at 144 dpi, 2 pixels to the
+# point, in the band of the last word of the footer line, the total of the
+# page number: the logo is the first column of pixels right of that word, past
+# the antialiased edge of its last glyph, with a pixel that differs from the
+# paper.
 footer_logo_gap() {
-	local word dir x1 y0 y1
+	local word y0 x1 y1 dir image width height paper x y
 	word="$(pdf_page_words "${output}" 1 | awk '$2 > y + 1 { y = $2; x = 0 } $2 >= y - 1 && $1 >= x { x = $1; line = $0 } END { print line }')"
 	[ -n "${word}" ] || {
 		printf '# no footer found\n'
@@ -474,34 +470,24 @@ footer_logo_gap() {
 	}
 	read -r _ y0 x1 y1 _ <<<"${word}"
 	dir="$(mktemp -d)"
-	pdftoppm -r 288 -f 1 -l 1 -x "$(awk -v v="${x1}" 'BEGIN { printf "%d", v * 4 }')" -y "$(awk -v v="${y0}" 'BEGIN { printf "%d", v * 4 - 16 }')" \
-		-W 400 -H "$(awk -v a="${y0}" -v b="${y1}" 'BEGIN { printf "%d", (b - a) * 4 + 32 }')" -singlefile "${output}" "${dir}/band"
-	python3 -I - "${dir}/band.ppm" "$(preset_value gold light paper)" <<'PY'
-import sys
-
-path, paper_hex = sys.argv[1:3]
-with open(path, "rb") as handle:
-    data = handle.read()
-parts = data.split(b"\n", 3)
-width, height = map(int, parts[1].split())
-pixels = parts[3]
-paper = tuple(int(paper_hex.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4))
-
-def ink(x, y):
-    i = (y * width + x) * 3
-    return sum(abs(pixels[i + k] - paper[k]) for k in range(3)) > 60
-
-# The first columns hold the antialiased edge of the last glyph.
-column = next((x for x in range(4, width) if any(ink(x, y) for y in range(height))), None)
-if column is None:
-    sys.exit("# no logo found right of the page number")
-gap = column / 4
-print("# gap between the page number and the logo: %.1f pt" % gap)
-sys.exit(0 if gap >= 8 else 1)
-PY
-	local status=$?
-	rm -rf "${dir}"
-	return "${status}"
+	# shellcheck disable=SC2064 # the trap removes this call's directory, so it expands now
+	trap "rm -rf '${dir}'" RETURN
+	pdftoppm -r 144 -f 1 -l 1 -x "$(awk -v v="${x1}" 'BEGIN { printf "%d", v * 2 }')" -y "$(awk -v v="${y0}" 'BEGIN { printf "%d", v * 2 - 8 }')" \
+		-W 60 -H "$(awk -v a="${y0}" -v b="${y1}" 'BEGIN { printf "%d", (b - a) * 2 + 16 }')" -singlefile "${output}" "${dir}/band"
+	image="${dir}/band.ppm"
+	read -r width height <<<"$(ppm_size "${image}")"
+	paper="$(hex_rgb "$(preset_value gold light paper)")"
+	for ((x = 2; x < width; x++)); do
+		for ((y = 0; y < height; y += 2)); do
+			if [ "$(colour_distance "$(pixel "${image}" "${x}" "${y}")" "${paper}")" -gt 60 ]; then
+				printf '# gap between the page number and the logo: %s pt\n' "$((x / 2))"
+				[ "${x}" -ge 16 ]
+				return
+			fi
+		done
+	done
+	printf '# no logo found right of the page number\n'
+	return 1
 }
 
 case "${1:-}" in
@@ -512,7 +498,7 @@ margin-notes)
 	expect "margin-notes-in-text" "the margin note, the aside and the margin footnote in the text, with no word over another" margin_notes_in_text
 	;;
 wide-table)
-	expect "wide-table-fits" "the 12 columns of the table in the text column, with no word over the next one" wide_table_fits
+	expect "wide-table-fits" "the 12 columns of the table in the ${2:-text} column, at 8 pt or more, with no word over the next one" wide_table_fits "${2:-}"
 	;;
 article-margin)
 	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin

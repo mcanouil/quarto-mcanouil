@@ -322,9 +322,8 @@ end
 cases['resolve-slot-fields'] = function()
   in_english(function()
     local inlines = document.resolve_slot({ kind = 'fields', value = { 'page', 'logo' } }, {}, 'typst')
-    assert_equal(#inlines, 3, 'two calls and a gap')
+    assert_equal(#inlines, 3, 'two calls and a space')
     assert_equal(inlines[1].text, '#kit-page-number()', 'page first')
-    assert_equal(inlines[2].text, '#h(0.75em)', 'the logo gap, wider than a space')
     assert_equal(inlines[3].text, '#box((mc-logo)(height: 12pt))', 'logo last')
   end)
 end

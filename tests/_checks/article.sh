@@ -44,25 +44,12 @@ outer_margin_left() {
 		END { printf "%.2f", width - (far + wide + sep) / 25.4 * 72 }' "${typ}"
 }
 
-# Answer the page number that holds a word, or nothing.
-# $1 word.
-page_of_word() {
-	local page total
-	total="$(pdf_page_count "${output}")"
-	for ((page = 1; page <= total; page++)); do
-		if page_words "${page}" | awk -v word="$1" '$5 == word { found = 1 } END { exit !found }'; then
-			printf '%d' "${page}"
-			return 0
-		fi
-	done
-}
-
 # Succeed when the words of a margin note start in the outer margin, beside the paragraph that calls it, and the
 # call point stays in the body column.
 # $1 first word of the note. $2 call point word.
 note_in_margin() {
 	local page edge note_x note_y call_x call_y
-	page="$(page_of_word "$1")"
+	page="$(pdf_page_of_word "${output}" "$1")"
 	[ -n "${page}" ] || return 1
 	edge="$(outer_margin_left)"
 	read -r note_x note_y <<<"$(page_words "${page}" | awk -v word="$1" '$5 == word { print $1, $2; exit }')"
@@ -143,7 +130,7 @@ clear_of_article_motif() {
 
 # Succeed when the margin note is on page 1, and it does not reach into the shapes of the corner motif.
 short_note_clear() {
-	[ "$(page_of_word Titlenote)" = 1 ] && clear_of_article_motif
+	[ "$(pdf_page_of_word "${output}" Titlenote)" = 1 ] && clear_of_article_motif
 }
 
 case "${1:-}" in

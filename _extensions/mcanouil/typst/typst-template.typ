@@ -110,6 +110,10 @@ $workshop-handout.typ()$
   mc-types.at(type)(meta + (layout: layout, kind: kind), body)
 }
 $if(mcanouil-margin-column)$
+
+// A table too wide for the text column at the smallest table size spreads into
+// the margin column.
+#let mc-fit-table = mc-fit-table.with(wide: wideblock.with(side: "outer"))
 $else$
 
 // A type with no margin column shows Quarto's margin notes, margin figures
