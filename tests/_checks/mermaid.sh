@@ -49,6 +49,10 @@ html | revealjs)
 		css_has '--mermaid-fg-color--lightest: ?color-mix\(in srgb, ?var\(--mc-paper\)'
 	expect 'mermaid-font' 'the labels in the font that Mermaid measures' \
 		css_has '--mermaid-font-family: ?"trebuchet ms"'
+	if [ "${format}" = revealjs ]; then
+		expect 'mermaid-deck-fit' 'the diagram as wide as the slide body, with a height cap' \
+			css_has 'svg\.mermaid-js ?\{[^}]*width: ?100%[^}]*max-height: ?440px'
+	fi
 	;;
 typst)
 	expect 'mermaid-image' 'the diagram as an image in the Typst source' \

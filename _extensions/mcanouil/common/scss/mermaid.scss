@@ -31,11 +31,17 @@ body,
   --mermaid-font-family: "trebuchet ms", verdana, arial, sans-serif;
 }
 
-// Reveal.js centres a figure, but Mermaid sets the width of its image to the
-// full column and caps it at the size of the diagram, which leaves it on the
-// left.
+// Mermaid caps its image at the natural size of the diagram, a fraction of the
+// slide, and puts it on the left. Fill the width of the slide body instead and
+// centre the diagram. The image keeps its ratio, so a tall diagram takes the
+// height cap, as wide as it fits, and never overflows. A figure that the
+// author aligns with `fig-align` keeps Quarto's own rule.
 .reveal .quarto-figure-default svg.mermaid-js {
   display: block;
+  width: 100%;
+  max-width: 100% !important;
+  height: auto;
+  max-height: 440px;
   margin-inline: auto;
 }
 
