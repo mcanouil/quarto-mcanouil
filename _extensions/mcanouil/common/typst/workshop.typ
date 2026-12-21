@@ -73,8 +73,7 @@
     set text(size: body-size) if body-size != none
     body
   }
-  // An exercise stays whole, so the link to its answer never sits alone at the top of the next page.
-  block(width: 100%, above: 1em, below: 1em, breakable: kind != "exercise", clip: true, radius: theme.at("radius", default: 2pt), stroke: stroke, {
+  block(width: 100%, above: 1em, below: 1em, breakable: true, clip: true, radius: theme.at("radius", default: 2pt), stroke: stroke, {
     if look == "band" {
       block(width: 100%, below: 0pt, sticky: true, fill: style.fill, inset: (x: 1em, y: 0.6em), text(size: 0.95em, head))
       block(width: 100%, above: 0pt, inset: (x: 1em, top: 0.8em, bottom: 0.9em), content)

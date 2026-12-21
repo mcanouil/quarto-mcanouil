@@ -6,6 +6,7 @@ set -euo pipefail
 #
 # Usage: workshop.sh <preset>    HTML page, PDF handout (solutions at the end) and deck of one preset
 #        workshop.sh exercise-break   PDF handout with an exercise at a page break
+#        workshop.sh exercise-tall    PDF handout with an exercise taller than a page
 #        workshop.sh inline      PDF handout with each solution in its exercise
 #        workshop.sh hide        PDF handout without the solutions
 #        workshop.sh solution-attrs   a solution keeps its heading, name, identifier, class and data attribute
@@ -262,18 +263,33 @@ solutions_hidden() {
 		! grep -qF 'Solution' <<<"${text}"
 }
 
-# Succeed when no page holds more "Solution: page n" links than exercise boxes, so a box never breaks
-# across a page and leaves a lone link at the top of the next page.
+# Succeed when no page starts with a "Solution: page n" link, so a link is never alone at the top of a page
+# after its exercise box.
 solution_links_follow_boxes() {
-	local page pages links boxes status=0
+	local page pages first status=0
 	pages="$(pdf_page_count "${output}")"
 	for ((page = 1; page <= pages; page++)); do
-		links="$(pdftotext -f "${page}" -l "${page}" "${output}" - | grep -c 'Solution: page' || true)"
-		boxes="$(pdftotext -f "${page}" -l "${page}" "${output}" - | grep -c 'Exercise [0-9]' || true)"
-		if [ "${links}" -gt "${boxes}" ]; then
-			printf '# page %s has %s solution links and %s exercise labels\n' "${page}" "${links}" "${boxes}"
+		first="$(pdftotext -f "${page}" -l "${page}" "${output}" - | awk 'NF { print; exit }')"
+		case "${first}" in
+		"Solution: page"*)
+			printf '# page %s starts with "%s"\n' "${page}" "${first}"
 			status=1
-		fi
+			;;
+		esac
+	done
+	return "${status}"
+}
+
+# Succeed when every marker is in the text of the PDF.
+# $@ markers.
+markers_present() {
+	local marker status=0 flat
+	flat="$(pdftotext "${output}" - | tr -s '[:space:]' ' ')"
+	for marker in "$@"; do
+		grep -qF -- "${marker}" <<<"${flat}" || {
+			printf '# missing: %s\n' "${marker}"
+			status=1
+		}
 	done
 	return "${status}"
 }
@@ -321,6 +337,11 @@ gold | mono | quarto | terminal)
 	expect "no-ligatures-pdf-${1}" "ligatures: false and calt off in the Typst raw show rule" no_ligatures
 	find_verapdf
 	expect "workshop-pdf-ua1-${1}" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
+	;;
+exercise-tall)
+	expect "workshop-pdf-tall-text" "the whole text of an exercise taller than a page" markers_present TALL-START TALL-MIDDLE TALL-END
+	expect "workshop-pdf-tall-link" "the solution link not alone at the top of a page" solution_links_follow_boxes
+	expect "workshop-pdf-tall-link-shown" "the solution link present" markers_present "Solution: page"
 	;;
 exercise-break)
 	expect "workshop-pdf-break-link-with-box" "the solution link stays on the page of its exercise box" solution_links_follow_boxes

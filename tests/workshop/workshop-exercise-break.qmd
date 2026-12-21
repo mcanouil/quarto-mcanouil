@@ -18,7 +18,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: An exercise box that would cross a page boundary moves whole to the next page, so a solution link never sits alone at the top of a page, and a page with no running header text has no header rule.
+        description: An exercise that ends at a page boundary keeps its solution link with its last paragraph, so the link never sits alone at the top of a page, and a page with no running header text has no header rule.
         check: bash _checks/workshop.sh exercise-break
     mcanouil-typst:
       noErrors: true
@@ -28,9 +28,13 @@ _quarto:
 
 {{< lipsum 3 >}}
 
+```{=typst}
+#v(108pt)
+```
+
 ::: {.exercise duration="15 min" format="solo"}
 
-{{< lipsum 2 >}}
+Create a page.
 
 ::: {.solution}
 
