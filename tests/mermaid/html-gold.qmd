@@ -1,0 +1,29 @@
+---
+title: Mermaid in HTML
+format:
+  mcanouil-html: default
+extensions:
+  mcanouil:
+    preset: gold
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A Mermaid diagram in an HTML page reads its colours and its font from the tokens of the preset.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/mermaid.sh
+    mcanouil-html:
+      noErrors: true
+---
+
+# Diagram
+
+```{mermaid}
+%%| fig-alt: A flow chart from screened to randomised to analysed.
+flowchart LR
+  A[Screened] --> B[Randomised] --> C[Analysed]
+  subgraph S [Analysis set]
+    C --> D{Done?}
+  end
+```

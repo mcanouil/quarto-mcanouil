@@ -1,0 +1,52 @@
+/*-- scss:defaults --*/
+
+/*-- scss:rules --*/
+
+// Quarto draws a Mermaid diagram from its own `--mermaid-*` custom properties,
+// which it fills from the Sass colours of the theme. Here those colours are
+// the bootstrap defaults, so a diagram came out generic blue on the preset
+// and near-invisible on a dark page. Read the colours from the `--mc-*` tokens
+// of the preset instead. The tokens are set again on each dark and ground
+// slide of a deck, so the rule is declared on the slide as well as the page.
+// The root rule of Quarto has the same weight as `:root`, so `body` wins it.
+body,
+.reveal .slides section {
+  --mermaid-bg-color: var(--mc-paper);
+  --mermaid-edge-color: color-mix(in srgb, var(--mc-ink) 75%, var(--mc-paper));
+  --mermaid-node-bg-color: var(--mc-tint);
+  --mermaid-node-fg-color: var(--mc-accent);
+  --mermaid-fg-color: var(--mc-ink);
+  --mermaid-fg-color--lighter: var(--mc-line);
+  // Quarto paints a subgraph with `--mermaid-fg-color--lightest`, a lightened
+  // text colour: dark grey on a light page and white on a dark one. Paint it
+  // from the surface instead.
+  // Upstream: https://github.com/quarto-dev/quarto-cli/issues/9178
+  // Remove when: the minimum Quarto version includes the fix.
+  --mermaid-fg-color--lightest: color-mix(in srgb, var(--mc-paper) 92%, var(--mc-ink));
+  --mermaid-label-bg-color: var(--mc-paper);
+  --mermaid-label-fg-color: var(--mc-ink);
+  // Mermaid measures each label in its own font before the page font is
+  // known, so a label in another font spills out of its box. Draw the labels
+  // in the font that Mermaid measures.
+  --mermaid-font-family: "trebuchet ms", verdana, arial, sans-serif;
+}
+
+// Reveal.js centres a figure, but Mermaid sets the width of its image to the
+// full column and caps it at the size of the diagram, which leaves it on the
+// left.
+.reveal .quarto-figure-default svg.mermaid-js {
+  display: block;
+  margin-inline: auto;
+}
+
+// Reveal.js scales the slide with a transform. Mermaid measures a subgraph
+// title in that scale, so the box is narrower than the title and clips it.
+// Let the title overflow its box on both sides instead.
+.reveal .cluster-label foreignObject {
+  overflow: visible;
+
+  > div {
+    display: flex !important;
+    justify-content: center;
+  }
+}
