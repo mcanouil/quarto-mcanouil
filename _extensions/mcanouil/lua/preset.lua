@@ -305,14 +305,8 @@ end
 --- @param defaults table<string, any> Options to set when unset
 --- @return table The `typst-render` options of the document
 local function typst_render_defaults(meta, defaults)
-  local extensions = meta.extensions
-  if extensions == nil then
-    extensions = pandoc.MetaMap({})
-  end
-  local config = extensions['typst-render']
-  if config == nil then
-    config = pandoc.MetaMap({})
-  end
+  local extensions = meta.extensions or pandoc.MetaMap({})
+  local config = extensions['typst-render'] or pandoc.MetaMap({})
   for key, value in pairs(defaults) do
     if config[key] == nil then
       config[key] = value
