@@ -1,6 +1,7 @@
 /**
  * Deck script of the Reveal.js format: footer of each PDF page, slide states
- * in scroll view, and keyboard access to the chalkboard buttons.
+ * in scroll view, tables that fit their slide, and keyboard access to the
+ * chalkboard buttons.
  *
  * @license MIT
  * @copyright 2026 Mickaël Canouil
@@ -65,6 +66,26 @@
     });
   };
 
+  // A slide has no scroll bar, so a table wider than the content box of its
+  // slide is cut at the edge. This shrinks the text of such a table, a step at
+  // a time because the cell padding does not scale, until the table fits or
+  // the text is at 45 % of its size. A slide that is not shown has no layout,
+  // so each slide is fitted when it is shown, and each page in a PDF export.
+  const fitTables = (root) => {
+    root.querySelectorAll("table").forEach((table) => {
+      const slide = table.closest("section");
+      if (!slide || table.offsetWidth === 0) return;
+      const style = getComputedStyle(slide);
+      const limit = slide.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      let size = 100;
+      table.style.fontSize = "";
+      for (let step = 0; step < 4 && table.offsetWidth > limit && size > 45; step++) {
+        size = Math.max(45, (size * limit) / table.offsetWidth - 0.5);
+        table.style.fontSize = `${size}%`;
+      }
+    });
+  };
+
   // Quarto makes each chalkboard button a `span` with an `onclick` handler, so
   // the keyboard cannot reach it and a screen reader does not announce it as
   // a button. This gives each one a role, a name from its title, a place in
@@ -91,11 +112,23 @@
   if (!window.Reveal) return;
   // This script loads after Reveal.initialize, so pdf-ready can fire before
   // the listener exists. paginate skips a page that has a footer.
-  Reveal.on("pdf-ready", paginate);
-  if (Reveal.isPrintView()) paginate();
+  Reveal.on("pdf-ready", () => {
+    paginate();
+    fitTables(document);
+  });
+  if (Reveal.isPrintView()) {
+    paginate();
+    fitTables(document);
+  }
   const run = () => {
     watchStates();
     chalkboardButtons();
+    const fitCurrent = () => {
+      const slide = Reveal.getCurrentSlide();
+      if (slide) fitTables(slide);
+    };
+    Reveal.on("slidechanged", fitCurrent);
+    document.fonts.ready.then(fitCurrent);
   };
   const start = () => {
     if (Reveal.isReady()) run();
