@@ -112,14 +112,12 @@
   if (!window.Reveal) return;
   // This script loads after Reveal.initialize, so pdf-ready can fire before
   // the listener exists. paginate skips a page that has a footer.
-  Reveal.on("pdf-ready", () => {
+  const printPages = () => {
     paginate();
     fitTables(document);
-  });
-  if (Reveal.isPrintView()) {
-    paginate();
-    fitTables(document);
-  }
+  };
+  Reveal.on("pdf-ready", printPages);
+  if (Reveal.isPrintView()) printPages();
   const run = () => {
     watchStates();
     chalkboardButtons();
