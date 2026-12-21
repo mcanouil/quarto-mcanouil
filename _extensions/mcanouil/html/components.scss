@@ -547,6 +547,29 @@ main dl:not(.code-annotation-container-grid) > dd {
   text-transform: uppercase;
 }
 
+// The heading of an appendix section of the author has sub-headings, so it is
+// a real heading, larger than they are: Quarto turns `# Listings {.appendix}`
+// into the small label above, which put it below its own `##` headings.
+// Quarto sets `font-size: 1em !important` on that heading, so its size is the
+// font size of the section, and the contents of the section take the page
+// size back.
+// Upstream: none filed (Quarto forces the size of every appendix heading).
+// Remove when: Quarto leaves the size of the heading of an appendix section
+// to the stylesheet.
+#quarto-appendix.default section.appendix {
+  font-size: 2rem;
+}
+
+#quarto-appendix.default section.appendix > .quarto-appendix-heading {
+  color: var(--mc-ink);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+#quarto-appendix.default section.appendix > .quarto-appendix-contents {
+  font-size: 1rem;
+}
+
 // Quarto paints the appendix with a colour that Sass computed from the light
 // Bootstrap values, and fades it, which lowers the contrast of the appendix,
 // the footnotes and the back links.

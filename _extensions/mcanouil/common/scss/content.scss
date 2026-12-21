@@ -38,15 +38,6 @@ mjx-container[display="true"],
   overflow-x: auto;
 }
 
-// Quarto paints a Mermaid subgraph with `--mermaid-fg-color--lightest`, a
-// lightened text colour, which is a dark grey on a light page and white on a
-// dark one. Paint it from the page surface instead.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/9178
-// Remove when: the minimum Quarto version includes the fix.
-:root:root {
-  --mermaid-fg-color--lightest: color-mix(in srgb, var(--kit-paper) 92%, var(--kit-ink));
-}
-
 // "In this chapter" list of a report, after a chapter heading or in the title
 // block of a book chapter.
 .kit-chapter-contents {

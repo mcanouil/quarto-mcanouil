@@ -499,7 +499,9 @@ end
 
 --- Deliver the type, the resolved slots, the authors and the logo to Typst as
 --- `mcanouil-type`, `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header`,
---- `mcanouil-footer`, `mcanouil-page-line`, `mcanouil-photos`, `mcanouil-authors` and `mcanouil-logo`.
+--- `mcanouil-footer`, `mcanouil-header-empty`, `mcanouil-page-line`, `mcanouil-photos`, `mcanouil-authors` and
+--- `mcanouil-logo`. `mcanouil-header-empty` is true when every header slot is empty: the page then has no header
+--- and no header rule.
 --- Stops the render, with a message, when the type cannot be rendered.
 --- @param meta table Document metadata
 --- @return table Metadata
@@ -533,15 +535,24 @@ local function deliver(meta)
     end
     meta['mcanouil-' .. resolved.type .. '-standard'] = standard
     M.deliver_strings(meta, resolved.type)
+    if resolved.type == 'letter' and meta.signature ~= nil and meta['signature-image'] == nil then
+      ctx.warn('`signature` of a letter is ignored; use `signature-image` for the image of the signature.')
+    end
     disable_gitlink(meta)
   end
   local furniture = M.furniture(meta)
   for _, part in ipairs(slots.PARTS) do
     local delivered = {}
+    local empty = true
     for _, slot in ipairs(slots.SLOTS) do
-      delivered[slot] = pandoc.MetaInlines(M.resolve_slot(furniture[part][slot], meta, 'typst'))
+      local inlines = M.resolve_slot(furniture[part][slot], meta, 'typst')
+      empty = empty and #inlines == 0
+      delivered[slot] = pandoc.MetaInlines(inlines)
     end
     meta['mcanouil-' .. part] = delivered
+    if part == 'header' and empty then
+      meta['mcanouil-header-empty'] = true
+    end
   end
   meta['mcanouil-page-line'] = slots.page_line(furniture)
   meta['mcanouil-photos'] = kit.options(meta).photos == true

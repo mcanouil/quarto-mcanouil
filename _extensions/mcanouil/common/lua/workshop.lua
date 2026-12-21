@@ -647,7 +647,18 @@ function M.writer(format, settings, ctx)
       pandoc.RawBlock('typst', '#kit-ws-block(' .. escape.typst_string(kind) .. ', '
         .. escape.typst_string(head.title) .. ', ['),
     })
-    blocks:extend(body)
+    local last = body[#body]
+    local linked = #body > 1 and last.t == 'RawBlock' and last.text:find('^#kit%-ws%-answer%-link') ~= nil
+    -- The block before the link to an answer sticks to the link, so the link never sits alone on a page.
+    for position, content in ipairs(body) do
+      if linked and position == #body - 1 then
+        blocks:insert(pandoc.RawBlock('typst', '#block(sticky: true)['))
+        blocks:insert(content)
+        blocks:insert(pandoc.RawBlock('typst', ']'))
+      else
+        blocks:insert(content)
+      end
+    end
     local label = identifier ~= '' and (' <' .. identifier .. '>') or ''
     blocks:insert(pandoc.RawBlock('typst', '], ' .. typst_settings(head) .. ')' .. label))
     return blocks

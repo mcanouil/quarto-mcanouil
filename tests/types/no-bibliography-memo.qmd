@@ -1,0 +1,21 @@
+---
+title: A memo that cites nothing
+author: Test Author
+bibliography: references.bib
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: memo
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A memo with a bibliography file and no citation has no empty Bibliography heading and no bibliography call in the Typst source.
+        check: bash _checks/types.sh no-bibliography
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+The memo cites nothing.

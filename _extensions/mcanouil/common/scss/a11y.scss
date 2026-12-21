@@ -162,3 +162,24 @@ body.quarto-dark a.lightbox:has(> img.light-content) {
   max-width: 100%;
   overflow-x: auto;
 }
+
+// A box that scrolls sideways shows its scroll bar at all times. macOS hides
+// an overlay scroll bar until the box is scrolled, so a wide table or a long
+// line of code gave no sign that it goes on. Styling the bar makes the browser
+// draw it at rest, in the colours of the preset.
+// Upstream: none filed (the overlay scroll bar is a setting of the system).
+.kit-table-scroll,
+div.sourceCode > pre {
+  &::-webkit-scrollbar {
+    height: 0.5rem;
+  }
+
+  &::-webkit-scrollbar-track {
+    background-color: var(--kit-tint);
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 99rem;
+    background-color: var(--kit-muted);
+  }
+}

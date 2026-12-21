@@ -31,7 +31,7 @@ _quarto:
     mcanouil-html:
       noErrors: true
       ensureFileRegexMatches:
-        - ['<iconify-icon ', 'id="veil-config"', 'typst-block-1\.svg', '<section id="nested-heading" class="level3 unlisted unnumbered"', '<span data-prism="h">prism span', 'class="light-content"', 'id="mobile-toc-options"', 'id="quarto-remember-config"']
+        - ['<iconify-icon ', 'id="veil-config"', 'typst-block-1-light\.svg', '<section id="nested-heading" class="level3 unlisted unnumbered"', '<span data-prism="h">prism span', 'class="light-content"', 'id="mobile-toc-options"', 'id="quarto-remember-config"']
         - ['<div class="code-with-filename-file">', 'href="https://github\.com/quarto-dev/quarto-cli/issues/12"', 'Reusable content\.</p>[\s\S]*Reusable content\.</p>', '<section id="offset-heading" class="level4', 'class="preview-colour"', '<details><summary>Standard Output']
 ---
 
