@@ -315,7 +315,23 @@ terminal_marks() {
 	fi
 }
 
+# Succeed when the PDF holds no "Bibliography" heading and the Typst source has no bibliography call.
+no_bibliography() {
+	! pdf_text "${output}" | grep -qF Bibliography && ! grep -qF '#bibliography(' "${typ}"
+}
+
+# Succeed when the Typst source keeps its bibliography call.
+keeps_bibliography() {
+	grep -qF '#bibliography(' "${typ}"
+}
+
 case "${1:-}" in
+no-bibliography)
+	expect "no-bibliography" "no Bibliography heading and no bibliography call when nothing is cited" no_bibliography
+	;;
+nocite-bibliography)
+	expect "nocite-bibliography" "the bibliography call stays when a nocite entry lists a source" keeps_bibliography
+	;;
 references-last)
 	expect "references-last" "Introduction, then the unnumbered References and the first reference, then Appendix A" references_last
 	;;

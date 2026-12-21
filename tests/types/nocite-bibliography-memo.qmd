@@ -1,0 +1,22 @@
+---
+title: A memo that lists a source
+author: Test Author
+bibliography: references.bib
+nocite: "@doe2020"
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: memo
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A memo with a `nocite` entry keeps its bibliography.
+        check: bash _checks/types.sh nocite-bibliography
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+The memo lists a source without citing it.

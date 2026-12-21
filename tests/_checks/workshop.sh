@@ -5,6 +5,8 @@ set -euo pipefail
 # Check hook: the workshop type in its three formats, from one session file.
 #
 # Usage: workshop.sh <preset>    HTML page, PDF handout (solutions at the end) and deck of one preset
+#        workshop.sh exercise-break   PDF handout with an exercise at a page break
+#        workshop.sh exercise-tall    PDF handout with an exercise taller than a page
 #        workshop.sh inline      PDF handout with each solution in its exercise
 #        workshop.sh hide        PDF handout without the solutions
 #        workshop.sh solution-attrs   a solution keeps its heading, name, identifier, class and data attribute
@@ -261,6 +263,60 @@ solutions_hidden() {
 		! grep -qF 'Solution' <<<"${text}"
 }
 
+# Succeed when no page starts with a "Solution: page n" link, so a link is never alone at the top of a page
+# after its exercise box.
+solution_links_follow_boxes() {
+	local page pages first status=0
+	pages="$(pdf_page_count "${output}")"
+	for ((page = 1; page <= pages; page++)); do
+		first="$(pdftotext -f "${page}" -l "${page}" "${output}" - | awk 'NF { print; exit }')"
+		case "${first}" in
+		"Solution: page"*)
+			printf '# page %s starts with "%s"\n' "${page}" "${first}"
+			status=1
+			;;
+		esac
+	done
+	return "${status}"
+}
+
+# Succeed when every marker is in the text of the PDF.
+# $@ markers.
+markers_present() {
+	local marker status=0 flat
+	flat="$(pdftotext "${output}" - | tr -s '[:space:]' ' ')"
+	for marker in "$@"; do
+		grep -qF -- "${marker}" <<<"${flat}" || {
+			printf '# missing: %s\n' "${marker}"
+			status=1
+		}
+	done
+	return "${status}"
+}
+
+# Succeed when the header band of page 2 is blank: a header with no text draws no rule either.
+header_band_blank() {
+	local prefix="${output%.pdf}-header"
+	pdftoppm -r 50 -f 2 -l 2 -singlefile "${output}" "${prefix}"
+	python3 -I - "${prefix}.ppm" <<'PY'
+import sys
+
+data = open(sys.argv[1], "rb").read()
+magic, size, _depth, pixels = data.split(b"\n", 3)
+width, height = map(int, size.split())
+paper = pixels[(3 * width + 40) * 3:(3 * width + 40) * 3 + 3]
+dpmm = 50 / 25.4
+inked = 0
+for y in range(int(8 * dpmm), int(22 * dpmm)):
+    for x in range(int(10 * dpmm), width - int(10 * dpmm)):
+        at = (y * width + x) * 3
+        if sum(abs(a - b) for a, b in zip(pixels[at:at + 3], paper)) > 40:
+            inked += 1
+if inked:
+    sys.exit("# %d inked pixels in the header band of page 2" % inked)
+PY
+}
+
 # Succeed when the Typst raw show rule turns ligatures and contextual
 # alternates off.
 no_ligatures() {
@@ -275,10 +331,21 @@ gold | mono | quarto | terminal)
 		solution_at_end "${SOLUTION_1}" "${EXERCISE_1}"
 	expect "workshop-pdf-end-second-${1}" "the second solution after the checkpoint, behind its page link" \
 		solution_at_end "${SOLUTION_2}" "${EXERCISE_2}"
+	expect "workshop-pdf-link-with-box-${1}" "the solution link stays on the page of its exercise box" solution_links_follow_boxes
+	expect "workshop-pdf-no-header-rule-${1}" "no header rule on page 2, where every header slot is empty" header_band_blank
 	expect "workshop-pdf-end-links-${1}" "the page links point at the solution headings" solution_links
 	expect "no-ligatures-pdf-${1}" "ligatures: false and calt off in the Typst raw show rule" no_ligatures
 	find_verapdf
 	expect "workshop-pdf-ua1-${1}" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
+	;;
+exercise-tall)
+	expect "workshop-pdf-tall-text" "the whole text of an exercise taller than a page" markers_present TALL-START TALL-MIDDLE TALL-END
+	expect "workshop-pdf-tall-link" "the solution link not alone at the top of a page" solution_links_follow_boxes
+	expect "workshop-pdf-tall-link-shown" "the solution link present" markers_present "Solution: page"
+	;;
+exercise-break)
+	expect "workshop-pdf-break-link-with-box" "the solution link stays on the page of its exercise box" solution_links_follow_boxes
+	expect "workshop-pdf-break-no-header-rule" "no header rule on page 2, where every header slot is empty" header_band_blank
 	;;
 inline)
 	expect "workshop-pdf-inline" "each solution inside its exercise, and no page link" solutions_inline

@@ -48,7 +48,7 @@ flat_in_order() {
 # Succeed when the text of the PDF holds a string.
 # $1 string.
 flat_has() {
-	flat_text | grep -qF -- "$1"
+	grep -qF -- "$1" <<<"$(flat_text)"
 }
 
 # Succeed when the text of the PDF lacks a string.
@@ -65,6 +65,49 @@ header_cells_at_least() {
 	[ "${count}" -ge "$1" ]
 }
 
+# Succeed when the line under a label starts at least 9 points below the top of the label,
+# so the label does not touch its value.
+# $1 label word.
+label_clear_of_value() {
+	pdf_page_words "${output}" 1 | awk -v label="$1" '
+		{ x[NR] = $1; y[NR] = $2 }
+		$5 == label && !l { l = NR }
+		END {
+			if (!l) exit 1
+			best = ""
+			for (i = 1; i <= NR; i++) {
+				d = y[i] - y[l]
+				if (d > 1 && (x[i] - x[l]) < 1 && (x[i] - x[l]) > -1 && (best == "" || d < best)) best = d
+			}
+			exit !(best != "" && best >= 9)
+		}'
+}
+
+# Succeed when the right edge of the first box of a word is within a range, in millimetres from the left
+# edge of the page. The right margin of an invoice is at 190 mm.
+# $1 word. $2 minimum. $3 maximum.
+word_right_between() {
+	page1_words_mm | awk -v word="$1" -v lo="$2" -v hi="$3" '$5 == word && !f { f = 1; ok = ($3 >= lo && $3 <= hi) } END { exit !(f && ok) }'
+}
+
+# Succeed when each given word ends at the right margin.
+# $@ words.
+flush_right() {
+	local word
+	for word in "$@"; do
+		word_right_between "${word}" 188 190.5 || return 1
+	done
+}
+
+# Succeed when no mark is inked at any given vertical position.
+# $@ y in millimetres.
+no_marks_at() {
+	local y
+	for y in "$@"; do
+		no_mark_at "${y}" || return 1
+	done
+}
+
 case "${1:-}" in
 totals)
 	find_verapdf
@@ -73,13 +116,16 @@ totals)
 	expect "invoice-totals-currency" "the currency symbol on the total" flat_has "€3,025.84"
 	expect "invoice-table-headers" "tagged header cells for the five columns" header_cells_at_least 5
 	expect "invoice-ua1" "veraPDF ua1 compliance" verapdf_ua1 "${output}"
-	expect "invoice-window" "the recipient in the NF window at x 110, y 50, 80 by 35 mm" recipient_in_window Company France 110 50 80 35
+	expect "invoice-right" "the title and the recipient flush with the right margin" flush_right Invoice Ltd Road
 	expect "invoice-sender-left" "the sender at the left margin" word_x_between Mickaël 19 22
 	expect "invoice-legal-line" "the registration and the VAT number after the terms" flat_in_order "Terms" "Registration number 123 456 789" "VAT number FR1234567890"
-	expect "invoice-fold-marks" "fold marks at 99 and 198 mm" marks_at 99 198
+	expect "invoice-no-fold-marks" "no fold marks, as an invoice is sent as a file" no_marks_at 99 198
 	expect "invoice-payment" "the payment box with the bank details and the reference" flat_in_order "Payment" "AZERTYUI" "FR12 1234 4567 7890 1234 5678 901" "REF-2026-014"
 	expect "invoice-terms" "the terms with the days to pay, the late fee and the penalty" flat_in_order "Terms" "paid in 30 days" "late fee of 2.28 %" "penalty of €40.00 for recovery costs"
-	expect "invoice-dates" "the dates in the reference block" flat_in_order "2026-014" "2026-11-01" "2026-12-01"
+	expect "invoice-dates" "the dates written long, in the reference block" flat_in_order "2026-014" "1 November 2026" "1 December 2026"
+	expect "invoice-no-iso-dates" "no ISO date, also in the terms" flat_lacks "2026-11-01"
+	expect "invoice-terms-date" "the long issue date in the terms" flat_in_order "Terms" "sent you this invoice on 1 November 2026"
+	expect "invoice-label-gap" "the issue date clear of its label" label_clear_of_value Issued
 	;;
 escaped)
 	expect "invoice-escaped-penalty" "the penalty with its quotes, set as typographic quotes, and its backslash" \
@@ -108,14 +154,16 @@ fee)
 fr)
 	expect "invoice-fr-labels" "the French labels" flat_in_order "Facture" "Désignation" "Quantité" "Prix unitaire" "TVA" "Sous-total"
 	expect "invoice-fr-money" "the French number format and the euro after the amount" flat_in_order "Sous-total" "2 524,49 €" "TVA 20 %" "500,00 €" "TVA 5,5 %" "1,35 €" "Total" "3 025,84 €"
-	expect "invoice-fr-window" "the recipient in the NF window" recipient_in_window Company France 110 50 80 35
+	expect "invoice-fr-right" "the title and the recipient flush with the right margin" flush_right Facture Ltd Road
 	expect "invoice-fr-terms" "the French terms" flat_in_order "Conditions" "30 jours"
+	expect "invoice-fr-dates" "the French long dates" flat_in_order "Date d'émission" "1 novembre 2026" "Date d'échéance" "1 décembre 2026"
+	expect "invoice-fr-terms-date" "the French long date in the terms" flat_in_order "Conditions" "adressé cette facture le 1 novembre 2026"
 	;;
 din)
-	expect "invoice-din-window" "the recipient in the DIN window at x 20, y 45, 85 by 45 mm" recipient_in_window Company Germany 20 45 85 45
-	expect "invoice-din-reference-block" "the dates in the reference block at x 125" word_x_between Issued 124 127
-	expect "invoice-din-sender-right" "the sender above the reference block at x 125" word_x_between Mickaël 124 127
-	expect "invoice-din-fold-marks" "fold marks at 105 and 210 mm, punch mark at 148.5 mm" marks_at 105 210 148.5
+	expect "invoice-din-recipient-left" "the recipient at the left margin" word_x_between Company 24 27
+	expect "invoice-din-right" "the sender and the dates flush with the right margin" flush_right Canouil 2026-014
+	expect "invoice-din-no-return-line" "no return line above the recipient" page_lacks "Mickaël Canouil · 12 Example Street"
+	expect "invoice-din-no-marks" "no fold marks and no punch mark" no_marks_at 105 210 148.5
 	;;
 *)
 	printf 'Bail out! unknown case %s\n' "${1:-}"
