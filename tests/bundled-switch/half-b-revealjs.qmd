@@ -33,7 +33,7 @@ _quarto:
     mcanouil-revealjs:
       noErrors: true
       ensureFileRegexMatches:
-        - ['<iconify-icon ', 'id="veil-config"', 'typst-block-1\.svg', '<h3 class="unlisted unnumbered" data-toc-depth="0"', '<span data-prism="r">prism span', 'class="light-content"', '<h2>Cascade slide</h2>[\s\S]*<h2>Cascade slide</h2>', 'id="quarto-remember-config"', '''revealjsCodefrag'': \{"enabled":false\}', '''revealjsTabset'': \{"enabled":false\}', '''revealjsA11y'': \{\}']
+        - ['<iconify-icon ', 'id="veil-config"', 'typst-block-1-light\.svg', '<h3 class="unlisted unnumbered" data-toc-depth="0"', '<span data-prism="r">prism span', 'class="light-content"', '<h2>Cascade slide</h2>[\s\S]*<h2>Cascade slide</h2>', 'id="quarto-remember-config"', '''revealjsCodefrag'': \{"enabled":false\}', '''revealjsTabset'': \{"enabled":false\}', '''revealjsA11y'': \{\}']
         - ['<div class="code-with-filename-file">', 'href="https://github\.com/quarto-dev/quarto-cli/issues/12"', 'Reusable content\.</p>[\s\S]*Reusable content\.</p>', '<h4[^>]*id="offset-heading"', 'class="preview-colour"']
 ---
 
