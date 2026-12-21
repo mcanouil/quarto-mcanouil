@@ -1,0 +1,35 @@
+---
+title: Bundled switch, half B, typst
+engine: markdown
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  gitlink:
+    repository-name: quarto-dev/quarto-cli
+    enabled: false
+    widget:
+      enabled: false
+  typst-extras:
+    list-of: true
+  code-window:
+    enabled: false
+  div-reuse:
+    enabled: false
+  offset-headings:
+    enabled: false
+  preview-colour:
+    enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With code-window, div-reuse, gitlink, offset-headings, preview-colour set to enabled false, those bundled extensions leave no trace in the typst output, and the other bundled extensions still run.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['iconify-svg/mdi-home', 'typst-block-1\.png', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
+        - ['#code-window\(', 'github\.com/quarto-dev/quarto-cli/issues/12', 'Reusable content\.[\s\S]*Reusable content\.', '(=== |level: 3[^\n]*\[)Offset heading']
+---
+
+{{< include _body.qmd >}}

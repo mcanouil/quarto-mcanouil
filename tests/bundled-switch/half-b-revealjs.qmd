@@ -1,0 +1,40 @@
+---
+title: Bundled switch, half B, revealjs
+engine: markdown
+format: mcanouil-revealjs
+extensions:
+  gitlink:
+    repository-name: quarto-dev/quarto-cli
+    enabled: false
+    widget:
+      enabled: false
+  code-window:
+    enabled: false
+  div-reuse:
+    enabled: false
+  offset-headings:
+    enabled: false
+  preview-colour:
+    code: true
+    enabled: false
+  collapse-output:
+    enabled: false
+  remember:
+    enabled: true
+revealjs-codefrag:
+  enabled: false
+revealjs-tabset:
+  enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With code-window, codefrag, collapse-output, div-reuse, gitlink, offset-headings, preview-colour, tabset set to enabled false, those bundled extensions leave no trace in the revealjs output, and the other bundled extensions still run, with remember switched on over its revealjs default.
+    mcanouil-revealjs:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<iconify-icon ', 'id="veil-config"', 'typst-block-1\.svg', '<h3 class="unlisted unnumbered" data-toc-depth="0"', '<span data-prism="r">prism span', 'class="light-content"', '<h2>Cascade slide</h2>[\s\S]*<h2>Cascade slide</h2>', 'id="quarto-remember-config"', '''revealjsCodefrag'': \{"enabled":false\}', '''revealjsTabset'': \{"enabled":false\}', '''revealjsA11y'': \{\}']
+        - ['<div class="code-with-filename-file">', 'href="https://github\.com/quarto-dev/quarto-cli/issues/12"', 'Reusable content\.</p>[\s\S]*Reusable content\.</p>', '<h4[^>]*id="offset-heading"', 'class="preview-colour"']
+---
+
+{{< include _body.qmd >}}
