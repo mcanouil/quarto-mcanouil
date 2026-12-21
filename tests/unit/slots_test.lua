@@ -50,7 +50,11 @@ cases['slots-resolve-fields'] = function()
   local page = slots.resolve({ kind = 'field', value = 'page' }, meta, { format = 'typst' })
   equal(page[1].text, '#kit-page-number()', 'page in Typst')
   local logo = slots.resolve({ kind = 'field', value = 'logo' }, meta, { format = 'typst', logo = '(..args) => none' })
-  equal(logo[1].text, '#box(((..args) => none)(height: 12pt))', 'logo in Typst')
+  equal(
+    logo[1].text,
+    '#h(0.75em, weak: true)#box(((..args) => none)(height: 12pt))#h(0.75em, weak: true)',
+    'logo in Typst, with a gap on each side'
+  )
   local joined = slots.resolve({ kind = 'fields', value = { 'title', 'date' } }, meta, {})
   equal(pandoc.utils.stringify(joined), 'Report', 'empty field skipped')
 end
