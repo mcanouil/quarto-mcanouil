@@ -538,6 +538,15 @@
     if (numberLink && getComputedStyle(number).display !== "none") {
       measureRing(slide, "slide-number-ring", numberLink);
     }
+    // The space between two workshop blocks side by side.
+    var cards = Array.prototype.slice.call(section.querySelectorAll(".kit-ws-label"));
+    if (cards.length >= 2) {
+      var first = cards[0].getBoundingClientRect();
+      var second = cards[1].getBoundingClientRect();
+      if (Math.abs(first.top - second.top) < 2) {
+        lines.push([slide, "cardgap", (second.left - first.right).toFixed(1)].join(" "));
+      }
+    }
     section.querySelectorAll(".code-with-filename").forEach(function (win) {
       lines.push([slide, "codewindow", codeWindowFacts(win)].join(" "));
     });

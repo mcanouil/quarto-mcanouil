@@ -1,0 +1,31 @@
+## Code
+
+```{.r filename="fit.R"}
+fit <- coxph(Surv(t, e) ~ arm, data = adsl)
+```
+
+## Columns
+
+::: {.columns}
+
+::: {.column width="50%"}
+The left column holds a short paragraph.
+:::
+
+::: {.column width="50%"}
+The right column holds a short paragraph.
+:::
+
+:::
+
+# Listings {.appendix}
+
+## Subject listings
+
+Each subject has one row.
+
+## Table
+
+| Visit | ALT | AST | ALP | Bilirubin | Creatinine | Urea | Sodium | Potassium | Chloride | Glucose | Albumin |
+|-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
+| Baseline | 21 | 19 | 70 | 0.6 | 0.9 | 5.1 | 139 | 4.2 | 102 | 5.0 | 44 |

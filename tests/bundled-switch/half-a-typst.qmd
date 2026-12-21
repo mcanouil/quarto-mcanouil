@@ -1,0 +1,37 @@
+---
+title: Bundled switch, half A, typst
+engine: markdown
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  gitlink:
+    repository-name: quarto-dev/quarto-cli
+  typst-extras:
+    list-of: true
+    enabled: false
+  iconify:
+    enabled: false
+  veil:
+    enabled: false
+  typst-render:
+    enabled: false
+  toc-depth:
+    enabled: false
+  prism:
+    enabled: false
+  highlight-text:
+    enabled: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With highlight-text, iconify, prism, toc-depth, typst-extras, typst-render, veil set to enabled false, those bundled extensions leave no trace in the typst output, and the other bundled extensions still run.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['#code-window\(', 'github\.com/quarto-dev/quarto-cli/issues/12', 'Reusable content\.[\s\S]*Reusable content\.', '(=== |level: 3[^\n]*\[)Offset heading']
+        - ['iconify-svg/mdi-home', 'typst-block-1\.png', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
+---
+
+{{< include _body.qmd >}}

@@ -607,8 +607,17 @@ workshop_colours() {
 probe_line_holds() {
 	local found
 	found="$(awk -v id="$1" -v kind="$2" '$1 == id && $2 == kind' <<<"${probe_lines}")"
-	[ -n "${found}" ] || { printf '# no %s line for %s\n' "$2" "$1"; return 1; }
+	[ -n "${found}" ] || {
+		printf '# no %s line for %s\n' "$2" "$1"; return 1
+	}
 	awk "${3}"' { print "# " $0; bad = 1 } END { exit bad }' <<<"${found}"
+}
+
+# Succeed when the probe measured the space between the first two workshop
+# blocks side by side on a slide, and it is 12 pixels or more.
+# $1 slide id.
+workshop_card_gap() {
+	awk -v s="$1" '$1 == s && $2 == "cardgap" { found = 1; if ($3 + 0 < 12) { print "# gap: " $3; bad = 1 } } END { if (!found) print "# no side by side blocks on " s; exit (bad || !found) }' <<<"${probe_lines}"
 }
 
 slides="$(slide_table)"
@@ -659,12 +668,16 @@ chrome)
 	# The footer is not scaled with the slide, so a window of the size of the
 	# slide shows it as it fits on a screen of that size.
 	PROBE_WINDOW=1280,720 probe callouts wide-table inline-code author-dark
-	expect "deck-chrome-callouts-fit-${preset}" "the five callouts end above the footer" probe_line_holds callouts fit '$3 + 0 > $4 + 0'
-	expect "deck-chrome-footer-logo-${preset}" "the logo of the right footer slot inside the slot, with the long rights text" probe_line_holds callouts footerlogo '$3 != 1'
-	expect "deck-chrome-logo-ink-light-${preset}" "no logo for a dark background on a light slide" probe_line_holds callouts footerlogo '$4 == "dark" || $5 != 0'
-	expect "deck-chrome-logo-ink-dark-${preset}" "no logo for a light background on a slide with a dark author background" probe_line_holds author-dark footerlogo '$4 == "light" || $5 != 1'
-	expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
-	expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
+	# The conditions are awk code, expanded by awk and not by the shell.
+	# shellcheck disable=SC2016
+	{
+		expect "deck-chrome-callouts-fit-${preset}" "the five callouts end above the footer" probe_line_holds callouts fit '$3 + 0 > $4 + 0'
+		expect "deck-chrome-footer-logo-${preset}" "the logo of the right footer slot inside the slot, with the long rights text" probe_line_holds callouts footerlogo '$3 != 1'
+		expect "deck-chrome-logo-ink-light-${preset}" "no logo for a dark background on a light slide" probe_line_holds callouts footerlogo '$4 == "dark" || $5 != 0'
+		expect "deck-chrome-logo-ink-dark-${preset}" "no logo for a light background on a slide with a dark author background" probe_line_holds author-dark footerlogo '$4 == "light" || $5 != 1'
+		expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
+		expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
+	}
 	expect "deck-chrome-clean-${preset}" "no probe error" probe_clean
 	expect "deck-chrome-axe-${preset}" "no axe-core violation in the ${preset} chrome deck" axe_clean
 	;;
@@ -769,6 +782,7 @@ workshop)
 	find_browser
 	probe before-we-start exercise-front-matter checkpoint
 	expect "workshop-deck-contrast-${preset}" "block labels at 4.5:1 or more, as the browser paints them" workshop_colours
+	expect "workshop-deck-card-gap-${preset}" "the objectives and the prerequisites side by side with 12 pixels or more between them" workshop_card_gap before-we-start
 	;;
 dark)
 	expect "deck-axe-dark-${2:?dark needs a preset}" "no axe-core violation in the ${2} brand-mode: dark deck" axe_clean

@@ -213,11 +213,15 @@ body {
   margin-top: 1rem;
 }
 
+// The photo is as tall as the line of the name and sits a little way from it,
+// so it neither touches the name nor makes the line taller than its neighbours.
 .kit-title-photos .kit-byline img {
-  width: 3rem;
-  height: 3rem;
+  width: 1.5em;
+  height: 1.5em;
+  margin-inline-end: 0.5em;
   border-radius: 50%;
   object-fit: cover;
+  vertical-align: middle;
 }
 
 .kit-title-block .quarto-title-meta.kit-meta {
