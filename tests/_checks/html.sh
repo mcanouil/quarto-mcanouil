@@ -6,6 +6,7 @@ set -euo pipefail
 #
 # Usage: html.sh title <preset>
 #        html.sh components <preset>
+#        html.sh page <preset>
 #        html.sh toc <preset>
 #        html.sh memo <note|minutes|agenda|brief|missing> <preset>
 #        html.sh workshop <preset>
@@ -298,7 +299,7 @@ require_browser() {
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
 # $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "link", "open", "dark", "row"
-# or nothing. $4 kind: title (default), components, nav, workshop or a11y.
+# or nothing. $4 kind: title (default), components, nav, workshop, page or a11y.
 measure() {
 	local page frame dump scheme=light
 	page="$(dirname "${output}")/.measure-$$-page.html"
@@ -798,6 +799,33 @@ check_components() {
 
 	expect "html-components-style-${preset}" "callout rules scoped to the ${preset} preset" \
 		preset_rule "${light_css}" "${preset}" '\.callout'
+}
+
+# Check the furniture of an HTML page in one preset, in light and dark: the
+# icon of the copy button at rest, the space between an author photo and the
+# name, the appendix heading against its sub-headings, the space between
+# columns, and the footer centre slot in the middle of the slot row.
+# $1 preset.
+check_page() {
+	local preset="$1" scheme mode measures
+	require_browser
+	for scheme in light dark; do
+		mode=""
+		[ "${scheme}" = dark ] && mode=dark
+		measures="$(measure 1440 900 "${mode}" page)"
+		expect "html-copy-icon-${preset}-${scheme}" "a painted copy icon of 12 pixels or more in each copy button at rest, at 3:1 or more against the button" \
+			measured "${measures}" 'm["copy"] and all(c["painted"] and c["width"] >= 12 and c["height"] >= 12 and c["contrast"] >= 3 for c in m["copy"])' 'm["copy"]'
+		expect "html-author-photo-${preset}-${scheme}" "the photo of an author at least a quarter of an em from the name and no taller than the line" \
+			measured "${measures}" 'm.get("photo") and m["photo"]["gap"] >= 0.25 * m["photo"]["em"] and m["photo"]["height"] <= m["photo"]["lineHeight"] + 0.5' 'm.get("photo")'
+		expect "html-appendix-heading-${preset}-${scheme}" "the heading of the appendix larger than its sub-headings" \
+			measured "${measures}" 'm.get("appendix") and m["appendix"]["top"] is not None and m["appendix"]["sub"] is not None and m["appendix"]["top"] > m["appendix"]["sub"]' 'm.get("appendix")'
+		expect "html-columns-gap-${preset}-${scheme}" "two columns side by side with 16 pixels or more between them" \
+			measured "${measures}" 'm.get("columns") and m["columns"]["sideBySide"] and m["columns"]["gap"] >= 16' 'm.get("columns")'
+		expect "html-scroll-bar-${preset}-${scheme}" "the scroll bar of a table box and of a code block styled, so that it shows at rest" \
+			measured "${measures}" 'm["scrollBars"] and all(h not in ("auto", "") for h in m["scrollBars"])' 'm["scrollBars"]'
+		expect "html-footer-centre-${preset}-${scheme}" "the centre slot of the footer in the middle of the slot row, within a pixel" \
+			measured "${measures}" 'm.get("footer") and abs(m["footer"]["offset"]) <= 1' 'm.get("footer")'
+	done
 }
 
 # Succeed when the contents has three levels, each indented from the start
@@ -1387,6 +1415,7 @@ title-logo-map) check_title_logo_map ;;
 title-hidden) check_title_hidden ;;
 website) check_website ;;
 components) check_components "${2:?components needs a preset}" ;;
+page) check_page "${2:?page needs a preset}" ;;
 toc) check_toc "${2:?toc needs a preset}" ;;
 memo) check_memo "${2:?memo needs a case}" "${3:?memo needs a preset}" ;;
 workshop) check_workshop "${2:?workshop needs a preset}" ;;

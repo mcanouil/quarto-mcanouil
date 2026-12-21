@@ -116,7 +116,7 @@ cases['deck-footer-slots'] = function()
   equal(page, true, 'right slot names page')
   contains(html, '<span class="kit-slot kit-slot-left">Deck</span>', 'left')
   contains(html, '<span class="kit-slot kit-slot-centre"></span>', 'empty centre')
-  contains(html, 'class="kit-slot kit-slot-right kit-slot-page">CC BY <span class="kit-footer-logo"><img', 'right with page room and logo')
+  contains(html, 'class="kit-slot kit-slot-right kit-slot-split kit-slot-page"><span class="kit-slot-text">CC BY</span> <span class="kit-footer-logo"><img', 'right with page room, the text apart from the logo')
 end
 
 cases['deck-footer-own-text-number-off'] = function()

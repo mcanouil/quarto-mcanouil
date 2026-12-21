@@ -9,6 +9,7 @@ set -euo pipefail
 #        deck.sh long-title <preset>   title, section and closing text clear of the motif
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
 #        deck.sh closing-refs          the bibliography stays off the closing slide
+#        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
@@ -601,6 +602,24 @@ workshop_colours() {
 	awk '$4 + 0 < $5 + 0 { print "# low contrast: " $0; bad = 1 } END { exit bad }' <<<"${colours}" && [ "${missing}" = 0 ]
 }
 
+# Succeed when the probe read a line, and the line passes an awk test.
+# $1 slide. $2 line kind. $3 awk condition on the fields, from $3 on.
+probe_line_holds() {
+	local found
+	found="$(awk -v id="$1" -v kind="$2" '$1 == id && $2 == kind' <<<"${probe_lines}")"
+	[ -n "${found}" ] || {
+		printf '# no %s line for %s\n' "$2" "$1"; return 1
+	}
+	awk "${3}"' { print "# " $0; bad = 1 } END { exit bad }' <<<"${found}"
+}
+
+# Succeed when the probe measured the space between the first two workshop
+# blocks side by side on a slide, and it is 12 pixels or more.
+# $1 slide id.
+workshop_card_gap() {
+	awk -v s="$1" '$1 == s && $2 == "cardgap" { found = 1; if ($3 + 0 < 12) { print "# gap: " $3; bad = 1 } } END { if (!found) print "# no side by side blocks on " s; exit (bad || !found) }' <<<"${probe_lines}"
+}
+
 slides="$(slide_table)"
 
 case "${1:-}" in
@@ -642,6 +661,25 @@ gold | mono | quarto | terminal)
 	expect "deck-motif-corner-print-${1}" "motif in the top right corner of the page in the print layout of a PDF export" motif_in_corner page-corner brand-presets
 	expect "deck-section-body-order-print-${1}" "the same order and middle line in the print layout of a PDF export" section_body_after_title checks body
 	expect "deck-section-bare-print-${1}" "the same middle line in print, with no body" section_body_after_title brand-presets bare
+	;;
+chrome)
+	preset="${2:?chrome needs a preset}"
+	find_browser
+	# The footer is not scaled with the slide, so a window of the size of the
+	# slide shows it as it fits on a screen of that size.
+	PROBE_WINDOW=1280,720 probe callouts wide-table inline-code author-dark
+	# The conditions are awk code, expanded by awk and not by the shell.
+	# shellcheck disable=SC2016
+	{
+		expect "deck-chrome-callouts-fit-${preset}" "the five callouts end above the footer" probe_line_holds callouts fit '$3 + 0 > $4 + 0'
+		expect "deck-chrome-footer-logo-${preset}" "the logo of the right footer slot inside the slot, with the long rights text" probe_line_holds callouts footerlogo '$3 != 1'
+		expect "deck-chrome-logo-ink-light-${preset}" "no logo for a dark background on a light slide" probe_line_holds callouts footerlogo '$4 == "dark" || $5 != 0'
+		expect "deck-chrome-logo-ink-dark-${preset}" "no logo for a light background on a slide with a dark author background" probe_line_holds author-dark footerlogo '$4 == "light" || $5 != 1'
+		expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
+		expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
+	}
+	expect "deck-chrome-clean-${preset}" "no probe error" probe_clean
+	expect "deck-chrome-axe-${preset}" "no axe-core violation in the ${preset} chrome deck" axe_clean
 	;;
 logo-brand)
 	find_browser
@@ -744,6 +782,7 @@ workshop)
 	find_browser
 	probe before-we-start exercise-front-matter checkpoint
 	expect "workshop-deck-contrast-${preset}" "block labels at 4.5:1 or more, as the browser paints them" workshop_colours
+	expect "workshop-deck-card-gap-${preset}" "the objectives and the prerequisites side by side with 12 pixels or more between them" workshop_card_gap before-we-start
 	;;
 dark)
 	expect "deck-axe-dark-${2:?dark needs a preset}" "no axe-core violation in the ${2} brand-mode: dark deck" axe_clean

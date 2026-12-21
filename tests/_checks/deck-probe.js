@@ -50,6 +50,16 @@
  * - "<slide> heading ratio=<number> decor=<0|1>": the font size of the
  *   heading of the slide over that of the slide, and whether the preset
  *   draws a ::before or ::after on it.
+ * - "<slide> fit <bottom> <footer-top>": the lowest bottom of the children of
+ *   the slide that show, and the top of the deck footer, in slide pixels.
+ * - "<slide> tablefit <right> <limit>": the right edge of the widest table, and
+ *   the right edge of the content box of the slide, in slide pixels.
+ * - "<slide> codewrap <split> <checked>": the widths from 300 to 1100 pixels at
+ *   which a paragraph of the slide splits an inline code over two lines, out
+ *   of the widths tried.
+ * - "<slide> footerlogo <inside> <light|dark|single> <dark>": whether the logo of the
+ *   right footer slot lies inside the content box of the slot, which variant of the logo shows (light, dark, or single for a logo with one variant),
+ *   and whether Reveal.js marks the viewport as dark.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -405,6 +415,56 @@
     }
   }
 
+  // Fit of the deck chrome and content: children above the footer, a table
+  // inside the content box, an inline code that stays on one line, and the
+  // footer logo that shows whole, in the ink for the background.
+  function measureFit(slide, section) {
+    var scale = printing() ? 1 : Reveal.getScale();
+    var origin = section.getBoundingClientRect();
+    var footer = document.querySelector(".reveal > .footer.kit-footer");
+    var bottom = 0;
+    Array.prototype.forEach.call(section.children, function (child) {
+      if (shown(child)) { bottom = Math.max(bottom, child.getBoundingClientRect().bottom); }
+    });
+    if (footer && shown(footer)) {
+      lines.push([slide, "fit", ((bottom - origin.top) / scale).toFixed(1),
+        ((footer.getBoundingClientRect().top - origin.top) / scale).toFixed(1)].join(" "));
+      var slot = footer.querySelector(".kit-slot-right");
+      var logos = Array.prototype.filter.call(footer.querySelectorAll(".kit-footer-logo img"), shown);
+      if (slot && logos.length > 0) {
+        var box = slot.getBoundingClientRect();
+        var image = logos[0].getBoundingClientRect();
+        var inside = image.width > 0 && image.left >= box.left - 0.5 && image.right <= box.right - (parseFloat(getComputedStyle(slot).paddingRight) || 0) + 2;
+        lines.push([slide, "footerlogo", inside ? 1 : 0, logos[0].classList.contains("kit-logo-dark") ? "dark" : logos[0].classList.contains("kit-logo-light") ? "light" : "single",
+          document.querySelector(".reveal").classList.contains("has-dark-background") ? 1 : 0].join(" "));
+      }
+    }
+    var right = null;
+    section.querySelectorAll("table").forEach(function (table) {
+      var edge = table.getBoundingClientRect().right;
+      right = right === null ? edge : Math.max(right, edge);
+    });
+    if (right !== null) {
+      var padding = parseFloat(getComputedStyle(section).paddingRight) || 0;
+      lines.push([slide, "tablefit", ((right - origin.left) / scale).toFixed(1),
+        ((origin.right - origin.left) / scale - padding).toFixed(1)].join(" "));
+    }
+    var split = 0;
+    var checked = 0;
+    section.querySelectorAll("p").forEach(function (paragraph) {
+      var codes = paragraph.querySelectorAll("code");
+      if (codes.length === 0) { return; }
+      var saved = paragraph.style.width;
+      for (var width = 300; width <= 1100; width += 3) {
+        paragraph.style.width = width + "px";
+        checked += 1;
+        if (Array.prototype.some.call(codes, function (code) { return code.getClientRects().length > 1; })) { split += 1; }
+      }
+      paragraph.style.width = saved;
+    });
+    if (checked > 0) { lines.push([slide, "codewrap", split, checked].join(" ")); }
+  }
+
   function squash(text, joiner) {
     var value = (text || "").trim().replace(/\s+/g, joiner);
     return value === "" ? "-" : value;
@@ -442,6 +502,7 @@
     measureCorner(slide, section);
     measureChrome(slide, section);
     measureCalloutLabels(slide, section);
+    measureFit(slide, section);
     var targets = [
       [".kit-kicker", null, "text"],
       [".kit-section-number", null, "text"],
@@ -476,6 +537,15 @@
     var numberLink = document.querySelector(".reveal .slide-number a");
     if (numberLink && getComputedStyle(number).display !== "none") {
       measureRing(slide, "slide-number-ring", numberLink);
+    }
+    // The space between two workshop blocks side by side.
+    var cards = Array.prototype.slice.call(section.querySelectorAll(".kit-ws-label"));
+    if (cards.length >= 2) {
+      var first = cards[0].getBoundingClientRect();
+      var second = cards[1].getBoundingClientRect();
+      if (Math.abs(first.top - second.top) < 2) {
+        lines.push([slide, "cardgap", (second.left - first.right).toFixed(1)].join(" "));
+      }
     }
     section.querySelectorAll(".code-with-filename").forEach(function (win) {
       lines.push([slide, "codewindow", codeWindowFacts(win)].join(" "));

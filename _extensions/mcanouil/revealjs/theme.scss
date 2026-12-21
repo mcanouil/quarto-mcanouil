@@ -143,6 +143,12 @@ $mc-callout: ".reveal .slides div.callout.callout";
   color: var(--mc-ink);
 }
 
+// Inline code stays on one line: the line breaker allows a break after a
+// hyphen, which splits an arrow such as `->` between its characters.
+.reveal :not(pre) > code {
+  white-space: nowrap;
+}
+
 .reveal pre,
 .reveal code,
 .reveal kbd {
@@ -288,7 +294,11 @@ $mc-callout: ".reveal .slides div.callout.callout";
   opacity: 1;
 }
 
+// The label sits in a flex row with the icon, where the margins of Quarto
+// (half the font size above and below) do not collapse: with the larger label
+// of the gold preset, five callouts no longer fit a slide.
 #{$mc-callout} div.callout-title p {
+  margin-block: 0.15em;
   color: inherit;
 }
 
