@@ -28,7 +28,7 @@ _quarto:
     mcanouil-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - ['iconify-svg/mdi-home', 'typst-block-1\.png', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
+        - ['iconify-svg/mdi-home', '#set math\.equation\(alt: "Equation"\)', 'outlined: false, numbering: none\)\[Nested heading\]', '#text\(rgb\("#b22222"\)\)\[highlighted\]', 'typst-extras-list-of\(']
         - ['#code-window\(', 'github\.com/quarto-dev/quarto-cli/issues/12', 'Reusable content\.[\s\S]*Reusable content\.', '(=== |level: 3[^\n]*\[)Offset heading']
 ---
 

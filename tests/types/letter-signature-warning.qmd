@@ -1,0 +1,39 @@
+---
+title: Proposal
+lang: en-GB
+date: 2026-11-11
+author: Mickaël Canouil
+sender:
+  name: Mickaël Canouil
+  address:
+    - 12 Example Street
+    - Lille
+place: Lille
+subject: Training proposal
+address:
+  - Company Ltd
+  - 10 Station Road
+opening: Dear Sir or Madam,
+closing: Yours faithfully,
+signature: signature.svg
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: letter
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A letter with `signature` and no `signature-image` warns that the key is ignored and names the key to use; a letter with `signature-image` does not warn.
+        warnings: exhaustive
+    mcanouil-typst:
+      noErrors: true
+      printsMessage:
+        - level: WARN
+          regex: '\[mcanouil\] `signature` of a letter is ignored; use `signature-image` for the image of the signature\.'
+          count: 1
+---
+
+{{< include _letter-body.qmd >}}
