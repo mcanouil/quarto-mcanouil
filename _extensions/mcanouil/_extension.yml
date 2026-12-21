@@ -63,6 +63,7 @@ contributes:
           - common/scss/a11y.scss
           - common/scss/code.scss
           - common/scss/content.scss
+          - common/scss/mermaid.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
           - common/scss/workshop.scss
@@ -82,6 +83,7 @@ contributes:
           - common/scss/a11y.scss
           - common/scss/code.scss
           - common/scss/content.scss
+          - common/scss/mermaid.scss
           - common/scss/print.scss
           - common/scss/title-block.scss
           - common/scss/workshop.scss
@@ -104,6 +106,11 @@ contributes:
         appendix-delim: ":"
       font-paths: fonts
       pdf-standard: ua-1
+      # Quarto draws a Mermaid diagram on a white image and takes only the name
+      # of a theme, so the preset cannot colour it. The neutral theme is the
+      # grey one, close to every preset, where the default is purple and yellow.
+      mermaid:
+        theme: neutral
       extensions:
         offset-headings:
           quarto-shift-warning: false
@@ -166,6 +173,7 @@ contributes:
         - common/scss/mixins.scss
         - common/scss/a11y.scss
         - common/scss/deck.scss
+        - common/scss/mermaid.scss
         - common/scss/workshop.scss
         - revealjs/theme.scss
         - revealjs/slides.scss

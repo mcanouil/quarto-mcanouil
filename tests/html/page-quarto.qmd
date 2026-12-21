@@ -1,0 +1,22 @@
+---
+title: Page furniture
+author:
+  - name: Ana Author
+    photo: speaker.svg
+    photo-alt: Portrait of Ana Author
+format: mcanouil-html
+extensions:
+  mcanouil:
+    preset: quarto
+    photos: true
+    footer:
+      centre: Confidential
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The quarto HTML page shows the copy icon of a code block at rest, a gap between an author photo and the name, an appendix heading above its sub-headings, a gap between columns, and a footer centre slot in the middle of the body column.
+        check: bash _checks/html.sh page quarto
+---
+
+{{< include _page.qmd >}}
