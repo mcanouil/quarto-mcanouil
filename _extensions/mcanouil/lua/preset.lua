@@ -297,6 +297,97 @@ local function has_code_block(doc)
   return found
 end
 
+--- Fill the options of typst-render that the document leaves unset, so a
+--- `{typst}` block follows the preset. typst-render reads its options once in
+--- its own `Meta`, after this filter, and has no preset to read. Options that
+--- the document sets, under `extensions.typst-render`, are never replaced.
+--- @param meta table Document metadata
+--- @param defaults table<string, any> Options to set when unset
+--- @return table The `typst-render` options of the document
+local function typst_render_defaults(meta, defaults)
+  local extensions = meta.extensions or pandoc.MetaMap({})
+  local config = extensions['typst-render'] or pandoc.MetaMap({})
+  for key, value in pairs(defaults) do
+    if config[key] == nil then
+      config[key] = value
+    end
+  end
+  extensions['typst-render'] = config
+  meta.extensions = extensions
+  return config
+end
+
+--- @type string Text size of a `{typst}` image in a deck, near the text size of a slide, as an image keeps its own size.
+M.DECK_TEXT_SIZE = '28pt'
+
+--- @type string Rules that show the dark image of a `{typst}` block on the dark and ground slides, and the light
+--- image on the others. Quarto picks the image from the colour scheme of the page with `!important` rules, which
+--- do not know the slides that are dark in a light deck.
+M.TYPST_BLOCK_CSS = table.concat({
+  '.reveal .slides section.dark .light-content, .reveal .slides section.' .. M.GROUND_CLASS .. ' .light-content { display: none !important; }',
+  '.reveal .slides section.dark div.dark-content, .reveal .slides section.' .. M.GROUND_CLASS .. ' div.dark-content { display: block !important; }',
+  '.reveal .slides section.dark span.dark-content, .reveal .slides section.' .. M.GROUND_CLASS .. ' span.dark-content { display: inline !important; }',
+}, '\n')
+
+--- Put Typst code in front of the `preamble` option of typst-render, so the
+--- code of the author comes after it and can replace it.
+--- @param config table The `typst-render` options of the document
+--- @param code string Typst code
+local function prepend_preamble(config, code)
+  local preamble = pandoc.MetaList({ pandoc.MetaString(code) })
+  local own = config.preamble
+  if own ~= nil then
+    if pandoc.utils.type(own) ~= 'List' then
+      own = pandoc.MetaList({ own })
+    end
+    preamble:extend(own)
+  end
+  config.preamble = preamble
+end
+
+--- Answer the Typst code that gives each equation of a `{typst}` block an alt
+--- text when the author sets none, so PDF/UA-1 compiles with a raw equation.
+--- A show rule cannot do it, because the PDF check reads the original
+--- element, so the `set` rule sits in the scope of the block, and an `alt`
+--- that the author passes to `math.equation` wins over it.
+--- @return string Typst code, with the equation label of the document language
+local function equation_alt()
+  return '#set math.equation(alt: ' .. escape.typst_string(ctx.label('mcanouil-equation')) .. ')'
+end
+
+--- Answer the Typst code that sets the text and code fonts of the preset in an
+--- image of a `{typst}` block, so the image matches the page.
+--- @param data KitPreset Preset data from `M.read`
+--- @param doc_fonts table<string, table> Font of each role, from `brand_fonts`
+--- @param size string|nil Text size, when the page text is not the Typst default
+--- @return string Typst code
+local function image_fonts(data, doc_fonts, size)
+  local function list(role)
+    local names = {}
+    for _, name in ipairs(fonts.typst_list(doc_fonts[role].family, data.fonts[role], role)) do
+      names[#names + 1] = escape.typst_string(name)
+    end
+    return '(' .. table.concat(names, ', ') .. ')'
+  end
+  return '#set text(font: ' .. list('base') .. (size and ', size: ' .. size or '') .. ')\n#show raw: set text(font: ' .. list('monospace') .. ')'
+end
+
+--- Set the options of typst-render for the image of a `{typst}` block in an
+--- HTML page or a deck: the preset ink, the fonts of the preset and the font
+--- files that the extension ships.
+--- @param meta table Document metadata
+--- @param data KitPreset Preset data from `M.read`
+--- @param doc_fonts table<string, table> Font of each role, from `brand_fonts`
+--- @param foreground table|string Ink colour, or a table with `light` and `dark`
+--- @param size string|nil Text size of the image
+local function typst_render_image(meta, data, doc_fonts, foreground, size)
+  -- typst-render reads a path that starts with `/` from the project root, and passes any other path to Typst
+  -- as it is; Typst runs in the working directory, so the font folder is given relative to it.
+  local font_path = pandoc.path.make_relative(kit.dir .. '/fonts', pandoc.system.get_working_directory(), true)
+  local config = typst_render_defaults(meta, { foreground = foreground, ['font-path'] = font_path })
+  prepend_preamble(config, image_fonts(data, doc_fonts, size))
+end
+
 --- Deliver the tokens: CSS custom properties for HTML and Reveal.js,
 --- metadata for Typst.
 --- @param doc pandoc.Pandoc Document
@@ -320,8 +411,10 @@ local function deliver(doc)
       M.ROOT_SCOPE .. ', ' .. M.DARK_SLIDES .. ' { ' .. mapping() .. ' }',
       M.ROOT_SCOPE .. ' { ' .. font_declarations(doc_fonts[mode]) .. ' }',
       M.DARK_SLIDES .. ' { ' .. font_declarations(doc_fonts.dark) .. ' }',
+      M.TYPST_BLOCK_CSS,
       '</style>',
     }, '\n'))
+    typst_render_image(meta, data, doc_fonts[mode], pandoc.MetaMap({ light = tokens[mode].ink, dark = tokens.dark.ink }), M.DECK_TEXT_SIZE)
   elseif quarto.doc.is_format('html') then
     render_mode(meta, data)
     report(lifted, all_schemes)
@@ -336,6 +429,7 @@ local function deliver(doc)
       '@media print { body { ' .. mapping() .. ' } }',
       '</style>',
     }, '\n'))
+    typst_render_image(meta, data, doc_fonts.light, pandoc.MetaMap({ light = tokens.light.ink, dark = tokens.dark.ink }))
   elseif quarto.doc.is_format('typst') then
     local mode = render_mode(meta, data)
     report(lifted, { mode })
@@ -351,6 +445,7 @@ local function deliver(doc)
       typst_fonts[role] = fonts.typst_list(font.family, data.fonts[role], role)
     end
     meta['mcanouil-fonts'] = typst_fonts
+    prepend_preamble(typst_render_defaults(meta, { output = 'asis' }), equation_alt())
     meta['mcanouil-motif'] = pandoc.RawInline('typst', '(name: ' .. escape.typst_string(data.motif)
       .. ', shapes: ' .. motifs.typst(data.motif, ctx) .. ')')
   end

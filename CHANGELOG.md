@@ -116,6 +116,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Draw the copy icon of a code block at rest, give an author photo a gap and the height of its line, make the heading of an appendix section larger than its sub-headings, put a gap between columns and between the workshop cards of a deck, and show the scroll bar of a table or code block that scrolls sideways.
 - fix: Fit five callouts on a gold or mono slide, keep the logo in a long right footer of a deck, show the logo for dark backgrounds on a slide with a dark background of your own, keep an inline arrow such as `->` on one line, and shrink a table that is wider than its slide.
 - fix: Draw a Mermaid diagram in the colours of the preset in an HTML page and a deck, in the light and the dark scheme, centre it on a slide at the width of the slide body, and keep its subgraph titles whole. A Typst PDF uses the grey `neutral` theme, as Quarto draws the diagram on a white image.
+- fix: Follow the preset in a `{typst}` block. A Typst PDF holds the block as native Typst in the font and colours of the page, with an alt text for its equations in the language of the document. An HTML page or a deck draws it as an image in the font and the text colour of the preset, in both schemes, also on the dark and section slides of a deck. Options under `extensions: typst-render:` override this.
 
 ## 0.22.0 (2026-09-23)
 

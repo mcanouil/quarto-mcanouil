@@ -1,0 +1,24 @@
+---
+title: Blocs Typst
+author: Test Author
+date: 2026-01-01
+lang: fr
+engine: markdown
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The equation of a typst block takes its alt text in the language of the document.
+        check: bash _checks/typst-render.sh language
+    mcanouil-typst:
+      noErrorsOrWarnings: true
+---
+
+## Un bloc
+
+```{typst}
+$ x^2 $
+```
