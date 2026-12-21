@@ -4,7 +4,7 @@ set -euo pipefail
 
 # Check hook: a typst block follows the preset.
 #
-# Usage: typst-render.sh preset
+# Usage: typst-render.sh preset|language
 #
 # HTML and Reveal.js: the block is an SVG whose text takes the ink colour of
 # the preset, in both schemes for HTML, and a block with its own colour keeps
@@ -63,11 +63,24 @@ html)
 	expect "typst-render-html-own-colour" "the block with its own foreground painted in #cc0000" some_svg_paints "#cc0000"
 	;;
 revealjs)
-	ink="$(preset_value gold light ink)"
-	first="$(block_svgs typst-block-1.svg | head -n 1)"
-	expect "typst-render-deck-ink" "the first block painted in ${ink}" paints_any "${first:-/dev/null}" "${ink}"
+	dark_ink="$(preset_value gold dark ink)"
+	light_ink="$(preset_value gold light ink)"
+	first="$(block_svgs typst-block-1-light.svg | head -n 1)"
+	expect "typst-render-deck-ink" "the first block painted in ${light_ink}" paints_any "${first:-/dev/null}" "${light_ink}"
+	# The block of the dark slide is the second, and the block of the section slide the third.
+	for n in 2 3; do
+		dark="$(block_svgs "typst-block-${n}-dark.svg" | head -n 1)"
+		expect "typst-render-deck-ground-${n}" "the dark image of block ${n} painted in ${dark_ink}" paints_any "${dark:-/dev/null}" "${dark_ink}"
+	done
+	expect "typst-render-deck-ground-rule" "a rule that shows the dark image on the dark and ground slides" has "${output}" 'section.kit-ground div.dark-content { display: block !important; }'
 	;;
 typst)
+	if [ "${1:-}" = language ]; then
+		need pdftotext
+		expect "typst-render-language-alt" "the alt text 'Équation' in the PDF" pdf_alt Équation
+		tap_done
+		exit
+	fi
 	need pdftotext
 	expect "typst-render-typst-native" "no image for the typst blocks in the Typst source" lacks "${typ}" 'image("./assets/typst-render'
 	expect "typst-render-typst-text" "'Rendered by Typst' in the PDF text" pdf_has "Rendered by Typst"

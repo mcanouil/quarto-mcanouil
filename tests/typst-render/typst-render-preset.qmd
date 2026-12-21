@@ -12,7 +12,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A typst block follows the preset, as native Typst in a PDF/UA-1 PDF and as an image in the text colour of the page in the HTML and the deck.
+        description: A typst block follows the preset, as native Typst in a PDF/UA-1 PDF and as an image in the text colour of the page in the HTML and the deck, also on the dark and the section slides of the deck.
         check: bash _checks/typst-render.sh preset
     mcanouil-html:
       noErrorsOrWarnings: true
@@ -25,11 +25,25 @@ _quarto:
         - ['image\("\./assets/typst-render']
 ---
 
+# Blocks
+
 ## A block
 
 ```{typst}
 #strong[Rendered by Typst]
 $ sum_(i=1)^n i = (n(n+1))/2 $
+```
+
+## A block on a dark slide {.dark}
+
+```{typst}
+#strong[Rendered on a dark slide]
+```
+
+# A section
+
+```{typst}
+#strong[Rendered on a section slide]
 ```
 
 ## A block with its own colour
