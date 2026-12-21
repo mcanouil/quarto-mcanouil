@@ -287,32 +287,43 @@ local function footer_field(name, logo, resolve)
   return pandoc.Inlines(resolve({ kind = 'field', value = name }))
 end
 
---- Answer the content of one footer slot.
+--- Answer the content of one footer slot. A slot with a logo and other
+--- content keeps the other content in a `kit-slot-text` span, so that only
+--- that text is cut short when the slot is full, and the logo always shows.
 --- @param slot table Slot from `slots.furniture`
 --- @param logo string|nil Logo HTML
 --- @param resolve fun(slot: table): pandoc.Inlines Resolver of the slots
 --- @return pandoc.Inlines
+--- @return boolean split Whether the text and the logo are apart
 local function slot_content(slot, logo, resolve)
   if slot.kind == 'field' then
-    return footer_field(slot.value, logo, resolve)
+    return footer_field(slot.value, logo, resolve), false
   end
   if slot.kind == 'fields' then
     local content = pandoc.Inlines({})
+    local marks = pandoc.Inlines({})
     for _, name in ipairs(slot.value) do
       local part = footer_field(name, logo, resolve)
       if #part > 0 then
-        if #content > 0 then
-          content:insert(pandoc.Space())
+        local into = name == 'logo' and marks or content
+        if #into > 0 then
+          into:insert(pandoc.Space())
         end
-        content:extend(part)
+        into:extend(part)
       end
     end
-    return content
+    if #content > 0 and #marks > 0 then
+      return pandoc.Inlines({
+        pandoc.Span(content, { class = 'kit-slot-text' }),
+        pandoc.Space(),
+      }):extend(marks), true
+    end
+    return content:extend(marks), false
   end
   if slot.kind == 'text' then
-    return pandoc.Inlines(slot.value)
+    return pandoc.Inlines(slot.value), false
   end
-  return pandoc.Inlines({})
+  return pandoc.Inlines({}), false
 end
 
 --- Answer the three footer slots of a deck, as spans. The slots sit in one
@@ -337,10 +348,14 @@ function M.footer(furniture, logo, settings)
       slot = { kind = 'text', value = settings.own }
     end
     local classes = { 'kit-slot', 'kit-slot-' .. name }
+    local content, split = slot_content(slot, logo, settings.resolve)
+    if split then
+      classes[#classes + 1] = 'kit-slot-split'
+    end
     if name == 'right' and page and settings.number ~= false then
       classes[#classes + 1] = 'kit-slot-page'
     end
-    inlines:insert(pandoc.Span(slot_content(slot, logo, settings.resolve), { class = table.concat(classes, ' ') }))
+    inlines:insert(pandoc.Span(content, { class = table.concat(classes, ' ') }))
   end
   return inlines, page
 end

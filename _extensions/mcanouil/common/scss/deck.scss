@@ -389,6 +389,31 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   padding-right: 4.5em;
 }
 
+// A slot with text and a logo: only the text is cut short, the logo and the
+// room for the slide number always show.
+.reveal .footer.kit-footer .kit-slot-split {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  overflow: visible;
+}
+
+.reveal .footer.kit-footer .kit-slot-split.kit-slot-right {
+  justify-content: flex-end;
+}
+
+.reveal .footer.kit-footer .kit-slot-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reveal .footer.kit-footer .kit-slot-split > .kit-footer-logo,
+.reveal .footer.kit-footer .kit-slot-split > .slide-number {
+  flex: none;
+}
+
 .reveal .footer.kit-footer .kit-slot-centre {
   display: inline-block;
   max-width: 24%;
@@ -402,13 +427,18 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   vertical-align: middle;
 }
 
+// Reveal.js marks the viewport of a slide with a dark background, also one
+// that the author sets, but Quarto marks the footer for its own slides only,
+// so the viewport decides too.
 .reveal .kit-logo-dark,
 .reveal .footer.kit-footer.has-dark-background .kit-logo-light,
+.reveal.has-dark-background .footer.kit-footer .kit-logo-light,
 .reveal .slides section.has-dark-background .kit-logo-light {
   display: none;
 }
 
 .reveal .footer.kit-footer.has-dark-background .kit-logo-dark,
+.reveal.has-dark-background .footer.kit-footer .kit-logo-dark,
 .reveal .slides section.has-dark-background .kit-logo-dark {
   display: inline-block;
 }
@@ -437,7 +467,9 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 }
 
 .reveal .footer.kit-footer.has-dark-background,
-.reveal .slide-number.has-dark-background {
+.reveal.has-dark-background .footer.kit-footer,
+.reveal .slide-number.has-dark-background,
+.reveal.has-dark-background .slide-number {
   color: var(--kit-on-ground-text);
 }
 

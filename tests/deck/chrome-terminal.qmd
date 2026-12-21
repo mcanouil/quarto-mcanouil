@@ -1,0 +1,60 @@
+---
+title: Quarto extensions
+author: Mickaël Canouil
+version: Version 1.2
+copyright:
+  holder: Ana Author
+  year: 2026
+license: CC BY 4.0
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    preset: terminal
+    footer:
+      centre: Confidential
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The terminal deck fits five callouts above the footer, keeps the logo of a long right footer slot, shows the logo in light ink on a dark author background, keeps an inline arrow on one line, and fits a wide table inside the slide.
+        check: bash _checks/deck.sh chrome terminal
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Callouts {#callouts}
+
+::: {.callout-note}
+Hazard ratios are adjusted for age and sex.
+:::
+
+::: {.callout-tip title="Tip with a title"}
+Use `strata()` to relax proportional hazards.
+:::
+
+::: {.callout-warning}
+Small cells make the estimate unstable.
+:::
+
+::: {.callout-caution title="Database lock"}
+Do not unblind before the database lock.
+:::
+
+::: {.callout-important title="Release plan"}
+The plan names the lock date.
+:::
+
+## Wide table {#wide-table}
+
+| Visit | ALT | AST | ALP | Bilirubin | Creatinine | Urea | Sodium | Potassium | Chloride | Glucose | Albumin |
+|-------|----:|----:|----:|----------:|-----------:|-----:|-------:|----------:|---------:|--------:|--------:|
+| Baseline | 22 | 24 | 71 | 0.6 | 0.9 | 5.1 | 140 | 4.2 | 102 | 5.4 | 42 |
+| Week 24 | 25 | 23 | 74 | 0.7 | 0.9 | 5.3 | 139 | 4.1 | 101 | 5.6 | 41 |
+
+## Inline code {#inline-code}
+
+Assign with `->` or `<-`, map one name to another with `a -> b`, and compare with `x <= y` in a line of text that the check narrows and widens.
+
+## Dark author background {#author-dark background-color="#111111"}
+
+A slide on a dark colour that the author sets.
