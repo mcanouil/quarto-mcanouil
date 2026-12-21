@@ -187,6 +187,23 @@ main.content .header-section-number {
   font-family: var(--mc-font-ui);
 }
 
+// Two or more columns side by side, with a gap between them. Pandoc writes a
+// flex row with a gap for `.columns`, and Quarto resets both.
+// Upstream: none filed (Quarto sets `display: initial; gap: initial` on
+// `div.columns`).
+// Remove when: Quarto keeps the gap of Pandoc for columns.
+@media (min-width: 576px) {
+  main div.columns {
+    display: flex;
+    gap: min(4vw, 1.5em);
+  }
+
+  main div.columns > div.column {
+    flex: auto;
+    min-width: 0;
+  }
+}
+
 // Page footer, with the three slots of the furniture, aligned with the body
 // column as the title block is. The footer keeps the root font size, because
 // Quarto sizes the gutters of the page columns in `em`: only the slots take

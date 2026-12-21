@@ -601,6 +601,13 @@ workshop_colours() {
 	awk '$4 + 0 < $5 + 0 { print "# low contrast: " $0; bad = 1 } END { exit bad }' <<<"${colours}" && [ "${missing}" = 0 ]
 }
 
+# Succeed when the probe measured the space between the first two workshop
+# blocks side by side on a slide, and it is 12 pixels or more.
+# $1 slide id.
+workshop_card_gap() {
+	awk -v s="$1" '$1 == s && $2 == "cardgap" { found = 1; if ($3 + 0 < 12) { print "# gap: " $3; bad = 1 } } END { if (!found) print "# no side by side blocks on " s; exit (bad || !found) }' <<<"${probe_lines}"
+}
+
 slides="$(slide_table)"
 
 case "${1:-}" in
@@ -744,6 +751,7 @@ workshop)
 	find_browser
 	probe before-we-start exercise-front-matter checkpoint
 	expect "workshop-deck-contrast-${preset}" "block labels at 4.5:1 or more, as the browser paints them" workshop_colours
+	expect "workshop-deck-card-gap-${preset}" "the objectives and the prerequisites side by side with 12 pixels or more between them" workshop_card_gap before-we-start
 	;;
 dark)
 	expect "deck-axe-dark-${2:?dark needs a preset}" "no axe-core violation in the ${2} brand-mode: dark deck" axe_clean
