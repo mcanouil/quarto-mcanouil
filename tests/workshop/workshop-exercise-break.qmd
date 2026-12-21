@@ -1,0 +1,43 @@
+---
+title: Exercise at a page break
+lang: en-GB
+date: 2026-11-13
+author: Mickaël Canouil
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+    type: workshop
+    event: Mastering Quarto CLI
+    session:
+      number: 2
+      total: 7
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: An exercise box that would cross a page boundary moves whole to the next page, so a solution link never sits alone at the top of a page, and a page with no running header text has no header rule.
+        check: bash _checks/workshop.sh exercise-break
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Session
+
+{{< lipsum 3 >}}
+
+::: {.exercise duration="15 min" format="solo"}
+
+{{< lipsum 2 >}}
+
+::: {.solution}
+
+The solution.
+
+:::
+
+:::
+
+{{< lipsum 3 >}}

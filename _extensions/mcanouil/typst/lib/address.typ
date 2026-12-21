@@ -104,7 +104,7 @@
     set par(spacing: 0.5em)
     for (label, value) in entries {
       block(above: 0.8em, below: 0pt, sticky: true, text(size: 8pt, fill: colours.muted, label))
-      block(above: 0.2em, below: 0pt, value)
+      block(above: 0.5em, below: 0pt, value)
     }
   })
 }

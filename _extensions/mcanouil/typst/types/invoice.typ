@@ -203,7 +203,12 @@
   if due < issued {
     panic("invoice: due " + fields.due + " is before issued " + fields.issued + "; set a due date on or after the issue date.")
   }
-  let show-date(date) = date.display("[year]-[month]-[day]")
+  let months = kit-label("mcanouil-date-months").split(",")
+  let show-date(date) = fill-template(kit-label("mcanouil-date-pattern"), (
+    day: str(date.day()),
+    month: months.at(date.month() - 1),
+    year: str(date.year()),
+  ))
   let lines = fields.items.enumerate().map(((index, item)) => invoice-line(item, digits, index))
   let totals = invoice-totals(lines, exempted)
   let subtitle = meta.at("title", default: none)

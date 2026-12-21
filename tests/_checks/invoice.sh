@@ -65,6 +65,24 @@ header_cells_at_least() {
 	[ "${count}" -ge "$1" ]
 }
 
+# Succeed when the line under a label starts at least 9 points below the top of the label,
+# so the label does not touch its value.
+# $1 label word.
+label_clear_of_value() {
+	pdf_page_words "${output}" 1 | awk -v label="$1" '
+		{ x[NR] = $1; y[NR] = $2 }
+		$5 == label && !l { l = NR }
+		END {
+			if (!l) exit 1
+			best = ""
+			for (i = 1; i <= NR; i++) {
+				d = y[i] - y[l]
+				if (d > 1 && (x[i] - x[l]) < 1 && (x[i] - x[l]) > -1 && (best == "" || d < best)) best = d
+			}
+			exit !(best != "" && best >= 9)
+		}'
+}
+
 case "${1:-}" in
 totals)
 	find_verapdf
@@ -79,7 +97,10 @@ totals)
 	expect "invoice-fold-marks" "fold marks at 99 and 198 mm" marks_at 99 198
 	expect "invoice-payment" "the payment box with the bank details and the reference" flat_in_order "Payment" "AZERTYUI" "FR12 1234 4567 7890 1234 5678 901" "REF-2026-014"
 	expect "invoice-terms" "the terms with the days to pay, the late fee and the penalty" flat_in_order "Terms" "paid in 30 days" "late fee of 2.28 %" "penalty of €40.00 for recovery costs"
-	expect "invoice-dates" "the dates in the reference block" flat_in_order "2026-014" "2026-11-01" "2026-12-01"
+	expect "invoice-dates" "the dates written long, in the reference block" flat_in_order "2026-014" "1 November 2026" "1 December 2026"
+	expect "invoice-no-iso-dates" "no ISO date, also in the terms" flat_lacks "2026-11-01"
+	expect "invoice-terms-date" "the long issue date in the terms" flat_in_order "Terms" "sent you this invoice on 1 November 2026"
+	expect "invoice-label-gap" "the issue date clear of its label" label_clear_of_value Issued
 	;;
 escaped)
 	expect "invoice-escaped-penalty" "the penalty with its quotes, set as typographic quotes, and its backslash" \
@@ -110,6 +131,8 @@ fr)
 	expect "invoice-fr-money" "the French number format and the euro after the amount" flat_in_order "Sous-total" "2 524,49 €" "TVA 20 %" "500,00 €" "TVA 5,5 %" "1,35 €" "Total" "3 025,84 €"
 	expect "invoice-fr-window" "the recipient in the NF window" recipient_in_window Company France 110 50 80 35
 	expect "invoice-fr-terms" "the French terms" flat_in_order "Conditions" "30 jours"
+	expect "invoice-fr-dates" "the French long dates" flat_in_order "Date d'émission" "1 novembre 2026" "Date d'échéance" "1 décembre 2026"
+	expect "invoice-fr-terms-date" "the French long date in the terms" flat_in_order "Conditions" "adressé cette facture le 1 novembre 2026"
 	;;
 din)
 	expect "invoice-din-window" "the recipient in the DIN window at x 20, y 45, 85 by 45 mm" recipient_in_window Company Germany 20 45 85 45
