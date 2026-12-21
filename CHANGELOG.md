@@ -115,6 +115,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: End the title text with the body column on a wide HTML page with a contents card, so the title and the code tools button no longer go under the card.
 - fix: Draw the copy icon of a code block at rest, give an author photo a gap and the height of its line, make the heading of an appendix section larger than its sub-headings, put a gap between columns and between the workshop cards of a deck, and show the scroll bar of a table or code block that scrolls sideways.
 - fix: Fit five callouts on a gold or mono slide, keep the logo in a long right footer of a deck, show the logo for dark backgrounds on a slide with a dark background of your own, keep an inline arrow such as `->` on one line, and shrink a table that is wider than its slide.
+- fix: Draw a Mermaid diagram in the colours of the preset in an HTML page and a deck, in the light and the dark scheme, centre it on a slide at the width of the slide body, and keep its subgraph titles whole. A Typst PDF uses the grey `neutral` theme, as Quarto draws the diagram on a white image.
 
 ## 0.22.0 (2026-09-23)
 
