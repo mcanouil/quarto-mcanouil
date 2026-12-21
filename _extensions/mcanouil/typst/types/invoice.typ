@@ -1,5 +1,5 @@
 // mcanouil - invoice
-// The invoice document type: the sender, the address window shared with the letter, the dates, an items
+// The invoice document type: the sender, the recipient, the dates, an items
 // table with tagged header cells and tabular figures, the totals, the payment box and the terms.
 // The amounts are whole numbers of the smallest currency unit, so that the printed totals carry no
 // floating point error.
@@ -217,10 +217,7 @@
     paper: "a4",
     margin: geometry.margin,
     fill: colours.paper,
-    background: context {
-      fold-marks(standard, folds: here().page() == 1)
-      if here().page() == 1 { mc-corner(bottom + right, mc-invoice-motif-size) }
-    },
+    background: context if here().page() == 1 { mc-corner(bottom + right, mc-invoice-motif-size) },
     footer: context if here().page() > 1 {
       text(size: 8pt, fill: colours.muted, meta.footer)
     },
@@ -235,22 +232,31 @@
   )
 
   block(width: 100%, height: mc-letter-body-start - geometry.margin.top, breakable: false, {
-    let (sender-x, title-x) = if din { (geometry.info.x, geometry.margin.left) } else { (geometry.margin.left, geometry.window.x) }
-    at-page(standard, sender-x, geometry.margin.top, width: 70mm, text(size: 9pt, sender-block(sender)))
-    at-page(standard, title-x, geometry.margin.top, width: 75mm, {
+    let title = {
       heading(level: 1, outlined: false, kit-label("mcanouil-invoice-title"))
       if subtitle != none { text(fill: colours.muted, subtitle) }
-    })
-    address-window(standard, recipient-lines(recipient), sender-line: if din { return-line(sender) })
-    let entries = (
+    }
+    let from = text(size: 9pt, sender-block(sender))
+    let to = recipient-lines(recipient).join(linebreak())
+    let dates = reference-entries((
       (kit-label("mcanouil-invoice-number"), fields.number),
       (kit-label("mcanouil-invoice-issued"), show-date(issued)),
       (kit-label("mcanouil-invoice-due"), show-date(due)),
-    )
+    ))
+    // An invoice is sent as a file, not in a window envelope: the standard only chooses the side of each
+    // block, and the right column ends at the right margin.
+    let on-left(y, body) = at-page(standard, geometry.margin.left, y, width: 75mm, body)
+    let on-right(y, body) = place(top + right, dy: y - geometry.margin.top, align(right, body))
     if din {
-      reference-block(standard, entries)
+      on-left(geometry.margin.top, title)
+      on-left(geometry.window.y, to)
+      on-right(geometry.margin.top, from)
+      on-right(geometry.info.y, dates)
     } else {
-      reference-block(standard, entries, x: geometry.margin.left, y: 62mm, width: 75mm)
+      on-left(geometry.margin.top, from)
+      on-left(62mm, dates)
+      on-right(geometry.margin.top, title)
+      on-right(geometry.window.y, to)
     }
   })
 

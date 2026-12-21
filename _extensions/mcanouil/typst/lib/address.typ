@@ -91,6 +91,17 @@
   })
 }
 
+// Answer the entries of a reference block: each term in small muted type above its value.
+// - entries: array of (label, value) pairs.
+#let reference-entries(entries) = {
+  let colours = kit-tokens
+  set par(spacing: 0.5em)
+  for (label, value) in entries {
+    block(above: 0.8em, below: 0pt, sticky: true, text(size: 8pt, fill: colours.muted, label))
+    block(above: 0.5em, below: 0pt, value)
+  }
+}
+
 // Answer a reference block: each term in small muted type above its value. In DIN 5008 it sits in the
 // information field; the invoice also uses it for the dates under the sender of an NF Z 11-001 page.
 // - standard: key of mc-letter-standards.
@@ -98,13 +109,6 @@
 // - x, y, width: position and width from the top left corner of the page, by default the information field of the standard.
 #let reference-block(standard, entries, x: auto, y: auto, width: auto) = {
   let info = mc-letter-standards.at(standard).info
-  let colours = kit-tokens
   let at(value, key) = if value == auto { info.at(key) } else { value }
-  at-page(standard, at(x, "x"), at(y, "y"), width: at(width, "width"), {
-    set par(spacing: 0.5em)
-    for (label, value) in entries {
-      block(above: 0.8em, below: 0pt, sticky: true, text(size: 8pt, fill: colours.muted, label))
-      block(above: 0.5em, below: 0pt, value)
-    }
-  })
+  at-page(standard, at(x, "x"), at(y, "y"), width: at(width, "width"), reference-entries(entries))
 }

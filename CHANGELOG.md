@@ -114,6 +114,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Treat a website page as part of its site, as a book page already is, also when it comes from the freeze cache. Its title block shows no logo, and the page leaves out the funding and the CRediT table. (#215)
 - fix: End the title text with the body column on a wide HTML page with a contents card, so the title and the code tools button no longer go under the card.
 - fix: Keep a workshop exercise whole with the link to its solution, and draw no header rule when every header slot is empty. Write invoice dates in long form with room under each label, drop the empty bibliography of a document that cites nothing, and warn when a letter sets `signature` instead of `signature-image`.
+- fix: Line up the right column of an invoice with the right margin, and leave out the fold marks, the punch mark and the return line, as an invoice is sent as a file and not in a window envelope.
 
 ## 0.22.0 (2026-09-23)
 
