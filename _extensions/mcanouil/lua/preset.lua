@@ -381,7 +381,10 @@ end
 --- @param foreground table|string Ink colour, or a table with `light` and `dark`
 --- @param size string|nil Text size of the image
 local function typst_render_image(meta, data, doc_fonts, foreground, size)
-  local config = typst_render_defaults(meta, { foreground = foreground, ['font-path'] = kit.dir .. '/fonts' })
+  -- typst-render reads a path that starts with `/` from the project root, and passes any other path to Typst
+  -- as it is; Typst runs in the working directory, so the font folder is given relative to it.
+  local font_path = pandoc.path.make_relative(kit.dir .. '/fonts', pandoc.system.get_working_directory(), true)
+  local config = typst_render_defaults(meta, { foreground = foreground, ['font-path'] = font_path })
   prepend_preamble(config, image_fonts(data, doc_fonts, size))
 end
 
