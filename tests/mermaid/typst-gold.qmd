@@ -1,0 +1,30 @@
+---
+title: Mermaid in Typst
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A Mermaid diagram in a Typst document is an image and the render passes the PDF/UA-1 checks.
+        warnings: exhaustive
+        errors: strict
+        check: bash _checks/mermaid.sh
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Diagram
+
+```{mermaid}
+%%| fig-alt: A flow chart from screened to randomised to analysed.
+flowchart LR
+  A[Screened] --> B[Randomised] --> C[Analysed]
+  subgraph S [Analysis set]
+    C --> D{Done?}
+  end
+```

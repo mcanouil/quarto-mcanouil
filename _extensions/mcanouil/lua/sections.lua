@@ -214,16 +214,39 @@ local function bibliography_files(value)
   return '(' .. table.concat(quoted, ', ') .. ',)'
 end
 
+--- Answer whether the document cites a source: a citation in the content or in the metadata, or a `nocite` entry.
+--- @param doc pandoc.Pandoc
+--- @return boolean
+local function cites_something(doc)
+  if doc.meta.nocite ~= nil then
+    return true
+  end
+  local found = false
+  doc:walk({
+    Cite = function()
+      found = true
+    end,
+  })
+  return found
+end
+
 --- Place the bibliography in the `refs` div, with no title of its own, and
 --- clear the `bibliography` metadata so the template does not add a second one.
 --- The style is a quoted Typst string, because Quarto escapes the CSL path.
 --- Upstream: https://github.com/quarto-dev/quarto-cli/issues/8710
 --- Upstream: https://github.com/quarto-dev/quarto-cli/issues/11552
 --- Remove when: the minimum Quarto version includes both fixes.
+---
+--- A document that cites nothing and has no `nocite` entry gets no bibliography at all: Quarto would write a
+--- `#bibliography` call for the file, and Typst would print an empty "Bibliography" heading.
 --- @param doc pandoc.Pandoc
 --- @return pandoc.Pandoc
 local function place_bibliography(doc)
   if doc.meta.bibliography == nil then
+    return doc
+  end
+  if not cites_something(doc) then
+    doc.meta.bibliography = nil
     return doc
   end
   local placed = false
