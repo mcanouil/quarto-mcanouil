@@ -114,6 +114,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Treat a website page as part of its site, as a book page already is, also when it comes from the freeze cache. Its title block shows no logo, and the page leaves out the funding and the CRediT table. (#215)
 - fix: End the title text with the body column on a wide HTML page with a contents card, so the title and the code tools button no longer go under the card.
 - fix: Draw the copy icon of a code block at rest, give an author photo a gap and the height of its line, make the heading of an appendix section larger than its sub-headings, put a gap between columns and between the workshop cards of a deck, and show the scroll bar of a table or code block that scrolls sideways.
+- fix: Keep the rule under the title of a Typst document clear of the letters that reach below the line, such as "y" and "g".
 
 ## 0.22.0 (2026-09-23)
 
