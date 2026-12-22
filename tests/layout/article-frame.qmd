@@ -1,0 +1,26 @@
+---
+title: Article frame
+author: Test Author
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    type: article
+    header:
+      right: Edge
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The header and the footer of an article span the 20 mm page margins, not the text column narrowed by the margin note column.
+        check: bash _checks/pdf.sh article-frame
+    mcanouil-typst:
+      noErrors: true
+---
+
+::: {.column-margin}
+A margin note.
+:::
+
+{{< include _report.qmd >}}
