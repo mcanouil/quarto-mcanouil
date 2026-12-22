@@ -30,20 +30,6 @@
 			});
 		};
 
-		// CSL bibliography: Quarto moves a bibliography entry to the margin or to
-		// the appendix "cite as" block without its role="list" parent, so the
-		// entry keeps an orphan role="listitem". Only bibliography entries are
-		// repaired: the roles that the author writes stay as written.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14755 (margin citations)
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15171 (appendix cite as)
-		// Both fixed by https://github.com/quarto-dev/quarto-cli/pull/15470 (not in a release yet).
-		// Remove when: the minimum Quarto version includes quarto-cli#15470.
-		// Not SCSS: removing an ARIA role is a DOM change, which CSS cannot make.
-		document.querySelectorAll('.csl-entry[role="listitem"]').forEach((el) => {
-			if (el.parentElement && el.parentElement.getAttribute("role") === "list") return;
-			el.removeAttribute("role");
-		});
-
 		// Footnote back-links: Quarto renders only an arrow glyph, which a screen
 		// reader reads as "return" or nothing. Name each one after its note.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15064
@@ -99,151 +85,30 @@
 			pressOnEnterAndSpace(control);
 		});
 
-		// When content overlaps a side column, Quarto replaces the column with a
-		// toggle whose title is a div with a click handler only: it has no role,
-		// no tab stop, no keyboard action and no expanded state. Give the title
-		// the role, tab stop, keys and state of a button. Quarto hides the
-		// contents of a closed toggle, and the column it replaces, with height
-		// and opacity only, which leaves their links in the tab order: make them
-		// inert while they are hidden. Quarto builds a new toggle each time it
-		// shows one, so watch the page for new toggles.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14969
-		// Remove when: the minimum Quarto version includes the fix.
-		// Not SCSS: roles, states and key handlers are DOM changes, which CSS cannot make.
-		const enhancedToggles = new WeakSet();
-		const toggleNames = {
-			"quarto-toc-toggle": labels["kit-toc-title"],
-			"quarto-lefttoc-toggle": labels["kit-toc-title"],
-			"quarto-sidebarnav-toggle":
-				document.querySelector("nav#quarto-sidebar")?.getAttribute("aria-label") || labels["kit-navigation-toggle"],
-		};
-		const enhanceToggle = (title) => {
-			if (enhancedToggles.has(title)) return;
-			enhancedToggles.add(title);
-			const toggle = title.parentElement;
-			const contents = toggle.querySelector(":scope > .quarto-sidebar-toggle-contents");
-			title.setAttribute("role", "button");
-			title.setAttribute("tabindex", "0");
-			if (!title.textContent.trim() && !title.hasAttribute("aria-label")) {
-				const name = toggleNames[toggle.id] || labels["kit-navigation-toggle"];
-				if (name) title.setAttribute("aria-label", name);
-			}
-			title.querySelectorAll(".quarto-sidebar-toggle-icon").forEach((icon) => {
-				icon.setAttribute("aria-hidden", "true");
-			});
-			if (contents) {
-				if (!contents.id) contents.id = `${toggle.id || "quarto-sidebar-toggle"}-contents`;
-				title.setAttribute("aria-controls", contents.id);
-				// The contents are clones of the hidden column, and copy its inert state.
-				for (const clone of contents.children) clone.inert = false;
-			}
-			const syncExpanded = () => {
-				const expanded = toggle.classList.contains("expanded");
-				title.setAttribute("aria-expanded", String(expanded));
-				if (contents) contents.inert = !expanded;
-			};
-			syncExpanded();
-			new MutationObserver(syncExpanded).observe(toggle, { attributes: true, attributeFilter: ["class"] });
-			// Quarto closes the toggle on scroll, which Space would cause.
-			pressOnEnterAndSpace(title);
-		};
-		const enhanceTogglesIn = (node) => {
-			if (node.nodeType !== Node.ELEMENT_NODE) return;
-			if (node.matches(".quarto-sidebar-toggle-title")) enhanceToggle(node);
-			node.querySelectorAll(".quarto-sidebar-toggle-title").forEach(enhanceToggle);
-		};
-		document.querySelectorAll("#quarto-sidebar, #quarto-sidebar-toc-left, #quarto-margin-sidebar").forEach((column) => {
-			for (const child of column.children) {
-				const syncInert = () => {
-					child.inert = child.style.opacity === "0";
-				};
-				syncInert();
-				new MutationObserver(syncInert).observe(child, { attributes: true, attributeFilter: ["style"] });
-			}
-		});
-		enhanceTogglesIn(document.body);
-		// Typing in the search box adds many nodes, so collect them and handle
-		// them once per frame.
-		let addedNodes = [];
-		new MutationObserver((mutations) => {
-			const first = addedNodes.length === 0;
-			mutations.forEach((mutation) => addedNodes.push(...mutation.addedNodes));
-			if (!first) return;
-			requestAnimationFrame(() => {
-				const nodes = addedNodes;
-				addedNodes = [];
-				nodes.forEach(enhanceTogglesIn);
-			});
-		}).observe(document.body, { childList: true, subtree: true });
-
-		// Floating colour scheme toggle: on a page with no navbar and no sidebar
-		// tools, Quarto appends the container of the toggle to the end of <body>
-		// and draws the toggle with an absolute position at the top right, so
-		// focus reaches it last. Move the container after the fixed header, or
-		// after the skip link when there is no header. It stays a direct child of
-		// <body>, so its position does not change.
-		// The fixed Quarto inserts the container at the same place, so the move
-		// then leaves it where it is.
 		// An extension can write a `.kit-title-tools` row in the title block, at
-		// the start of the title. When the row is there, the toggle moves into it.
-		// There the announcement bar does not cover it and it stays clear of the
-		// motif. The empty container is removed.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14838, fixed by
-		// https://github.com/quarto-dev/quarto-cli/pull/15482 (not in a release yet).
+		// the start of the title. When the row is there, the floating colour
+		// scheme toggle moves into it. There the announcement bar does not cover
+		// it and it stays clear of the motif. The empty container is removed.
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15294 (announcement bar)
 		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/1918 (toggle position)
-		// Remove when: the minimum Quarto version includes quarto-cli#15482, and
-		// the title row when it includes the fixes of #15294 and #1918.
-		// Not SCSS: focus order follows the DOM order, which CSS cannot change.
+		// Remove when: the minimum Quarto version includes both fixes.
+		// Not SCSS: CSS cannot move an element to another parent.
 		const toggleButton = document.querySelector(".top-right.quarto-color-scheme-toggle");
 		const floatingToggle = toggleButton?.closest(".quarto-color-scheme-toggle-container");
 		const titleRow = document.querySelector("#title-block-header .kit-title-tools");
 		if (floatingToggle && titleRow) {
 			titleRow.append(toggleButton);
 			floatingToggle.remove();
-		} else if (floatingToggle) {
-			const anchor =
-				document.body.querySelector(":scope > #quarto-header") ??
-				document.body.querySelector(":scope > #quarto-skip-link");
-			if (anchor) anchor.after(floatingToggle);
-			else document.body.prepend(floatingToggle);
 		}
 
-		// Back to top: Quarto writes an <a> with no href and no tabindex, so the
-		// keyboard cannot reach it. Put it in the Tab order, with Enter and
-		// Space, and after it scrolls the page, start the next Tab from the top
-		// of the page. `common/scss/a11y.scss` keeps it visible while it has
-		// focus. The fixed Quarto writes a <button> with its own Tab and focus
-		// handling, which the selector leaves alone.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187, fixed by
-		// https://github.com/quarto-dev/quarto-cli/pull/15494 (not in a release yet).
-		// Remove when: the minimum Quarto version includes quarto-cli#15494.
-		// Not SCSS: tab stops, key handlers and focus are DOM changes, which CSS cannot make.
-		const backToTop = document.getElementById("quarto-back-to-top");
-		if (backToTop?.matches("a:not([href]):not([tabindex])")) {
-			backToTop.setAttribute("tabindex", "0");
-			backToTop.dataset.kitFocusable = "";
-			pressOnEnterAndSpace(backToTop);
-			backToTop.addEventListener("click", () => {
-				if (document.activeElement !== backToTop) return;
-				document.body.setAttribute("tabindex", "-1");
-				document.body.focus({ preventScroll: true });
-				document.body.removeAttribute("tabindex");
-			});
-		}
-
-		// Navbar menus: Quarto 1.12.3 and older give each dropdown toggle
-		// role="link", but the control opens a menu and goes to no page. Use the
-		// button role, as Bootstrap does, with the Space key of a button.
-		// Newer Quarto sets role="button", but the toggle is still a link, which
-		// Space does not press, so the key handler stays.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
+		// Navbar menus: Quarto gives each dropdown toggle role="button", but the
+		// toggle is still a link, and Space does not press a link. Add the Space
+		// key of a button.
+		// Upstream: none filed (WCAG 2.1.1)
+		// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
 		// Remove when: Quarto toggles are <button> elements, or open on Space.
-		// Not SCSS: an ARIA role and a key handler are DOM changes, which CSS cannot make.
-		document.querySelectorAll("a.dropdown-toggle").forEach((toggle) => {
-			toggle.setAttribute("role", "button");
-			pressOnEnterAndSpace(toggle);
-		});
+		// Not SCSS: a key handler is a DOM change, which CSS cannot make.
+		document.querySelectorAll("a.dropdown-toggle").forEach(pressOnEnterAndSpace);
 
 		// Search overlay: Quarto opens it as a plain <div> over the page. Screen
 		// readers and Tab still reach the page behind it, the result count is not

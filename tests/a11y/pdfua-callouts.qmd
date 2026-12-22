@@ -14,10 +14,10 @@ _quarto:
     mcanouil-typst:
       noErrors: true
       ensureTypstFileRegexMatches:
-        - - '#metadata\(\(kit-callout: "note", appearance: "default", titled: true\)\)'
-          - '#metadata\(\(kit-callout: "warning", appearance: "simple", titled: false\)\)'
-          - '#metadata\(\(kit-callout: "tip", appearance: "simple", titled: true\)\)'
-          - '#metadata\(\(kit-callout: "caution", appearance: "default", titled: true\)\)'
+        - - 'kind: \s*"note"\s*,\s*appearance: \s*"default"'
+          - 'kind: \s*"warning"\s*,\s*appearance: \s*"simple"'
+          - 'kind: \s*"tip"\s*,\s*appearance: \s*"minimal"'
+          - 'kind: \s*"caution"\s*,\s*appearance: \s*"default"'
         - []
 ---
 

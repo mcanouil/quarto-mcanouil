@@ -79,29 +79,6 @@ cases['typst-pdfua-task-lists-bad-setting'] = function()
   end, 'is not a length', 'unknown unit stopped')
 end
 
-cases['typst-pdfua-callout-marker'] = function()
-  equal(typst_pdfua.callout_marker('warning', 'simple', false),
-    '#metadata((kit-callout: "warning", appearance: "simple", titled: false))', 'marker')
-  equal(typst_pdfua.callout_marker('note', nil, true),
-    '#metadata((kit-callout: "note", appearance: "default", titled: true))', 'default appearance')
-end
-
-cases['typst-pdfua-mark-callout'] = function()
-  local titled = typst_pdfua.mark_callout({
-    type = 'tip',
-    appearance = 'minimal',
-    title = pandoc.Inlines({ pandoc.Str('Title') }),
-    content = pandoc.Blocks({ pandoc.Para({ pandoc.Str('Body') }) }),
-  })
-  equal(#titled.content, 2, 'marker and body')
-  equal(titled.content[1].text, '#metadata((kit-callout: "tip", appearance: "minimal", titled: true))', 'first block')
-  equal(titled.content[2].t, 'Para', 'body kept')
-  local bare = typst_pdfua.mark_callout({ title = pandoc.Inlines({}), content = pandoc.Para({ pandoc.Str('B') }) })
-  contains(bare.content[1].text, 'kit-callout: "note"', 'note by default')
-  contains(bare.content[1].text, 'titled: false', 'empty title')
-  equal(bare.content[2].t, 'Para', 'single block body kept')
-end
-
 cases['typst-pdfua-require-title'] = function()
   local ctx = helpers.ctx()
   typst_pdfua.require_title(pandoc.Meta({ title = pandoc.MetaInlines({ pandoc.Str('T') }) }), ctx)

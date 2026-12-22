@@ -2,7 +2,7 @@
 // narrow-screen contents pill and sheet, and the chapter header of an HTML
 // page, posted to the parent frame as JSON. Run by measure() in html.sh, which
 // sets window.mcMode to the mode of the measure: forced, print, reduced, rtl,
-// link, open, dark or nothing.
+// open, dark or nothing.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
@@ -200,10 +200,8 @@ const mcMeasure = () => {
     }
   }
 
-  // Quarto 1.13 hides back-to-top at the top of the page, and after a scroll
-  // down keeps it transparent but in the Tab order. Quarto 1.12 hides it after
-  // a scroll down, and `common/scss/a11y.scss` keeps the patched link in reach.
-  // So scroll down first, where both markups can take focus.
+  // Quarto hides back-to-top at the top of the page, and after a scroll down
+  // keeps it transparent but in the Tab order. So scroll down first.
   const backToTop = document.getElementById("quarto-back-to-top");
   if (backToTop) {
     window.scrollTo(0, 200);
@@ -212,7 +210,6 @@ const mcMeasure = () => {
     backToTop.focus({ focusVisible: true });
     out.backToTop = {
       tag: backToTop.tagName.toLowerCase(),
-      patched: backToTop.hasAttribute("data-kit-focusable"),
       tabIndex: backToTop.tabIndex,
       idleOpacity: idle,
       focused: document.activeElement === backToTop,
@@ -222,8 +219,7 @@ const mcMeasure = () => {
     };
     backToTop.click();
     out.backToTop.clickFocusesBody = document.activeElement === document.body;
-    out.backToTop.bodyTabindexAfterClick = document.body.hasAttribute("tabindex");
-    // Quarto 1.13 removes the tabindex it gives the body only on blur.
+    // Quarto removes the tabindex it gives the body only on blur.
     document.body.blur();
     out.backToTop.bodyTabindexLeft = document.body.hasAttribute("tabindex");
     window.scrollTo(0, 0);

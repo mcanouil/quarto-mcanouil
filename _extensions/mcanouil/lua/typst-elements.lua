@@ -6,9 +6,8 @@
 --- @description Writes the Typst calls that typst/lib/styles.typ styles from
 --- the preset tokens.
 ---
---- Before Quarto's filters, each callout gets the type marker of the common
---- `typst-pdfua` module, which `kit-callout-with` reads in Typst, and each table
---- loses the column widths that Pandoc derives from its source.
+--- Before Quarto's filters, each table loses the column widths that Pandoc
+--- derives from its source.
 ---
 --- After Quarto's filters and the embedded tools:
 --- - inline code goes in `#mc-inline-code[...]`, in place of the box of the
@@ -18,19 +17,8 @@
 --- - a table goes in `#mc-fit-table[...]`, which fits it to the text column.
 
 local ctx = require('kit').ctx
-local typst_pdfua = require('kit').loader.common('typst-pdfua')
 
 local M = {}
-
---- Put the type marker of a Typst callout in front of its body.
---- @param callout table Quarto callout node
---- @return table|nil Callout
-local function mark_callout(callout)
-  if not quarto.doc.is_format('typst') then
-    return nil
-  end
-  return typst_pdfua.mark_callout(callout)
-end
 
 --- Answer whether an inline is the raw Typst box that the embedded code-window
 --- puts around inline code, and the text that closes it.
@@ -218,8 +206,8 @@ local function rewrite(doc)
   })
 end
 
---- @type table Filter step that marks callouts and drops the derived table widths, before Quarto's filters.
-M.pre_filter = { Callout = ctx.guard(mark_callout), Table = ctx.guard(drop_widths) }
+--- @type table Filter step that drops the derived table widths, before Quarto's filters.
+M.pre_filter = { Table = ctx.guard(drop_widths) }
 
 --- @type table Filter step that rewrites the elements, after the embedded tools.
 M.post_filter = { Pandoc = ctx.guard(rewrite) }

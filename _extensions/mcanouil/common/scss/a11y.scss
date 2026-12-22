@@ -105,51 +105,18 @@ html .callout > .callout-header > .callout-btn-toggle[aria-expanded] {
   }
 }
 
-// The `overflow-y: visible !important` of Quarto on pre.sourceCode outranks
-// the `overflow: hidden !important` of `.visually-hidden`. A hidden code block
-// then stays a 1px box that scrolls and that the keyboard cannot reach.
-// The copy button of a hidden block is outside the hidden `pre`, so it would
-// float over the text as a Tab stop for code that is not on screen.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15174
+// Quarto clips a `.visually-hidden` code block, but keeps the border of the
+// `div.sourceCode` around it and the copy button beside it. The copy button
+// would then float over the text as a Tab stop for code that is not on screen.
+// Hide both with the block.
+// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15562
 // Remove when: the minimum Quarto version includes the fix.
-html pre.sourceCode.visually-hidden {
-  overflow: hidden !important;
-}
-
 html div.sourceCode:has(> pre.visually-hidden) {
   border: none;
 }
 
 html .code-copy-outer-scaffold:has(> div.sourceCode > pre.visually-hidden) > .code-copy-button {
   display: none;
-}
-
-// Quarto hides the image made for the other colour scheme but keeps its
-// lightbox link, which leaves an empty tab stop of 0 by 0 pixels. Hide the
-// link together with its image.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15170
-// Remove when: the minimum Quarto version includes the fix.
-body.quarto-light a.lightbox:has(> img.dark-content),
-body.quarto-dark a.lightbox:has(> img.light-content) {
-  display: none !important;
-}
-
-// Quarto hides the back-to-top pill with its stylesheet before the first
-// scroll, and with an inline `display: none` after it, and focus cannot reach
-// a hidden element. Keep the pill in the layout, but transparent and out of
-// reach of the pointer, until it has focus. The rule matches only these two
-// hidden states, and only after `common/html/a11y-document.html` has put the
-// pill in the Tab order, so any other display that Quarto sets wins.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15187, fixed by
-// https://github.com/quarto-dev/quarto-cli/pull/15494 (not in a release yet).
-// Remove when: the minimum Quarto version includes quarto-cli#15494.
-#quarto-back-to-top[data-kit-focusable]:is(:not([style*="display"]), [style*="display: none"]) {
-  display: inline-block !important;
-
-  &:not(:focus-visible) {
-    opacity: 0;
-    pointer-events: none;
-  }
 }
 
 // Quarto puts a Markdown table straight in the page, so a wide table makes the

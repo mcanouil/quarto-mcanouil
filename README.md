@@ -17,7 +17,7 @@ quarto add mcanouil/quarto-mcanouil@0.22.0
 This installs the extension under the `_extensions` subdirectory.
 If you're using version control, check in this directory.
 
-The extension needs Quarto 1.12.1 or later.
+The extension needs Quarto 1.12.4 or later.
 Quarto checks the PDF tags with veraPDF, which you can install with `quarto install verapdf`.
 
 ## Usage

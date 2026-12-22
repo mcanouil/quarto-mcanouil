@@ -290,15 +290,13 @@ require_browser() {
 # of forced colours mode; "print" and "reduced" do the same for the print and
 # the prefers-reduced-motion queries. With "early", the page has no script of
 # the contents card after the body, so it shows the page as at the first
-# paint. With "rtl", the page is right to left. With "link", back-to-top is
-# the link of Quarto 1.12, with the scroll handling of Quarto 1.12 in place of
-# that of the Quarto of the render (see html-back-to-top-link.js).
+# paint. With "rtl", the page is right to left.
 # With "row", the title block gets an empty `.kit-title-tools` row, as the
 # title block of quarto-atelier has, for the toggle to move into.
 # With "dark", the browser prefers the dark scheme, so Quarto loads the dark
 # stylesheets; otherwise it prefers the light scheme. The measure script reads
 # the mode from window.mcMode ("open" opens the sidebar drawer).
-# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "link", "open", "dark", "row"
+# $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark", "row"
 # or nothing. $4 kind: title (default), components, nav, workshop, page or a11y.
 measure() {
 	local page frame dump scheme=light
@@ -341,27 +339,6 @@ if mode == "early":
         sys.exit("measure early: the page has no #kit-toc-card script to remove")
 if mode == "rtl":
     html = re.sub(r"<html\b", '<html dir="rtl"', html, count=1)
-if mode == "link":
-    html, changed = re.subn(
-        r'(<a\b[^>]*\bid=")quarto-back-to-top(")', r"\1kit-quarto-1-12-back-to-top\2", html, count=1
-    )
-    if changed == 0:
-        html, changed = re.subn(
-            r'<button\b[^>]*\bid="quarto-back-to-top"[^>]*>(.*?)</button>',
-            r'<a onclick="window.scrollTo(0, 0); return false;" role="button" id="kit-quarto-1-12-back-to-top">\1</a>',
-            html, count=1, flags=re.S,
-        )
-    if changed == 0:
-        sys.exit("measure link: the page has no back-to-top button or link")
-    shim = open(os.path.join(os.path.dirname(script_file), "html-back-to-top-link.js"), encoding="utf-8").read()
-    marker = '<script id="kit-a11y-document"'
-    if marker not in html:
-        sys.exit("measure link: the page has no #kit-a11y-document script")
-    # Quarto's back-to-top handling must run first, so that it finds no element.
-    nav = re.search(r'<script\b[^>]*src="[^"]*quarto-nav\.js"[^>]*>', html)
-    if not nav or re.search(r"\b(defer|async)\b", nav.group(0)) or nav.start() > html.index(marker):
-        sys.exit("measure link: quarto-nav.js is not a plain script before #kit-a11y-document")
-    html = html.replace(marker, "<script>" + shim + "</script>" + marker, 1)
 script = f"<script>window.mcMode = {mode!r};</script>" + script
 open(page, "w", encoding="utf-8").write(html.replace("</body>", script + "</body>", 1))
 open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="margin:0">
@@ -369,7 +346,7 @@ open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="m
 <script>window.addEventListener("message", (e) => document.body.setAttribute("data-mc-measure", e.data));</script>
 </body></html>""")
 PY
-	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --hide-scrollbars \
+	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --use-mock-keychain --hide-scrollbars \
 		"--blink-settings=preferredColorScheme=$([ "${scheme}" = dark ] && echo 0 || echo 1)" \
 		--window-size=1600,1000 --virtual-time-budget=8000 --run-all-compositor-stages-before-draw \
 		--dump-dom "file://${frame}" 2>/dev/null || true)"
@@ -446,31 +423,6 @@ axe_clean() {
 		--settle 500 --viewports "${2:-1440x900,320x568}" || status=$?
 	rm -rf "${report}"
 	return "${status}"
-}
-
-# Report a check that waits for an upstream fix as a TAP TODO, which does
-# not fail the hook. Once Quarto fixes the defect the check passes, and it
-# then fails the hook, so the TODO is removed and the check kept.
-# $1 name. $2 upstream issue. The rest is the command.
-expect_todo() {
-	local name="$1" issue="$2"
-	shift 2
-	if "$@"; then
-		tap_not_ok "${name}" "a failure until ${issue} is fixed; it passes now, so remove the TODO (fixed upstream)"
-	else
-		tap_n=$((tap_n + 1))
-		printf 'not ok %d - %s # TODO %s\n' "${tap_n}" "${name}" "${issue}"
-	fi
-}
-
-# Succeed when the Quarto on the PATH is newer than a version. A development
-# build reports 99.9.9, so it counts as newer than any release.
-# $1 version.
-quarto_newer_than() {
-	local current
-	current="$(quarto --version 2>/dev/null)"
-	[ -n "${current}" ] && [ "${current}" != "$1" ] &&
-		[ "$(printf '%s\n%s\n' "$1" "${current}" | sort -V | tail -n 1)" = "${current}" ]
 }
 
 # Check the title page of one preset.
@@ -952,7 +904,7 @@ chapter_header() {
 # Check the HTML render of the test book: the sidebar in every state of the
 # spec, the book chrome, and the chapter header of the full layout.
 check_book() {
-	local site page light_css scheme expected measures link_measures
+	local site page light_css scheme expected measures
 	site="$(dirname "${output}")"
 	page="${site}/sections/01-design.html"
 	light_css="$(linked_css quarto-bootstrap 0)"
@@ -966,23 +918,14 @@ check_book() {
 		measured "${measures}" 'm["sidebar"]["toggles"] and all(t["tag"] == "BUTTON" and t["expanded"] in ("true", "false") and t["target"] for t in m["sidebar"]["toggles"])' 'm["sidebar"]["toggles"]'
 	expect "html-book-sidebar-expand-marker" "a plus and minus or chevron marker on each part header" \
 		measured "${measures}" 'all(t["marker"] not in ("none", "normal", "") for t in m["sidebar"]["toggles"])' 'm["sidebar"]["toggles"]'
-	# quarto-cli#15190 is fixed on the main branch after 1.12.3.
-	if quarto_newer_than 1.12.3; then
-		expect "html-book-sidebar-aria-current" "aria-current=\"page\" on the current sidebar link" \
-			measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
-	else
-		expect_todo "html-book-sidebar-aria-current" "quarto-cli#15190" \
-			measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
-	fi
+	expect "html-book-sidebar-aria-current" "aria-current=\"page\" on the current sidebar link" \
+		measured "${measures}" 'm["sidebar"]["current"]["ariaCurrent"] == "page"' 'm["sidebar"]["current"]'
 	expect "html-book-sidebar-current-cue" "the current page told from the others by more than colour" \
 		measured "${measures}" "set(m['sidebar']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["sidebar"]["current"]'
 	expect "html-book-sidebar-focus-ring" "a solid focus ring of 2 pixels or more, at 3:1 or more on the sidebar" \
 		measured "${measures}" 'm["sidebar"]["ring"]["focused"] and m["sidebar"]["ring"]["style"] == "solid" and m["sidebar"]["ring"]["width"] >= 2 and m["sidebar"]["ring"]["ratio"] >= 3' 'm["sidebar"]["ring"]'
-	expect "html-book-back-to-top" "the back-to-top button in the Tab order with a button role, hidden until it has focus, then shown, a press moves focus to the top of the page, and the fix only on the link markup" \
-		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["patched"] == (m["backToTop"]["tag"] == "a") and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["role"] == "button" and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexLeft"] and not (m["backToTop"]["patched"] and m["backToTop"]["bodyTabindexAfterClick"])' 'm.get("backToTop")'
-	link_measures="$(output="${page}" measure 1440 900 link nav)"
-	expect "html-book-back-to-top-link" "the Quarto 1.12 back-to-top link patched: in the Tab order, hidden until it has focus, then shown, and a press moves focus to the top of the page" \
-		measured "${link_measures}" 'm.get("backToTop") and m["backToTop"]["tag"] == "a" and m["backToTop"]["patched"] and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexAfterClick"]' 'm.get("backToTop")'
+	expect "html-book-back-to-top" "the back-to-top button in the Tab order with a button role, hidden until it has focus, then shown, and a press moves focus to the top of the page" \
+		measured "${measures}" 'm.get("backToTop") and m["backToTop"]["tag"] == "button" and m["backToTop"]["tabIndex"] == 0 and m["backToTop"]["role"] == "button" and m["backToTop"]["idleOpacity"] == 0 and m["backToTop"]["focused"] and m["backToTop"]["focusedShown"] and m["backToTop"]["focusedOpacity"] > 0 and m["backToTop"]["clickFocusesBody"] and not m["backToTop"]["bodyTabindexLeft"]' 'm.get("backToTop")'
 	expect "html-full-chapter-header-book" "the chapter kicker and the In this chapter list of the chapter page" \
 		chapter_header "${measures}" Chapter '["1.1 Objectives", "1.2 Overall design", "1.2.1 Study periods", "1.3 Selection of the study population"]'
 	for scheme in light dark; do
@@ -1046,7 +989,7 @@ check_listitem() {
 # margin content sits beside it. Quarto builds the toggle from an
 # IntersectionObserver, so html-overlap-probe.mjs opens the page in a browser
 # session in real time (Node.js). When the toggle is built, it must be a real
-# button (quarto-cli#14969, a TODO until fixed); when the browser does not
+# button; when the browser does not
 # build it, the check is skipped and says so, since it then proves nothing.
 check_overlap() {
 	local probe status=0
@@ -1058,7 +1001,7 @@ check_overlap() {
 		measured "${probe}" 'm.get("margin") is True' 'm'
 	[ "${status}" -eq 0 ] || return 0
 	if measured "${probe}" 'm["toggle"]' 'm' >/dev/null; then
-		expect_todo "html-toc-overlap-button" "quarto-cli#14969" \
+		expect "html-toc-overlap-button" "the overlap toggle a button with aria-expanded and aria-controls, and the contents out of reach while closed" \
 			measured "${probe}" 'm["button"] and m["expanded"] in ("true", "false") and m["controls"] and m["closedInert"] and m["originalOut"]' 'm'
 	else
 		tap_n=$((tap_n + 1))

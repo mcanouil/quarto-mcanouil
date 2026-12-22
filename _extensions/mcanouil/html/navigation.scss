@@ -46,15 +46,6 @@ body {
   font-family: var(--mc-font-ui);
 }
 
-// While Quarto shows its overlap toggle, `common/html/a11y-document.html`
-// makes the hidden contents inert, and the column keeps its scroll box: a
-// scrollable region with nothing to focus (axe scrollable-region-focusable).
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/14969
-// Remove when: the minimum Quarto version includes the fix.
-#quarto-margin-sidebar:has(> [inert]) {
-  overflow: hidden;
-}
-
 // The contents card of `common/scss/content.scss`, with one indent for each
 // level, from the start edge, so a right-to-left page mirrors it. The current
 // entry takes 8% of the accent, where the 12% of the card takes the accent

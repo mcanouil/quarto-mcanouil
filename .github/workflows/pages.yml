@@ -42,6 +42,6 @@ jobs:
       id-token: write
     with:
       use-main-as-release: ${{ inputs.use-main-as-release || false }}
-      # The extension requires Quarto 1.12.1, which is only on the pre-release
+      # The extension requires Quarto 1.12.4, which is only on the pre-release
       # channel until Quarto 1.12 is released.
       quarto: ${{ inputs.quarto || 'auto' }}

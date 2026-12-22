@@ -143,22 +143,5 @@
 				}, 2000));
 			}, failed);
 		});
-
-		// Quarto marks the current entry with a class only. Mirror it in
-		// aria-current so assistive technology announces it.
-		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15438
-		// Remove when: the minimum Quarto version includes the fix.
-		var links = toc.querySelectorAll(".nav-link");
-		function syncCurrent() {
-			links.forEach(function (link) {
-				if (link.classList.contains("active")) {
-					link.setAttribute("aria-current", "location");
-				} else {
-					link.removeAttribute("aria-current");
-				}
-			});
-		}
-		syncCurrent();
-		new MutationObserver(syncCurrent).observe(toc, { subtree: true, attributes: true, attributeFilter: ["class"] });
 	})();
 </script>

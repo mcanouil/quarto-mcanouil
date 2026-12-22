@@ -1,7 +1,7 @@
 // Typst elements for PDF/UA-1
 // Artefacts for decoration, the task box with an alternative text that gives
 // its state, which replaces the ballot box glyphs that the fonts lack, and the
-// reader of the callout type marker.
+// reader of the callout call.
 //
 // @license MIT
 // @copyright 2026 Mickaël Canouil
@@ -59,50 +59,19 @@
   kit-task-stack.update(stack => stack.slice(0, -1))
 }
 
-// The Typst `callout()` call of Quarto carries no type and no appearance, so
-// the Lua filter writes a marker as the first block of each callout body, and
-// these functions read it.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15414
-// Remove when: the minimum Quarto version includes the fix.
-
-// Answer whether content is a callout marker.
-// - it: content.
-#let kit-is-callout-marker(it) = it.func() == metadata and type(it.value) == dictionary and "kit-callout" in it.value
-
-// Answer the marker of a callout body and the body without it, with no
-// leading or trailing space or paragraph break. The body is none when
-// nothing is left.
-// - body: the body as Quarto passes it.
-#let kit-callout-split(body) = {
-  let children = if body.has("children") { body.children } else { (body,) }
-  let marker = children.find(kit-is-callout-marker)
-  let rest = children.filter(child => not kit-is-callout-marker(child))
-  let blank = ([ ].func(), parbreak)
-  while rest.len() > 0 and rest.first().func() in blank {
-    rest = rest.slice(1)
-  }
-  while rest.len() > 0 and rest.last().func() in blank {
-    rest = rest.slice(0, -1)
-  }
-  (marker: if marker == none { none } else { marker.value }, body: if rest.len() == 0 { none } else { rest.join() })
-}
-
 // Answer the specification of a callout: type, appearance, titled, title,
-// body and icon. A body with no marker is a note. Quarto turns a minimal
-// callout into a simple one with no icon, so a simple callout with no icon
-// is minimal.
-// - body, title, icon: as Quarto passes them to callout().
-#let kit-callout-spec(body, title, icon) = {
-  let parts = kit-callout-split(body)
-  let marker = if parts.marker == none { (kit-callout: "note", appearance: "default", titled: true) } else { parts.marker }
-  let kind = marker.at("kit-callout")
-  let minimal = marker.appearance == "minimal" or (marker.appearance == "simple" and icon == none)
+// body and icon. A callout is titled when Quarto passes a title that is not
+// empty.
+// - body, title, icon, kind, appearance: as Quarto passes them to callout().
+#let kit-callout-spec(body, title, icon, kind, appearance) = {
+  let titled = title != none and title != []
+  let kind = if kind == "none" { "note" } else { kind }
   (
     type: kind,
-    appearance: if minimal { "minimal" } else { marker.appearance },
-    titled: marker.titled,
+    appearance: appearance,
+    titled: titled,
     title: if title == none { upper(kind.first()) + kind.slice(1) } else { title },
-    body: parts.body,
+    body: body,
     icon: icon != none,
   )
 }
@@ -113,8 +82,8 @@
 // passes are not used.
 // - draw: function that takes the specification and answers the callout.
 // Usage: `#let callout = kit-callout-with(spec => my-callout-box(spec))`.
-#let kit-callout-with(draw) = (body: [], title: none, background_color: none, icon: none, icon_color: none, body_background_color: none, ..args) => {
-  let spec = kit-callout-spec(body, title, icon)
+#let kit-callout-with(draw) = (body: [], title: none, background_color: none, icon: none, icon_color: none, body_background_color: none, kind: "none", appearance: "default", ..args) => {
+  let spec = kit-callout-spec(body, title, icon, kind, appearance)
   metadata((kit-callout-spec: spec))
   draw(spec)
 }
