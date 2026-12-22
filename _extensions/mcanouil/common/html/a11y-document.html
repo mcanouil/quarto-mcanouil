@@ -104,9 +104,9 @@
 		// Navbar menus: Quarto gives each dropdown toggle role="button", but the
 		// toggle is still a link, and Space does not press a link. Add the Space
 		// key of a button.
-		// Upstream: none filed (WCAG 2.1.1)
+		// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15564
 		// Related upstream: https://github.com/quarto-dev/quarto-cli/issues/15188
-		// Remove when: Quarto toggles are <button> elements, or open on Space.
+		// Remove when: the minimum Quarto version includes the fix.
 		// Not SCSS: a key handler is a DOM change, which CSS cannot make.
 		document.querySelectorAll("a.dropdown-toggle").forEach(pressOnEnterAndSpace);
 
