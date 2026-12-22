@@ -123,6 +123,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep highlighted text visible in the dark scheme of an HTML page, and draw iconify icons in a Typst PDF in the colour of the text around them, with highlight-text 3.1.1 and iconify 4.3.1.
 - fix: Keep the header and the footer of a Typst article at the margins of the page, so the margin note column no longer pulls the page number and the logo towards the text.
 - fix: Keep the rule under the title of a Typst document clear of the letters that reach below the line, such as "y" and "g".
+- fix: Let the slots of a deck footer use the free room of the row, and wrap a slot onto a second line when it still does not fit, instead of cutting its text short. The text keeps its size.
 
 ## 0.22.0 (2026-09-23)
 

@@ -415,6 +415,26 @@
     }
   }
 
+  // The footer slots: for each slot, whether its text shows whole (1) or is
+  // cut (0), and its number of lines; then whether every slot lies inside the
+  // footer row (1) or not (0).
+  function footerSlots(footer) {
+    var row = footer.getBoundingClientRect();
+    var inRow = 1;
+    var fields = ["left", "centre", "right"].map(function (name) {
+      var slot = footer.querySelector(".kit-slot-" + name);
+      if (!slot) { return name + "=-"; }
+      var text = slot.querySelector(".kit-slot-text") || slot;
+      var whole = text.scrollWidth <= text.clientWidth + 1 && text.scrollHeight <= text.clientHeight + 1;
+      var box = slot.getBoundingClientRect();
+      if (box.width > 0 && (box.top < row.top - 0.5 || box.bottom > row.bottom + 0.5 || box.left < row.left - 0.5 || box.right > row.right + 0.5)) { inRow = 0; }
+      var height = parseFloat(getComputedStyle(text).lineHeight) || 1;
+      var lines = text.textContent.trim() === "" ? 0 : Math.round(text.getBoundingClientRect().height / height);
+      return name + "=" + (whole ? 1 : 0) + "/" + lines;
+    });
+    return fields.concat("inrow=" + inRow);
+  }
+
   // Fit of the deck chrome and content: children above the footer, a table
   // inside the content box, an inline code that stays on one line, and the
   // footer logo that shows whole, in the ink for the background.
@@ -438,6 +458,7 @@
         lines.push([slide, "footerlogo", inside ? 1 : 0, logos[0].classList.contains("kit-logo-dark") ? "dark" : logos[0].classList.contains("kit-logo-light") ? "light" : "single",
           document.querySelector(".reveal").classList.contains("has-dark-background") ? 1 : 0].join(" "));
       }
+      lines.push([slide, "footerslots"].concat(footerSlots(footer)).join(" "));
     }
     var right = null;
     section.querySelectorAll("table").forEach(function (table) {
