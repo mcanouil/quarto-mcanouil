@@ -420,23 +420,22 @@
   // footer row (1) or not (0), and whether two slots with text overlap (1)
   // or not (0).
   function footerSlots(footer) {
-    var row = footer.getBoundingClientRect();
     var inRow = 1;
+    var boxes = [];
     var fields = ["left", "centre", "right"].map(function (name) {
       var slot = footer.querySelector(".kit-slot-" + name);
       if (!slot) { return name + "=-"; }
       var text = slot.querySelector(".kit-slot-text") || slot;
       var whole = text.scrollWidth <= text.clientWidth + 1 && text.scrollHeight <= text.clientHeight + 1;
       var box = slot.getBoundingClientRect();
-      if (box.width > 0 && (box.top < row.top - 0.5 || box.bottom > row.bottom + 0.5 || box.left < row.left - 0.5 || box.right > row.right + 0.5)) { inRow = 0; }
+      if (box.width > 0) {
+        if (!insideBox(slot, footer)) { inRow = 0; }
+        if (slot.textContent.trim() !== "") { boxes.push(box); }
+      }
       var height = parseFloat(getComputedStyle(text).lineHeight) || 1;
       var lines = text.textContent.trim() === "" ? 0 : Math.round(text.getBoundingClientRect().height / height);
       return name + "=" + (whole ? 1 : 0) + "/" + lines;
     });
-    var boxes = ["left", "centre", "right"].map(function (name) {
-      var slot = footer.querySelector(".kit-slot-" + name);
-      return slot && slot.textContent.trim() !== "" ? slot.getBoundingClientRect() : null;
-    }).filter(function (box) { return box !== null && box.width > 0; });
     var overlap = 0;
     for (var i = 1; i < boxes.length; i++) {
       if (boxes[i].left < boxes[i - 1].right - 0.5) { overlap = 1; }
@@ -521,14 +520,15 @@
     var footerShown = footer !== null && shown(footer);
     var number = page.querySelector(".slide-number");
     var centre = footerShown ? footer.querySelector(".kit-slot-centre") : null;
+    var numberSlot = number ? number.closest(".kit-slot-right") : null;
     lines.push([
       slide, "printpage",
       "footer=" + (footerShown ? 1 : 0),
       "dark=" + (footerShown && footer.classList.contains("has-dark-background") ? 1 : 0),
       "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
-      "numberslot=" + (number && number.closest(".kit-slot-right") ? 1 : 0),
-      "numbervisible=" + (number && number.closest(".kit-slot-right") && insideBox(number, number.closest(".kit-slot-right")) ? 1 : 0),
+      "numberslot=" + (numberSlot ? 1 : 0),
+      "numbervisible=" + (numberSlot && insideBox(number, numberSlot) ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
       "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0)
     ].join(" "));
