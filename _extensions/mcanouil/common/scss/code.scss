@@ -124,32 +124,10 @@ html pre.code-annotation-code {
   padding-bottom: 0;
 }
 
-// Quarto paints the annotation gutter from a fixed light grey in both schemes,
-// over a page-coloured backing that hides code scrolled under it. Clear the
-// grey and back the gutter with the code surface.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15059
-// Remove when: the minimum Quarto version includes the fix.
+// Quarto paints the annotation gutter from the Sass `$code-block-bg-color`,
+// which Atelier leaves at its light default in both schemes. The code surface
+// comes from `--kit-code-bg` under the gutter, so clear the gutter colour.
 html .code-annotation-gutter {
-  background-color: transparent;
-}
-
-html .code-annotation-gutter-bg {
-  background-color: var(--kit-code-bg);
-}
-
-// Quarto drops the left inset of highlighted code in a callout; the frame is
-// still drawn there, so restore it.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/15058
-// Remove when: the minimum Quarto version includes the fix.
-html .callout pre.sourceCode {
-  padding-left: $_kit-pad;
-}
-
-// Quarto gives code blocks inside a list, paragraph, or table cell the inline
-// code background, which fails in dark mode. Make that code transparent again.
-// Upstream: https://github.com/quarto-dev/quarto-cli/issues/13390
-// Remove when: the minimum Quarto version includes the fix.
-html pre > code.sourceCode {
   background-color: transparent;
 }
 

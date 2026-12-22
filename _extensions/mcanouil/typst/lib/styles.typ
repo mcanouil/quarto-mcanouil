@@ -224,7 +224,7 @@
 }
 
 // Quarto's callout call, in the style of the preset, from the specification
-// that the common callout reader takes from the marker in the body.
+// that the common callout reader takes from the arguments of the call.
 #let callout = kit-callout-with(spec => mc-callout-box(spec, kit-tokens))
 
 // Answer a cross-referenced callout: the callout with the supplement and the

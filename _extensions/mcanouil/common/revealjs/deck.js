@@ -1,7 +1,6 @@
 /**
  * Deck script of the Reveal.js format: footer of each PDF page, slide states
- * in scroll view, tables that fit their slide, and keyboard access to the
- * chalkboard buttons.
+ * in scroll view, and tables that fit their slide.
  *
  * @license MIT
  * @copyright 2026 Mickaël Canouil
@@ -86,29 +85,6 @@
     });
   };
 
-  // Quarto makes each chalkboard button a `span` with an `onclick` handler, so
-  // the keyboard cannot reach it and a screen reader does not announce it as
-  // a button. This gives each one a role, a name from its title, a place in
-  // the tab order, and the Enter and Space keys.
-  // Upstream: https://github.com/quarto-dev/quarto-cli/issues/15428
-  // Remove when: the minimum Quarto version includes the fix.
-  const chalkboardButtons = () => {
-    document.querySelectorAll(".reveal .slide-chalkboard-buttons > span:not([role])").forEach((span) => {
-      span.setAttribute("role", "button");
-      span.setAttribute("tabindex", "0");
-      if (span.title) span.setAttribute("aria-label", span.title);
-      span.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (event.ctrlKey || event.altKey || event.metaKey) return;
-        // Reveal.js reads Space as "next slide" on the document. A held key
-        // repeats, and only its first press clicks.
-        event.preventDefault();
-        event.stopPropagation();
-        if (!event.repeat) span.click();
-      });
-    });
-  };
-
   if (!window.Reveal) return;
   // This script loads after Reveal.initialize, so pdf-ready can fire before
   // the listener exists. paginate skips a page that has a footer.
@@ -120,7 +96,6 @@
   if (Reveal.isPrintView()) printPages();
   const run = () => {
     watchStates();
-    chalkboardButtons();
     const fitCurrent = () => {
       const slide = Reveal.getCurrentSlide();
       if (slide) fitTables(slide);

@@ -474,7 +474,7 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 }
 
 @include kit-slide-state("kit-dark") {
-  :is(.footer.kit-footer, .slide-number, .controls, .slide-menu-button a) {
+  :is(.footer.kit-footer, .slide-number, .controls, .slide-menu-button a, .slide-chalkboard-buttons) {
     color: var(--kit-on-ground-text);
   }
 }

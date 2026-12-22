@@ -2,13 +2,11 @@
 --- @license MIT
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
---- @brief Typst block rewrites: task lists, callout types and the document title
+--- @brief Typst block rewrites: task lists, and the document title
 --- @description Pandoc writes the mark of a task as a `☐` or `☒` glyph, which
 --- the fonts of the presets lack, and PDF/UA-1 stops on a glyph with no font.
 --- `task_lists` writes each mark as a `kit-task` box whose alternative text
 --- gives the state, in a `kit-task-list` call.
---- `mark_callout` gives each callout the type marker that `kit-callout-with`
---- reads in Typst.
 --- `require_title` stops the render before Typst runs when the document has
 --- no title, which the PDF needs, with a message that says what to add.
 
@@ -123,44 +121,6 @@ function M.task_lists(blocks, settings, ctx)
       return rewrite_list(list, alts, code)
     end,
   })
-end
-
--- The Typst `callout()` call of Quarto carries no type and no appearance, so
--- each callout gets a marker as the first block of its body, which the
--- `kit-callout-with` function of `typst/elements.typ` reads.
--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15414
--- Remove when: the minimum Quarto version includes the fix.
-
---- Answer the Typst marker of a callout.
---- @param kind string Callout type, for example `note`
---- @param appearance string|nil Callout appearance: `default`, `simple` or `minimal`
---- @param titled boolean True when the callout has its own title
---- @return string Typst code
-function M.callout_marker(kind, appearance, titled)
-  return string.format(
-    '#metadata((kit-callout: %s, appearance: %s, titled: %s))',
-    escape.typst_string(kind),
-    escape.typst_string(appearance or 'default'),
-    tostring(titled)
-  )
-end
-
---- Put the type marker of a callout in front of its body.
---- @param callout table Quarto callout node, with `type`, `appearance`, `title` and `content`
---- @return table Callout
-function M.mark_callout(callout)
-  local titled = callout.title ~= nil and pandoc.utils.stringify(callout.title):match('%S') ~= nil
-  local content = pandoc.Blocks({ pandoc.RawBlock('typst', M.callout_marker(callout.type or 'note', callout.appearance, titled)) })
-  local body = callout.content
-  if body ~= nil then
-    if pandoc.utils.type(body) == 'Block' then
-      content:insert(body)
-    else
-      content:extend(body)
-    end
-  end
-  callout.content = content
-  return callout
 end
 
 --- Stop the render when the document has no title.

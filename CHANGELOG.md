@@ -8,7 +8,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 ### Breaking Changes
 
 - refactor: Rewrite the extension from scratch. The options, shortcodes, components, styles and document types of 0.x are gone, and there's no migration path. (#141)
-- build: Require Quarto 1.12.1 or later, the first release that reads extension language files correctly. (#141)
+- build: Require Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out. (#229)
 
 ### New Features
 
@@ -37,7 +37,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Preload the regular and bold faces of the preset fonts on HTML pages, and the monospace faces on a page with code, so the text does not move when the fonts arrive.
 - feat: Show the funding and the CRediT roles in the end matter of a standalone HTML page and of a deck, after the references. Website and book pages do not show them.
 - feat: Add `text` and `file` to the deck `closing` option, for Markdown content on the closing slide.
-- feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts and the "On this page" and sidebar toggles. The names come from the `kit-footnote-back`, `kit-toc-title` and `kit-navigation-toggle` language keys, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
+- feat: Name the footnote back-links of HTML pages, such as "Back to note 1 in the text", give them a 24 px target, and let the keyboard open collapsed callouts. The names come from the `kit-footnote-back` language key, and the task box alternative texts of a PDF from `kit-task-done` and `kit-task-open`.
 - feat: Widen the HTML focus ring to 3 px, in the system highlight colour in forced colours mode.
 - feat: Show the `closing` title, text or file, and links at the top of the closing page of a full Typst report, above the contact, the licence and the colophon.
 - feat: Draw the corner motifs of HTML pages with the `kit-motif` class and a `data-motif` attribute that names the motif, and the motif of a deck slide on its background, out of the accessibility tree.
