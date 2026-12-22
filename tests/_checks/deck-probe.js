@@ -417,7 +417,8 @@
 
   // The footer slots: for each slot, whether its text shows whole (1) or is
   // cut (0), and its number of lines; then whether every slot lies inside the
-  // footer row (1) or not (0).
+  // footer row (1) or not (0), and whether two slots with text overlap (1)
+  // or not (0).
   function footerSlots(footer) {
     var row = footer.getBoundingClientRect();
     var inRow = 1;
@@ -432,7 +433,15 @@
       var lines = text.textContent.trim() === "" ? 0 : Math.round(text.getBoundingClientRect().height / height);
       return name + "=" + (whole ? 1 : 0) + "/" + lines;
     });
-    return fields.concat("inrow=" + inRow);
+    var boxes = ["left", "centre", "right"].map(function (name) {
+      var slot = footer.querySelector(".kit-slot-" + name);
+      return slot && slot.textContent.trim() !== "" ? slot.getBoundingClientRect() : null;
+    }).filter(function (box) { return box !== null && box.width > 0; });
+    var overlap = 0;
+    for (var i = 1; i < boxes.length; i++) {
+      if (boxes[i].left < boxes[i - 1].right - 0.5) { overlap = 1; }
+    }
+    return fields.concat("inrow=" + inRow, "overlap=" + overlap);
   }
 
   // Fit of the deck chrome and content: children above the footer, a table
@@ -498,6 +507,13 @@
     return Math.round(right.getBoundingClientRect().height - left.getBoundingClientRect().height);
   }
 
+  // Whether the box of an element lies inside the box of another, within 0.5 pixel.
+  function insideBox(inner, outer) {
+    var a = inner.getBoundingClientRect();
+    var b = outer.getBoundingClientRect();
+    return a.width > 0 && a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+  }
+
   function measurePrintPage(slide, section) {
     var page = section.closest(".pdf-page");
     if (!page) { return; }
@@ -512,6 +528,7 @@
       "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
       "numberslot=" + (number && number.closest(".kit-slot-right") ? 1 : 0),
+      "numbervisible=" + (number && number.closest(".kit-slot-right") && insideBox(number, number.closest(".kit-slot-right")) ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
       "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0)
     ].join(" "));

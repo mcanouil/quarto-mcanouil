@@ -289,13 +289,14 @@ end
 
 --- Answer the content of one footer slot. A slot with a logo and other
 --- content keeps the other content in a `kit-slot-text` span, so that only
---- that text is cut short when the slot is full, and the logo always shows.
+--- that text wraps or is cut short when the slot is full, and the logo always shows.
 --- @param slot table Slot from `slots.furniture`
 --- @param logo string|nil Logo HTML
 --- @param resolve fun(slot: table): pandoc.Inlines Resolver of the slots
+--- @param numbered boolean|nil The slot holds the slide number of a PDF export, so its text is kept apart even with no logo
 --- @return pandoc.Inlines
 --- @return boolean split Whether the text and the logo are apart
-local function slot_content(slot, logo, resolve)
+local function slot_content(slot, logo, resolve, numbered)
   if slot.kind == 'field' then
     return footer_field(slot.value, logo, resolve), false
   end
@@ -312,7 +313,7 @@ local function slot_content(slot, logo, resolve)
         into:extend(part)
       end
     end
-    if #content > 0 and #marks > 0 then
+    if #content > 0 and (#marks > 0 or numbered) then
       return pandoc.Inlines({
         pandoc.Span(content, { class = 'kit-slot-text' }),
         pandoc.Space(),
@@ -326,11 +327,12 @@ local function slot_content(slot, logo, resolve)
   return pandoc.Inlines({}), false
 end
 
---- Answer the three footer slots of a deck, as spans. The slots sit in one
---- row with no script that measures them: the side slots are at the edges and
---- the centre slot in the flow. Reveal.js draws the slide number outside the
---- footer, at the right edge, so a right slot that names `page` keeps room
---- for it at its end.
+--- Answer the three footer slots of a deck, as spans. The slots share one
+--- row with no script that measures them: the centre slot in the middle and
+--- the side slots in the rest, each on up to two lines. Reveal.js draws the
+--- slide number outside the footer, at the right edge, so a right slot that
+--- names `page` keeps room for it at its end, and keeps its text in a
+--- `kit-slot-text` span, apart from the number that a PDF export moves in.
 --- @param furniture { footer: { left: table, centre: table, right: table } } Slots from `slots.furniture`
 --- @param logo string|nil Logo HTML, the light and the dark image, for the `logo` field
 --- @param settings { resolve: fun(slot: table): pandoc.Inlines, own: pandoc.Inlines|nil, number: boolean|nil } `resolve`: content of a slot that is not `page`, `chapter` or `logo`; `own`: the footer text of the author, which takes the centre slot; `number`: Reveal.js draws the slide number (default true)
@@ -348,11 +350,12 @@ function M.footer(furniture, logo, settings)
       slot = { kind = 'text', value = settings.own }
     end
     local classes = { 'kit-slot', 'kit-slot-' .. name }
-    local content, split = slot_content(slot, logo, settings.resolve)
+    local numbered = name == 'right' and page and settings.number ~= false
+    local content, split = slot_content(slot, logo, settings.resolve, numbered)
     if split then
       classes[#classes + 1] = 'kit-slot-split'
     end
-    if name == 'right' and page and settings.number ~= false then
+    if numbered then
       classes[#classes + 1] = 'kit-slot-page'
     end
     inlines:insert(pandoc.Span(content, { class = table.concat(classes, ' ') }))

@@ -373,7 +373,9 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 .reveal .footer.kit-footer .kit-slot {
   box-sizing: border-box;
   min-width: 0;
+  max-width: 100%;
   line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .reveal .footer.kit-footer .kit-slot:not(.kit-slot-split),

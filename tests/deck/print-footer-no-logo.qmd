@@ -1,0 +1,28 @@
+---
+title: A deck title for the left slot of the footer row in print
+author: Mickaël Canouil
+version: Version 1.2
+copyright:
+  holder: Ana Author
+  year: 2026
+license: Creative Commons Attribution 4.0 International, with the attribution notice of the cohort study group and its partners
+logo: false
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    preset: gold
+    footer:
+      centre: Confidential
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: In the print layout of a deck with no logo and a long rights text, the slide number shows inside the right footer slot.
+        check: bash _checks/deck.sh print-no-logo
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content {#content}
+
+A paragraph.
