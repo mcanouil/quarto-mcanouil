@@ -10,7 +10,7 @@ set -euo pipefail
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
 #        deck.sh closing-refs          the bibliography stays off the closing slide
 #        deck.sh references            the bibliography of a section slide on a slide of its own
-#        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide, tabs centred in their bar, no focus ring around a slide
+#        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide, tabs centred in their bar (mono and quarto), no focus ring around a slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
@@ -682,7 +682,11 @@ chrome)
 	find_browser
 	# The footer is not scaled with the slide, so a window of the size of the
 	# slide shows it as it fits on a screen of that size.
-	PROBE_WINDOW=1280,720 probe callouts wide-table inline-code author-dark tabs
+	chrome_slides=(callouts wide-table inline-code author-dark)
+	case "${preset}" in
+	mono | quarto) chrome_slides+=(tabs) ;;
+	esac
+	PROBE_WINDOW=1280,720 probe "${chrome_slides[@]}"
 	# The conditions are awk code, expanded by awk and not by the shell.
 	# shellcheck disable=SC2016
 	{
@@ -692,7 +696,7 @@ chrome)
 		expect "deck-chrome-logo-ink-dark-${preset}" "no logo for a light background on a slide with a dark author background" probe_line_holds author-dark footerlogo '$4 == "light" || $5 != 1'
 		expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
 		expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
-		expect "deck-chrome-slide-focus-${preset}" "no focus ring around a slide that holds the keyboard focus" probe_line_holds tabs slidefocus '$3 != "none"'
+		expect "deck-chrome-slide-focus-${preset}" "no focus ring around a slide that holds the keyboard focus" probe_line_holds callouts slidefocus '$3 != "none"'
 		case "${preset}" in
 		mono | quarto)
 			expect "deck-chrome-tab-bar-${preset}" "the same space above and below the current tab in its bar" probe_line_holds tabs tabbar '$3 - $4 > 0.5 || $4 - $3 > 0.5'

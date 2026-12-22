@@ -35,7 +35,7 @@ A deck from an earlier version of the extension shows at a different scale.
 
 - Title slide: the event as a kicker, the title, a gilded rule, the subtitle, the speakers and the date.
 - Section slide: a level 1 heading gives a slide on the dark ground with a large section number.
-  When the section holds the `refs` division, the bibliography goes on a content slide of its own, after the section slide.
+  When the bibliography falls in the section, it goes on a content slide of its own, after the section slide.
 - Content slide: a level 2 heading.
 - Dark slide: add `.dark` to a level 2 heading.
   The slide uses the dark tokens of the preset.

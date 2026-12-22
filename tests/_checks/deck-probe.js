@@ -483,8 +483,7 @@
     });
   }
 
-  // revealjs-a11y moves the focus to the new slide when the slide that held it
-  // is left, for example after the arrow keys went through a tabset.
+  // Focus the slide as revealjs-a11y does on a change of slide.
   function measureSlideFocus(slide, section) {
     var tabindex = section.getAttribute("tabindex");
     section.setAttribute("tabindex", "-1");
