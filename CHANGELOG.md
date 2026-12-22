@@ -8,7 +8,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 ### Breaking Changes
 
 - refactor: Rewrite the extension from scratch. The options, shortcodes, components, styles and document types of 0.x are gone, and there's no migration path. (#141)
-- build: Require Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out. (#141)
+- build: Require Quarto 1.12.4 or later, which is a pre-release until Quarto 1.12 is out. (#229)
 
 ### New Features
 
