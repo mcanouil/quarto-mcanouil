@@ -167,10 +167,11 @@ $endfor$
 // - corner: corner motif of page 1, from mc-corner(), or none.
 // - margin: page margins, or auto to keep the margins that the page has, for
 //   example those of the margin notes of an article.
+// - frame: header and footer frame, see kit-page-frame().
 // - body: the content of the document.
-#let mc-page(meta, corner: none, margin: mc-page-margin, body) = {
+#let mc-page(meta, corner: none, margin: mc-page-margin, frame: auto, body) = {
   let footer = if meta.page-line { stack(spacing: 7pt, meta.footer, align(center, kit-page-number())) } else { meta.footer }
-  show: kit-page.with(paper: mc-paper, margin: margin, header: meta.header, footer: footer, edge: "gilded")
+  show: kit-page.with(paper: mc-paper, margin: margin, frame: frame, header: meta.header, footer: footer, edge: "gilded")
   if corner != none { kit-page-surface("first", background: corner) }
   body
 }

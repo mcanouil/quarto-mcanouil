@@ -1,0 +1,24 @@
+---
+title: Wide table
+author: Test Author
+logo: false
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+    type: report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A report in gold fits a pipe table of 12 columns, whose widths Pandoc sets from its long source lines, to the text column, with text of 8 pt or more and no cell over the next one, and keeps the widths that tbl-colwidths sets.
+        check: bash _checks/pdf.sh wide-table
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['columns: \(30%, 70%\)']
+---
+
+{{< include _wide-table.qmd >}}

@@ -1,0 +1,35 @@
+---
+title: Margin notes
+author: Test Author
+logo: false
+reference-location: margin
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: terminal
+    type: report
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A report, which has no margin column, shows a margin note, an aside and a margin footnote in the text, with no word over another.
+        check: bash _checks/pdf.sh margin-notes
+    mcanouil-typst:
+      noErrors: true
+---
+
+# Notes
+
+{{< lipsum 1 >}}
+
+::: {.column-margin}
+Zebra in the margin.
+:::
+
+{{< lipsum 1 >}}
+
+A paragraph with an aside [Yak in the margin.]{.aside} and a footnote.[^1]
+
+[^1]: Xerus in the margin.

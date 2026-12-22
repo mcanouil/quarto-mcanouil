@@ -119,6 +119,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Follow the preset in a `{typst}` block. A Typst PDF holds the block as native Typst in the font and colours of the page, with an alt text for its equations in the language of the document. An HTML page or a deck draws it as an image in the font and the text colour of the preset, in both schemes, also on the dark and section slides of a deck. Options under `extensions: typst-render:` override this.
 - fix: Keep a workshop exercise whole with the link to its solution, and draw no header rule when every header slot is empty. Write invoice dates in long form with room under each label, drop the empty bibliography of a document that cites nothing, and warn when a letter sets `signature` instead of `signature-image`.
 - fix: Line up the right column of an invoice with the right margin, and leave out the fold marks, the punch mark and the return line, as an invoice is sent as a file and not in a window envelope.
+- fix: Fit a wide table to the text column of a Typst PDF, show margin notes in the text of the types with no margin column, and keep the footer logo clear of the page number. Cells and margin notes no longer print over each other.
+- fix: Keep highlighted text visible in the dark scheme of an HTML page, and draw iconify icons in a Typst PDF in the colour of the text around them, with highlight-text 3.1.1 and iconify 4.3.1.
+- fix: Keep the header and the footer of a Typst article at the margins of the page, so the margin note column no longer pulls the page number and the logo towards the text.
 - fix: Keep the rule under the title of a Typst document clear of the letters that reach below the line, such as "y" and "g".
 
 ## 0.22.0 (2026-09-23)

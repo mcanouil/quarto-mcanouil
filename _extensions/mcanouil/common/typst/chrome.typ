@@ -136,9 +136,23 @@
   ),
 )))
 
+// Answer the header or the footer content, padded from where it starts to
+// the header and footer frame. The pad is negative over a note column.
+// - frame: auto to keep the width of the text area, or (left: length,
+//   right: length), the distances of the content from the page edges.
+// - body: the content of the header or of the footer.
+#let kit-page-frame(frame, body) = {
+  if frame == auto { return body }
+  context {
+    let x = here().position().x
+    layout(size => pad(left: frame.left - x, right: frame.right - (page.width - x - size.width), body))
+  }
+}
+
 // Set up the pages of a document.
 // - paper: paper size.
 // - margin: page margins, or auto to keep the margins that the page has.
+// - frame: header and footer frame, see kit-page-frame().
 // - header: content of the header of body pages, from kit-slots(), or none.
 // - footer: content of the footer of body pages, or none.
 // - edge: "gilded" for the gilded left edge of body pages, or none.
@@ -149,7 +163,7 @@
 // background of the mark. The header and the footer only decorate, so they
 // are artefacts. PDF/UA-1 forbids a link in an artefact, so a link in their
 // text shows as its text.
-#let kit-page(paper: "a4", margin: auto, header: none, footer: none, edge: none, background: none, body) = {
+#let kit-page(paper: "a4", margin: auto, frame: auto, header: none, footer: none, edge: none, background: none, body) = {
   assert(edge in (none, "gilded"), message: "kit-page: edge must be \"gilded\" or none, not " + repr(edge) + ".")
   let furniture(content) = pdf.artifact({
     show link: it => it.body
@@ -168,12 +182,12 @@
     paper: paper,
     fill: kit-paint("paper"),
     header: context if surface().header and header != none {
-      furniture(block(width: 100%, inset: (bottom: 3pt), stroke: (bottom: 0.5pt + kit-paint("line")), header))
+      furniture(kit-page-frame(frame, block(width: 100%, inset: (bottom: 3pt), stroke: (bottom: 0.5pt + kit-paint("line")), header)))
     },
     footer: context {
       let own = surface().footer
       let content = if own == auto { footer } else { own }
-      if content != none { furniture(content) }
+      if content != none { furniture(kit-page-frame(frame, content)) }
     },
     background: context {
       let own = surface().background

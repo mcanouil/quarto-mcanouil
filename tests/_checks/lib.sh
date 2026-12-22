@@ -166,6 +166,13 @@ pdf_page_words() {
 		sed -nE 's/.*<word xMin="([0-9.]+)" yMin="([0-9.]+)" xMax="([0-9.]+)" yMax="([0-9.]+)">(.*)<\/word>.*/\1 \2 \3 \4 \5/p' || [ $? -eq 141 ]
 }
 
+# Answer the first page of a PDF that holds a word, from one pdftotext run.
+# $1 PDF file. $2 word.
+pdf_page_of_word() {
+	{ pdftotext -bbox "$1" - || [ $? -eq 141 ]; } |
+		awk -v word="$2" '/<page / { page++ } index($0, ">" word "</word>") { print page; found = 1; exit } END { exit !found }'
+}
+
 # Answer the text of one page of a PDF, with the layout kept.
 # $1 PDF file. $2 page number.
 pdf_page_text() {
