@@ -84,9 +84,14 @@
   border: 2px solid var(--mc-ink);
 }
 
-/* The space that Quarto puts above each tab would show inside the frame. */
+/* The space that Quarto puts above each tab would show inside the frame, and so
+ * would the space that the line of the item adds around an inline tab. */
 .reveal .slides .panel-tabset [role="tablist"] li {
   margin: 0;
+}
+
+.reveal .slides .panel-tabset [role="tab"] {
+  display: block;
 }
 
 .reveal .slides .panel-tabset [role="tablist"] li + li {

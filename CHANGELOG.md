@@ -129,6 +129,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Give every code window of an HTML page a title bar of the same height, with or without a file name.
 - fix: Fill the tab bar of an HTML page with the active tab, which had a line of the bar colour above it.
 - fix: Show no vertical scroll bar beside a display equation of an HTML page. A wide equation still scrolls sideways.
+- fix: Keep the section number on a deck slide that continues after `---`, when the deck numbers its sections, with cascade 2.2.1.
 
 ## 0.22.0 (2026-09-23)
 

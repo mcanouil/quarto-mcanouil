@@ -147,6 +147,8 @@ contributes:
       filters:
         - path: bundled/cascade.lua
           at: pre-ast
+        - path: bundled/cascade-continuation-number.lua
+          at: post-quarto
         - path: bundled/tabset.lua
           at: pre-ast
         - path: bundled/codefrag.lua

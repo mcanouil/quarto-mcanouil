@@ -148,9 +148,14 @@
   background-color: var(--mc-tint);
 }
 
-/* The space that Quarto puts above each tab would show inside the bar. */
+/* The space that Quarto puts above each tab would show inside the bar, and so
+ * would the space that the line of the item adds around an inline tab. */
 .reveal .slides .panel-tabset [role="tablist"] li {
   margin: 0;
+}
+
+.reveal .slides .panel-tabset [role="tab"] {
+  display: block;
 }
 
 .reveal .slides .panel-tabset [role="tab"],
