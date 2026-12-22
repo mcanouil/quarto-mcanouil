@@ -1,0 +1,22 @@
+---
+title: Quarto extensions
+author: Mickaël Canouil
+format: mcanouil-revealjs
+bibliography: ../types/references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The bibliography of a deck that ends with a references heading and has no refs division goes on a slide of its own, and the section slide keeps the size of the other section slides.
+        check: bash _checks/deck.sh references
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+# Evidence
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+# References {.references}

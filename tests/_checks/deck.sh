@@ -9,7 +9,8 @@ set -euo pipefail
 #        deck.sh long-title <preset>   title, section and closing text clear of the motif
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
 #        deck.sh closing-refs          the bibliography stays off the closing slide
-#        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide
+#        deck.sh references            the bibliography of a section slide on a slide of its own
+#        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide, tabs centred in their bar (mono and quarto), no focus ring around a slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
 #        deck.sh footer-own            the author's footer in the centre, rights on closing and title slides
@@ -288,6 +289,20 @@ quote_attribution() {
 closing_without_refs() {
 	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 9)" != *'cohort study'* ]] &&
 		[ "$(slide_field kit-closing 9)" = 'Thank you mickael.canouil.fr' ]
+}
+
+# Succeed when a section slide has no class that shrinks it, and holds its
+# title and its number only.
+# $1 slide id. $2 text of the slide.
+section_slide_alone() {
+	slide_has_class "$1" kit-section && ! slide_has_class "$1" smaller && ! slide_has_class "$1" scrollable &&
+		[ "$(slide_field "$1" 9)" = "$2" ]
+}
+
+# Succeed when a content slide starts with a text.
+# $1 slide id. $2 start of the text.
+bibliography_slide() {
+	content_slide "$1" && [[ "$(slide_field "$1" 9)" == "$2"* ]]
 }
 
 # Set browser_bin to a Chromium-based browser: CHROME_PATH, QUARTO_CHROMIUM,
@@ -670,7 +685,11 @@ chrome)
 	find_browser
 	# The footer is not scaled with the slide, so a window of the size of the
 	# slide shows it as it fits on a screen of that size.
-	PROBE_WINDOW=1280,720 probe callouts wide-table inline-code author-dark
+	chrome_slides=(callouts wide-table inline-code author-dark)
+	case "${preset}" in
+	mono | quarto) chrome_slides+=(tabs) ;;
+	esac
+	PROBE_WINDOW=1280,720 probe "${chrome_slides[@]}"
 	# The conditions are awk code, expanded by awk and not by the shell.
 	# shellcheck disable=SC2016
 	{
@@ -681,6 +700,12 @@ chrome)
 		expect "deck-chrome-footer-whole-${preset}" "the text of each footer slot shown whole, inside the footer row" probe_line_holds callouts footerslots '$3 !~ /=1\// || $4 !~ /=1\// || $5 !~ /=1\// || $6 != "inrow=1"'
 		expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
 		expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
+		expect "deck-chrome-slide-focus-${preset}" "no focus ring around a slide that holds the keyboard focus" probe_line_holds callouts slidefocus '$3 != "none"'
+		case "${preset}" in
+		mono | quarto)
+			expect "deck-chrome-tab-bar-${preset}" "the same space above and below the current tab in its bar" probe_line_holds tabs tabbar '$3 - $4 > 0.5 || $4 - $3 > 0.5'
+			;;
+		esac
 	}
 	expect "deck-chrome-clean-${preset}" "no probe error" probe_clean
 	expect "deck-chrome-axe-${preset}" "no axe-core violation in the ${preset} chrome deck" axe_clean
@@ -806,6 +831,12 @@ long-title)
 	;;
 closing-refs)
 	expect "deck-closing-no-refs" "the bibliography in the deck, and not on the closing slide" closing_without_refs
+	;;
+references)
+	expect "deck-references-section" "the references section slide at the size of the other section slides, with no content" section_slide_alone references 'References 2'
+	expect "deck-references-slide" "the bibliography on a content slide after its section slide, with the title of the section" \
+		bibliography_slide references-list 'References Doe, Jane'
+	expect "deck-references-ids" "one element for each slide id" test -z "$(cut -f 1 <<<"${slides}" | sort | uniq -d)"
 	;;
 workshop)
 	preset="${2:?workshop needs a preset}"

@@ -63,6 +63,12 @@ A code window with a long line that scrolls:
 model <- coxph(Surv(time_to_event_in_days, event_indicator) ~ treatment_arm + age_at_baseline + sex + region + baseline_score, data = analysis_data_set)
 ```
 
+A code window with no file name, which shows the language only:
+
+```python
+print("auto label")
+```
+
 A code block without a window:
 
 ```{.r code-window-enabled="false"}
