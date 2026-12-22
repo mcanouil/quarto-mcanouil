@@ -181,7 +181,9 @@
   let title = meta.at("title", default: none)
   if title != none {
     let fill = if settings.title-fill == auto { (:) } else { (fill: settings.title-fill) }
-    part(0.5em, text(size: settings.title-size, weight: "bold", ..fill, {
+    // Typst ends a text block at the baseline by default, so a letter such as "y" would reach into the
+    // gap above the rule: end the block at the descenders instead.
+    part(0.5em, text(size: settings.title-size, weight: "bold", bottom-edge: "descender", ..fill, {
       if settings.terminal { kit-terminal-mark([\$$ ], fill: settings.terminal-fill) }
       in-font(title)
       if settings.terminal { kit-terminal-mark("█", fill: settings.terminal-fill) }

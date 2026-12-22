@@ -21,6 +21,7 @@ set -euo pipefail
 #        pdf.sh wide-table [margin]
 #        pdf.sh margin-notes
 #        pdf.sh footer-logo-gap
+#        pdf.sh title-descender
 #
 # Exits 77 for a format other than Typst.
 #
@@ -516,7 +517,46 @@ footer_logo_gap() {
 	return 1
 }
 
+# Succeed when the rule under the title of page 1 starts below the descenders
+# of the title. The title is short, so the rule reaches past its text: the
+# rule is read from the column 10 mm after the end of the title, as the first
+# row from the top of the title that differs from the paper.
+title_rule_below_descenders() {
+	local image="${output%.pdf}-title"
+	pdftoppm -r 144 -f 1 -l 1 -singlefile "${output}" "${image}"
+	pdf_page_words "${output}" 1 | python3 -c '
+import sys
+words = [line.split(None, 4) for line in sys.stdin.read().splitlines()]
+title = [w for w in words if w[4] in ("Quarterly", "yg")]
+if len(title) != 2:
+    sys.exit("# no title words")
+top = min(float(w[1]) for w in title)
+bottom = max(float(w[3]) for w in title)
+right = max(float(w[2]) for w in title)
+scale = 144 / 72
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+parts = data.split(b"\n", 3)
+width, height = (int(v) for v in parts[1].split())
+pixels = parts[3]
+def at(x, y):
+    i = (y * width + x) * 3
+    return pixels[i:i + 3]
+x = int((right + 10 * 72 / 25.4) * scale)
+paper = at(x, int(top * scale) - 4)
+for y in range(int(top * scale), int((bottom + 40) * scale)):
+    if sum(abs(a - b) for a, b in zip(at(x, y), paper)) > 60:
+        rule = y / scale
+        print("# title bottom %.1f pt, rule top %.1f pt" % (bottom, rule))
+        sys.exit(0 if rule >= bottom + 1 else 1)
+sys.exit("# no rule found")
+' "${image}.ppm"
+}
+
 case "${1:-}" in
+title-descender)
+	expect "title-rule-below-descenders" "the rule under the title below the descenders of the title" title_rule_below_descenders
+	;;
 footer-logo-gap)
 	expect "footer-logo-gap" "at least 8 pt between the page number and the logo of the page 1 footer" footer_logo_gap
 	;;
