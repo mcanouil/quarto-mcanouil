@@ -127,6 +127,8 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Draw no focus ring around a whole slide, which showed as two lines down the deck once the arrow keys had gone through a tabset. Links, tabs and buttons keep their ring.
 - fix: Put the bibliography of a deck section on a slide of its own, with or without a `refs` division. The references section slide now has the same size as the other section slides.
 - fix: Give every code window of an HTML page a title bar of the same height, with or without a file name.
+- fix: Fill the tab bar of an HTML page with the active tab, which had a line of the bar colour above it.
+- fix: Show no vertical scroll bar beside a display equation of an HTML page. A wide equation still scrolls sideways.
 
 ## 0.22.0 (2026-09-23)
 

@@ -279,6 +279,12 @@ div.callout.callout-style-simple::after {
   font-family: var(--mc-font-ui, inherit);
 }
 
+// Quarto puts a margin of 1px above each tab, which shows inside a framed or
+// filled bar.
+.panel-tabset .nav-tabs .nav-item {
+  margin-top: 0;
+}
+
 .panel-tabset .tab-content {
   padding: 0.75rem 0 0;
   border: 0;

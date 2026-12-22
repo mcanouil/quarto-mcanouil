@@ -276,6 +276,23 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     auto: win.classList.contains("code-window-auto"),
     height: Number(win.querySelector(".code-with-filename-file").getBoundingClientRect().height.toFixed(2)),
   }));
+  // The space above and below the active tab, inside the borders of its bar.
+  out.tabBars = [...document.querySelectorAll("main .panel-tabset > .nav-tabs")].filter(shown).map((bar) => {
+    const outer = bar.getBoundingClientRect();
+    const item = bar.querySelector(".nav-link.active").closest(".nav-item").getBoundingClientRect();
+    const style = getComputedStyle(bar);
+    return {
+      above: Number((item.top - outer.top - parseFloat(style.borderTopWidth)).toFixed(2)),
+      below: Number((outer.bottom - item.bottom - parseFloat(style.borderBottomWidth)).toFixed(2)),
+    };
+  });
+  // MathJax comes from the network, so an empty box stands in for a display
+  // equation.
+  const equation = document.createElement("mjx-container");
+  equation.setAttribute("display", "true");
+  document.querySelector("main").append(equation);
+  out.equation = { x: getComputedStyle(equation).overflowX, y: getComputedStyle(equation).overflowY };
+  equation.remove();
   // The document script syncs each table box from a ResizeObserver, whose
   // callback runs at a later rendering step.
   setTimeout(() => {

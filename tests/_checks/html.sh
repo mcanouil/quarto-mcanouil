@@ -742,6 +742,10 @@ check_components() {
 			code_window_matches "$(measured_field "${measures}" codeWindow)" "${preset}"
 		expect "html-code-bar-height-${preset}-${scheme}" "a title bar with the language only as tall as one with a file name" \
 			measured "${measures}" 'len({b["auto"] for b in m["codeBars"]}) == 2 and max(b["height"] for b in m["codeBars"]) - min(b["height"] for b in m["codeBars"]) <= 0.5' 'm["codeBars"]'
+		expect "html-tab-bar-${preset}-${scheme}" "the same space above and below the active tab in its bar" \
+			measured "${measures}" 'len(m["tabBars"]) > 0 and all(abs(b["above"] - b["below"]) <= 0.25 for b in m["tabBars"])' 'm["tabBars"]'
+		expect "html-equation-scroll-${preset}-${scheme}" "a display equation that scrolls sideways only" \
+			measured "${measures}" 'm["equation"] == {"x": "auto", "y": "hidden"}' 'm["equation"]'
 	done
 	measures="$(measure 1440 900 forced components)"
 	expect "html-component-decoration-forced-colors-${preset}" "component decorations hidden in forced colours" \

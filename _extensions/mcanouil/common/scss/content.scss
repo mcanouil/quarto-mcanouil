@@ -33,9 +33,12 @@ main :is(img, video, svg[viewBox]) {
   height: auto;
 }
 
+// A box with `overflow-x: auto` alone also scrolls down, and the hidden copy of
+// the equation that MathJax keeps for screen readers is taller than the box.
 mjx-container[display="true"],
 .katex-display {
   overflow-x: auto;
+  overflow-y: hidden;
 }
 
 // "In this chapter" list of a report, after a chapter heading or in the title
