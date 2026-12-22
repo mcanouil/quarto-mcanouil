@@ -9,6 +9,8 @@ format:
 extensions:
   mcanouil:
     type: article
+    header:
+      right: Edge
 _quarto:
   tests:
     run:

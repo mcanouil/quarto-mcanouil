@@ -1,0 +1,23 @@
+---
+title: Quarterly yg
+author: Test Author
+logo: false
+format:
+  mcanouil-typst:
+    keep-typ: true
+extensions:
+  mcanouil:
+    preset: gold
+    type: report
+    layout: full
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The rule under the title of a full report sits below the descenders of the title.
+        check: bash _checks/pdf.sh title-descender
+    mcanouil-typst:
+      noErrors: true
+---
+
+Body text.

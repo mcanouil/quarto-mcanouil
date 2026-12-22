@@ -29,7 +29,9 @@
 #let mc-article(meta, body) = {
   set heading(numbering: "1.1")
   set footnote.entry(separator: none)
-  show: mc-page.with(meta, corner: mc-corner(top + right, mc-article-motif-size), margin: auto)
+  // The margin note column widens the page margins; the header and the footer keep the document margins.
+  let frame = (left: mc-page-margin.left, right: mc-page-margin.right)
+  show: mc-page.with(meta, corner: mc-corner(top + right, mc-article-motif-size), margin: auto, frame: frame)
   motif-keep-out()
   mc-title-block(meta)
   body

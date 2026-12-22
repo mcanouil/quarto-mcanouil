@@ -17,9 +17,11 @@ set -euo pipefail
 #        pdf.sh photo <shown|hidden>
 #        pdf.sh paper-margin
 #        pdf.sh article-margin
+#        pdf.sh article-frame
 #        pdf.sh wide-table [margin]
 #        pdf.sh margin-notes
 #        pdf.sh footer-logo-gap
+#        pdf.sh title-descender
 #
 # Exits 77 for a format other than Typst.
 #
@@ -381,6 +383,31 @@ article_margin() {
 		}'
 }
 
+# Succeed when the header and the page number line of a page span a frame:
+# the first word of the header starts at the left edge, the last word of the
+# header ends at the right edge, and the page number line ("2 / 5") is centred
+# on the middle, all within 0.5 mm. The header is the first line of the page.
+# $1 page. $2 left edge, $3 right edge, $4 middle, in millimetres from the left edge of the page.
+frame_spans() {
+	pdf_page_words "${output}" "$1" | python3 -c '
+import sys
+left, right, middle = (float(v) for v in sys.argv[1:4])
+mm = 25.4 / 72
+words = [line.split(None, 4) for line in sys.stdin.read().splitlines()]
+words = [(float(a) * mm, float(b) * mm, float(c) * mm, float(d) * mm, w) for a, b, c, d, w in words]
+top = min(w[1] for w in words)
+header = sorted((w for w in words if abs(w[1] - top) < 1), key=lambda w: w[0])
+slash = [w for w in words if w[4] == "/"]
+if not header or not slash:
+    sys.exit("# no header or no page number line")
+line = sorted((w for w in words if abs(w[1] - slash[-1][1]) < 1), key=lambda w: w[0])
+start, end = header[0][0], header[-1][2]
+centre = (line[0][0] + line[-1][2]) / 2
+print("# header %.1f to %.1f mm, page number centre %.1f mm" % (start, end, centre))
+sys.exit(0 if abs(start - left) <= 0.5 and abs(end - right) <= 0.5 and abs(centre - middle) <= 0.5 else 1)
+' "$2" "$3" "$4"
+}
+
 # Succeed when the 12-column table sits in its column, with text of at least
 # 8 pt: no word of the table reaches the next word on its line, no word is
 # longer than the longest header label (pdftotext joins the words that touch),
@@ -490,7 +517,46 @@ footer_logo_gap() {
 	return 1
 }
 
+# Succeed when the rule under the title of page 1 starts below the descenders
+# of the title. The title is short, so the rule reaches past its text: the
+# rule is read from the column 10 mm after the end of the title, as the first
+# row from the top of the title that differs from the paper.
+title_rule_below_descenders() {
+	local image="${output%.pdf}-title"
+	pdftoppm -r 144 -f 1 -l 1 -singlefile "${output}" "${image}"
+	pdf_page_words "${output}" 1 | python3 -c '
+import sys
+words = [line.split(None, 4) for line in sys.stdin.read().splitlines()]
+title = [w for w in words if w[4] in ("Quarterly", "yg")]
+if len(title) != 2:
+    sys.exit("# no title words")
+top = min(float(w[1]) for w in title)
+bottom = max(float(w[3]) for w in title)
+right = max(float(w[2]) for w in title)
+scale = 144 / 72
+with open(sys.argv[1], "rb") as f:
+    data = f.read()
+parts = data.split(b"\n", 3)
+width, height = (int(v) for v in parts[1].split())
+pixels = parts[3]
+def at(x, y):
+    i = (y * width + x) * 3
+    return pixels[i:i + 3]
+x = int((right + 10 * 72 / 25.4) * scale)
+paper = at(x, int(top * scale) - 4)
+for y in range(int(top * scale), int((bottom + 40) * scale)):
+    if sum(abs(a - b) for a, b in zip(at(x, y), paper)) > 60:
+        rule = y / scale
+        print("# title bottom %.1f pt, rule top %.1f pt" % (bottom, rule))
+        sys.exit(0 if rule >= bottom + 1 else 1)
+sys.exit("# no rule found")
+' "${image}.ppm"
+}
+
 case "${1:-}" in
+title-descender)
+	expect "title-rule-below-descenders" "the rule under the title below the descenders of the title" title_rule_below_descenders
+	;;
 footer-logo-gap)
 	expect "footer-logo-gap" "at least 8 pt between the page number and the logo of the page 1 footer" footer_logo_gap
 	;;
@@ -502,6 +568,10 @@ wide-table)
 	;;
 article-margin)
 	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin
+	expect "article-margin-frame" "the header and the page number of page 2 within the 30 mm margins" frame_spans 2 30 180 105
+	;;
+article-frame)
+	expect "article-frame" "the header and the page number of page 2 within the 20 mm margins, over the margin note column" frame_spans 2 20 190 105
 	;;
 photo)
 	expect "photo-${2:?photo needs shown or hidden}" "the author photo ${2} in the title block" photo_alt "$2"
