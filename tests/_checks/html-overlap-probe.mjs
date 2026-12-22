@@ -29,7 +29,7 @@ if (!browser || !page) {
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = mkdtempSync(join(tmpdir(), "mc-overlap-"));
 const child = spawn(browser, [
-  "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+  "--headless=new", "--disable-gpu", "--no-first-run", "--hide-scrollbars", "--use-mock-keychain",
   "--remote-debugging-port=0", `--user-data-dir=${profile}`, `--window-size=${width || 1440},${height || 900}`,
   "about:blank",
 ], { stdio: "ignore" });

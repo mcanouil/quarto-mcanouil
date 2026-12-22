@@ -369,7 +369,7 @@ open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="m
 <script>window.addEventListener("message", (e) => document.body.setAttribute("data-mc-measure", e.data));</script>
 </body></html>""")
 PY
-	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --hide-scrollbars \
+	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --hide-scrollbars --use-mock-keychain \
 		"--blink-settings=preferredColorScheme=$([ "${scheme}" = dark ] && echo 0 || echo 1)" \
 		--window-size=1600,1000 --virtual-time-budget=8000 --run-all-compositor-stages-before-draw \
 		--dump-dom "file://${frame}" 2>/dev/null || true)"
