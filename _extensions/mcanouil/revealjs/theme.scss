@@ -106,6 +106,14 @@ $mc-callout: ".reveal .slides div.callout.callout";
   outline-offset: 2px;
 }
 
+// revealjs-a11y moves the focus to the new slide when the slide that held it is
+// left, for example after the arrow keys went through a tabset. A slide is not
+// a control, so it draws no ring, which would show as two lines down the deck.
+// The controls inside the slide keep theirs.
+.reveal .slides section[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 // On a ground or dark slide, the controls outside the slide sit on the dark
 // background, so their focus ring takes the ground text colour.
 @include kit-slide-state("kit-dark") {

@@ -60,6 +60,10 @@
  * - "<slide> footerlogo <inside> <light|dark|single> <dark>": whether the logo of the
  *   right footer slot lies inside the content box of the slot, which variant of the logo shows (light, dark, or single for a logo with one variant),
  *   and whether Reveal.js marks the viewport as dark.
+ * - "<slide> tabbar <above> <below>": the space above and below the current tab
+ *   inside the borders of its tab bar, in slide pixels.
+ * - "<slide> slidefocus <style>": the outline style of the slide itself when
+ *   it holds the keyboard focus, as after a change of slide.
  * - "<slide> error <message>": the probe failed on the slide.
  *
  * @license MIT
@@ -465,6 +469,31 @@
     if (checked > 0) { lines.push([slide, "codewrap", split, checked].join(" ")); }
   }
 
+  function measureTabs(slide, section) {
+    var scale = printing() ? 1 : Reveal.getScale();
+    section.querySelectorAll('[role="tablist"]').forEach(function (list) {
+      var tab = list.querySelector('[role="tab"][aria-selected="true"]');
+      if (!tab) { return; }
+      var bar = list.getBoundingClientRect();
+      var box = tab.getBoundingClientRect();
+      var style = getComputedStyle(list);
+      lines.push([slide, "tabbar",
+        ((box.top - bar.top) / scale - parseFloat(style.borderTopWidth)).toFixed(1),
+        ((bar.bottom - box.bottom) / scale - parseFloat(style.borderBottomWidth)).toFixed(1)].join(" "));
+    });
+  }
+
+  // revealjs-a11y moves the focus to the new slide when the slide that held it
+  // is left, for example after the arrow keys went through a tabset.
+  function measureSlideFocus(slide, section) {
+    var tabindex = section.getAttribute("tabindex");
+    section.setAttribute("tabindex", "-1");
+    section.focus({ focusVisible: true, preventScroll: true });
+    lines.push([slide, "slidefocus", section.matches(":focus-visible") ? getComputedStyle(section).outlineStyle : "not-focused"].join(" "));
+    section.blur();
+    if (tabindex === null) { section.removeAttribute("tabindex"); } else { section.setAttribute("tabindex", tabindex); }
+  }
+
   function squash(text, joiner) {
     var value = (text || "").trim().replace(/\s+/g, joiner);
     return value === "" ? "-" : value;
@@ -503,6 +532,8 @@
     measureChrome(slide, section);
     measureCalloutLabels(slide, section);
     measureFit(slide, section);
+    measureTabs(slide, section);
+    if (!printing()) { measureSlideFocus(slide, section); }
     var targets = [
       [".kit-kicker", null, "text"],
       [".kit-section-number", null, "text"],

@@ -148,6 +148,11 @@
   background-color: var(--mc-tint);
 }
 
+/* The space that Quarto puts above each tab would show inside the bar. */
+.reveal .slides .panel-tabset [role="tablist"] li {
+  margin: 0;
+}
+
 .reveal .slides .panel-tabset [role="tab"],
 .reveal .slides .panel-tabset [role="tab"][aria-selected="true"] {
   margin: 0;

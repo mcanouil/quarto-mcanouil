@@ -376,7 +376,10 @@ body .code-with-filename {
   border-radius: var(--mc-radius, 0.375rem);
 }
 
+// One height for every title bar, with a file name or with the language label
+// only, as in quarto-atelier. The copy button is placed for this height.
 body .code-with-filename .code-with-filename-file {
+  min-height: 2.25rem;
   border-bottom-color: var(--mc-line);
   background-color: var(--mc-tint);
 }

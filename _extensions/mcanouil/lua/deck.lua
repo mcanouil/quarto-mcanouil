@@ -154,6 +154,17 @@ local function title_kicker(meta, doc_type)
   return kit.options(meta).event
 end
 
+--- Answer the heading of the slide that holds the bibliography of a section.
+--- Quarto shrinks the slide that holds the `refs` division, so the
+--- bibliography cannot stay on the section slide.
+--- @param section pandoc.Header Heading of the section slide
+--- @param slide_level integer Slide level of the deck
+--- @return pandoc.Header
+local function references_heading(section, slide_level)
+  return pandoc.Header(slide_level, section.content:clone(),
+    pandoc.Attr(section.identifier .. '-list', { 'unnumbered', 'unlisted' }))
+end
+
 --- Walk the top-level blocks and the Quarto furniture, and add the slide types.
 --- @param doc pandoc.Pandoc Document
 --- @return pandoc.Pandoc Document
@@ -197,7 +208,14 @@ local function arrange(doc)
   })
   local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
   local blocks = pandoc.Blocks({})
+  local open_section = nil
   for _, block in ipairs(doc.blocks) do
+    if block.t == 'Header' and block.level <= slide_level then
+      open_section = deck.is_section(block, slide_level) and block or nil
+    elseif block.t == 'Div' and block.identifier == 'refs' and open_section ~= nil then
+      blocks:insert(references_heading(open_section, slide_level))
+      open_section = nil
+    end
     if block.t == 'Header' and deck.is_section(block, slide_level) then
       if not block.classes:includes('unnumbered') then
         sections = sections + 1

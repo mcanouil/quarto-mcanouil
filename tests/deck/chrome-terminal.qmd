@@ -16,7 +16,7 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: The terminal deck fits five callouts above the footer, keeps the logo of a long right footer slot, shows the logo in light ink on a dark author background, keeps an inline arrow on one line, and fits a wide table inside the slide.
+        description: The terminal deck fits five callouts above the footer, keeps the logo of a long right footer slot, shows the logo in light ink on a dark author background, keeps an inline arrow on one line, fits a wide table inside the slide, centres the tabs in their bar, and draws no focus ring around a slide.
         check: bash _checks/deck.sh chrome terminal
     mcanouil-revealjs:
       noErrorsOrWarnings: true
@@ -58,3 +58,17 @@ Assign with `->` or `<-`, map one name to another with `a -> b`, and compare wit
 ## Dark author background {#author-dark background-color="#111111"}
 
 A slide on a dark colour that the author sets.
+
+## Tabs {#tabs}
+
+::: {.panel-tabset}
+
+### R
+
+Fit the model with `coxph`.
+
+### Python
+
+Fit the model with `CoxPHFitter`.
+
+:::

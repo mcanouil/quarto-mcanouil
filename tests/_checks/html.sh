@@ -740,6 +740,8 @@ check_components() {
 			component_colours "${measures}" "${expected}"
 		expect "html-code-window-${preset}-${scheme}" "the traffic lights and the ${preset} frame, title bar and body on the code window, see code_window_look in lib.sh" \
 			code_window_matches "$(measured_field "${measures}" codeWindow)" "${preset}"
+		expect "html-code-bar-height-${preset}-${scheme}" "a title bar with the language only as tall as one with a file name" \
+			measured "${measures}" 'len({b["auto"] for b in m["codeBars"]}) == 2 and max(b["height"] for b in m["codeBars"]) - min(b["height"] for b in m["codeBars"]) <= 0.5' 'm["codeBars"]'
 	done
 	measures="$(measure 1440 900 forced components)"
 	expect "html-component-decoration-forced-colors-${preset}" "component decorations hidden in forced colours" \

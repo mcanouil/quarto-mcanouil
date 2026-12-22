@@ -271,6 +271,11 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
     out.activeCues = Object.keys(a).filter((key) => a[key] !== b[key]);
   }
   out.codeWindow = codeWindowFacts(document.querySelector("main .code-with-filename"));
+  // The height of each title bar that shows, by the kind of its name.
+  out.codeBars = [...document.querySelectorAll("main .code-with-filename")].filter(shown).map((win) => ({
+    auto: win.classList.contains("code-window-auto"),
+    height: Number(win.querySelector(".code-with-filename-file").getBoundingClientRect().height.toFixed(2)),
+  }));
   // The document script syncs each table box from a ResizeObserver, whose
   // callback runs at a later rendering step.
   setTimeout(() => {
