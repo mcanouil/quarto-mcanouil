@@ -8,8 +8,11 @@ set -euo pipefail
 # Usage: deck.sh <preset>              slide types, footer, motif, closing slide, axe and painted contrast
 #        deck.sh long-title <preset>   title, section and closing text clear of the motif
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
-#        deck.sh closing-refs          the bibliography stays off the closing slide
+#        deck.sh closing-refs          the bibliography on a references slide, and not on the closing slide
 #        deck.sh references            the bibliography of a section slide on a slide of its own
+#        deck.sh references-no-division  the same, for a deck with no refs division
+#        deck.sh references-last-slide   a references slide after the last content slide
+#        deck.sh references-bare-slide   the bibliography on the empty references slide of the author
 #        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide, tabs centred in their bar (mono and quarto), no focus ring around a slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
@@ -796,11 +799,22 @@ long-title)
 	;;
 closing-refs)
 	expect "deck-closing-no-refs" "the bibliography in the deck, and not on the closing slide" closing_without_refs
+	expect "deck-closing-references" "the bibliography on a references slide" bibliography_slide kit-references 'References Doe, Jane'
 	;;
-references)
+references-last-slide)
+	expect "deck-references-last-slide" "the bibliography on a references slide" bibliography_slide kit-references 'References Doe, Jane'
+	expect "deck-references-content-size" "the last content slide at its own size" test "$(slide_has_class cohort smaller && echo small)" = ''
+	;;
+references-bare-slide)
+	expect "deck-references-bare-slide" "the bibliography on the references slide of the author" bibliography_slide references 'References Doe, Jane'
+	expect "deck-references-one-slide" "no second references slide" lacks "${output}" 'id="kit-references"'
+	;;
+references | references-no-division)
+	list=references-list
+	[ "$1" = references ] || list=kit-references
 	expect "deck-references-section" "the references section slide at the size of the other section slides, with no content" section_slide_alone references 'References 2'
 	expect "deck-references-slide" "the bibliography on a content slide after its section slide, with the title of the section" \
-		bibliography_slide references-list 'References Doe, Jane'
+		bibliography_slide "${list}" 'References Doe, Jane'
 	expect "deck-references-ids" "one element for each slide id" test -z "$(cut -f 1 <<<"${slides}" | sort | uniq -d)"
 	;;
 workshop)

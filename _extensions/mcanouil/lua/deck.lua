@@ -259,10 +259,10 @@ local function arrange(doc)
   local closing_value = kit.options(meta).closing
   local has_closing = closing_value ~= nil and closing_value ~= false
   local matter = end_matter.blocks(meta, 'revealjs', { authors = list }, ctx)
-  -- Pandoc adds the bibliography at the end of a deck with no `refs` division,
-  -- which can be the closing slide, the end matter or a section slide.
-  if not has_refs and (has_closing or #matter > 0 or open_section) and #pandoc.utils.references(doc) > 0 then
-    add_references(blocks, pandoc.Div({}, { id = 'refs' }), open_section, slide_level)
+  -- Pandoc adds the bibliography to the last slide of a deck with no `refs`
+  -- division, and Quarto shrinks that slide.
+  if not has_refs then
+    blocks:extend(deck.references_slide(doc, ctx.label('section-title-references'), 'kit-references', slide_level))
   end
   if has_closing or #matter > 0 then
     blocks = end_matter.place(blocks, matter)

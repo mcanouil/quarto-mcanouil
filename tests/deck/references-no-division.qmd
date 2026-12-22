@@ -8,7 +8,7 @@ _quarto:
     run:
       extension-test:
         description: The bibliography of a deck that ends with a references heading and has no refs division goes on a slide of its own, and the section slide keeps the size of the other section slides.
-        check: bash _checks/deck.sh references
+        check: bash _checks/deck.sh references-no-division
     mcanouil-revealjs:
       noErrorsOrWarnings: true
 ---

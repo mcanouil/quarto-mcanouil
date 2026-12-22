@@ -125,7 +125,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the rule under the title of a Typst document clear of the letters that reach below the line, such as "y" and "g".
 - fix: Centre the current tab in the tab bar of a `mono` or `quarto` deck, which had an empty band above the tabs.
 - fix: Draw no focus ring around a whole slide, which showed as two lines down the deck once the arrow keys had gone through a tabset. Links, tabs and buttons keep their ring.
-- fix: Put the bibliography of a deck section on a slide of its own, with or without a `refs` division. The references section slide now has the same size as the other section slides.
+- fix: Put the bibliography of a deck on a slide of its own, with or without a `refs` division, so it no longer shrinks the section slide or the last content slide.
 - fix: Give every code window of an HTML page a title bar of the same height, with or without a file name.
 - fix: Fill the tab bar of an HTML page with the active tab, which had a line of the bar colour above it.
 - fix: Show no vertical scroll bar beside a display equation of an HTML page. A wide equation still scrolls sideways.

@@ -162,6 +162,59 @@ function M.is_section(header, slide_level)
   return header.level == 1 and slide_level >= 2
 end
 
+--- Classes of a division that shows nothing on the slide it follows: speaker
+--- notes, the footer of the slide, and what Quarto adds at the end of a deck.
+--- @type table<string, boolean>
+local OFF_SLIDE_CLASSES = { notes = true, footer = true, hidden = true, ['quarto-auto-generated-content'] = true }
+
+--- Answer whether a block that follows a heading shows on the slide of the
+--- heading. A horizontal rule does not: it starts the next slide.
+--- @param block pandoc.Block
+--- @return boolean
+function M.shows_on_slide(block)
+  if block.t == 'HorizontalRule' then
+    return false
+  end
+  return block.t ~= 'Div' or block.classes:find_if(function(class) return OFF_SLIDE_CLASSES[class] end) == nil
+end
+
+--- Answer the heading that ends a deck with no content on its slide, or nil.
+--- @param blocks pandoc.Blocks Blocks of the deck
+--- @return pandoc.Header|nil
+function M.last_bare_heading(blocks)
+  for index = #blocks, 1, -1 do
+    local block = blocks[index]
+    if block.t == 'Header' then
+      return block
+    elseif block.t == 'HorizontalRule' or M.shows_on_slide(block) then
+      return nil
+    end
+  end
+  return nil
+end
+
+--- Answer the blocks that Pandoc needs to put the bibliography of a deck with
+--- no `refs` division on a slide of its own. The slide of a bare heading at
+--- the end of the deck holds the bibliography, unless it is a section slide.
+--- With no reference to list, the answer is empty.
+--- @param doc pandoc.Pandoc
+--- @param title string Title of the slide
+--- @param id string Identifier of the slide
+--- @param slide_level integer Slide level of the deck
+--- @return pandoc.Blocks
+function M.references_slide(doc, title, id, slide_level)
+  local suppressed = doc.meta['suppress-bibliography']
+  if (suppressed ~= nil and pandoc.utils.stringify(suppressed) == 'true') or #pandoc.utils.references(doc) == 0 then
+    return pandoc.Blocks({})
+  end
+  local refs = pandoc.Div({}, { id = 'refs' })
+  local last = M.last_bare_heading(doc.blocks)
+  if last ~= nil and not M.is_section(last, slide_level) then
+    return pandoc.Blocks({ refs })
+  end
+  return pandoc.Blocks({ pandoc.Header(slide_level, title, pandoc.Attr(id, { 'unnumbered', 'unlisted' })), refs })
+end
+
 --- Answer the text of a section number.
 --- @param number integer Section number
 --- @param settings { show: boolean|nil, style: string|nil }|nil `show` defaults to true, `style` to `decimal` (`padded` gives two digits)
