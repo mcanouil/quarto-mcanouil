@@ -154,6 +154,21 @@ local function title_kicker(meta, doc_type)
   return kit.options(meta).event
 end
 
+--- Add the bibliography. Quarto shrinks the slide that holds the `refs`
+--- division, so on a section slide the bibliography gets a slide of its own,
+--- with the title of the section.
+--- @param blocks pandoc.Blocks Blocks of the deck so far, changed in place
+--- @param refs pandoc.Div The `refs` division
+--- @param section pandoc.Header|nil Heading of the section slide that is still open
+--- @param slide_level integer Slide level of the deck
+local function add_references(blocks, refs, section, slide_level)
+  if section then
+    blocks:insert(pandoc.Header(slide_level, section.content:clone(),
+      pandoc.Attr(section.identifier .. '-list', { 'unnumbered', 'unlisted' })))
+  end
+  blocks:insert(refs)
+end
+
 --- Walk the top-level blocks and the Quarto furniture, and add the slide types.
 --- @param doc pandoc.Pandoc Document
 --- @return pandoc.Pandoc Document
@@ -190,15 +205,19 @@ local function arrange(doc)
     number = { show = true, style = M.NUMBER_STYLES[preset_name] },
   }
   local sections = 0
-  local has_refs, has_cites = false, false
+  local has_refs = false
   doc:walk({
     Div = function(div) has_refs = has_refs or div.identifier == 'refs' end,
-    Cite = function() has_cites = true end,
   })
   local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
   local blocks = pandoc.Blocks({})
+  local open_section = nil
   for _, block in ipairs(doc.blocks) do
+    if block.t == 'Header' and block.level <= slide_level then
+      open_section = nil
+    end
     if block.t == 'Header' and deck.is_section(block, slide_level) then
+      open_section = block
       if not block.classes:includes('unnumbered') then
         sections = sections + 1
       end
@@ -209,6 +228,9 @@ local function arrange(doc)
     elseif block.t == 'Header' and block.classes:includes(deck.DARK_CLASS) then
       deck.dark_slide(block.attr, { paper = dark.paper })
       blocks:insert(block)
+    elseif block.t == 'Div' and block.identifier == 'refs' then
+      add_references(blocks, block, open_section, slide_level)
+      open_section = nil
     elseif block.t == 'Div' and block.classes:includes('footer') then
       fill_footer(block, footer_state)
       blocks:insert(block)
@@ -237,10 +259,12 @@ local function arrange(doc)
   local closing_value = kit.options(meta).closing
   local has_closing = closing_value ~= nil and closing_value ~= false
   local matter = end_matter.blocks(meta, 'revealjs', { authors = list }, ctx)
+  -- Pandoc adds the bibliography at the end of a deck with no `refs` division,
+  -- which can be the closing slide, the end matter or a section slide.
+  if not has_refs and (has_closing or #matter > 0 or open_section) and #pandoc.utils.references(doc) > 0 then
+    add_references(blocks, pandoc.Div({}, { id = 'refs' }), open_section, slide_level)
+  end
   if has_closing or #matter > 0 then
-    if has_cites and not has_refs then
-      blocks:insert(pandoc.Div({}, { id = 'refs' }))
-    end
     blocks = end_matter.place(blocks, matter)
   end
   if has_closing then

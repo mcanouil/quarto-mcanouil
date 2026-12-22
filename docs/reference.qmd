@@ -237,7 +237,7 @@ The second case is a project that has a copy of iconify that `filters:` does not
 
 | Tool | Version | Formats | Default |
 | --- | --- | --- | --- |
-| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.11.0 | all | on |
+| [code-window](https://github.com/mcanouil/quarto-code-window) | 1.12.0 | all | on |
 | [div-reuse](https://github.com/mcanouil/quarto-div-reuse) | 1.6.0 | all | on |
 | [gitlink](https://github.com/mcanouil/quarto-gitlink) | 1.16.0 | all | on, off in letters and invoices |
 | [highlight-text](https://github.com/mcanouil/quarto-highlight-text) | 3.1.0 | all | on |
@@ -250,7 +250,7 @@ The second case is a project that has a copy of iconify that `filters:` does not
 | [veil](https://github.com/mcanouil/quarto-veil) | 0.5.0 | all | on |
 | [mobile-toc](https://github.com/mcanouil/quarto-mobile-toc) | 0.3.0 | HTML | on |
 | [revealjs-a11y](https://github.com/mcanouil/quarto-revealjs-a11y) | 0.4.1 | Reveal.js | on |
-| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.0 | Reveal.js | on |
+| [revealjs-cascade](https://github.com/mcanouil/quarto-revealjs-cascade) | 2.2.1 | Reveal.js | on |
 | [revealjs-codefrag](https://github.com/mcanouil/quarto-revealjs-codefrag) | 1.4.0 | Reveal.js | on |
 | [revealjs-tabset](https://github.com/mcanouil/quarto-revealjs-tabset) | 1.7.0 | Reveal.js | on |
 | [preview-colour](https://github.com/mcanouil/quarto-preview-colour) | 2.2.0 | all | opt-in |
