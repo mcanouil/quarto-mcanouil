@@ -18,6 +18,9 @@ set -euo pipefail
 #        pdf.sh paper-margin
 #        pdf.sh article-margin
 #        pdf.sh article-frame
+#        pdf.sh wide-table [margin]
+#        pdf.sh margin-notes
+#        pdf.sh footer-logo-gap
 #
 # Exits 77 for a format other than Typst.
 #
@@ -404,7 +407,125 @@ sys.exit(0 if abs(start - left) <= 0.5 and abs(end - right) <= 0.5 and abs(centr
 ' "$2" "$3" "$4"
 }
 
+# Succeed when the 12-column table sits in its column, with text of at least
+# 8 pt: no word of the table reaches the next word on its line, no word is
+# longer than the longest header label (pdftotext joins the words that touch),
+# and no word leaves the text column, between the left edge of the other
+# words of the page and the same distance from the right page edge, or the
+# margin column with "margin". The table runs from the header line, with "Visit", to
+# the line below the "Week 24" row. The text size is read from the height of
+# the words, against the 11 pt body text.
+# $1 "margin" when the table may spread into the outer margin column, which
+# ends 8 mm from the page edge.
+wide_table_fits() {
+	local page width
+	page="$(pdf_page_of_word "${output}" Visit)" || {
+		printf '# no table found\n'
+		return 1
+	}
+	width="$(pdfinfo -f "${page}" -l "${page}" "${output}" | awk '/^Page +[0-9]+ size:/ { print $4; exit }')"
+	pdf_page_words "${output}" "${page}" | awk -v margin="${1:-}" -v width="${width}" '
+		{ x0[NR] = $1; y0[NR] = $2; x1[NR] = $3; y1[NR] = $4; w[NR] = $5 }
+		$5 == "Visit" && !top { top = $2 }
+		$5 == "Baseline" { row = $4 - $2 }
+		$5 == "Week" { week = $2; bottom = $4 + ($4 - $2) }
+		$5 == "Lorem" { body = $4 - $2 }
+		END {
+			if (!top || !week || !body) { print "# no table rows or body text found"; exit 1 }
+			left = 1e9
+			for (i = 1; i <= NR; i++) {
+				if (y0[i] >= top - 1 && y0[i] <= bottom) { table[++n] = i; continue }
+				if (x0[i] < left) left = x0[i]
+			}
+			right = margin == "margin" ? width - 8 * 72 / 25.4 : width - left
+			size = 11 * row / body
+			printf "# table text %.1f pt, table words %d\n", size, n
+			if (size < 7.95) { print "# table text below 8 pt"; bad = 1 }
+			for (j = 1; j <= n; j++) {
+				i = table[j]
+				if (length(w[i]) > 11) { printf "# %s is more than one word\n", w[i]; bad = 1 }
+				if (x0[i] < left - 0.5 || x1[i] > right + 0.5) {
+					printf "# %s at %.1f to %.1f, out of %.1f to %.1f\n", w[i], x0[i], x1[i], left, right; bad = 1
+				}
+				for (m = 1; m <= n; m++) {
+					o = table[m]
+					if (o != i && y0[o] < y1[i] - 1 && y0[i] < y1[o] - 1 && x0[o] >= x0[i] && x0[o] < x1[i] + 1) {
+						printf "# %s touches %s\n", w[i], w[o]; bad = 1
+					}
+				}
+			}
+			exit bad
+		}'
+}
+
+# Succeed when the margin note, the aside and the margin footnote of page 1
+# show in the text: the note and the aside start at the left of the text
+# column, within 20 pt, and no word of the page reaches another.
+margin_notes_in_text() {
+	pdf_page_words "${output}" 1 | awk '
+		{ x0[NR] = $1; y0[NR] = $2; x1[NR] = $3; y1[NR] = $4; w[NR] = $5 }
+		NR == 1 || $1 < left { left = $1 }
+		$5 == "Zebra" { zebra = $1 }
+		$5 == "Yak" { yak = $1 }
+		$5 ~ /Xerus/ { xerus = 1 }
+		END {
+			if (!zebra || !yak || !xerus) { print "# a note is missing from page 1"; exit 1 }
+			if (zebra > left + 20) { printf "# the margin note starts at %.1f, the text at %.1f\n", zebra, left; bad = 1 }
+			if (yak > left + 20) { printf "# the aside starts at %.1f, the text at %.1f\n", yak, left; bad = 1 }
+			for (i = 1; i <= NR; i++) for (j = i + 1; j <= NR; j++) {
+				if (y0[j] < y1[i] - 3 && y0[i] < y1[j] - 3 && x0[j] < x1[i] - 0.5 && x0[i] < x1[j] - 0.5) {
+					printf "# %s reaches %s\n", w[i], w[j]; bad = 1
+				}
+			}
+			exit bad
+		}'
+}
+
+# Succeed when the logo of the page 1 footer starts at least 8 pt to the
+# right of the page number. The page is read at 144 dpi, 2 pixels to the
+# point, in the band of the last word of the footer line, the total of the
+# page number: the logo is the first column of pixels right of that word, past
+# the antialiased edge of its last glyph, with a pixel that differs from the
+# paper.
+footer_logo_gap() {
+	local word y0 x1 y1 dir image width height paper x y
+	word="$(pdf_page_words "${output}" 1 | awk '$2 > y + 1 { y = $2; x = 0 } $2 >= y - 1 && $1 >= x { x = $1; line = $0 } END { print line }')"
+	[ -n "${word}" ] || {
+		printf '# no footer found\n'
+		return 1
+	}
+	read -r _ y0 x1 y1 _ <<<"${word}"
+	dir="$(mktemp -d)"
+	# shellcheck disable=SC2064 # the trap removes this call's directory, so it expands now
+	trap "rm -rf '${dir}'" RETURN
+	pdftoppm -r 144 -f 1 -l 1 -x "$(awk -v v="${x1}" 'BEGIN { printf "%d", v * 2 }')" -y "$(awk -v v="${y0}" 'BEGIN { printf "%d", v * 2 - 8 }')" \
+		-W 60 -H "$(awk -v a="${y0}" -v b="${y1}" 'BEGIN { printf "%d", (b - a) * 2 + 16 }')" -singlefile "${output}" "${dir}/band"
+	image="${dir}/band.ppm"
+	read -r width height <<<"$(ppm_size "${image}")"
+	paper="$(hex_rgb "$(preset_value gold light paper)")"
+	for ((x = 2; x < width; x++)); do
+		for ((y = 0; y < height; y += 2)); do
+			if [ "$(colour_distance "$(pixel "${image}" "${x}" "${y}")" "${paper}")" -gt 60 ]; then
+				printf '# gap between the page number and the logo: %s pt\n' "$((x / 2))"
+				[ "${x}" -ge 16 ]
+				return
+			fi
+		done
+	done
+	printf '# no logo found right of the page number\n'
+	return 1
+}
+
 case "${1:-}" in
+footer-logo-gap)
+	expect "footer-logo-gap" "at least 8 pt between the page number and the logo of the page 1 footer" footer_logo_gap
+	;;
+margin-notes)
+	expect "margin-notes-in-text" "the margin note, the aside and the margin footnote in the text, with no word over another" margin_notes_in_text
+	;;
+wide-table)
+	expect "wide-table-fits" "the 12 columns of the table in the ${2:-text} column, at 8 pt or more, with no word over the next one" wide_table_fits "${2:-}"
+	;;
 article-margin)
 	expect "article-margin-text" "page 2 text from the 25 mm top margin and the footer in the 25 mm bottom margin" article_margin
 	expect "article-margin-frame" "the header and the page number of page 2 within the 30 mm margins" frame_spans 2 30 180 105
