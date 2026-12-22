@@ -309,6 +309,102 @@
   align(start, block(width: 100%, breakable: true, mc-trim-end(it.body) + h(1fr) + mark))
 }
 
+// Horizontal padding of a table cell, the smaller padding of a table that is
+// too wide for the text column, and the smallest text size of such a table.
+#let mc-table-inset-x = 0.7em
+#let mc-table-compact-inset-x = 0.35em
+#let mc-table-min-size = 8pt
+
+// Answer a table whose columns take the width of their content, fitted to the
+// text column: as it is when it fits, else with the smaller padding and
+// smaller text, down to mc-table-min-size. A table that does not fit at that
+// size goes into `wide`, when the type has a margin column to use, else stays
+// at that size and breaks its long words. A table with widths of its own
+// (`tbl-colwidths`) stays as it is. lua/typst-elements.lua puts each table in
+// this call.
+// - body: a block that holds one table.
+// - wide: function that widens a block into the margin column, or none.
+#let mc-fit-table(body, wide: none) = {
+  let it = if body.func() == table { body } else if body.has("children") {
+    body.children.find(c => c.func() == table)
+  }
+  if it == none { return body }
+  let columns = it.at("columns", default: auto)
+  if type(columns) == array and columns.any(c => c != auto) { return body }
+  layout(size => {
+    if measure(it).width <= size.width { return it }
+    let compact = {
+      set table(inset: (x: mc-table-compact-inset-x, y: 0.5em))
+      it
+    }
+    let scale = size.width / measure(compact).width
+    let floor = mc-table-min-size / text.size
+    if scale >= floor {
+      set text(size: scale * 1em)
+      compact
+    } else if wide != none {
+      wide(mc-fit-table(body))
+    } else {
+      set text(size: floor * 1em, hyphenate: true)
+      compact
+    }
+  })
+}
+
+// Answer whether a content holds an element of a kind, at any depth.
+// - it: the content.
+// - kind: the element function, for example figure.caption.
+#let mc-holds(it, kind) = {
+  if type(it) != content { return false }
+  if it.func() == kind { return true }
+  if it.has("children") { return it.children.any(c => mc-holds(c, kind)) }
+  if it.has("child") { return mc-holds(it.child, kind) }
+  if it.has("body") { return mc-holds(it.body, kind) }
+  false
+}
+
+// Answer a margin note as a small block in the text, for a type with no margin
+// column. A figure caption that Quarto sends to the margin
+// (`cap-location: margin`) stays a plain caption.
+// - body: the content of the note.
+#let mc-flow-note(body) = {
+  if mc-holds(body, figure.caption) { return body }
+  block(
+    width: 100%,
+    above: 0.8em,
+    below: 0.8em,
+    inset: (left: 0.8em, y: 0.1em),
+    stroke: (left: 1.5pt + kit-tokens.line),
+    text(size: 0.85em, fill: kit-tokens.muted, body),
+  )
+}
+
+// Answer a margin figure as a figure in the text, for a type with no margin
+// column. The arguments are those of marginalia's notefigure().
+// - args: the placement of the note, which the text has no use for, and the
+//   kind, supplement and caption of the figure.
+// - body: the content of the figure.
+#let mc-flow-figure(..args, body) = {
+  let named = args.named()
+  figure(
+    body,
+    kind: named.at("kind", default: image),
+    supplement: named.at("supplement", default: auto),
+    caption: named.at("caption", default: none),
+  )
+}
+
+// Answer a footnote that Quarto sends to the margin (`reference-location:
+// margin`), for a type with no margin column: its number, then its text in
+// brackets, small, in the line. Quarto hides the footnote entries for margin
+// notes, and a float at the foot of the page would split the PDF/UA tag of
+// the footnote, so the note stays in its paragraph.
+// - body: the content of the footnote.
+#let mc-flow-sidenote(body) = context {
+  super(counter(footnote).display("1"))
+  text(size: 0.85em, fill: kit-tokens.muted, [ (#body)])
+}
+
 // Style the structured elements of a document with the tokens of the preset.
 // - meta: the document, see mcanouil-document().
 // - body: the content of the document.
@@ -344,7 +440,7 @@
   show figure.caption: set text(fill: colours.muted)
   set table(
     stroke: (x, y) => (top: if y == 0 { 0.75pt + colours.line }, bottom: 0.75pt + colours.line),
-    inset: (x: 0.7em, y: 0.5em),
+    inset: (x: mc-table-inset-x, y: 0.5em),
   )
   set table.hline(stroke: 1.25pt + color.mix((colours.ink, 55%), (colours.line, 45%)))
   show table.cell.where(y: 0): set text(weight: "bold")

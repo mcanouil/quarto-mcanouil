@@ -337,7 +337,9 @@ function M.resolve(slot, meta, settings)
     if settings.format ~= 'typst' or settings.logo == nil then
       return pandoc.Inlines({})
     end
-    return pandoc.Inlines({ pandoc.RawInline('typst', '#box((' .. settings.logo .. ')(height: 12pt))') })
+    -- Weak spacing collapses at the edge of the slot and keeps the logo clear of a field beside it.
+    local gap = '#h(0.75em, weak: true)'
+    return pandoc.Inlines({ pandoc.RawInline('typst', gap .. '#box((' .. settings.logo .. ')(height: 12pt))' .. gap) })
   end
   if name == 'author' then
     return author_names(meta, et_al)
