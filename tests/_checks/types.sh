@@ -146,12 +146,13 @@ references_same_page() {
 # Succeed when the closing page holds the contact, the ORCID, the licence and the colophon, and no
 # running header.
 closing_page() {
-	local text
+	local text squashed
 	text="$(pdf_page_text "${output}" "$(pdf_page_count "${output}")")"
-	grep -qiF 'Contact' <<<"$(tr -d '[:space:]' <<<"${text}")" && grep -qF 'ana@example.org' <<<"${text}" &&
+	squashed="$(tr -d '[:space:]' <<<"${text}")"
+	grep -qiF 'Contact' <<<"${squashed}" && grep -qF 'ana@example.org' <<<"${text}" &&
 		grep -qF '0000-0002-0724-1961' <<<"${text}" &&
-		grep -qiF 'Licence' <<<"$(tr -d '[:space:]' <<<"${text}")" && grep -qF 'CC BY 4.0' <<<"${text}" &&
-		grep -qiF 'Colophon' <<<"$(tr -d '[:space:]' <<<"${text}")" &&
+		grep -qiF 'Licence' <<<"${squashed}" && grep -qF 'CC BY 4.0' <<<"${text}" &&
+		grep -qiF 'Colophon' <<<"${squashed}" &&
 		! grep -qF 'Clinical study report' <<<"${text}"
 }
 
@@ -184,13 +185,14 @@ chapter_toc_links() {
 # (A, A.1), then the supplementary section, numbered S1. The appendix divider and the contents show the
 # letter, the chapter contents page the kicker Appendix A, and the running header Appendix A: Listings.
 appendix_numbering() {
-	local text order
+	local text squashed order
 	text="$(pdf_text "${output}")"
+	squashed="$(tr -d '[:space:]' <<<"${text}")"
 	grep -qE '(^|[[:space:]])A\.1[[:space:]]+Subject listings' <<<"${text}" &&
 		grep -qE '(^|[[:space:]])S1\.1[[:space:]]+Extra table' <<<"${text}" &&
 		! grep -qE '[0-9A-Z][[:space:]]+References' <<<"${text}" &&
-		grep -qF 'APPENDIXAInthischapter' <<<"$(tr -d '[:space:]' <<<"${text}")" &&
-		grep -qF 'SUPPLEMENTARYS1Inthischapter' <<<"$(tr -d '[:space:]' <<<"${text}")" &&
+		grep -qF 'APPENDIXAInthischapter' <<<"${squashed}" &&
+		grep -qF 'SUPPLEMENTARYS1Inthischapter' <<<"${squashed}" &&
 		grep -qE '^[[:space:]]*A[[:space:]]*$' <<<"${text}" &&
 		grep -qF 'Appendix A: Listings' <<<"${text}" &&
 		order="$(contents_entries 2 | grep -oE '(References|A[[:space:]]+Listings|S1[[:space:]]+Extra tables)' | tr -s ' ' | tr '\n' '|')" &&
