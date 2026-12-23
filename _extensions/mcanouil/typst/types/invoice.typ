@@ -28,14 +28,17 @@
 #let mc-invoice-quantity-digits = 4
 
 // Answer the whole number that a decimal text stands for, multiplied by ten to the power of `digits`.
-// - value: text such as "33.33", "1200" or "5,5"; a comma counts as the decimal mark.
+// - value: text such as "33.33", "1200" or "5,5"; a comma counts as the decimal mark,
+//   but a comma before the last three digits stops the render, as it can also group thousands.
 // - digits: decimals to keep; a text with more decimals stops the render.
 // - what: name of the field, for the error message.
 #let parse-decimal(value, digits, what) = {
-  let text = str(value).trim().replace(",", ".")
+  let raw = str(value).trim()
+  let grouped = raw.match(regex(",\d{3}\z")) != none
+  let text = raw.replace(",", ".")
   let negative = text.starts-with("-")
   if negative or text.starts-with("+") { text = text.slice(1) }
-  if text.match(regex("^(\d+\.?\d*|\.\d+)\z")) == none {
+  if grouped or text.match(regex("^(\d+\.?\d*|\.\d+)\z")) == none {
     panic("invoice: " + what + " \"" + str(value) + "\" is not a number; write it as 1200 or 33.33.")
   }
   let parts = text.split(".")
@@ -122,10 +125,13 @@
 // - what: name of the field, for the error message.
 #let parse-date(value, what) = {
   let found = str(value).trim().match(regex("^(\d{4})-(\d{2})-(\d{2})\z"))
-  if found == none {
-    panic("invoice: " + what + " \"" + str(value) + "\" is not a date; write it as 2026-11-01.")
-  }
+  let error = "invoice: " + what + " \"" + str(value) + "\" is not a date; write it as 2026-11-01."
+  if found == none { panic(error) }
   let (year, month, day) = found.captures.map(int)
+  if month < 1 or month > 12 { panic(error) }
+  // The last day of a month is the day before the first day of the next one.
+  let next = datetime(year: year + calc.quo(month, 12), month: calc.rem(month, 12) + 1, day: 1)
+  if day < 1 or day > (next - duration(days: 1)).day() { panic(error) }
   datetime(year: year, month: month, day: day)
 }
 
