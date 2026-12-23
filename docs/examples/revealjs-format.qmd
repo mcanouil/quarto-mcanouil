@@ -37,6 +37,8 @@ A deck from an earlier version of the extension shows at a different scale.
 - Section slide: a level 1 heading gives a slide on the dark ground with a large section number.
   When the bibliography falls in the section, it goes on a content slide of its own, after the section slide.
 - Content slide: a level 2 heading.
+- References slide: a deck that cites sources gets one after its last slide, or before the closing slide.
+  To place the bibliography yourself, add a `refs` division, or end the deck on an empty slide or section with your own title.
 - Dark slide: add `.dark` to a level 2 heading.
   The slide uses the dark tokens of the preset.
 - Closing slide: from the `closing` option, on the dark ground.

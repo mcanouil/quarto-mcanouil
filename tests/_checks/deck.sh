@@ -8,8 +8,11 @@ set -euo pipefail
 # Usage: deck.sh <preset>              slide types, footer, motif, closing slide, axe and painted contrast
 #        deck.sh long-title <preset>   title, section and closing text clear of the motif
 #        deck.sh dark <preset>         axe on a brand-mode: dark deck
-#        deck.sh closing-refs          the bibliography stays off the closing slide
-#        deck.sh references            the bibliography of a section slide on a slide of its own
+#        deck.sh closing-refs          the bibliography on a references slide, and not on the closing slide
+#        deck.sh references <title>    the bibliography of the section slide with this title on a slide of its own
+#        deck.sh references-last-slide   a references slide after the last content slide
+#        deck.sh references-subheading   the same, after a heading below the slide level
+#        deck.sh references-bare-slide   the bibliography on the empty references slide of the author
 #        deck.sh chrome <preset>       five callouts above the footer, the footer logo kept, the logo ink on a dark author background, an inline arrow on one line, a wide table inside the slide, tabs centred in their bar (mono and quarto), no focus ring around a slide
 #        deck.sh logo-brand            no Quarto slide logo, slide number kept at the bottom with a brand logo
 #        deck.sh logo-off              no title slide logo with logo: false
@@ -280,12 +283,6 @@ slide_number_at_bottom() {
 quote_attribution() {
 	grep -qE '<figcaption class="mc-quote-attribution"[^>]*> ?Mickaël Canouil, 2026 ?</figcaption> ?</figure>' <<<"$(tr -s '\n' ' ' <"${output}")" &&
 		lacks "${output}" '– Mickaël Canouil, 2026' && lacks "${output}" '-- Mickaël Canouil, 2026'
-}
-
-# Succeed when the bibliography is in the deck, and the closing slide holds none of it.
-closing_without_refs() {
-	has "${output}" 'id="refs"' && [[ "$(slide_field kit-closing 9)" != *'cohort study'* ]] &&
-		[ "$(slide_field kit-closing 9)" = 'Thank you mickael.canouil.fr' ]
 }
 
 # Succeed when a section slide has no class that shrinks it, and holds its
@@ -795,12 +792,21 @@ long-title)
 	expect "long-title-no-overlap-closing-${2}" "closing slide text clear of the ${2} motif" text_clear_of_motif kit-closing
 	;;
 closing-refs)
-	expect "deck-closing-no-refs" "the bibliography in the deck, and not on the closing slide" closing_without_refs
+	expect "deck-closing-no-refs" "no bibliography on the closing slide" test "$(slide_field kit-closing 9)" = 'Thank you mickael.canouil.fr'
+	expect "deck-closing-references" "the bibliography on a references slide" bibliography_slide kit-references 'References Doe, Jane'
+	;;
+references-last-slide | references-subheading)
+	expect "deck-references-last-slide" "the bibliography on a references slide" bibliography_slide kit-references 'References Doe, Jane'
+	expect "deck-references-content-size" "the last content slide at its own size" test "$(slide_has_class cohort smaller && echo small)" = ''
+	;;
+references-bare-slide)
+	expect "deck-references-bare-slide" "the bibliography on the references slide of the author" bibliography_slide references 'References Doe, Jane'
+	expect "deck-references-one-slide" "no second references slide" lacks "${output}" 'id="kit-references"'
 	;;
 references)
-	expect "deck-references-section" "the references section slide at the size of the other section slides, with no content" section_slide_alone references 'References 2'
+	expect "deck-references-section" "the references section slide at the size of the other section slides, with no content" section_slide_alone "${2,,}" "$2 2"
 	expect "deck-references-slide" "the bibliography on a content slide after its section slide, with the title of the section" \
-		bibliography_slide references-list 'References Doe, Jane'
+		bibliography_slide "${2,,}-list" "$2 Doe, Jane"
 	expect "deck-references-ids" "one element for each slide id" test -z "$(cut -f 1 <<<"${slides}" | sort | uniq -d)"
 	;;
 workshop)

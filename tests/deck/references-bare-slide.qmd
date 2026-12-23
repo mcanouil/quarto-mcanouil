@@ -1,0 +1,20 @@
+---
+title: Quarto extensions
+author: Mickaël Canouil
+format: mcanouil-revealjs
+bibliography: ../types/references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck that ends on an empty references slide holds the bibliography there, with no second references slide.
+        check: bash _checks/deck.sh references-bare-slide
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+## References
