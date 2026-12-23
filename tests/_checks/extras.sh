@@ -28,13 +28,13 @@ find_verapdf
 # Succeed when the text of the PDF holds a fixed string.
 # $1 string.
 pdf_has() {
-	pdf_text "${output}" | grep -qF -- "$1"
+	grep -qF -- "$1" <<<"$(pdf_text "${output}")"
 }
 
 # Succeed when the text of the PDF matches an extended regular expression.
 # $1 pattern.
 pdf_matches() {
-	pdf_text "${output}" | grep -qE -- "$1"
+	grep -qE -- "$1" <<<"$(pdf_text "${output}")"
 }
 
 # Answer the number of the first line of the PDF text that holds a fixed string, or nothing.
@@ -68,7 +68,7 @@ watermark_every_page() {
 	pages="$(pdf_page_count "${output}")"
 	[ "${pages}" -ge 4 ] || return 1
 	for ((page = 1; page <= pages; page++)); do
-		pdftotext -f "${page}" -l "${page}" "${output}" - | tr -d '[:space:]' | grep -qF DRAFT || return 1
+		grep -qF DRAFT <<<"$(pdftotext -f "${page}" -l "${page}" "${output}" - | tr -d '[:space:]')" || return 1
 	done
 }
 
@@ -78,7 +78,7 @@ appendix_lettered() {
 		pdf_matches '(^|[[:space:]])A\.1[[:space:]]+Data sources' &&
 		pdf_has 'Figure A.1: An appendix grey rectangle.' &&
 		pdf_has '(A.1)' &&
-		pdf_text "${output}" | tr -s '[:space:]' ' ' | grep -qE 'Figure A\.1, Equation \(A\.1\), .* and Appendix A\.'
+		grep -qE 'Figure A\.1, Equation \(A\.1\), .* and Appendix A\.' <<<"$(pdf_text "${output}" | tr -s '[:space:]' ' ')"
 }
 
 # Succeed when the supplementary section and its floats are numbered S1.
@@ -100,7 +100,7 @@ numbered_by_chapter() {
 	pdf_has 'Figure 1.1: A first grey rectangle.' &&
 		pdf_has 'Figure 2.1: A second grey rectangle.' &&
 		pdf_has '(1.1)' &&
-		pdf_text "${output}" | tr -s '[:space:]' ' ' | grep -qF 'See Figure 1.1, Figure 2.1 and Equation (1.1).'
+		grep -qF 'See Figure 1.1, Figure 2.1 and Equation (1.1).' <<<"$(pdf_text "${output}" | tr -s '[:space:]' ' ')"
 }
 
 # Succeed when the figures keep flat numbers, with no chapter prefix of 0.
@@ -127,7 +127,7 @@ book_supplementary() {
 		pdf_has 'Figure 1: A body grey rectangle.' &&
 		pdf_matches '^[[:space:]]*1[[:space:]]+Results' &&
 		pdf_matches '^[[:space:]]*S1[[:space:]]+Extra material' &&
-		pdf_text "${output}" | tr -d '[:space:]' | grep -qF 'SUPPLEMENTARYS1Inthischapter' &&
+		grep -qF 'SUPPLEMENTARYS1Inthischapter' <<<"$(pdf_text "${output}" | tr -d '[:space:]')" &&
 		pdf_matches '(^|[[:space:]])S1\.1[[:space:]]+Extra figure'
 }
 
@@ -135,7 +135,7 @@ book_supplementary() {
 book_appendix() {
 	pdf_matches '^[[:space:]]*A[[:space:]]+Listings' &&
 		pdf_matches '(^|[[:space:]])A\.1[[:space:]]+Subject listings' &&
-		pdf_text "${output}" | tr -d '[:space:]' | grep -qF 'APPENDIXAInthischapter'
+		grep -qF 'APPENDIXAInthischapter' <<<"$(pdf_text "${output}" | tr -d '[:space:]')"
 }
 
 case "${1:-}" in

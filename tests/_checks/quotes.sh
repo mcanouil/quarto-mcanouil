@@ -115,7 +115,7 @@ decoration_drawn() {
 		near "${inside}" "$(hex_rgb "$(preset_value quarto light card)")" && differs "${inside}" "${paper}"
 		;;
 	terminal)
-		pdf_text "${output}" | grep -qF '[QUOTE]'
+		grep -qF '[QUOTE]' <<<"$(pdf_text "${output}")"
 		;;
 	esac
 }
@@ -124,9 +124,9 @@ decoration_drawn() {
 # $1 preset.
 label_shown() {
 	case "$1" in
-	mono) flat_text | grep -qE 'Q ?U ?O ?T ?E' ;;
-	terminal) flat_text | grep -qF '[QUOTE]' ;;
-	*) ! flat_text | grep -qE '\[?QUOTE\]?' ;;
+	mono) grep -qE 'Q ?U ?O ?T ?E' <<<"$(flat_text)" ;;
+	terminal) grep -qF '[QUOTE]' <<<"$(flat_text)" ;;
+	*) ! grep -qE '\[?QUOTE\]?' <<<"$(flat_text)" ;;
 	esac
 }
 

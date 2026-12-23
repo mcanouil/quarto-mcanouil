@@ -82,7 +82,7 @@ credit_table_last() {
 title_block() {
 	local text
 	text="$(pdf_page_text "${output}" 1)"
-	tr -s '[:space:]' ' ' <<<"${text}" | grep -qF 'Polygenic scores and type 2 diabetes' &&
+	grep -qF 'Polygenic scores and type 2 diabetes' <<<"$(tr -s '[:space:]' ' ' <<<"${text}")" &&
 		grep -qF 'Ana Author' <<<"${text}" && grep -qF 'Abstract' <<<"${text}" &&
 		grep -qE 'Keywords:.*genetics, diabetes, risk' <<<"${text}" &&
 		grep -qF 'Introduction' <<<"${text}"
@@ -90,8 +90,8 @@ title_block() {
 
 # Succeed when the references are numbered and come before the credit table.
 numbered_references() {
-	pdf_text "${output}" | grep -qE '^[[:space:]]*\[1\][[:space:]]+J\. Doe' &&
-		pdf_text "${output}" | tr -s '[:space:]' ' ' | grep -qE 'reference \[1\]'
+	grep -qE '^[[:space:]]*\[1\][[:space:]]+J\. Doe' <<<"$(pdf_text "${output}")" &&
+		grep -qE 'reference \[1\]' <<<"$(pdf_text "${output}" | tr -s '[:space:]' ' ')"
 }
 
 # Succeed when the motif colour shows at the sample points of the article motif on page 1.

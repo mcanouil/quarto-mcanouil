@@ -42,7 +42,7 @@ first_page_with_line() {
 # Succeed when the header of a page ends with a text.
 # $1 page number. $2 text.
 header_ends_with() {
-	page_lines "$1" | head -n 1 | grep -qE -- "[[:space:]]$2[[:space:]]*\$"
+	grep -qE -- "[[:space:]]$2[[:space:]]*\$" <<<"$(page_lines "$1" | head -n 1)"
 }
 
 # Succeed when no page header names a text.
@@ -50,7 +50,7 @@ header_ends_with() {
 no_header_names() {
 	local page
 	for ((page = 2; page <= pages; page++)); do
-		if page_lines "${page}" | head -n 1 | grep -qF -- "$1"; then
+		if grep -qF -- "$1" <<<"$(page_lines "${page}" | head -n 1)"; then
 			return 1
 		fi
 	done
@@ -59,7 +59,7 @@ no_header_names() {
 # Succeed when the text of the whole PDF has a line that matches a pattern.
 # $1 extended regular expression.
 pdf_matches() {
-	printf '%s' "${text}" | grep -qE -- "$1"
+	grep -qE -- "$1" <<<"${text}"
 }
 
 # Succeed when a heading has no number and no contents entry: no line starts
@@ -75,7 +75,7 @@ unnumbered_unlisted() {
 nested_contents_span() {
 	local page
 	page="$(first_page_with_line 'In this chapter')"
-	[ -n "${page}" ] && page_lines "${page}" | grep -qF 'Second section'
+	[ -n "${page}" ] && grep -qF 'Second section' <<<"$(page_lines "${page}")"
 }
 
 # Succeed when the page where Beta starts below the top shows Alpha, and the

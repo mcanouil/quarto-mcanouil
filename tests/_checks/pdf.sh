@@ -61,7 +61,7 @@ decoration_is_artefact() {
 	pdfinfo -struct-text "${output}" >"${struct}"
 	[ -s "${struct}" ] && grep -qE '^Document' "${struct}" &&
 		! grep -qE 'Figure|Artifact|Shape' "${struct}" &&
-		! pdf_page_text "${output}" 1 | grep -qE '[■□▲△●○◆◇]'
+		! grep -qE '[■□▲△●○◆◇]' <<<"$(pdf_page_text "${output}" 1)"
 }
 
 # Succeed when every slots( call of the Typst source has left:, centre: and right: only.
@@ -93,20 +93,20 @@ page_number_format() {
 	# The layout mode of pdftotext drops the narrow spaces around the slash,
 	# so the number is read from the text in content stream order.
 	[ "${total}" -ge 3 ] &&
-		head -n 1 <<<"${lines}" | grep -qE "^[[:space:]]*Test Author[[:space:]]+Version 1\.2[[:space:]]*$" &&
-		tail -n 1 <<<"${lines}" | grep -qE "^[[:space:]]*2 ?/ ?${total}[[:space:]]*$" &&
-		pdftotext -raw -f 2 -l 2 "${output}" - | tr -d '\f' | grep -qE "(^| )2 / ${total}$"
+		grep -qE "^[[:space:]]*Test Author[[:space:]]+Version 1\.2[[:space:]]*$" <<<"$(head -n 1 <<<"${lines}")" &&
+		grep -qE "^[[:space:]]*2 ?/ ?${total}[[:space:]]*$" <<<"$(tail -n 1 <<<"${lines}")" &&
+		grep -qE "(^| )2 / ${total}$" <<<"$(pdftotext -raw -f 2 -l 2 "${output}" - | tr -d '\f')"
 }
 
 # Succeed when the page 3 header has the title and a chapter, and page 1 has no header.
 report_header() {
-	pdf_header "${output}" 3 | grep -qE '^[[:space:]]*Survival analysis[[:space:]]+(Study design|Results)[[:space:]]*$' &&
-		! pdf_header "${output}" 1 | grep -qE 'Survival analysis[[:space:]]+[A-Z]'
+	grep -qE '^[[:space:]]*Survival analysis[[:space:]]+(Study design|Results)[[:space:]]*$' <<<"$(pdf_header "${output}" 3)" &&
+		! grep -qE 'Survival analysis[[:space:]]+[A-Z]' <<<"$(pdf_header "${output}" 1)"
 }
 
 # Succeed when the PDF identifies as PDF/UA-1 and veraPDF finds no failure.
 pdfua_default() {
-	pdfinfo -meta "${output}" | grep -qE 'pdfuaid:part(>|=")1' && verapdf_ua1 "${output}"
+	grep -qE 'pdfuaid:part(>|=")1' <<<"$(pdfinfo -meta "${output}")" && verapdf_ua1 "${output}"
 }
 
 # Check the report document of one preset.
@@ -132,19 +132,19 @@ check_report() {
 furniture_missing_metadata() {
 	local lines
 	lines="$(pdf_footer_lines "${output}" 1)"
-	head -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*Version 1\.2[[:space:]]*$' &&
-		tail -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*1 ?/ ?1[[:space:]]*$'
+	grep -qE '^[[:space:]]*Version 1\.2[[:space:]]*$' <<<"$(head -n 1 <<<"${lines}")" &&
+		grep -qE '^[[:space:]]*1 ?/ ?1[[:space:]]*$' <<<"$(tail -n 1 <<<"${lines}")"
 }
 
 # Succeed when the page 2 header holds the centre slot text.
 centre_in_header() {
-	pdf_header "${output}" 2 | grep -qF 'Middle slot'
+	grep -qF 'Middle slot' <<<"$(pdf_header "${output}" 2)"
 }
 
 # Succeed when the document in a subdirectory has its fonts and its motif.
 subdir_assets() {
 	local image side paper colour
-	pdffonts "${output}" | grep -q 'SourceSerif4' || return 1
+	grep -q 'SourceSerif4' <<<"$(pdffonts "${output}")" || return 1
 	image="$(page1_image)"
 	side="$(motif_side_px)"
 	paper="$(hex_rgb "$(preset_value gold light paper)")"
@@ -157,13 +157,13 @@ subdir_assets() {
 footer_et_al() {
 	local lines
 	lines="$(pdf_footer_lines "${output}" 1)"
-	head -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]*$' &&
-		tail -n 1 <<<"${lines}" | grep -qE '^[[:space:]]*1 ?/ ?[0-9]+[[:space:]]*$'
+	grep -qE '^[[:space:]]*First Author et al\.[[:space:]]+Version 1\.2[[:space:]]*$' <<<"$(head -n 1 <<<"${lines}")" &&
+		grep -qE '^[[:space:]]*1 ?/ ?[0-9]+[[:space:]]*$' <<<"$(tail -n 1 <<<"${lines}")"
 }
 
 # Succeed when the footer shows the copyright statement and the licence type.
 rights_forms() {
-	pdf_footer_lines "${output}" 1 | head -n 1 | grep -qF 'All rights reserved. · MIT'
+	grep -qF 'All rights reserved. · MIT' <<<"$(pdf_footer_lines "${output}" 1 | head -n 1)"
 }
 
 # Succeed when the page on which chapter Beta starts below the top has Alpha in its header, and the
@@ -175,8 +175,8 @@ running_header_in_force() {
 		lines="$(pdf_page_text "${output}" "${page}" | grep -v '^[[:space:]]*$')"
 		if grep -qE '^[[:space:]]*Beta[[:space:]]*$' <<<"${lines}"; then
 			[ "$(grep -nE '^[[:space:]]*Beta[[:space:]]*$' <<<"${lines}" | head -n 1 | cut -d: -f1)" -gt 3 ] &&
-				pdf_header "${output}" "${page}" | grep -qE 'Survival analysis[[:space:]]+Alpha[[:space:]]*$' &&
-				pdf_header "${output}" $((page + 1)) | grep -qE 'Survival analysis[[:space:]]+Beta[[:space:]]*$'
+				grep -qE 'Survival analysis[[:space:]]+Alpha[[:space:]]*$' <<<"$(pdf_header "${output}" "${page}")" &&
+				grep -qE 'Survival analysis[[:space:]]+Beta[[:space:]]*$' <<<"$(pdf_header "${output}" $((page + 1)))"
 			return
 		fi
 	done
@@ -342,7 +342,7 @@ doc_title() {
 # or does not, for "hidden".
 # $1 shown or hidden.
 photo_alt() {
-	if pdf_alt_texts "${output}" | grep -qF 'Portrait of Ana Author'; then
+	if grep -qF 'Portrait of Ana Author' <<<"$(pdf_alt_texts "${output}")"; then
 		[ "$1" = shown ]
 	else
 		[ "$1" = hidden ]

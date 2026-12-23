@@ -30,13 +30,13 @@ links_use_token() {
 # Succeed when the `--mc-*` rule of a selector sets a font.
 # $1 selector. $2 font variable, without `--mc-`. $3 CSS value.
 font_token() {
-	css_rule "${output}" "$1" --mc- | grep -qF -- "--mc-$2: $3;"
+	grep -qF -- "--mc-$2: $3;" <<<"$(css_rule "${output}" "$1" --mc-)"
 }
 
 # Succeed when the PDF embeds a font.
 # $1 font name.
 pdf_embeds() {
-	pdffonts "${output}" | grep -q "$1"
+	grep -q "$1" <<<"$(pdffonts "${output}")"
 }
 
 # Succeed when the PDF has one page.

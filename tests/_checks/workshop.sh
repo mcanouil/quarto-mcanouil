@@ -89,7 +89,7 @@ page_of() {
 	local page pages
 	pages="$(pdf_page_count "${output}")"
 	for ((page = 1; page <= pages; page++)); do
-		if pdftotext -f "${page}" -l "${page}" "${output}" - | tr -s '[:space:]' ' ' | grep -qF -- "$1"; then
+		if grep -qF -- "$1" <<<"$(pdftotext -f "${page}" -l "${page}" "${output}" - | tr -s '[:space:]' ' ')"; then
 			printf '%s' "${page}"
 			return 0
 		fi
@@ -228,8 +228,7 @@ solution_at_end() {
 		printf '# solution page "%s", exercise page "%s"\n' "${solution_page}" "${exercise_page}"
 		return 1
 	}
-	pdftotext -f "${exercise_page}" -l "${exercise_page}" "${output}" - | tr -s '[:space:]' ' ' |
-		grep -qF "Solution: page ${solution_page}" || {
+	grep -qF "Solution: page ${solution_page}" <<<"$(pdftotext -f "${exercise_page}" -l "${exercise_page}" "${output}" - | tr -s '[:space:]' ' ')" || {
 		printf '# no "Solution: page %s" on page %s\n' "${solution_page}" "${exercise_page}"
 		return 1
 	}

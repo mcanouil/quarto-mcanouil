@@ -219,7 +219,7 @@ typ_token() {
 # Succeed when a CSS rule of the output holds a token with a colour.
 # $1 selector. $2 token. $3 hex colour.
 css_token() {
-	css_rule "${output}" "$1" | grep -qF -- "--kit-$2: $3;"
+	grep -qF -- "--kit-$2: $3;" <<<"$(css_rule "${output}" "$1")"
 }
 
 # Succeed when the light rules of an HTML document, the :root:root rule of a
