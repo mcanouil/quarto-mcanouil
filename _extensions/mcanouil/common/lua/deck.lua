@@ -178,6 +178,17 @@ function M.shows_on_slide(block)
   return block.t ~= 'Div' or block.classes:find_if(function(class) return OFF_SLIDE_CLASSES[class] end) == nil
 end
 
+--- Answer a metadata string, or nil for an empty value.
+--- @param value any
+--- @return string|nil
+local function text_of(value)
+  if value == nil then
+    return nil
+  end
+  local text = type(value) == 'string' and value or pandoc.utils.stringify(value)
+  return text ~= '' and text or nil
+end
+
 --- Answer the heading that ends a deck with no content on its slide, or nil.
 --- @param blocks pandoc.Blocks Blocks of the deck
 --- @return pandoc.Header|nil
@@ -193,23 +204,26 @@ function M.last_bare_heading(blocks)
   return nil
 end
 
---- Answer the blocks that Pandoc needs to put the bibliography of a deck with
---- no `refs` division on a slide of its own. The slide of a bare heading at
---- the end of the deck holds the bibliography, unless it is a section slide.
---- With no reference to list, the answer is empty.
+--- Answer the blocks that put the bibliography of a deck on a slide that ends
+--- the deck. A bare slide or section heading at the end of the deck keeps its
+--- title for the bibliography, so the answer is the `refs` division alone. The
+--- answer is empty when the deck has a `refs` division or no reference to list.
 --- @param doc pandoc.Pandoc
 --- @param title string Title of the slide
 --- @param id string Identifier of the slide
 --- @param slide_level integer Slide level of the deck
 --- @return pandoc.Blocks
 function M.references_slide(doc, title, id, slide_level)
-  local suppressed = doc.meta['suppress-bibliography']
-  if (suppressed ~= nil and pandoc.utils.stringify(suppressed) == 'true') or #pandoc.utils.references(doc) == 0 then
+  local has_refs = false
+  doc:walk({
+    Div = function(div) has_refs = has_refs or div.identifier == 'refs' end,
+  })
+  if has_refs or text_of(doc.meta['suppress-bibliography']) == 'true' or #pandoc.utils.references(doc) == 0 then
     return pandoc.Blocks({})
   end
   local refs = pandoc.Div({}, { id = 'refs' })
   local last = M.last_bare_heading(doc.blocks)
-  if last ~= nil and not M.is_section(last, slide_level) then
+  if last ~= nil and last.level <= slide_level then
     return pandoc.Blocks({ refs })
   end
   return pandoc.Blocks({ pandoc.Header(slide_level, title, pandoc.Attr(id, { 'unnumbered', 'unlisted' })), refs })
@@ -411,17 +425,6 @@ function M.footer(furniture, logo, settings)
     inlines:insert(pandoc.Span(content, { class = table.concat(classes, ' ') }))
   end
   return inlines, page
-end
-
---- Answer a metadata string, or nil for an empty value.
---- @param value any
---- @return string|nil
-local function text_of(value)
-  if value == nil then
-    return nil
-  end
-  local text = type(value) == 'string' and value or pandoc.utils.stringify(value)
-  return text ~= '' and text or nil
 end
 
 --- Answer inlines as metadata, or nil when empty.

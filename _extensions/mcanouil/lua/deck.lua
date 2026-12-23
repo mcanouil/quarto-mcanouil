@@ -154,21 +154,6 @@ local function title_kicker(meta, doc_type)
   return kit.options(meta).event
 end
 
---- Add the bibliography. Quarto shrinks the slide that holds the `refs`
---- division, so on a section slide the bibliography gets a slide of its own,
---- with the title of the section.
---- @param blocks pandoc.Blocks Blocks of the deck so far, changed in place
---- @param refs pandoc.Div The `refs` division
---- @param section pandoc.Header|nil Heading of the section slide that is still open
---- @param slide_level integer Slide level of the deck
-local function add_references(blocks, refs, section, slide_level)
-  if section then
-    blocks:insert(pandoc.Header(slide_level, section.content:clone(),
-      pandoc.Attr(section.identifier .. '-list', { 'unnumbered', 'unlisted' })))
-  end
-  blocks:insert(refs)
-end
-
 --- Walk the top-level blocks and the Quarto furniture, and add the slide types.
 --- @param doc pandoc.Pandoc Document
 --- @return pandoc.Pandoc Document
@@ -205,11 +190,10 @@ local function arrange(doc)
     number = { show = true, style = M.NUMBER_STYLES[preset_name] },
   }
   local sections = 0
-  local has_refs = false
-  doc:walk({
-    Div = function(div) has_refs = has_refs or div.identifier == 'refs' end,
-  })
   local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
+  -- Pandoc adds the bibliography to the last slide of a deck with no `refs`
+  -- division, and Quarto shrinks that slide.
+  doc.blocks:extend(deck.references_slide(doc, ctx.label('section-title-references'), 'kit-references', slide_level))
   local blocks = pandoc.Blocks({})
   local open_section = nil
   for _, block in ipairs(doc.blocks) do
@@ -229,8 +213,15 @@ local function arrange(doc)
       deck.dark_slide(block.attr, { paper = dark.paper })
       blocks:insert(block)
     elseif block.t == 'Div' and block.identifier == 'refs' then
-      add_references(blocks, block, open_section, slide_level)
-      open_section = nil
+      -- Quarto shrinks the slide that holds the `refs` division, so on a
+      -- section slide the bibliography gets a slide of its own, with the title
+      -- of the section.
+      if open_section then
+        blocks:insert(pandoc.Header(slide_level, open_section.content:clone(),
+          pandoc.Attr(open_section.identifier .. '-list', { 'unnumbered', 'unlisted' })))
+        open_section = nil
+      end
+      blocks:insert(block)
     elseif block.t == 'Div' and block.classes:includes('footer') then
       fill_footer(block, footer_state)
       blocks:insert(block)
@@ -259,11 +250,6 @@ local function arrange(doc)
   local closing_value = kit.options(meta).closing
   local has_closing = closing_value ~= nil and closing_value ~= false
   local matter = end_matter.blocks(meta, 'revealjs', { authors = list }, ctx)
-  -- Pandoc adds the bibliography to the last slide of a deck with no `refs`
-  -- division, and Quarto shrinks that slide.
-  if not has_refs then
-    blocks:extend(deck.references_slide(doc, ctx.label('section-title-references'), 'kit-references', slide_level))
-  end
   if has_closing or #matter > 0 then
     blocks = end_matter.place(blocks, matter)
   end

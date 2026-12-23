@@ -1,0 +1,20 @@
+---
+title: Quarto extensions
+author: Mickaël Canouil
+format: mcanouil-revealjs
+bibliography: ../types/references.bib
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A deck that ends on a heading below the slide level and has no refs division gets a references slide, and its last content slide keeps its size.
+        check: bash _checks/deck.sh references-subheading
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Cohort
+
+A cohort study [@doe2020] backs the claim.
+
+### Limits
