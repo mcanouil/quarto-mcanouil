@@ -35,7 +35,7 @@ invoice:
     - description: Material
       details: Three printed handbooks
       quantity: 3
-      unit-price: 33.33
+      unit-price: "33,33"
       vat: 20
     - description: Book
       quantity: 1
