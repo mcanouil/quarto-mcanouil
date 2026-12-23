@@ -85,7 +85,7 @@ page_matching() {
 	local page total
 	total="$(pdf_page_count "${output}")"
 	for ((page = 1; page <= total; page++)); do
-		if pdf_page_text "${output}" "${page}" | grep -qE -- "$1"; then
+		if grep -qE -- "$1" <<<"$(pdf_page_text "${output}" "${page}")"; then
 			printf '%d' "${page}"
 			return 0
 		fi
@@ -105,24 +105,24 @@ contents_entries() {
 full_structure() {
 	local total
 	total="$(pdf_page_count "${output}")"
-	pdf_page_text "${output}" 1 | grep -qF 'Clinical study report' &&
-		! pdf_page_text "${output}" 1 | grep -qF 'In this chapter' &&
-		pdf_page_text "${output}" 2 | grep -qF 'Contents' &&
+	grep -qF 'Clinical study report' <<<"$(pdf_page_text "${output}" 1)" &&
+		! grep -qF 'In this chapter' <<<"$(pdf_page_text "${output}" 1)" &&
+		grep -qF 'Contents' <<<"$(pdf_page_text "${output}" 2)" &&
 		[ "$(contents_entries 2 | grep -c 'Introduction')" -eq 1 ] &&
-		pdf_page_text "${output}" 3 | grep -qE '^[[:space:]]*1[[:space:]]*$' &&
-		pdf_page_text "${output}" 3 | grep -qF 'Introduction' &&
-		pdf_page_text "${output}" 3 | grep -qF 'Why the study was run' &&
-		pdf_page_text "${output}" 4 | grep -qF 'In this chapter' &&
+		grep -qE '^[[:space:]]*1[[:space:]]*$' <<<"$(pdf_page_text "${output}" 3)" &&
+		grep -qF 'Introduction' <<<"$(pdf_page_text "${output}" 3)" &&
+		grep -qF 'Why the study was run' <<<"$(pdf_page_text "${output}" 3)" &&
+		grep -qF 'In this chapter' <<<"$(pdf_page_text "${output}" 4)" &&
 		[ "$(contents_entries 4 | grep -c 'Background')" -eq 1 ] &&
-		pdf_page_text "${output}" 5 | grep -qF 'The study followed a cohort' &&
-		pdf_page_text "${output}" "${total}" | grep -qiF 'Colophon'
+		grep -qF 'The study followed a cohort' <<<"$(pdf_page_text "${output}" 5)" &&
+		grep -qiF 'Colophon' <<<"$(pdf_page_text "${output}" "${total}")"
 }
 
 # Succeed when the divider of the second chapter takes its introduction from the first paragraph.
 divider_intro_paragraph() {
 	local page
 	page="$(page_matching '^[[:space:]]*2[[:space:]]*$')"
-	[ -n "${page}" ] && pdf_page_text "${output}" "${page}" | grep -qF 'How the study was set up'
+	[ -n "${page}" ] && grep -qF 'How the study was set up' <<<"$(pdf_page_text "${output}" "${page}")"
 }
 
 # Succeed when the divider of the second chapter shows the first sentence of its first paragraph,
@@ -131,27 +131,28 @@ divider_intro_first_sentence() {
 	local page
 	page="$(page_matching '^[[:space:]]*2[[:space:]]*$')"
 	[ -n "${page}" ] &&
-		pdf_page_text "${output}" "${page}" | tr -s '[:space:]' ' ' | grep -qE 'as in earlier work \[1\]\.' &&
-		! pdf_page_text "${output}" "${page}" | grep -qF 'The second sentence' &&
-		pdf_text "${output}" | tr -s '[:space:]' ' ' | grep -qF 'The second sentence of the opening paragraph'
+		grep -qE 'as in earlier work \[1\]\.' <<<"$(pdf_page_text "${output}" "${page}" | tr -s '[:space:]' ' ')" &&
+		! grep -qF 'The second sentence' <<<"$(pdf_page_text "${output}" "${page}")" &&
+		grep -qF 'The second sentence of the opening paragraph' <<<"$(pdf_text "${output}" | tr -s '[:space:]' ' ')"
 }
 
 # Succeed when the references heading and the first reference are on the same page.
 references_same_page() {
 	local page
 	page="$(page_matching '^[[:space:]]*References[[:space:]]*$')"
-	[ -n "${page}" ] && pdf_page_text "${output}" "${page}" | grep -qF '[1] J. Doe'
+	[ -n "${page}" ] && grep -qF '[1] J. Doe' <<<"$(pdf_page_text "${output}" "${page}")"
 }
 
 # Succeed when the closing page holds the contact, the ORCID, the licence and the colophon, and no
 # running header.
 closing_page() {
-	local text
+	local text squashed
 	text="$(pdf_page_text "${output}" "$(pdf_page_count "${output}")")"
-	tr -d '[:space:]' <<<"${text}" | grep -qiF 'Contact' && grep -qF 'ana@example.org' <<<"${text}" &&
+	squashed="$(tr -d '[:space:]' <<<"${text}")"
+	grep -qiF 'Contact' <<<"${squashed}" && grep -qF 'ana@example.org' <<<"${text}" &&
 		grep -qF '0000-0002-0724-1961' <<<"${text}" &&
-		tr -d '[:space:]' <<<"${text}" | grep -qiF 'Licence' && grep -qF 'CC BY 4.0' <<<"${text}" &&
-		tr -d '[:space:]' <<<"${text}" | grep -qiF 'Colophon' &&
+		grep -qiF 'Licence' <<<"${squashed}" && grep -qF 'CC BY 4.0' <<<"${text}" &&
+		grep -qiF 'Colophon' <<<"${squashed}" &&
 		! grep -qF 'Clinical study report' <<<"${text}"
 }
 
@@ -184,13 +185,14 @@ chapter_toc_links() {
 # (A, A.1), then the supplementary section, numbered S1. The appendix divider and the contents show the
 # letter, the chapter contents page the kicker Appendix A, and the running header Appendix A: Listings.
 appendix_numbering() {
-	local text order
+	local text squashed order
 	text="$(pdf_text "${output}")"
+	squashed="$(tr -d '[:space:]' <<<"${text}")"
 	grep -qE '(^|[[:space:]])A\.1[[:space:]]+Subject listings' <<<"${text}" &&
 		grep -qE '(^|[[:space:]])S1\.1[[:space:]]+Extra table' <<<"${text}" &&
 		! grep -qE '[0-9A-Z][[:space:]]+References' <<<"${text}" &&
-		tr -d '[:space:]' <<<"${text}" | grep -qF 'APPENDIXAInthischapter' &&
-		tr -d '[:space:]' <<<"${text}" | grep -qF 'SUPPLEMENTARYS1Inthischapter' &&
+		grep -qF 'APPENDIXAInthischapter' <<<"${squashed}" &&
+		grep -qF 'SUPPLEMENTARYS1Inthischapter' <<<"${squashed}" &&
 		grep -qE '^[[:space:]]*A[[:space:]]*$' <<<"${text}" &&
 		grep -qF 'Appendix A: Listings' <<<"${text}" &&
 		order="$(contents_entries 2 | grep -oE '(References|A[[:space:]]+Listings|S1[[:space:]]+Extra tables)' | tr -s ' ' | tr '\n' '|')" &&
@@ -209,8 +211,8 @@ chapter_toc_flows_header() {
 	local page
 	page="$(page_matching 'In this chapter')"
 	[ -n "${page}" ] &&
-		pdf_header "${output}" "${page}" | grep -qF 'Clinical study report' &&
-		pdf_header "${output}" $((page + 1)) | grep -qF 'Clinical study report'
+		grep -qF 'Clinical study report' <<<"$(pdf_header "${output}" "${page}")" &&
+		grep -qF 'Clinical study report' <<<"$(pdf_header "${output}" $((page + 1)))"
 }
 
 # Succeed when the 40 entries of the chapter contents run over two pages.
@@ -231,7 +233,7 @@ long_title_clear() {
 	height="$(pdftotext -bbox -f 1 -l 1 "${output}" - | sed -nE 's/.*<page width="([0-9.]+)" height="([0-9.]+)".*/\2/p')"
 	extent="$(motif_extent)"
 	[ -n "${size}" ] && [ -n "${width}" ] && [ -n "${extent}" ] &&
-		page1_words | grep -q ' clinical$' &&
+		grep -q ' clinical$' <<<"$(page1_words)" &&
 		page1_words | awk -v width="${width}" -v height="${height}" -v size="${size}" -v extent="${extent}" '
 			BEGIN {
 				split(extent, e, " ")
@@ -250,19 +252,19 @@ book_structure() {
 	local page
 	page="$(page_matching 'In this chapter')"
 	[ -n "${page}" ] &&
-		pdf_page_text "${output}" 1 | grep -qF 'Clinical study report' &&
-		! pdf_page_text "${output}" 1 | grep -qF 'Contents' &&
+		grep -qF 'Clinical study report' <<<"$(pdf_page_text "${output}" 1)" &&
+		! grep -qF 'Contents' <<<"$(pdf_page_text "${output}" 1)" &&
 		[ "$(contents_entries 2 | grep -c 'Study objectives and design')" -eq 1 ] &&
-		pdf_page_text "${output}" $((page - 1)) | grep -qE '^[[:space:]]*1[[:space:]]*$' &&
-		pdf_page_text "${output}" $((page - 1)) | grep -qF 'Study objectives and design' &&
-		pdf_page_text "${output}" "$(pdf_page_count "${output}")" | grep -qiF 'Colophon'
+		grep -qE '^[[:space:]]*1[[:space:]]*$' <<<"$(pdf_page_text "${output}" $((page - 1)))" &&
+		grep -qF 'Study objectives and design' <<<"$(pdf_page_text "${output}" $((page - 1)))" &&
+		grep -qiF 'Colophon' <<<"$(pdf_page_text "${output}" "$(pdf_page_count "${output}")")"
 }
 
 # Succeed when the divider of a book chapter shows the description of its front matter.
 book_description() {
 	local page
 	page="$(page_matching '^[[:space:]]*2[[:space:]]*$')"
-	[ -n "${page}" ] && pdf_page_text "${output}" "${page}" | grep -qF 'The statistical methods, from the analysis sets'
+	[ -n "${page}" ] && grep -qF 'The statistical methods, from the analysis sets' <<<"$(pdf_page_text "${output}" "${page}")"
 }
 
 # Succeed when the book "Appendices" part has a page of its own with no header and no page number.
@@ -283,17 +285,17 @@ book_no_title_block() {
 
 # Succeed when the book appendices are lettered, A.1 for their sections, and the references are unnumbered.
 book_appendix_numbering() {
-	pdf_text "${output}" | grep -qE '(^|[[:space:]])A\.1[[:space:]]+Individual subject data listings' &&
-		contents_entries 2 | grep -qE '^[[:space:]]*A[[:space:]]+Listings' &&
-		contents_entries 2 | grep -qE '^[[:space:]]*References' &&
-		! pdf_text "${output}" | grep -qE '[0-9A-Z][[:space:]]+References'
+	grep -qE '(^|[[:space:]])A\.1[[:space:]]+Individual subject data listings' <<<"$(pdf_text "${output}")" &&
+		grep -qE '^[[:space:]]*A[[:space:]]+Listings' <<<"$(contents_entries 2)" &&
+		grep -qE '^[[:space:]]*References' <<<"$(contents_entries 2)" &&
+		! grep -qE '[0-9A-Z][[:space:]]+References' <<<"$(pdf_text "${output}")"
 }
 
 # Succeed when the references heading is unnumbered and comes after the body and before the appendix,
 # and the first reference follows it.
 references_last() {
 	local order
-	! pdf_text "${output}" | grep -qE '[0-9A-Z][[:space:]]+References' &&
+	! grep -qE '[0-9A-Z][[:space:]]+References' <<<"$(pdf_text "${output}")" &&
 		order="$(pdf_text "${output}" | grep -oE '^[[:space:]]*([0-9]+[[:space:]]+)?(Introduction|References|\[1\] J\. Doe|Appendix A)' |
 			sed -E 's/^[[:space:]]+//; s/^[0-9]+[[:space:]]+//' | tr '\n' '|')" &&
 		{
@@ -317,7 +319,7 @@ terminal_marks() {
 
 # Succeed when the PDF holds no "Bibliography" heading and the Typst source has no bibliography call.
 no_bibliography() {
-	! pdf_text "${output}" | grep -qF Bibliography && ! grep -qF '#bibliography(' "${typ}"
+	! grep -qF Bibliography <<<"$(pdf_text "${output}")" && ! grep -qF '#bibliography(' "${typ}"
 }
 
 # Succeed when the Typst source keeps its bibliography call.

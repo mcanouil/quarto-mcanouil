@@ -119,7 +119,7 @@ band_every_page() {
 	for ((page = 1; page <= total; page++)); do
 		[ "$(colour_distance "$(page_pixel "${page}" 2 -3)" "${left}")" -lt 40 ] || return 1
 		[ "$(colour_distance "$(page_pixel "${page}" -3 -3)" "${right}")" -lt 40 ] || return 1
-		pdf_page_text "${output}" "${page}" | grep -qE "${page} ?/ ?${total}" || return 1
+		grep -qE "${page} ?/ ?${total}" <<<"$(pdf_page_text "${output}" "${page}")" || return 1
 	done
 }
 
@@ -153,7 +153,7 @@ long_title_clear() {
 	read -r width height <<<"$(page_size)"
 	extent="$(motif_extent)"
 	[ -n "${size}" ] && [ -n "${band}" ] && [ -n "${width}" ] && [ -n "${extent}" ] || return 1
-	page_words 1 | grep -q ' stop$' || return 1
+	grep -q ' stop$' <<<"$(page_words 1)" || return 1
 	page_words 1 | awk -v width="${width}" -v height="${height}" -v size="${size}" -v band="${band}" -v extent="${extent}" '
 		BEGIN {
 			split(extent, e, " ")

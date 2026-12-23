@@ -44,7 +44,7 @@ link_texts() {
 # Succeed when an internal link of the PDF covers the reference text.
 # $1 reference text.
 links() {
-	link_texts | grep -qF -- "$1"
+	grep -qF -- "$1" <<<"$(link_texts)"
 }
 
 case "${1:-}" in

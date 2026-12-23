@@ -83,13 +83,13 @@ no_mark_at() {
 # Succeed when the page text lacks a fixed string.
 # $1 string.
 page_lacks() {
-	! pdf_page_text "${output}" 1 | grep -qF -- "$1"
+	! grep -qF -- "$1" <<<"$(pdf_page_text "${output}" 1)"
 }
 
 # Succeed when the PDF holds a figure with an alternative text.
 # $1 text.
 has_alt() {
-	pdf_alt_texts "${output}" | grep -qxF -- "$1"
+	grep -qxF -- "$1" <<<"$(pdf_alt_texts "${output}")"
 }
 
 # Succeed when the first page text holds every given string, in order.
@@ -109,5 +109,5 @@ in_order() {
 # Succeed when the page text holds a fixed string.
 # $1 string.
 page_has() {
-	pdf_page_text "${output}" 1 | grep -qF -- "$1"
+	grep -qF -- "$1" <<<"$(pdf_page_text "${output}" 1)"
 }

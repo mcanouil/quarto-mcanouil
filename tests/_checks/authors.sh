@@ -21,7 +21,7 @@ need pdftotext
 # Succeed when the text of page 1 reads in content order and holds a pattern.
 # $1 extended regular expression.
 page1_matches() {
-	pdftotext -raw -f 1 -l 1 "${output}" - | tr '\n' ' ' | grep -qE -- "$1"
+	grep -qE -- "$1" <<<"$(pdftotext -raw -f 1 -l 1 "${output}" - | tr '\n' ' ')"
 }
 
 # The PDF text may hold the diaeresis of Mickaël as a combining mark, so the name is matched loosely.
