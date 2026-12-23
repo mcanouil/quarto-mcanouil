@@ -36,6 +36,7 @@ local render = require('render')
 local generate = require('generate')
 local unit = require('unit')
 local stage = require('stage')
+local shard = require('shard')
 local schema = require('schema')
 
 --- The version the extension manifest declares. The release workflow rewrites
@@ -64,6 +65,8 @@ Options:
   --root <dir>          Repository root. Default: the parent of the tests directory.
   --tests <dir>         Tests directory. Default: detected from this script's location.
   --layer <name>        conformance, unit, render or smoke. Repeatable. Default: all.
+  --shard <i>/<n>       Run share i of n of the test documents. Default: all.
+                        Only the first share runs the other layers.
   --severity <level>    strict or lenient. Default: strict.
   --max-generated <n>   Cap generated documents per extension. Default: 200.
   --keep-generated      Leave the generated documents in place for inspection.
@@ -120,6 +123,15 @@ local function parse_args(argv)
         return nil, string.format('unknown layer `%s`', tostring(name))
       end
       options.layers[#options.layers + 1] = name
+    elseif flag == '--shard' then
+      local text = value()
+      if text then
+        local parsed, err = shard.parse(text)
+        if not parsed then
+          return nil, err
+        end
+        options.shard = parsed
+      end
     elseif flag == '--severity' then
       local level = value()
       if level ~= 'strict' and level ~= 'lenient' then
@@ -161,6 +173,9 @@ local function parse_args(argv)
 
   if options.stage and options.unstage then
     return nil, '`--stage` and `--unstage` cannot be used together'
+  end
+  if options.shard and (options.stage or options.unstage) then
+    return nil, '`--shard` cannot be used with `--stage` or `--unstage`'
   end
   if #options.layers == 0 then
     options.layers = { 'conformance', 'unit', 'render', 'smoke' }
@@ -406,6 +421,9 @@ local function main(argv)
   if options.list then
     io.write(string.format('root:     %s\ntests:    %s\nlayers:   %s\nseverity: %s\n',
       options.root, options.tests, table.concat(options.layers, ', '), options.severity))
+    if options.shard then
+      io.write(string.format('shard:    %d/%d\n', options.shard.index, options.shard.count))
+    end
     for _, ext in ipairs(conformance.discover(options.root)) do
       io.write('extension: ', ext.name, '\n')
     end
@@ -416,10 +434,14 @@ local function main(argv)
     report.add(results, entry)
   end
 
+  local function runs(layer)
+    return util.contains(options.layers, layer) and (layer == 'render' or shard.is_first(options.shard))
+  end
+
   local extensions = {}
-  if util.contains(options.layers, 'conformance') then
+  if runs('conformance') then
     extensions = conformance.run(options, emit)
-  elseif util.contains(options.layers, 'smoke') then
+  elseif runs('smoke') then
     -- The smoke layer generates from the schema, so it has to be loaded even
     -- when the layer that reports on it was not asked for.
     extensions = conformance.load(options.root)
@@ -427,16 +449,30 @@ local function main(argv)
     extensions = conformance.discover(options.root)
   end
 
-  if util.contains(options.layers, 'unit') then
+  if runs('unit') then
     unit.run(options, emit)
   end
 
-  if util.contains(options.layers, 'render') then
+  if runs('render') then
     render.run(options, load_test_descriptors(options), emit)
   end
 
-  if util.contains(options.layers, 'smoke') then
+  if runs('smoke') then
     run_smoke(options, extensions, load_test_descriptors(options), emit)
+  end
+
+  if options.shard and #results.cases == 0 then
+    local layer = util.contains(options.layers, 'render') and 'render' or options.layers[1]
+    emit({
+      id = layer .. '/shard',
+      layer = layer,
+      status = 'skip',
+      failure = {
+        stage = 'discover',
+        reason = 'empty-shard',
+        message = string.format('shard %d/%d has no case to run', options.shard.index, options.shard.count),
+      },
+    })
   end
 
   local names = {}
