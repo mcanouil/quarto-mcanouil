@@ -129,10 +129,10 @@
   if found == none { panic(error) }
   let (year, month, day) = found.captures.map(int)
   if month < 1 or month > 12 { panic(error) }
-  // The last day of a month is the day before the first day of the next one.
-  let next = datetime(year: year + calc.quo(month, 12), month: calc.rem(month, 12) + 1, day: 1)
-  if day < 1 or day > (next - duration(days: 1)).day() { panic(error) }
-  datetime(year: year, month: month, day: day)
+  // A day outside the month lands in another month.
+  let date = datetime(year: year, month: month, day: 1) + duration(days: day - 1)
+  if date.month() != month { panic(error) }
+  date
 }
 
 // Answer the lines of an item for the table and the totals, in the smallest currency unit.
