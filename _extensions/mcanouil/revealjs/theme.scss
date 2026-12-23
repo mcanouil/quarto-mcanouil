@@ -540,14 +540,6 @@ $mc-callout: ".reveal .slides div.callout.callout";
   line-height: var(--mc-row-height);
 }
 
-.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-right) {
-  height: var(--mc-row-height);
-}
-
-.reveal .footer.kit-footer .kit-slot-centre {
-  vertical-align: top;
-}
-
 .reveal.reveal .slide-menu-button {
   bottom: var(--mc-row-bottom);
   display: flex;

@@ -25,6 +25,9 @@ set -euo pipefail
 #        deck.sh root-scope            deck tokens win over a later :root rule
 #        deck.sh ground-schemes        ground slides take the dark ground of a brand with one ground per scheme
 #        deck.sh workshop <preset>     workshop blocks, solutions in a hidden veil group, no ligatures, guarded motion, axe
+#        deck.sh footer-wrap           a long left footer slot on two lines, the right slot whole, every slot inside the row
+#        deck.sh footer-wrap-url       a long address in the left footer slot clear of the centre slot
+#        deck.sh print-no-logo         the slide number inside the right footer slot of a print page with no logo
 #
 # Exits 77 for a format other than Reveal.js.
 #
@@ -691,6 +694,7 @@ chrome)
 		expect "deck-chrome-footer-logo-${preset}" "the logo of the right footer slot inside the slot, with the long rights text" probe_line_holds callouts footerlogo '$3 != 1'
 		expect "deck-chrome-logo-ink-light-${preset}" "no logo for a dark background on a light slide" probe_line_holds callouts footerlogo '$4 == "dark" || $5 != 0'
 		expect "deck-chrome-logo-ink-dark-${preset}" "no logo for a light background on a slide with a dark author background" probe_line_holds author-dark footerlogo '$4 == "light" || $5 != 1'
+		expect "deck-chrome-footer-whole-${preset}" "the text of each footer slot shown whole, inside the footer row" probe_line_holds callouts footerslots '$3 !~ /=1\// || $4 !~ /=1\// || $5 !~ /=1\// || $6 != "inrow=1"'
 		expect "deck-chrome-inline-code-${preset}" "an inline code stays on one line at every width of the paragraph" probe_line_holds inline-code codewrap '$3 + 0 > 0 || $4 + 0 == 0'
 		expect "deck-chrome-table-fit-${preset}" "the wide table inside the content box of the slide" probe_line_holds wide-table tablefit '$3 + 0 > $4 + 0.5'
 		expect "deck-chrome-slide-focus-${preset}" "no focus ring around a slide that holds the keyboard focus" probe_line_holds callouts slidefocus '$3 != "none"'
@@ -702,6 +706,37 @@ chrome)
 	}
 	expect "deck-chrome-clean-${preset}" "no probe error" probe_clean
 	expect "deck-chrome-axe-${preset}" "no axe-core violation in the ${preset} chrome deck" axe_clean
+	;;
+footer-wrap)
+	find_browser
+	PROBE_WINDOW=1280,720 probe content
+	# shellcheck disable=SC2016
+	{
+		expect "deck-footer-wrap-left" "the long title in the left footer slot on two lines, shown whole" probe_line_holds content footerslots '$3 != "left=1/2"'
+		expect "deck-footer-wrap-right" "the rights text of the right footer slot shown whole" probe_line_holds content footerslots '$5 !~ /=1\//'
+		expect "deck-footer-wrap-row" "every footer slot inside the footer row" probe_line_holds content footerslots '$6 != "inrow=1"'
+	}
+	PROBE_WINDOW=1024,576 probe content
+	# shellcheck disable=SC2016
+	expect "deck-footer-wrap-narrow-row" "every footer slot inside the footer row at 1024 by 576" probe_line_holds content footerslots '$6 != "inrow=1"'
+	expect "deck-footer-wrap-clean" "no probe error" probe_clean
+	;;
+footer-wrap-url)
+	find_browser
+	PROBE_WINDOW=1280,720 probe content
+	# shellcheck disable=SC2016
+	{
+		expect "deck-footer-wrap-url-whole" "the long address in the left slot shown whole, broken across two lines" probe_line_holds content footerslots '$3 !~ /^left=1\//'
+		expect "deck-footer-wrap-url-apart" "the long address in the left slot clear of the centre slot" probe_line_holds content footerslots '$7 != "overlap=0"'
+		expect "deck-footer-wrap-url-row" "every footer slot inside the footer row" probe_line_holds content footerslots '$6 != "inrow=1"'
+	}
+	expect "deck-footer-wrap-url-clean" "no probe error" probe_clean
+	;;
+print-no-logo)
+	find_browser
+	PROBE_QUERY='?print-pdf' probe content
+	expect deck-print-no-logo-number "the slide number shown inside the right slot of a page with no logo" test "$(print_page content numbervisible)" = 1
+	expect deck-print-no-logo-clean "no probe error" probe_clean
 	;;
 logo-brand)
 	find_browser

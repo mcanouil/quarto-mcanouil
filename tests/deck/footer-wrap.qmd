@@ -1,0 +1,27 @@
+---
+title: A deck title long enough to need a second line in the left slot of the footer row
+author: Mickaël Canouil
+version: Version 1.2
+copyright:
+  holder: Ana Author
+  year: 2026
+license: CC BY 4.0
+format: mcanouil-revealjs
+extensions:
+  mcanouil:
+    preset: gold
+    footer:
+      centre: Confidential
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The gold deck shows a long title in the left footer slot on two lines and the rights text of the right slot whole, inside the footer row, at 1280 by 720 and at 1024 by 576.
+        check: bash _checks/deck.sh footer-wrap
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+## Content {#content}
+
+A slide with the footer.

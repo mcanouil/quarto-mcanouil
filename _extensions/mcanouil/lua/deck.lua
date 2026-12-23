@@ -133,7 +133,9 @@ local function fill_footer(div, state)
     own = pandoc.utils.blocks_to_inlines(div.content),
     number = state.number,
   })
-  div.content = { pandoc.Plain(content) }
+  -- Quarto's support plugin sets an inline `display` on the footer at each slide change, so the slot grid goes on
+  -- an inner row rather than on the footer.
+  div.content = { pandoc.Plain({ pandoc.Span(content, { class = 'kit-footer-row' }) }) }
   if not div.classes:includes('kit-footer') then
     div.classes:insert('kit-footer')
   end

@@ -419,6 +419,34 @@
     }
   }
 
+  // The footer slots: for each slot, whether its text shows whole (1) or is
+  // cut (0), and its number of lines; then whether every slot lies inside the
+  // footer row (1) or not (0), and whether two slots with text overlap (1)
+  // or not (0).
+  function footerSlots(footer) {
+    var inRow = 1;
+    var boxes = [];
+    var fields = ["left", "centre", "right"].map(function (name) {
+      var slot = footer.querySelector(".kit-slot-" + name);
+      if (!slot) { return name + "=-"; }
+      var text = slot.querySelector(".kit-slot-text") || slot;
+      var whole = text.scrollWidth <= text.clientWidth + 1 && text.scrollHeight <= text.clientHeight + 1;
+      var box = slot.getBoundingClientRect();
+      if (box.width > 0) {
+        if (!insideBox(slot, footer)) { inRow = 0; }
+        if (slot.textContent.trim() !== "") { boxes.push(box); }
+      }
+      var height = parseFloat(getComputedStyle(text).lineHeight) || 1;
+      var lines = text.textContent.trim() === "" ? 0 : Math.round(text.getBoundingClientRect().height / height);
+      return name + "=" + (whole ? 1 : 0) + "/" + lines;
+    });
+    var overlap = 0;
+    for (var i = 1; i < boxes.length; i++) {
+      if (boxes[i].left < boxes[i - 1].right - 0.5) { overlap = 1; }
+    }
+    return fields.concat("inrow=" + inRow, "overlap=" + overlap);
+  }
+
   // Fit of the deck chrome and content: children above the footer, a table
   // inside the content box, an inline code that stays on one line, and the
   // footer logo that shows whole, in the ink for the background.
@@ -442,6 +470,7 @@
         lines.push([slide, "footerlogo", inside ? 1 : 0, logos[0].classList.contains("kit-logo-dark") ? "dark" : logos[0].classList.contains("kit-logo-light") ? "light" : "single",
           document.querySelector(".reveal").classList.contains("has-dark-background") ? 1 : 0].join(" "));
       }
+      lines.push([slide, "footerslots"].concat(footerSlots(footer)).join(" "));
     }
     var right = null;
     section.querySelectorAll("table").forEach(function (table) {
@@ -505,6 +534,13 @@
     return Math.round(right.getBoundingClientRect().height - left.getBoundingClientRect().height);
   }
 
+  // Whether the box of an element lies inside the box of another, within 0.5 pixel.
+  function insideBox(inner, outer) {
+    var a = inner.getBoundingClientRect();
+    var b = outer.getBoundingClientRect();
+    return a.width > 0 && a.left >= b.left - 0.5 && a.right <= b.right + 0.5 && a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5;
+  }
+
   function measurePrintPage(slide, section) {
     var page = section.closest(".pdf-page");
     if (!page) { return; }
@@ -512,13 +548,15 @@
     var footerShown = footer !== null && shown(footer);
     var number = page.querySelector(".slide-number");
     var centre = footerShown ? footer.querySelector(".kit-slot-centre") : null;
+    var numberSlot = number ? number.closest(".kit-slot-right") : null;
     lines.push([
       slide, "printpage",
       "footer=" + (footerShown ? 1 : 0),
       "dark=" + (footerShown && footer.classList.contains("has-dark-background") ? 1 : 0),
       "number=" + (number && shown(number) ? squash(number.textContent, "") : "-"),
       "centre=" + (centre ? squash(centre.textContent, "_") : "-"),
-      "numberslot=" + (number && number.closest(".kit-slot-right") ? 1 : 0),
+      "numberslot=" + (numberSlot ? 1 : 0),
+      "numbervisible=" + (numberSlot && insideBox(number, numberSlot) ? 1 : 0),
       "slotgap=" + (footerShown ? slotGap(footer) : "-"),
       "numbercolour=" + (footerShown && number && shown(number) && getComputedStyle(number).color === getComputedStyle(footer).color ? 1 : 0)
     ].join(" "));

@@ -343,10 +343,10 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   color: var(--kit-chrome-accent);
 }
 
-// Footer: three slots on one line, the centre slot in the flow and the side
-// slots at the edges (Quarto sets the display of the footer inline). The
-// slide number of Reveal.js sits at the end of the right slot, which keeps
-// room for it.
+// Footer: three slots in a grid with the centre slot in the middle and the
+// side slots sharing the rest. A slot that does not fit wraps onto a second
+// line inside the row. The slide number of Reveal.js sits at the end of the
+// right slot, which keeps room for it.
 .reveal .footer.kit-footer {
   left: var(--kit-slide-pad);
   right: var(--kit-slide-pad);
@@ -362,26 +362,37 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   color: inherit;
 }
 
-.reveal .footer.kit-footer .kit-slot {
-  box-sizing: border-box;
-  max-width: 36%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.reveal .footer.kit-footer .kit-footer-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) fit-content(24%) minmax(0, 1fr);
+  align-items: center;
+  column-gap: 1em;
+  height: 100%;
 }
 
-.reveal .footer.kit-footer :is(.kit-slot-left, .kit-slot-right) {
-  position: absolute;
-  bottom: 0;
+.reveal .footer.kit-footer .kit-slot {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.reveal .footer.kit-footer .kit-slot:not(.kit-slot-split),
+.reveal .footer.kit-footer .kit-slot-text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .reveal .footer.kit-footer .kit-slot-left {
-  left: 0;
+  justify-self: start;
   text-align: left;
 }
 
 .reveal .footer.kit-footer .kit-slot-right {
-  right: 0;
+  justify-self: end;
   text-align: right;
 }
 
@@ -389,13 +400,12 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
   padding-right: 4.5em;
 }
 
-// A slot with text and a logo: only the text is cut short, the logo and the
-// room for the slide number always show.
+// A slot with text and a logo: only the text wraps, the logo and the room for
+// the slide number stay on the line.
 .reveal .footer.kit-footer .kit-slot-split {
   display: flex;
   align-items: center;
   gap: 0.35em;
-  overflow: visible;
 }
 
 .reveal .footer.kit-footer .kit-slot-split.kit-slot-right {
@@ -405,19 +415,11 @@ html.reveal-print .reveal .slides section.kit-section.kit-ground {
 .reveal .footer.kit-footer .kit-slot-text {
   flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .reveal .footer.kit-footer .kit-slot-split > .kit-footer-logo,
 .reveal .footer.kit-footer .kit-slot-split > .slide-number {
   flex: none;
-}
-
-.reveal .footer.kit-footer .kit-slot-centre {
-  display: inline-block;
-  max-width: 24%;
-  vertical-align: bottom;
 }
 
 .reveal .footer.kit-footer .kit-footer-logo img {
@@ -499,6 +501,8 @@ html.print-pdf .reveal .pdf-page .kit-slot-page > .slide-number {
   display: inline;
   margin-left: 0.5em;
   font-size: inherit;
+  height: auto;
+  line-height: inherit;
   color: inherit;
 }
 
