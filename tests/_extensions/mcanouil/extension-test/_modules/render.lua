@@ -8,6 +8,7 @@
 
 local util = require('util')
 local stage = require('stage')
+local shard = require('shard')
 local frontmatter = require('frontmatter')
 local cli = require('cli')
 local log = require('log')
@@ -994,8 +995,13 @@ end
 --- @param descriptors table `run.extension-test` descriptors
 --- @param emit function(case)
 function M.run(options, descriptors, emit)
-  local documents = M.discover(options.root, options.tests)
-  if #documents == 0 then
+  local discovered = M.discover(options.root, options.tests)
+  local documents = shard.filter(discovered, options.shard)
+  local first_shard = shard.is_first(options.shard)
+  if #documents == 0 and not first_shard then
+    return
+  end
+  if #discovered == 0 then
     emit({
       id = 'render/discover',
       layer = 'render',
@@ -1022,7 +1028,7 @@ function M.run(options, descriptors, emit)
   end
 
   -- Inspected after staging, so the project is in the state the renders see.
-  local config_case = M.project_check(options.tests)
+  local config_case = first_shard and M.project_check(options.tests)
   if config_case then
     emit(config_case)
   end
