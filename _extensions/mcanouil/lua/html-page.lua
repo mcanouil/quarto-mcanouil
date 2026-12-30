@@ -26,7 +26,7 @@ local authors = kit.loader.common('authors')
 local end_matter = kit.loader.common('end-matter')
 local motifs = kit.loader.common('motifs')
 local chapter_header = kit.loader.common('chapter-header')
-local engine = kit.loader.vendor('engine')
+local in_site = kit.loader.common('context').in_site
 
 local M = {}
 
@@ -148,19 +148,6 @@ local function memo_fields_html(meta, kind)
     return nil
   end
   return '<dl class="mc-memo-fields">' .. table.concat(items) .. '</dl>'
-end
-
---- Answer whether a page is part of a website or a book, whose pages share
---- Quarto's header, their authors and their funding. Quarto 1 removes the
---- `website` map from the metadata that filters read, so `engine.project_kind`
---- reads the kind of the project from `QUARTO_EXECUTE_INFO`. The `book` map
---- stays in the metadata, also on a page from the freeze cache. Quarto 1 sets
---- no `QUARTO_EXECUTE_INFO` for a frozen page, so a frozen website page that
---- renders before any page that executes counts as outside the site.
---- @param meta table Document metadata
---- @return boolean
-local function in_site(meta)
-  return kit.loader.common('context').in_site(meta)
 end
 
 --- Answer whether a page turns the title block off with

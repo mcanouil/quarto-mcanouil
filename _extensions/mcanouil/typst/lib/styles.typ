@@ -309,11 +309,8 @@
   align(start, block(width: 100%, breakable: true, mc-trim-end(it.body) + h(1fr) + mark))
 }
 
-// Horizontal padding of a table cell, the smaller padding of a table that is
-// too wide for the text column, and the smallest text size of such a table.
+// Horizontal padding of a table cell.
 #let mc-table-inset-x = 0.7em
-#let mc-table-compact-inset-x = 0.35em
-#let mc-table-min-size = 8pt
 
 // Answer whether a content holds an element of a kind, at any depth.
 // - it: the content.

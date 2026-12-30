@@ -18,7 +18,7 @@ end
 local function texts(blocks)
   local out = {}
   for _, block in ipairs(blocks) do
-    out[#out + 1] = block.t == 'RawBlock' and ('raw:' .. block.text:match('kit%-part%.update%("(%a+)"%)')) or pandoc.utils.stringify(block)
+    out[#out + 1] = pandoc.utils.stringify(block)
   end
   return table.concat(out, '|')
 end

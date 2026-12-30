@@ -3,10 +3,10 @@
 --- @copyright 2026 Mickaël Canouil
 --- @author Mickaël Canouil
 --- @brief Attribution of block quotes in Typst, HTML and Reveal.js
---- @description A block quote whose last paragraph starts with an em dash, an
---- en dash or `--` has an attribution, and the dash is dropped. In Typst, the
---- quote is written as `#quote(block: true, attribution: [...])[...]`, so that
---- the Typst show rule styles the attribution; a quote without that paragraph
+--- @description The common `quote` module reads the attribution of a block
+--- quote, such as a last paragraph that starts with a dash. In Typst, a quote
+--- with one is written as `#quote(block: true, attribution: [...])[...]`, so that
+--- the Typst show rule styles the attribution; a quote without one
 --- is left to Pandoc. In HTML, every quote is written as
 --- `<figure class="mc-quote" data-mc-label="..."><blockquote>...</blockquote>`,
 --- and the attribution, when there is one, as the caption of the figure,
