@@ -346,7 +346,9 @@ open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="m
 <script>window.addEventListener("message", (e) => document.body.setAttribute("data-mc-measure", e.data));</script>
 </body></html>""")
 PY
+	# quarto.js is a module script, which a file:// page cannot load without this flag.
 	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --use-mock-keychain --hide-scrollbars \
+		--allow-file-access-from-files \
 		"--blink-settings=preferredColorScheme=$([ "${scheme}" = dark ] && echo 0 || echo 1)" \
 		--window-size=1600,1000 --virtual-time-budget=8000 --run-all-compositor-stages-before-draw \
 		--dump-dom "file://${frame}" 2>/dev/null || true)"
