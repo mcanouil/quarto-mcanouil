@@ -232,7 +232,13 @@ solution_at_end() {
 		printf '# no "Solution: page %s" on page %s\n' "${solution_page}" "${exercise_page}"
 		return 1
 	}
-	[ "$(position_of "$1")" -gt "$(position_of "${CHECKPOINT}")" ] || {
+	local checkpoint
+	checkpoint="$(position_of "${CHECKPOINT}")"
+	[ "${checkpoint}" -ge 0 ] || {
+		printf '# no checkpoint sentence in the text\n'
+		return 1
+	}
+	[ "$(position_of "$1")" -gt "${checkpoint}" ] || {
 		printf '# the solution comes before the checkpoint\n'
 		return 1
 	}
