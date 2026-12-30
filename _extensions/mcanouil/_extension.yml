@@ -46,6 +46,8 @@ contributes:
         - path: bundled/mobile-toc.lua
         - path: bundled/collapse-output.lua
         - path: bundled/remember.lua
+        - path: lua/lightbox.lua
+          at: pre-quarto
         - path: bundled/code-window-post-render.lua
           at: post-render
       extensions:
@@ -53,6 +55,7 @@ contributes:
           enabled: false
       respect-user-color-scheme: true
       title-block-banner: true
+      lightbox: auto
       template-partials:
         - common/html/title-block.html
       include-after-body:

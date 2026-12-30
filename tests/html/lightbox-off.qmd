@@ -1,0 +1,17 @@
+---
+title: Page with the lightbox off
+format: mcanouil-html
+lightbox: false
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A page with lightbox false has no lightbox.
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<img src="speaker\.svg"']
+        - ['class="lightbox"', 'glightbox']
+---
+
+![Plain figure](speaker.svg)
