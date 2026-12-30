@@ -403,7 +403,10 @@ if m.get("toggleOverMotif"):
 decorations_hidden() {
 	python3 -I -c '
 import json, sys
-shown = {k: v for k, v in json.loads(sys.argv[1]).get("decorations", {"measures": "none"}).items() if v != "none"}
+m = json.loads(sys.argv[1])
+if "decorations" not in m:
+    sys.exit("# no decoration measures: " + sys.argv[1])
+shown = {k: v for k, v in m["decorations"].items() if v != "none"}
 for name, display in shown.items(): print("# %s display %s" % (name, display))
 sys.exit(1 if shown else 0)
 ' "$1"
