@@ -82,7 +82,7 @@ banner_table() {
 	table="$(grep -n -m1 -E '^[[:space:]]*Table' <<<"${tree}" | cut -d: -f1)"
 	heading="$(grep -n -m1 -E '^[[:space:]]*H[1-6]' <<<"${tree}" | cut -d: -f1)"
 	[ -n "${table}" ] && { [ -z "${heading}" ] || [ "${table}" -lt "${heading}" ]; } &&
-		grep -qE '^[[:space:]]*(TH|TD)' <<<"${tree}"
+		[ "$(banner_columns)" -gt 0 ]
 }
 
 # Answer the number of header cells of the banner table: the header cells before the first heading.
@@ -123,7 +123,7 @@ band_every_page() {
 	for ((page = 1; page <= total; page++)); do
 		[ "$(colour_distance "$(page_pixel "${page}" 2 -3)" "${left}")" -lt 40 ] || return 1
 		[ "$(colour_distance "$(page_pixel "${page}" -3 -3)" "${right}")" -lt 40 ] || return 1
-		grep -qE "${page} ?/ ?${total}" <<<"$(pdf_page_text "${output}" "${page}")" || return 1
+		grep -qE "(^|[^0-9/])${page} ?/ ?${total}([^0-9/]|$)" <<<"$(pdf_page_text "${output}" "${page}")" || return 1
 	done
 }
 

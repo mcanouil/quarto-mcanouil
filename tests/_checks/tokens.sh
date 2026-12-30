@@ -47,7 +47,9 @@ one_page() {
 # Succeed when the output does not reach a token with a colour.
 # $1 token. $2 hex colour.
 not_reaches() {
-	! reaches "$1" "$2"
+	local file="${output}"
+	[ "${format}" != typst ] || file="${typ}"
+	[ -f "${file}" ] && ! reaches "$1" "$2"
 }
 
 # Succeed when the document sets no preset.

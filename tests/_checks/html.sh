@@ -123,7 +123,7 @@ class Page(HTMLParser):
                 self.title_parts.add("h1")
             if tag == "a" and attrs.get("href", "").startswith("https://orcid.org/"):
                 self.title_parts.add("orcid:" + attrs.get("aria-label", ""))
-            if tag == "img" and any("kit-title-logo" in a.get("class", "").split() for _, a in self.stack):
+            if tag == "img" and any(t == "div" and "kit-title-logo" in a.get("class", "").split() for t, a in self.stack):
                 self.title_logos.append(attrs)
         if tag not in {"meta", "link", "img", "br", "hr", "input", "source", "path", "circle", "rect", "stop"}:
             self.stack.append((tag, attrs))
@@ -177,8 +177,8 @@ report(
     and all(a.get("alt") == "A rectangle." for a in logos.values()),
     f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
 )
-report("title-logo-absent", not page.title_logos, f"no image in div.kit-title-logo, found {len(page.title_logos)}")
-report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
+report("title-logo-absent", "h1" in page.title_parts and not page.title_logos, f"no image in div.kit-title-logo, found {len(page.title_logos)}")
+report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") and p.removeprefix("orcid:ORCID profile for ").strip() for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
 PY
 }
 

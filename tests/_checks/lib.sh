@@ -96,7 +96,7 @@ has() {
 # Succeed when a file lacks a fixed string.
 # $1 file. $2 string.
 lacks() {
-	! grep -qF -- "$2" "$1"
+	[ -f "$1" ] && ! grep -qF -- "$2" "$1"
 }
 
 # Count the lines of a file that hold a fixed string.

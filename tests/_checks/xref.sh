@@ -44,7 +44,9 @@ link_texts() {
 # Succeed when an internal link of the PDF covers the reference text.
 # $1 reference text.
 links() {
-	grep -qF -- "$1" <<<"$(link_texts)"
+	local pattern="${1//./\\.}"
+	# The reference text ends at a word boundary, so "Section 2" is not "Section 2.1".
+	grep -qE -- "${pattern}([^0-9.]|\\.([^0-9]|$)|$)" <<<"$(link_texts)"
 }
 
 case "${1:-}" in
