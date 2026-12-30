@@ -213,7 +213,7 @@ $mc-terminal-radius: 0px !default;
 }
 
 // The light scheme of terminal has dark paper too, so in print it takes the
-// ink of a light page, as `common/scss/print.scss` does for a dark page.
+// ink of a light page, as `_vendor/quarto-kit/print.scss` does for a dark page.
 @media print {
   @include mc-preset(terminal) {
     body {

@@ -11,14 +11,17 @@ _quarto:
   tests:
     run:
       extension-test:
-        description: A deck with page in the centre footer slot turns the slide number off, with one warning, since Reveal.js draws it on the right only.
+        description: A deck with page in the centre footer slot turns the slide number off and warns about the right slot and about the centre one, since Reveal.js draws it on the right only.
         warnings: exhaustive
     mcanouil-revealjs:
       noErrors: true
       printsMessage:
-        level: WARN
-        regex: '\[mcanouil\] the deck footer has no "page" in its right slot, so the slide number is off'
-        count: 1
+        - level: WARN
+          regex: '\[mcanouil\] the deck footer has no "page" in its right slot, so the slide number is off'
+          count: 1
+        - level: WARN
+          regex: '\[mcanouil\] footer\.centre names page, but a deck shows the slide number at the right only'
+          count: 1
       ensureFileRegexMatches:
         - ['slideNumber: false', '<span class="kit-slot kit-slot-centre"></span>', '<span class="kit-slot kit-slot-right">Quarto extensions</span>']
         - ['kit-slot-page', "slideNumber: 'c/t'"]

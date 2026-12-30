@@ -17,7 +17,7 @@
 // Corner radius of the small boxes in a line of text: inline code and keys.
 #let mc-small-radius = calc.min(mc-radius, 3pt)
 
-// Size and corner radius of the task boxes of common/typst/elements.typ: the
+// Size and corner radius of the task boxes of _vendor/quarto-kit/elements.typ: the
 // radius is 2 units of a 16-unit box in gold and 3 units in quarto.
 #let mc-task-box = (size: 0.85em, radius: (gold: 0.10625em, mono: 0pt, quarto: 0.159375em, terminal: 0pt).at(kit-preset))
 
@@ -309,47 +309,8 @@
   align(start, block(width: 100%, breakable: true, mc-trim-end(it.body) + h(1fr) + mark))
 }
 
-// Horizontal padding of a table cell, the smaller padding of a table that is
-// too wide for the text column, and the smallest text size of such a table.
+// Horizontal padding of a table cell.
 #let mc-table-inset-x = 0.7em
-#let mc-table-compact-inset-x = 0.35em
-#let mc-table-min-size = 8pt
-
-// Answer a table whose columns take the width of their content, fitted to the
-// text column: as it is when it fits, else with the smaller padding and
-// smaller text, down to mc-table-min-size. A table that does not fit at that
-// size goes into `wide`, when the type has a margin column to use, else stays
-// at that size and breaks its long words. A table with widths of its own
-// (`tbl-colwidths`) stays as it is. lua/typst-elements.lua puts each table in
-// this call.
-// - body: a block that holds one table.
-// - wide: function that widens a block into the margin column, or none.
-#let mc-fit-table(body, wide: none) = {
-  let it = if body.func() == table { body } else if body.has("children") {
-    body.children.find(c => c.func() == table)
-  }
-  if it == none { return body }
-  let columns = it.at("columns", default: auto)
-  if type(columns) == array and columns.any(c => c != auto) { return body }
-  layout(size => {
-    if measure(it).width <= size.width { return it }
-    let compact = {
-      set table(inset: (x: mc-table-compact-inset-x, y: 0.5em))
-      it
-    }
-    let scale = size.width / measure(compact).width
-    let floor = mc-table-min-size / text.size
-    if scale >= floor {
-      set text(size: scale * 1em)
-      compact
-    } else if wide != none {
-      wide(mc-fit-table(body))
-    } else {
-      set text(size: floor * 1em, hyphenate: true)
-      compact
-    }
-  })
-}
 
 // Answer whether a content holds an element of a kind, at any depth.
 // - it: the content.

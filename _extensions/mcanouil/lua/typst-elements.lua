@@ -14,7 +14,7 @@
 ---   embedded code-window, whose fill comes from the highlighting theme;
 --- - a `<kbd>` pair becomes `#mc-kbd[...]`, and a `<details>` with its
 ---   `<summary>` becomes `#mc-details([...], [...])`, which Pandoc drops otherwise;
---- - a table goes in `#mc-fit-table[...]`, which fits it to the text column.
+--- - a table goes in `#kit-fit-table[...]`, which fits it to the text column.
 
 local ctx = require('kit').ctx
 
@@ -185,11 +185,11 @@ local function drop_widths(tbl)
   return tbl
 end
 
---- Put a table in `#mc-fit-table[...]`, which fits it to the text column.
+--- Put a table in `#kit-fit-table[...]`, which fits it to the text column.
 --- @param tbl pandoc.Table
 --- @return pandoc.Blocks
 local function fit_table(tbl)
-  return pandoc.Blocks({ pandoc.RawBlock('typst', '#mc-fit-table['), tbl, pandoc.RawBlock('typst', ']') })
+  return pandoc.Blocks({ pandoc.RawBlock('typst', '#kit-fit-table['), tbl, pandoc.RawBlock('typst', ']') })
 end
 
 --- Rewrite the structured elements of a Typst document.

@@ -19,7 +19,7 @@ body {
   --mc-gilded: linear-gradient(90deg, var(--mc-accent-low), var(--mc-accent-high) 50%, var(--mc-accent-low));
 }
 
-// The skip link of `common/scss/a11y.scss` in the corners and the font of the preset.
+// The skip link of `_vendor/quarto-kit/a11y.scss` in the corners and the font of the preset.
 #quarto-skip-link:focus {
   border-radius: var(--mc-radius);
   font-family: var(--mc-font-ui);
@@ -53,7 +53,7 @@ button.quarto-color-scheme-toggle.top-right {
   mask-image: url($mc-toggle-on);
 }
 
-// Title block of `common/scss/title-block.scss` in the fonts and the corners
+// Title block of `_vendor/quarto-kit/title-block.scss` in the fonts and the corners
 // of the preset. The parts of the title block use plain class selectors, so
 // a preset rule with the same selector wins by order.
 body.quarto-light .kit-title-logo .mc-logo-dark,

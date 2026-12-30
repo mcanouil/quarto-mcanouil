@@ -58,6 +58,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Add the `photos` option, which shows the author photos in the HTML and Typst title blocks. It is off by default.
 - feat: Read the Quarto `papersize` and `margin` options in a Typst report, article, memo and workshop handout. Letters and invoices keep A4 and the margins of their standard.
 - feat: Open the images of an HTML page in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
+- feat: A wide table in a deck shrinks its text to fit the slide, and the logo and footer text follow a dark background that you set yourself.
+- feat: A wide table or a long line of code shows its scroll bar at all times in HTML.
+- feat: In workshop mode, exercises are numbered with the session, such as 2.1, when the page sets one.
 
 ### Bug Fixes
 
@@ -132,6 +135,17 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Show no vertical scroll bar beside a display equation of an HTML page. A wide equation still scrolls sideways.
 - fix: Keep the section number on a deck slide that continues after `---`, when the deck numbers its sections, with cascade 2.2.1.
 - fix: Let the slots of a deck footer use the free room of the row, and wrap a slot onto a second line when it still does not fit, instead of cutting its text short. The text keeps its size.
+- fix: A citation entry for the page reads the document `date` and follows the document language.
+- fix: A preset colour that can't reach the contrast goal takes the closest colour in either direction.
+- fix: In a PDF, affiliation URLs are links, long words and wide tables stay inside the text block, and a list nested under a task keeps its bullets.
+- fix: The focus ring keeps its contrast on coloured surfaces, and highlighted code lines stay marked in forced colours.
+- fix: A numbered equation no longer makes a narrow or zoomed page scroll sideways.
+- fix: A long cross-reference wraps on a narrow screen, and printed pages keep wide tables, closed callouts and hidden tabs.
+- fix: In a German, French or Spanish deck, the skip link and the Reveal.js controls are in the language of the document.
+- fix: A footnote in the first sentence of a report chapter no longer prints twice.
+- fix: Two authors with the same initials get their own column in the CRediT table.
+- fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
+- fix: A deck warns when `page` is in a footer slot other than the right one.
 
 ## 0.22.0 (2026-09-23)
 

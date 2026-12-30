@@ -11,11 +11,6 @@ local M = {}
 --- @return table The loaded module
 local function load_sibling(filename)
   local name = filename:gsub('%.lua$', '')
-  if not (debug and debug.getinfo) then
-    -- q2 has no `debug` library, and its `require` looks in the directory of
-    -- the module being loaded first.
-    return require(name)
-  end
   local source = debug.getinfo(1, 'S').source:sub(2)
   local dir = source:match('(.*[/\\])') or ''
   -- Outside a Quarto filter, which adds a searcher for absolute paths,
@@ -200,6 +195,10 @@ end
 --- Tell whether a document path names the document being rendered.
 --- The paths are compared after `pandoc.path.normalize`. When either path is
 --- unknown, the document is taken as the current one.
+--- Engine status: undecided (Quarto 1).
+--- Reason: For a page from the freeze cache, `QUARTO_EXECUTE_INFO` keeps the file of the page rendered before.
+--- Upstream: not filed
+--- Remove when: Quarto 1 sets or clears `QUARTO_EXECUTE_INFO` for each page from the freeze cache.
 --- @param document_path any The `document-path` value of the QUARTO_EXECUTE_INFO file
 --- @return boolean is_current
 local function is_current_document(document_path)
@@ -219,6 +218,10 @@ end
 --- cache, and leaves it pointing at the file of the page rendered before.
 --- That file names its page in `document-path`, so a file whose
 --- `document-path` is not `quarto.doc.input_file` is treated as unset.
+--- Engine status: workaround (Quarto 1).
+--- Reason: `quarto.json.decode` returns nil on invalid JSON in place of an error, so `pcall` cannot catch it.
+--- Upstream: https://github.com/quarto-dev/quarto-cli/issues/15226
+--- Remove when: `quarto.json.decode` of Quarto 1 raises an error on invalid JSON.
 --- @return table|nil format_meta The format.metadata table, or nil if unavailable
 --- @return string|nil reason Why the file could not be used when
 ---   QUARTO_EXECUTE_INFO is set; nil when it is unset, is empty, or points

@@ -18,7 +18,7 @@ end
 local function texts(blocks)
   local out = {}
   for _, block in ipairs(blocks) do
-    out[#out + 1] = block.t == 'RawBlock' and ('raw:' .. block.text:match('kit%-part%.update%("(%a+)"%)')) or pandoc.utils.stringify(block)
+    out[#out + 1] = pandoc.utils.stringify(block)
   end
   return table.concat(out, '|')
 end
@@ -43,11 +43,6 @@ end
 cases['sections-reorder-keeps-plain'] = function()
   local blocks = { header('Intro'), para('a') }
   assert_equal(texts(sections.reorder(blocks)), 'Intro|a', 'no special section')
-end
-
-cases['sections-start-numbering'] = function()
-  assert_equal(sections.section_start('appendix'):find('numbering: "A.1"', 1, true) ~= nil, true, 'appendix A.1')
-  assert_equal(sections.NUMBERING.supplementary, nil, 'supplementary numbering is left to typst-extras')
 end
 
 cases['sections-title-block-description'] = function()

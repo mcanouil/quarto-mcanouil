@@ -286,10 +286,10 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
       below: Number((outer.bottom - item.bottom - parseFloat(style.borderBottomWidth)).toFixed(2)),
     };
   });
-  // MathJax comes from the network, so an empty box stands in for a display
-  // equation.
-  const equation = document.createElement("mjx-container");
-  equation.setAttribute("display", "true");
+  // MathJax comes from the network, so an empty span stands in for the wrapper
+  // that Pandoc writes around a display equation.
+  const equation = document.createElement("span");
+  equation.className = "math display";
   document.querySelector("main").append(equation);
   out.equation = { x: getComputedStyle(equation).overflowX, y: getComputedStyle(equation).overflowY };
   equation.remove();

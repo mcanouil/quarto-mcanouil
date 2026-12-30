@@ -2,7 +2,7 @@
 
 // The motif of the preset keeps its colours: on screen too, the motif is the
 // `--kit-motif-image` image that `lua/deck.lua` writes in the colours of the
-// ground, not the mask in one colour of `common/scss/deck.scss`.
+// ground, not the mask in one colour of `_vendor/quarto-kit/deck.scss`.
 .reveal .slide-background.kit-motif::after {
   mask-image: none;
   background-color: transparent;

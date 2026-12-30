@@ -80,18 +80,14 @@
   pagebreak(weak: true)
   kit-page-surface("closing", footer: if rights != none { align(center, rights) }, background: none)
   let fonts = meta.fonts
-  let labels = (:)
-  for key in ("contact", "licence", "colophon", "typeset", "fonts") {
-    labels.insert(key, kit-label("kit-closing-" + key))
-  }
-  let document-rights = (meta.at("copyright", default: none), meta.at("licence", default: none)).filter(it => it != none)
-  context kit-closing-page(kit-closing-data.final(), settings: (
-    rule: "gilded",
-    fonts: (fonts.base.first(), fonts.headings.first(), fonts.monospace.first()),
-    labels: labels,
-    authors: meta.at("authors", default: ()),
-    document-rights: if document-rights.len() > 0 { document-rights.join(linebreak()) },
-  ))
+  kit-closing-document(
+    rights: (meta.at("copyright", default: none), meta.at("licence", default: none)),
+    settings: (
+      rule: "gilded",
+      fonts: (fonts.base.first(), fonts.headings.first(), fonts.monospace.first()),
+      authors: meta.at("authors", default: ()),
+    ),
+  )
 }
 
 // Answer a report in its layout, compact or full.

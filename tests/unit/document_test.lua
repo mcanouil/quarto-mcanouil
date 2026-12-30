@@ -367,6 +367,33 @@ cases['typst-authors-title-block-shape'] = function()
   end)
 end
 
+cases['typst-authors-affiliation-url'] = function()
+  in_english(function()
+    local lab = { name = 'Lab', url = 'https://lab.example.org', number = 1 }
+    local code = document.typst_authors({
+      { name = 'Ana', affiliations = { lab }, marks = {}, roles = {} },
+    })
+    has(code, '"url": "https://lab.example.org", "number": 1', 'the link of the affiliation')
+  end)
+end
+
+cases['deliver-logo-url'] = function()
+  in_english(function()
+    local warnings = {}
+    quarto.doc.is_format = function(name) return name == 'typst' end
+    quarto.project = {}
+    quarto.log = { warning = function(...) warnings[#warnings + 1] = table.concat({ ... }, ' ') end }
+    quarto.brand = { get_logo = function() return nil end }
+    local meta = document.filter.Meta({
+      title = str('T'),
+      ['kit-scheme'] = str('light'),
+      logo = str('https://example.org/logo.svg'),
+    })
+    assert_equal(meta['mcanouil-logo'], nil, 'no logo metadata for a URL')
+    has(table.concat(warnings, ' '), 'which Typst cannot read', 'the warning names the cause')
+  end)
+end
+
 cases['logo-html-classes'] = function()
   doc_helpers.stub()
   local light = doc_helpers.file('l.svg', '<svg/>')

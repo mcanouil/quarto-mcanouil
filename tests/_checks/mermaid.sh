@@ -40,13 +40,13 @@ html | revealjs)
 		exit 1
 	fi
 	expect 'mermaid-node-stroke' 'the node outline in the accent of the preset' \
-		css_has '--mermaid-node-fg-color: ?var\(--mc-accent\)'
+		css_has '--mermaid-node-fg-color: ?var\(--kit-accent\)'
 	expect 'mermaid-node-fill' 'the node fill in the tint of the preset' \
-		css_has '--mermaid-node-bg-color: ?var\(--mc-tint\)'
+		css_has '--mermaid-node-bg-color: ?var\(--kit-tint\)'
 	expect 'mermaid-text' 'the label text in the ink of the preset' \
-		css_has '--mermaid-label-fg-color: ?var\(--mc-ink\)'
+		css_has '--mermaid-label-fg-color: ?var\(--kit-ink\)'
 	expect 'mermaid-subgraph' 'the subgraph painted from the surface' \
-		css_has '--mermaid-fg-color--lightest: ?color-mix\(in srgb, ?var\(--mc-paper\)'
+		css_has '--mermaid-fg-color--lightest: ?color-mix\(in srgb, ?var\(--kit-paper\)'
 	expect 'mermaid-font' 'the labels in the font that Mermaid measures' \
 		css_has '--mermaid-font-family: ?"trebuchet ms"'
 	if [ "${format}" = revealjs ]; then

@@ -14,7 +14,7 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 # The token names of the common palette, from `palette.TOKENS`.
-mapfile -t tokens < <(awk '/^M\.TOKENS = \{/ { on = 1; next } on && /^\}/ { exit } on' "${ext_dir}/common/lua/palette.lua" | grep -oE "'[a-z0-9-]+'" | tr -d "'")
+mapfile -t tokens < <(awk '/^M\.TOKENS = \{/ { on = 1; next } on && /^\}/ { exit } on' "${ext_dir}/_vendor/quarto-kit/palette.lua" | grep -oE "'[a-z0-9-]+'" | tr -d "'")
 
 # Succeed when the one-line rule of a selector declares every token.
 # $1 selector, as written before the opening brace.

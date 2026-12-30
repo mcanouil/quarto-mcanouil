@@ -26,7 +26,7 @@ local authors = kit.loader.common('authors')
 local end_matter = kit.loader.common('end-matter')
 local motifs = kit.loader.common('motifs')
 local chapter_header = kit.loader.common('chapter-header')
-local engine = kit.loader.vendor('engine')
+local in_site = kit.loader.common('context').in_site
 
 local M = {}
 
@@ -47,12 +47,7 @@ M.TITLE_LOGO_TYPES = { report = true, article = true, workshop = true }
 --- Answer an SVG as a CSS `url()` value, a data URL.
 --- @param svg string SVG markup
 --- @return string CSS `url()` value
-function M.svg_url(svg)
-  local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
-    return string.format('%%%02X', char:byte())
-  end)
-  return 'url("data:image/svg+xml,' .. encoded .. '")'
-end
+M.svg_url = kit.loader.common('data-uri').svg_url
 
 --- Answer a motif as a CSS image for a mask: a data URL of the SVG with every
 --- shape in black, since an image cannot read the custom properties of the
@@ -155,19 +150,6 @@ local function memo_fields_html(meta, kind)
   return '<dl class="mc-memo-fields">' .. table.concat(items) .. '</dl>'
 end
 
---- Answer whether a page is part of a website or a book, whose pages share
---- Quarto's header, their authors and their funding. Quarto 1 removes the
---- `website` map from the metadata that filters read, so `engine.project_kind`
---- reads the kind of the project from `QUARTO_EXECUTE_INFO`. The `book` map
---- stays in the metadata, also on a page from the freeze cache. Quarto 1 sets
---- no `QUARTO_EXECUTE_INFO` for a frozen page, so a frozen website page that
---- renders before any page that executes counts as outside the site.
---- @param meta table Document metadata
---- @return boolean
-local function in_site(meta)
-  return meta.book ~= nil or engine.project_kind(meta) ~= nil
-end
-
 --- Answer whether a page turns the title block off with
 --- `title-block-style: none` (or `false`).
 --- @param meta table Document metadata
@@ -188,7 +170,7 @@ local function raw(html)
   return pandoc.MetaBlocks({ pandoc.RawBlock('html', html) })
 end
 
---- Answer the `kit-title-block` metadata that `common/html/title-block.html`
+--- Answer the `kit-title-block` metadata that `_vendor/quarto-kit/title-block.html`
 --- reads: the corner motif of the preset, the kicker, the gilded rule, the
 --- logo, the authors, and the meta groups (dates, DOI, session duration). A
 --- memo shows its banner fields in place of the subtitle, the authors, the
@@ -261,9 +243,9 @@ local function deliver(meta)
   if not title_block_off(meta) then
     meta['kit-title-block'] = title_block(meta, resolved)
   end
-  quarto.doc.include_file('after-body', kit.dir .. '/common/html/code-blocks.html')
+  quarto.doc.include_file('after-body', kit.loader.file('code-blocks.html'))
   quarto.doc.include_file('in-header', kit.dir .. '/html/scripts/toc-early.html')
-  quarto.doc.include_file('after-body', kit.dir .. '/common/html/toc-card.html')
+  quarto.doc.include_file('after-body', kit.loader.file('toc-card.html'))
   local footer = M.footer(meta)
   if footer ~= nil then
     quarto.doc.include_text('after-body', footer)
@@ -289,7 +271,7 @@ local function line_spec(block)
 end
 
 --- Copy the line spec of a code block to `data-kit-highlight`. Quarto
---- highlights lines in Reveal.js only, so `common/html/code-blocks.html`
+--- highlights lines in Reveal.js only, so `_vendor/quarto-kit/code-blocks.html`
 --- marks them in an HTML page.
 --- @param block pandoc.CodeBlock
 --- @return pandoc.CodeBlock|nil
