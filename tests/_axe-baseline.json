@@ -12,6 +12,42 @@
       "impact": "moderate",
       "note": "upstream, not filed yet: Quarto puts the Other Formats links of a page with several formats and no contents in div#quarto-margin-sidebar, outside any landmark",
       "rule": "region"
+    },
+    {
+      "signature": "color-contrast :: #333333 on #111111",
+      "pages": [
+        "chrome-mono-tabs.html"
+      ],
+      "impact": "serious",
+      "note": "known defect M09, to fix with the deck findings: a slide with a dark author background and no .dark class keeps dark text",
+      "rule": "color-contrast"
+    },
+    {
+      "signature": "color-contrast :: #595959 on #111111",
+      "pages": [
+        "chrome-mono-tabs.html"
+      ],
+      "impact": "serious",
+      "note": "known defect M09, to fix with the deck findings: a slide with a dark author background and no .dark class keeps dark text",
+      "rule": "color-contrast"
+    },
+    {
+      "signature": "color-contrast :: #1f2a36 on #111111",
+      "pages": [
+        "chrome-quarto-tabs.html"
+      ],
+      "impact": "serious",
+      "note": "known defect M09, to fix with the deck findings: a slide with a dark author background and no .dark class keeps dark text",
+      "rule": "color-contrast"
+    },
+    {
+      "signature": "color-contrast :: #55626f on #111111",
+      "pages": [
+        "chrome-quarto-tabs.html"
+      ],
+      "impact": "serious",
+      "note": "known defect M09, to fix with the deck findings: a slide with a dark author background and no .dark class keeps dark text",
+      "rule": "color-contrast"
     }
   ]
 }

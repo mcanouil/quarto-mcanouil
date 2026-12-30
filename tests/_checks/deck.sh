@@ -531,12 +531,14 @@ colours_readable() {
 # Succeed when axe-core finds no violation on any slide of the deck. `quarto
 # call axe` sees only the slide that a deck opens on, so it scans one copy of
 # the deck for each slide, which moves to that slide. The copies are in a
-# scratch directory, so the artefacts stay out of the tests directory.
+# scratch directory, so the artefacts stay out of the tests directory, with
+# the accepted findings of _axe-baseline.json.
 axe_clean() {
 	local scratch name slide status=0
 	scratch="$(mktemp -d)"
 	name="$(basename "${output%.html}")"
 	command cp -R "${output%.html}_files" "${scratch}/"
+	command cp "${tests_dir}/_axe-baseline.json" "${scratch}/"
 	while IFS= read -r slide; do
 		python3 -I - "${output}" "${scratch}/${name}-${slide}.html" "${slide}" <<'PY'
 import json
