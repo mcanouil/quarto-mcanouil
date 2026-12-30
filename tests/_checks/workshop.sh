@@ -272,6 +272,10 @@ solutions_hidden() {
 # after its exercise box.
 solution_links_follow_boxes() {
 	local page pages first status=0
+	grep -qF 'Solution: page' <<<"$(pdftotext "${output}" -)" || {
+		printf '# no solution link in the PDF\n'
+		return 1
+	}
 	pages="$(pdf_page_count "${output}")"
 	for ((page = 1; page <= pages; page++)); do
 		first="$(pdftotext -f "${page}" -l "${page}" "${output}" - | awk 'NF { print; exit }')"

@@ -357,15 +357,17 @@ us_letter_pages() {
 }
 
 # Succeed when the text of page 2 starts at the 30 mm left margin (85 pt,
-# with 2 pt of tolerance), the header starts in the 40 mm top margin
-# (113 pt), and the footer ends in the 10 mm bottom margin (below 764 pt).
+# with 2 pt of tolerance), the header starts at 68 pt in the 40 mm top margin
+# (113 pt), the body starts at that margin, and the footer ends at 783 pt in
+# the 10 mm bottom margin.
 margin_respected() {
-	pdf_page_words "${output}" 2 | awk '
-		NR == 1 { left = $1; top = $2; bottom = $4 }
-		{ if ($1 < left) left = $1; if ($2 < top) top = $2; if ($4 > bottom) bottom = $4 }
+	pdf_page_words "${output}" 2 | awk '{ print $2, $1, $4 }' | sort -n | awk '
+		NR == 1 { left = $2; top = $1 }
+		{ if ($2 < left) left = $2; if ($3 > bottom) bottom = $3 }
+		body == "" && $1 > top + 5 { body = $1 }
 		END {
-			printf "# left %.1f, top %.1f, bottom %.1f\n", left, top, bottom
-			exit !(left > 83 && left < 87 && top < 113 && bottom > 764)
+			printf "# left %.1f, top %.1f, body %.1f, bottom %.1f\n", left, top, body, bottom
+			exit !(left > 83 && left < 87 && top > 60 && top < 76 && body > 105 && body < 118 && bottom > 776 && bottom < 791)
 		}'
 }
 
@@ -379,7 +381,7 @@ article_margin() {
 		{ top[++n] = $1 }
 		END {
 			printf "# body top %.1f, footer top %.1f\n", top[2], top[n - 1]
-			exit !(n > 4 && top[2] < 80 && top[n - 1] > 786)
+			exit !(n > 4 && top[2] > 62 && top[2] < 72 && top[n - 1] > 788 && top[n - 1] < 797)
 		}'
 }
 

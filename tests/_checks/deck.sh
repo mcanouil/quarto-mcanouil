@@ -152,7 +152,7 @@ slide_has_class() {
 # Succeed when a slide is a content slide: no section class and no ground.
 # $1 slide id.
 content_slide() {
-	! slide_has_class "$1" kit-section && ! slide_has_class "$1" kit-ground
+	[ -n "$(slide_field "$1" 1)" ] && ! slide_has_class "$1" kit-section && ! slide_has_class "$1" kit-ground
 }
 
 # Succeed when a slide is a dark content slide.
@@ -188,7 +188,7 @@ bare_slides() {
 	for id in title-slide kit-closing; do
 		[ "$(slide_field "${id}" 5)" = false ] && [[ " $(slide_field "${id}" 6) " == *" kit-bare "* ]] || return 1
 	done
-	[ -z "$(slide_field brand-presets 5)" ]
+	[ -n "$(slide_field brand-presets 1)" ] && [ -z "$(slide_field brand-presets 5)" ]
 }
 
 # Succeed when a slide with the dark class has the dark paper of the preset as its background colour.
@@ -404,7 +404,7 @@ lacks_line() {
 
 # Succeed when the probe met no error on any slide.
 probe_clean() {
-	! grep -q ' error ' <<<"${probe_lines}"
+	[ -n "${probe_lines}" ] && ! grep -q ' error ' <<<"${probe_lines}"
 }
 
 # Succeed when the title and closing pages of the print layout show no slide number.
@@ -654,6 +654,24 @@ workshop_card_gap() {
 	awk -v s="$1" '$1 == s && $2 == "cardgap" { found = 1; if ($3 + 0 < 12) { print "# gap: " $3; bad = 1 } } END { if (!found) print "# no side by side blocks on " s; exit (bad || !found) }' <<<"${probe_lines}"
 }
 
+# Succeed when the slide exists and lacks the class.
+# $1 slide id. $2 class.
+slide_lacks_class() {
+	[ -n "$(slide_field "$1" 1)" ] && ! slide_has_class "$1" "$2"
+}
+
+# Succeed when the right footer slot of the page of a slide is as tall as the
+# left slot, within 4 pixels either way.
+# $1 slide id.
+slots_level() {
+	local gap
+	gap="$(print_page "$1" slotgap)"
+	[[ "${gap}" =~ ^-?[0-9]+$ ]] && [ "${gap#-}" -le 4 ] || {
+		printf '# slot gap %s\n' "${gap:-unread}"
+		return 1
+	}
+}
+
 slides="$(slide_table)"
 
 case "${1:-}" in
@@ -779,7 +797,7 @@ print-chrome)
 	expect deck-print-number-in-footer "the page number inside the right slot" print_number_in_slot content
 	expect deck-print-one-footer "no fixed deck footer over the pages" lacks_shown_deck_footer
 	expect deck-print-clean "no probe error" probe_clean
-	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" test "$(print_page content slotgap)" -le 4
+	expect deck-print-slots-level "the right slot, with the logo and the number, as tall as the left slot" slots_level content
 	expect deck-print-number-colour-dark "the slide number in the colour of the footer on a dark page" test "$(print_page dark numbercolour)" = 1
 	expect_padding print
 	probe title-slide content section kit-closing
@@ -851,7 +869,7 @@ closing-refs)
 	;;
 references-last-slide | references-subheading)
 	expect "deck-references-last-slide" "the bibliography on a references slide" bibliography_slide kit-references 'References Doe, Jane'
-	expect "deck-references-content-size" "the last content slide at its own size" test "$(slide_has_class cohort smaller && echo small)" = ''
+	expect "deck-references-content-size" "the last content slide at its own size" slide_lacks_class cohort smaller
 	;;
 references-bare-slide)
 	expect "deck-references-bare-slide" "the bibliography on the references slide of the author" bibliography_slide references 'References Doe, Jane'

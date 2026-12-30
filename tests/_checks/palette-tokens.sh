@@ -34,6 +34,7 @@ rule_has_tokens() {
 # Succeed when the Typst source declares every token.
 typst_has_tokens() {
 	local token
+	[ "${#tokens[@]}" -gt 0 ] || return 1
 	for token in "${tokens[@]}"; do
 		grep -qE -- "^  ${token}: rgb\(\"#[0-9a-f]{6}\"\),$" "${typ}" || {
 			printf '# the Typst tokens have no %s\n' "${token}"
