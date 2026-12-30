@@ -35,7 +35,7 @@ no_hex_outside_presets() {
 no_dashes_in_source() {
 	local dir found=""
 	for dir in lua typst html revealjs _vendor/quarto-kit; do
-		found+="$(grep -rn $'\u2013\|\u2014' "${ext_dir}/${dir}" || true)"
+		found+="$(grep -rnF -e $'\xe2\x80\x93' -e $'\xe2\x80\x94' "${ext_dir}/${dir}" || true)"
 	done
 	[ -z "${found}" ] || printf '# found: %s\n' "${found}"
 	[ -z "${found}" ]
