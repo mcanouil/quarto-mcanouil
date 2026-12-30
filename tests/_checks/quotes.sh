@@ -151,25 +151,30 @@ ratio() {
 		BEGIN { x = lum(a); y = lum(b); if (x < y) { t = x; x = y; y = t } printf "%.2f", (x + 0.05) / (y + 0.05) }'
 }
 
+# Answer the colour of a token in the kept Typst file, which is the colour
+# that the document uses.
+# $1 token.
+typ_value() {
+	sed -nE "s/^  $1: rgb\(\"(#[0-9a-fA-F]{6})\"\),$/\1/p" "${typ}" | sed -n 1p
+}
+
 # Succeed when a foreground token reads on a background colour at 4.5:1.
-# $1 preset. $2 mode. $3 foreground token. $4 background token.
+# $1 foreground token. $2 background token.
 readable() {
 	local fg bg
-	fg="$(preset_value "$1" "$2" "$3")"
-	bg="$(preset_value "$1" "$2" "$4")"
+	fg="$(typ_value "$1")"
+	bg="$(typ_value "$2")"
 	[ -n "${fg}" ] && [ -n "${bg}" ] && awk -v r="$(ratio "${fg}" "${bg}")" 'BEGIN { exit !(r >= 4.5) }'
 }
 
 # Succeed when the text and the attribution of the preset pass 4.5:1 on their backgrounds.
 # $1 preset.
 contrast_ok() {
-	local preset="$1" mode=light
-	[ "${preset}" != terminal ] || mode=dark
-	case "${preset}" in
-	gold) readable gold light ink paper && readable gold light accent-text paper ;;
-	mono) readable mono light ink paper && readable mono light muted paper && readable mono light paper accent ;;
-	quarto) readable quarto light ink card && readable quarto light accent-text tint ;;
-	terminal) readable terminal "${mode}" ink paper && readable terminal "${mode}" muted paper && readable terminal "${mode}" accent-text paper ;;
+	case "$1" in
+	gold) readable ink paper && readable accent-text paper ;;
+	mono) readable ink paper && readable muted paper && readable paper accent ;;
+	quarto) readable ink card && readable accent-text tint ;;
+	terminal) readable ink paper && readable muted paper && readable accent-text paper ;;
 	esac
 }
 

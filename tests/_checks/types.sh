@@ -242,8 +242,9 @@ long_title_clear() {
 				band = height - 25 / 25.4 * 72
 			}
 			$2 < bottom && $3 > left { bad = 1 }
+			$4 > band && !($2 in lines) { lines[$2] = 1; count++ }
 			$2 < band && $4 > band { bad = 1 }
-			END { exit bad }'
+			END { exit (bad || count > 1) }'
 }
 
 # Succeed when the book has its cover, its contents, the divider and the contents page of its first
