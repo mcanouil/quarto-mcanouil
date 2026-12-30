@@ -152,7 +152,7 @@ slide_has_class() {
 # Succeed when a slide is a content slide: no section class and no ground.
 # $1 slide id.
 content_slide() {
-	[ -n "$(slide_field "$1" 1)" ] && ! slide_has_class "$1" kit-section && ! slide_has_class "$1" kit-ground
+	slide_lacks_class "$1" kit-section && ! slide_has_class "$1" kit-ground
 }
 
 # Succeed when a slide is a dark content slide.
@@ -534,28 +534,27 @@ colours_readable() {
 # scratch directory, so the artefacts stay out of the tests directory, with
 # the accepted findings of _axe-baseline.json.
 axe_clean() {
-	local scratch name slide status=0
+	local scratch name status=0
 	scratch="$(mktemp -d)"
 	name="$(basename "${output%.html}")"
 	command cp -R "${output%.html}_files" "${scratch}/"
 	command cp "${tests_dir}/_axe-baseline.json" "${scratch}/"
-	while IFS= read -r slide; do
-		python3 -I - "${output}" "${scratch}/${name}-${slide}.html" "${slide}" <<'PY'
+	python3 -I - "${output}" "${scratch}/${name}" "$(cut -f 1 <<<"${slides}")" <<'PY'
 import json
 import sys
 
-source, copy, slide = sys.argv[1:4]
-move = """<script>(function wait() {
+source, prefix, slides = sys.argv[1:4]
+with open(source, encoding="utf-8") as handle:
+    head, tag, tail = handle.read().rpartition("</body>")
+for slide in slides.splitlines():
+    move = """<script>(function wait() {
   if (!(window.Reveal && Reveal.isReady())) { return setTimeout(wait, 20); }
   var indices = Reveal.getIndices(document.getElementById(%s));
   Reveal.slide(indices.h, indices.v);
 })();</script>""" % json.dumps(slide)
-with open(source, encoding="utf-8") as handle:
-    head, tag, tail = handle.read().rpartition("</body>")
-with open(copy, "w", encoding="utf-8") as handle:
-    handle.write(head + move + tag + tail)
+    with open("%s-%s.html" % (prefix, slide), "w", encoding="utf-8") as handle:
+        handle.write(head + move + tag + tail)
 PY
-	done < <(cut -f 1 <<<"${slides}")
 	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 1500) || status=$?
 	rm -rf "${scratch}"
 	return "${status}"

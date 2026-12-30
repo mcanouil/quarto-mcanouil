@@ -272,7 +272,7 @@ solutions_hidden() {
 # after its exercise box.
 solution_links_follow_boxes() {
 	local page pages first status=0
-	grep -qF 'Solution: page' <<<"$(pdftotext "${output}" -)" || {
+	grep -qF 'Solution: page' <<<"${text}" || {
 		printf '# no solution link in the PDF\n'
 		return 1
 	}

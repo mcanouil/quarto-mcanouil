@@ -242,7 +242,7 @@ long_title_clear() {
 				band = height - 25 / 25.4 * 72
 			}
 			$2 < bottom && $3 > left { bad = 1 }
-			$4 > band && !($2 in lines) { lines[$2] = 1; count++ }
+			$4 > band && !seen[$2]++ { count++ }
 			$2 < band && $4 > band { bad = 1 }
 			END { exit (bad || count > 1) }'
 }

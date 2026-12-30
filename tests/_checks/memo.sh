@@ -166,7 +166,7 @@ long_title_clear() {
 			top_band = height - band
 		}
 		$2 < bottom && $3 > left { bad = 1 }
-		$4 > top_band && !($2 in lines) { lines[$2] = 1; count++ }
+		$4 > top_band && !seen[$2]++ { count++ }
 		$2 < top_band && $4 > top_band { bad = 1 }
 		END { exit (bad || count > 1) }' || return 1
 	last_y="$(page_words 1 | awk '$5 == "stop" { print $4; exit }')"
