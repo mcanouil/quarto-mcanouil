@@ -299,7 +299,7 @@ require_browser() {
 # $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark", "row"
 # or nothing. $4 kind: title (default), components, nav, workshop, page or a11y.
 measure() {
-	local page frame dump scheme=light
+	local page frame dump scheme=light served server port
 	page="$(dirname "${output}")/.measure-$$-page.html"
 	frame="$(dirname "${output}")/.measure-$$-frame.html"
 	[ "${3:-}" = dark ] && scheme=dark
@@ -346,12 +346,16 @@ open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="m
 <script>window.addEventListener("message", (e) => document.body.setAttribute("data-mc-measure", e.data));</script>
 </body></html>""")
 PY
-	# quarto.js is a module script, which a file:// page cannot load without this flag.
+	need node
+	exec {served}< <(exec node "${tests_dir}/_checks/serve.mjs" "${tests_dir}")
+	server=$!
+	read -r port <&"${served}"
 	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --use-mock-keychain --hide-scrollbars \
-		--allow-file-access-from-files \
 		"--blink-settings=preferredColorScheme=$([ "${scheme}" = dark ] && echo 0 || echo 1)" \
 		--window-size=1600,1000 --virtual-time-budget=8000 --run-all-compositor-stages-before-draw \
-		--dump-dom "file://${frame}" 2>/dev/null || true)"
+		--dump-dom "http://127.0.0.1:${port}/${frame#"${tests_dir}/"}" 2>/dev/null || true)"
+	kill "${server}"
+	exec {served}<&-
 	if [ -f "${page}.copies" ]; then
 		while IFS= read -r copy; do rm -f "${copy}"; done <"${page}.copies"
 	fi

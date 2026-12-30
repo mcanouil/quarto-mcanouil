@@ -18,7 +18,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { serve } from "./serve.mjs";
 
 const [browser, page, width, height] = process.argv.slice(2);
 if (!browser || !page) {
@@ -30,8 +30,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = mkdtempSync(join(tmpdir(), "mc-overlap-"));
 const child = spawn(browser, [
   "--headless=new", "--disable-gpu", "--no-first-run", "--use-mock-keychain", "--hide-scrollbars",
-  // quarto.js is a module script, which a file:// page cannot load without this.
-  "--allow-file-access-from-files", "--remote-debugging-port=0", `--user-data-dir=${profile}`, `--window-size=${width || 1440},${height || 900}`,
+  "--remote-debugging-port=0", `--user-data-dir=${profile}`, `--window-size=${width || 1440},${height || 900}`,
   "about:blank",
 ], { stdio: "ignore" });
 
@@ -68,10 +67,11 @@ const finish = async (result, code) => {
 };
 
 try {
+  const url = (await serve(process.cwd())).urlOf(page);
   const portFile = join(profile, "DevToolsActivePort");
   for (let i = 0; i < 100 && !existsSync(portFile); i++) await sleep(100);
   const port = readFileSync(portFile, "utf8").split("\n")[0];
-  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${pathToFileURL(page).href}`, { method: "PUT" })).json();
+  const target = await (await fetch(`http://127.0.0.1:${port}/json/new?${url}`, { method: "PUT" })).json();
   const socket = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
     socket.onopen = resolve;
