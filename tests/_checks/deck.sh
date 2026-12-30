@@ -528,14 +528,33 @@ colours_readable() {
 	awk '$4 + 0 < $5 + 0 { print "# low contrast: " $0; bad = 1 } END { exit bad }' <<<"${colours}" && [ "${missing}" = 0 ]
 }
 
-# Succeed when axe-core finds no violation in the deck. The scan runs on a
-# copy, so its artefacts stay out of the tests directory.
+# Succeed when axe-core finds no violation on any slide of the deck. `quarto
+# call axe` sees only the slide that a deck opens on, so it scans one copy of
+# the deck for each slide, which moves to that slide. The copies are in a
+# scratch directory, so the artefacts stay out of the tests directory.
 axe_clean() {
-	local scratch name status=0
+	local scratch name slide status=0
 	scratch="$(mktemp -d)"
-	name="$(basename "${output}")"
-	command cp -R "${output}" "${output%.html}_files" "${scratch}/"
-	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}") || status=$?
+	name="$(basename "${output%.html}")"
+	command cp -R "${output%.html}_files" "${scratch}/"
+	while IFS= read -r slide; do
+		python3 -I - "${output}" "${scratch}/${name}-${slide}.html" "${slide}" <<'PY'
+import json
+import sys
+
+source, copy, slide = sys.argv[1:4]
+move = """<script>(function wait() {
+  if (!(window.Reveal && Reveal.isReady())) { return setTimeout(wait, 20); }
+  var indices = Reveal.getIndices(document.getElementById(%s));
+  Reveal.slide(indices.h, indices.v);
+})();</script>""" % json.dumps(slide)
+with open(source, encoding="utf-8") as handle:
+    head, tag, tail = handle.read().rpartition("</body>")
+with open(copy, "w", encoding="utf-8") as handle:
+    handle.write(head + move + tag + tail)
+PY
+	done < <(cut -f 1 <<<"${slides}")
+	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 1500) || status=$?
 	rm -rf "${scratch}"
 	return "${status}"
 }
