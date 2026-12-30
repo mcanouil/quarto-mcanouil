@@ -20,7 +20,6 @@
 local kit = require('kit')
 local ctx = kit.ctx
 local workshop = kit.loader.common('workshop')
-local terminal = kit.loader.common('terminal')
 local document = require('document')
 
 local M = {}
@@ -126,23 +125,15 @@ local function code_block(block)
   if format == nil then
     return nil
   end
-  local lines = terminal.parse(block, ctx)
-  if lines == nil then
+  local blocks, css = workshop.terminal_block(block, format, terminals + 1, ctx)
+  if blocks == nil then
     return nil
   end
-  local label = ctx.label('kit-terminal')
-  if format == 'typst' then
-    if (block.attributes['code-window-auto-label'] or '') == '' then
-      block.attributes['code-window-auto-label'] = label
-    end
-    return terminal.typst(lines, { block = block })
-  end
   terminals = terminals + 1
-  local result = terminal[format](lines, { block = block, index = terminals, label = label })
-  if result.css ~= '' then
-    terminal_css[#terminal_css + 1] = result.css
+  if css ~= '' then
+    terminal_css[#terminal_css + 1] = css
   end
-  return result.block
+  return blocks
 end
 
 --- Write the workshop blocks and the solutions of a workshop, and the style

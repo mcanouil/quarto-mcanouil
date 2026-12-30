@@ -8,8 +8,8 @@
 --- `references`, are not numbered and move to the end of a single document;
 --- typst-extras, which runs after this filter, then puts the `appendix` and
 --- `supplementary` sections after them. In a book project the appendices are
---- the `book.appendices` chapters, kept in place and numbered A.1 here,
---- because typst-extras leaves them to the book.
+--- the `book.appendices` chapters, kept in place and numbered A.1 by the
+--- common `chapters` module, because typst-extras leaves them to the book.
 --- Places the bibliography where the `refs` div is. After typst-extras, marks
 --- a level-1 heading inside a callout or a div as nested with the common
 --- `chapters` module, so it starts no chapter page and no running header names
@@ -36,27 +36,8 @@ local CLOSING_TYPES = { report = true, article = true, memo = true, workshop = t
 --- @type string[] Special section kinds that a class marks.
 M.SPECIAL = { 'references' }
 
---- @type table<string, string> Heading numbering of each special section kind that starts with Typst code:
---- the appendices of a book.
-M.NUMBERING = { appendix = '"A.1"' }
-
 --- @type string Class of the code block that holds the front matter of a book chapter.
 local TITLE_BLOCK_CLASS = 'quarto-title-block'
-
---- @type string Pattern of the marker that Quarto writes before each book item.
-local BOOK_MARKER = '^<!%-%- quarto%-file%-metadata: ([^ ]+) %-%->$'
-
---- Answer the Typst code that starts a special section: the heading counter
---- restarts, the numbering changes, and the `kit-part` state names the kind.
---- @param kind string `appendix`, for the appendices of a book
---- @return string Typst code, at the top level of the document
-function M.section_start(kind)
-  return table.concat({
-    '#counter(heading).update(0)',
-    string.format('#kit-part.update("%s")', kind),
-    string.format('#set heading(numbering: %s)', M.NUMBERING[kind]),
-  }, '\n')
-end
 
 --- Answer the special section kind of a block.
 --- @param block pandoc.Block
@@ -127,146 +108,6 @@ function M.title_block_description(block)
   end
   local description = pandoc.read(block.text, 'markdown').meta.description
   return description ~= nil and pandoc.utils.stringify(description) or nil
-end
-
---- Answer the book item that a marker block announces.
---- Upstream: none filed (filters have no API for the type of a book item)
---- Remove when: Quarto gives filters the type of a book item.
---- @param block pandoc.Block
---- @return table|nil Book item, with `bookItemType`, or nil when the block is not a marker
-local function book_item(block)
-  if block.t ~= 'RawBlock' or block.format ~= 'html' then
-    return nil
-  end
-  local encoded = block.text:match(BOOK_MARKER)
-  if encoded == nil then
-    return nil
-  end
-  local item = quarto.json.decode(quarto.base64.decode(encoded))
-  return item.bookItemType ~= nil and item or nil
-end
-
---- Answer whether a block holds a book item marker of type appendix: the
---- marker itself, or the part divider that Quarto wraps around it.
---- @param block pandoc.Block
---- @return boolean|nil `true` for an appendix, `false` for another book item, nil for no marker
-local function appendix_marker(block)
-  local blocks = block.t == 'Div' and block.content or { block }
-  for _, inner in ipairs(blocks) do
-    local item = book_item(inner)
-    if item ~= nil then
-      return item.bookItemType == 'appendix'
-    end
-  end
-  return nil
-end
-
---- Start the appendices of a book with the first appendix item, and mark the
---- headings of the references unnumbered. The start goes inside the part
---- divider that Quarto wraps around the marker, when there is one, so that it
---- comes after the blocks that typst-extras puts before the divider to end a
---- supplementary part, which restore the heading counter.
---- @param blocks pandoc.Blocks Document blocks
---- @return pandoc.Blocks|nil Blocks, or nil when the document is not a book
-local function number_book(blocks)
-  local result = pandoc.Blocks({})
-  local is_book, in_appendix, in_references = false, false, false
-  for _, block in ipairs(blocks) do
-    local appendix = appendix_marker(block)
-    if appendix ~= nil then
-      is_book = true
-      if appendix and not in_appendix then
-        in_appendix = true
-        local start = pandoc.RawBlock('typst', M.section_start('appendix'))
-        if block.t == 'Div' then
-          block.content:insert(1, start)
-        else
-          result:insert(start)
-        end
-      end
-    end
-    in_references = mark_references(block, in_references)
-    result:insert(block)
-  end
-  return is_book and result or nil
-end
-
---- Answer the text of a metadata value, with the text of raw inlines kept:
---- Quarto passes paths to Typst as raw Typst inlines.
---- @param value any Metadata value
---- @return string Text
-local function raw_text(value)
-  if pandoc.utils.type(value) == 'Inlines' then
-    value = value:walk({ RawInline = function(raw) return pandoc.Str(raw.text) end })
-  end
-  return pandoc.utils.stringify(value)
-end
-
---- Format a metadata list of bibliography files as a Typst array of strings.
---- @param value any `bibliography` metadata
---- @return string Typst array
-local function bibliography_files(value)
-  local files = pandoc.utils.type(value) == 'List' and value or { value }
-  local quoted = {}
-  for _, file in ipairs(files) do
-    quoted[#quoted + 1] = escape.typst_string(raw_text(file))
-  end
-  return '(' .. table.concat(quoted, ', ') .. ',)'
-end
-
---- Answer whether the document cites a source: a citation in the content or in the metadata, or a `nocite` entry.
---- @param doc pandoc.Pandoc
---- @return boolean
-local function cites_something(doc)
-  if doc.meta.nocite ~= nil then
-    return true
-  end
-  local found = false
-  doc:walk({
-    Cite = function()
-      found = true
-    end,
-  })
-  return found
-end
-
---- Place the bibliography in the `refs` div, with no title of its own, and
---- clear the `bibliography` metadata so the template does not add a second one.
---- The style is a quoted Typst string, because Quarto escapes the CSL path.
---- Upstream: https://github.com/quarto-dev/quarto-cli/issues/8710
---- Upstream: https://github.com/quarto-dev/quarto-cli/issues/11552
---- Remove when: the minimum Quarto version includes both fixes.
----
---- A document that cites nothing and has no `nocite` entry gets no bibliography at all: Quarto would write a
---- `#bibliography` call for the file, and Typst would print an empty "Bibliography" heading.
---- @param doc pandoc.Pandoc
---- @return pandoc.Pandoc
-local function place_bibliography(doc)
-  if doc.meta.bibliography == nil then
-    return doc
-  end
-  if not cites_something(doc) then
-    doc.meta.bibliography = nil
-    return doc
-  end
-  local placed = false
-  local call = '#bibliography(' .. bibliography_files(doc.meta.bibliography) .. ', title: none'
-  if doc.meta.csl ~= nil then
-    call = call .. ', style: ' .. escape.typst_string(raw_text(doc.meta.csl))
-  end
-  call = call .. ')'
-  doc.blocks = doc.blocks:walk({
-    Div = function(div)
-      if div.identifier == 'refs' and not placed then
-        placed = true
-        return pandoc.RawBlock('typst', call)
-      end
-    end,
-  })
-  if placed then
-    doc.meta.bibliography = nil
-  end
-  return doc
 end
 
 --- Answer the value of a string metadata key.
@@ -361,7 +202,16 @@ local function arrange(doc)
   if not quarto.doc.is_format('typst') then
     return doc
   end
-  doc.blocks = number_book(doc.blocks) or M.reorder(doc.blocks)
+  local book = chapters.number_appendices(doc.blocks)
+  if book == nil then
+    doc.blocks = M.reorder(doc.blocks)
+  else
+    local in_references = false
+    for _, block in ipairs(book) do
+      in_references = mark_references(block, in_references)
+    end
+    doc.blocks = book
+  end
   if CLOSING_TYPES[meta_text(doc.meta, 'mcanouil-type')] then
     local matter = top_level(end_matter.blocks(doc.meta, 'typst', { framed = true }, ctx))
     local closing_set = kit.options(doc.meta).closing
@@ -370,7 +220,7 @@ local function arrange(doc)
     end
     doc.blocks = end_matter.place(doc.blocks, matter)
   end
-  return place_bibliography(doc)
+  return kit.loader.common('bibliography').place(doc, {})
 end
 
 --- Answer the depth of the chapter contents of a full report, from

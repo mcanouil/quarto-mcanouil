@@ -344,7 +344,7 @@ code span:is(.al, .er) {
   color: var(--mc-important-text);
 }
 
-// The selected line band of `common/scss/code.scss` mixes 16% of the accent
+// The selected line band of `_vendor/quarto-kit/code.scss` mixes 16% of the accent
 // into the code surface, which takes some of the syntax colours above below 4.5:1
 // (WCAG 1.4.3). It mixes 8% of the accent into the paper in the light scheme,
 // and into the code surface in the dark scheme.

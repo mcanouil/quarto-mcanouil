@@ -34,7 +34,7 @@ no_hex_outside_presets() {
 # Succeed when no en dash or em dash sits in the source of the extension.
 no_dashes_in_source() {
 	local dir found=""
-	for dir in lua typst html revealjs common; do
+	for dir in lua typst html revealjs _vendor/quarto-kit; do
 		found+="$(grep -rn $'\u2013\|\u2014' "${ext_dir}/${dir}" || true)"
 	done
 	[ -z "${found}" ] || printf '# found: %s\n' "${found}"
@@ -77,8 +77,8 @@ partials_own_names() {
 	}
 	while read -r partial; do
 		name="$(basename "${partial}")"
-		case "${partial}" in common/* | typst-template.typ | typst-show.typ | */typst-template.typ | */typst-show.typ) continue ;; esac
-		if [ -e "${quarto_dir}/${name}" ] || [ -e "${ext_dir}/common/typst/${name}" ]; then
+		case "${partial}" in _vendor/quarto-kit/* | typst-template.typ | typst-show.typ | */typst-template.typ | */typst-show.typ) continue ;; esac
+		if [ -e "${quarto_dir}/${name}" ] || [ -e "${ext_dir}/_vendor/quarto-kit/${name}" ]; then
 			found+="${partial} "
 		fi
 	done < <(sed -nE 's/^[[:space:]]+- (.+\.typ)$/\1/p' "${ext_dir}/_extension.yml" | sort -u)
@@ -89,7 +89,7 @@ partials_own_names() {
 expect "no-sass-colour-fns" "no Sass colour function on a preset token" no_sass_colour_fns
 expect "no-hex-outside-presets" "no hex colour in lua/, typst/, html/ or revealjs/" no_hex_outside_presets
 expect "no-label-text-outside-language-files" "no label text in lua/ or typst/" no_label_text_outside_language_files
-expect "no-dashes-in-source" "no U+2013 or U+2014 in lua/, typst/, html/, revealjs/ or common/" no_dashes_in_source
+expect "no-dashes-in-source" "no U+2013 or U+2014 in lua/, typst/, html/, revealjs/ or _vendor/quarto-kit/" no_dashes_in_source
 expect "bundled-filters-run" "every filter of the embedded tools runs from a format, at its own position" bundled_filters_run
 expect "type-dispatch-no-flags" "no 'if type ==' in typst/" type_dispatch_no_flags
 expect "partials-own-names" "no local Typst partial named as a Quarto or a common partial" partials_own_names

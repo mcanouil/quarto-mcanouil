@@ -36,7 +36,7 @@ css_matches() {
 }
 
 expect "a11y-focus-ring" "the 3px focus ring in the link colour" \
-	css_matches 'outline:3px solid var\(--kit-link\)'
+	css_matches 'outline:3px solid var\(--kit-focus, ?var\(--kit-link\)\)'
 expect "a11y-focus-forced" "the Highlight focus ring in forced colours" \
 	css_matches 'forced-colors: *active\)\{[^}]*focus-visible[^}]*\{outline-color:Highlight'
 expect "a11y-skip-link-look" "the skip link in the corners and the font of the preset" \

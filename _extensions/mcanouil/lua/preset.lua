@@ -9,7 +9,7 @@
 --- stops, and logs each lifted preset or user colour. HTML and Reveal.js get
 --- the `--kit-*` tokens in the `kit-tokens` dependency, with the `--mc-*`
 --- names mapped to them; Typst gets the `kit-tokens`, `kit-scheme` and
---- `kit-preset` metadata, which `common/typst/tokens.typ` reads, and the
+--- `kit-preset` metadata, which `_vendor/quarto-kit/tokens.typ` reads, and the
 --- corner motif of the preset with its shapes from the common `motifs`
 --- module, as `mcanouil-motif`.
 
@@ -33,7 +33,7 @@ M.FONT_ROLES = { 'base', 'headings', 'monospace' }
 --- @type table<string, string> CSS custom property of each font role.
 M.FONT_VARIABLES = { base = '--mc-font-base', headings = '--mc-font-headings', monospace = '--mc-font-mono' }
 
---- @type string Class of the Reveal.js slides that use the dark ground, as `common/lua/deck.lua` sets it.
+--- @type string Class of the Reveal.js slides that use the dark ground, as `_vendor/quarto-kit/deck.lua` sets it.
 M.GROUND_CLASS = 'kit-ground'
 
 --- @type string Scope of the deck tokens: `:root:root` wins over the `:root` rules of Reveal.js plugins and of later stylesheets.

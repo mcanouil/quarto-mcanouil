@@ -45,11 +45,6 @@ cases['sections-reorder-keeps-plain'] = function()
   assert_equal(texts(sections.reorder(blocks)), 'Intro|a', 'no special section')
 end
 
-cases['sections-start-numbering'] = function()
-  assert_equal(sections.section_start('appendix'):find('numbering: "A.1"', 1, true) ~= nil, true, 'appendix A.1')
-  assert_equal(sections.NUMBERING.supplementary, nil, 'supplementary numbering is left to typst-extras')
-end
-
 cases['sections-title-block-description'] = function()
   local block = pandoc.CodeBlock('---\ntitle: Design\ndescription: How it was set up.\n---\n', pandoc.Attr('', { 'quarto-title-block' }))
   assert_equal(sections.title_block_description(block), 'How it was set up.', 'description of the chapter front matter')

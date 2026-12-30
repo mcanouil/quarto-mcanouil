@@ -12,7 +12,7 @@ local function find_loader()
   local here = debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './'
   local extensions = here .. '../../_extensions/'
   for _, name in ipairs(pandoc.system.list_directory(extensions)) do
-    local path = extensions .. name .. '/common/lua/loader.lua'
+    local path = extensions .. name .. '/_vendor/quarto-kit/loader.lua'
     local file = io.open(path, 'r')
     if file ~= nil then
       file:close()
@@ -22,7 +22,7 @@ local function find_loader()
       return package.loaded[path]
     end
   end
-  error('no _extensions/<name>/common/lua/loader.lua found under ' .. extensions)
+  error('no _extensions/<name>/_vendor/quarto-kit/loader.lua found under ' .. extensions)
 end
 
 local loader = find_loader()

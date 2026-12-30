@@ -57,7 +57,7 @@ cases['labels-files-same-placeholders'] = function()
 end
 
 cases['labels-common-files-same-placeholders'] = function()
-  local dir = helpers.loader.common_dir() .. 'labels/'
+  local dir = helpers.loader.common_dir()
   local english = assert(common_labels.read(dir .. '_language.yml'), 'cannot open common _language.yml')
   for _, lang in ipairs(LANGUAGES) do
     local name = '_language-' .. lang .. '.yml'

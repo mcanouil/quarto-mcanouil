@@ -95,6 +95,7 @@ $workshop-handout.typ()$
 //   workshop session and duration.
 // - body: the content of the document.
 #let mcanouil-document(type, layout, kind, meta, body) = {
+  show: kit-fit-body
   let tokens = meta.tokens
   let fonts = meta.fonts
   set document(title: meta.at("title", default: meta.at("document-title", default: "")))
@@ -113,7 +114,7 @@ $if(mcanouil-margin-column)$
 
 // A table too wide for the text column at the smallest table size spreads into
 // the margin column.
-#let mc-fit-table = mc-fit-table.with(wide: wideblock.with(side: "outer"))
+#let kit-fit-table = kit-fit-table.with(wide: wideblock.with(side: "outer"))
 $else$
 
 // A type with no margin column shows Quarto's margin notes, margin figures

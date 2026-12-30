@@ -208,7 +208,7 @@
     return page ? page.querySelector(".slide-background") : Reveal.getSlideBackground(section);
   }
 
-  // The box of the motif that common/scss/deck.scss draws in the ::after of
+  // The box of the motif that _vendor/quarto-kit/deck.scss draws in the ::after of
   // the background of a slide with the kit-motif class, in window pixels,
   // and the motif image.
   function motifBox(section) {

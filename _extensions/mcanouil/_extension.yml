@@ -57,19 +57,19 @@ contributes:
       title-block-banner: true
       lightbox: auto
       template-partials:
-        - common/html/title-block.html
+        - _vendor/quarto-kit/title-block.html
       include-after-body:
-        - file: common/html/a11y-document.html
+        - file: _vendor/quarto-kit/a11y-document.html
       theme:
         light:
-          - common/scss/mixins.scss
-          - common/scss/a11y.scss
-          - common/scss/code.scss
-          - common/scss/content.scss
-          - common/scss/mermaid.scss
-          - common/scss/print.scss
-          - common/scss/title-block.scss
-          - common/scss/workshop.scss
+          - _vendor/quarto-kit/mixins.scss
+          - _vendor/quarto-kit/a11y.scss
+          - _vendor/quarto-kit/code.scss
+          - _vendor/quarto-kit/content.scss
+          - _vendor/quarto-kit/mermaid.scss
+          - _vendor/quarto-kit/print.scss
+          - _vendor/quarto-kit/title-block.scss
+          - _vendor/quarto-kit/workshop.scss
           - html/tokens.scss
           - html/base.scss
           - html/components.scss
@@ -82,14 +82,14 @@ contributes:
           - html/workshop.scss
           - html/decoration.scss
         dark:
-          - common/scss/mixins.scss
-          - common/scss/a11y.scss
-          - common/scss/code.scss
-          - common/scss/content.scss
-          - common/scss/mermaid.scss
-          - common/scss/print.scss
-          - common/scss/title-block.scss
-          - common/scss/workshop.scss
+          - _vendor/quarto-kit/mixins.scss
+          - _vendor/quarto-kit/a11y.scss
+          - _vendor/quarto-kit/code.scss
+          - _vendor/quarto-kit/content.scss
+          - _vendor/quarto-kit/mermaid.scss
+          - _vendor/quarto-kit/print.scss
+          - _vendor/quarto-kit/title-block.scss
+          - _vendor/quarto-kit/workshop.scss
           - html/tokens.scss
           - html/base.scss
           - html/components.scss
@@ -122,15 +122,15 @@ contributes:
         typst-extras:
           math-alt-fallback: tex
       template-partials:
-        - common/typst/tokens.typ
-        - common/typst/elements.typ
-        - common/typst/motifs.typ
-        - common/typst/chrome.typ
-        - common/typst/authors.typ
-        - common/typst/title.typ
-        - common/typst/toc.typ
-        - common/typst/closing.typ
-        - common/typst/workshop.typ
+        - _vendor/quarto-kit/tokens.typ
+        - _vendor/quarto-kit/elements.typ
+        - _vendor/quarto-kit/motifs.typ
+        - _vendor/quarto-kit/chrome.typ
+        - _vendor/quarto-kit/authors.typ
+        - _vendor/quarto-kit/title.typ
+        - _vendor/quarto-kit/toc.typ
+        - _vendor/quarto-kit/closing.typ
+        - _vendor/quarto-kit/workshop.typ
         - typst/lib/preset.typ
         - typst/lib/logo.typ
         - typst/lib/frame.typ
@@ -166,7 +166,7 @@ contributes:
         - tabset
         - codefrag
       template-partials:
-        - common/revealjs/title-slide.html
+        - _vendor/quarto-kit/title-slide.html
       code-annotations: select
       slide-number: c/t
       progress: true
@@ -175,11 +175,11 @@ contributes:
       margin: 0
       center-title-slide: false
       theme:
-        - common/scss/mixins.scss
-        - common/scss/a11y.scss
-        - common/scss/deck.scss
-        - common/scss/mermaid.scss
-        - common/scss/workshop.scss
+        - _vendor/quarto-kit/mixins.scss
+        - _vendor/quarto-kit/a11y.scss
+        - _vendor/quarto-kit/deck.scss
+        - _vendor/quarto-kit/mermaid.scss
+        - _vendor/quarto-kit/workshop.scss
         - revealjs/theme.scss
         - revealjs/slides.scss
         - revealjs/workshop.scss

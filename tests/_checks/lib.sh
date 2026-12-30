@@ -195,7 +195,7 @@ pdf_header() {
 # A dark only preset (`scheme: dark`) answers its dark value for both schemes.
 # $1 preset name. $2 scheme, light or dark. $3 token.
 preset_value() {
-	local file="${ext_dir}/common/presets/$1.yml" mode="$2"
+	local file="${ext_dir}/_vendor/quarto-kit/$1.yml" mode="$2"
 	grep -q '^scheme: dark' "${file}" && mode=dark
 	awk -v mode="${mode}:" -v token="  $3:" '
 		/^[^ #]/ { in_mode = ($1 == mode) }

@@ -1,0 +1,20 @@
+---
+title: Labels
+lang: fr-CA
+language:
+  kit-ws-exercise: Atelier pratique
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A region falls back to its language, and a core label that the document replaces wins.
+    mcanouil-typst:
+      ensureTypstFileRegexMatches:
+        - ['"kit-ws-exercise": "Atelier pratique"', '"kit-ws-answer": "Solution"']
+        - ['"kit-ws-exercise": "Exercice"']
+---
+
+A paragraph.

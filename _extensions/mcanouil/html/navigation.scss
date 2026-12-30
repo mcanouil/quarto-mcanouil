@@ -46,7 +46,7 @@ body {
   font-family: var(--mc-font-ui);
 }
 
-// The contents card of `common/scss/content.scss`, with one indent for each
+// The contents card of `_vendor/quarto-kit/content.scss`, with one indent for each
 // level, from the start edge, so a right-to-left page mirrors it. The current
 // entry takes 8% of the accent, where the 12% of the card takes the accent
 // text of the gold preset below 4.5:1 (WCAG 1.4.3).
@@ -329,7 +329,7 @@ aside,
   font-weight: 700;
 }
 
-// The "In this chapter" list of `common/scss/content.scss` in the corners and
+// The "In this chapter" list of `_vendor/quarto-kit/content.scss` in the corners and
 // the font of the preset.
 .kit-chapter-contents {
   border-radius: var(--mc-radius);

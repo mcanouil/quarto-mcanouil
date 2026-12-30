@@ -7,7 +7,7 @@
 --- filter of the embedded extension, so a project that keeps its own copy of
 --- code-window runs that copy only. The filter marks a window that holds a
 --- derived filename with `code-window-auto`, which
---- `common/html/code-blocks.html` reads.
+--- `_vendor/quarto-kit/code-blocks.html` reads.
 
 local embedded = require(quarto.utils.resolve_path('../_vendor/quarto-lua-modules/embedded.lua'):gsub('%.lua$', ''))
 local file = quarto.utils.resolve_path('../_extensions/mcanouil/code-window/post-render.lua')

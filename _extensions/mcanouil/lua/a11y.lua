@@ -6,9 +6,9 @@
 --- @description Warns once for each figure or image with no alt text, with
 --- the vendored `alt-text.lua`.
 --- An HTML page gets the `#kit-labels` element, which
---- `common/html/a11y-document.html` reads.
+--- `_vendor/quarto-kit/a11y-document.html` reads.
 --- In Typst, each task list becomes a `kit-task-list` call whose boxes give
---- their state as alternative text, with `common/lua/typst-pdfua.lua`.
+--- their state as alternative text, with `_vendor/quarto-kit/typst-pdfua.lua`.
 
 local kit = require('kit')
 
@@ -21,9 +21,9 @@ local M = {}
 --- Write the labels element of an HTML page.
 --- @return nil
 local function on_meta()
-  if quarto.doc.is_format('html') and not quarto.doc.is_format('revealjs') then
+  if quarto.doc.is_format('html') then
     -- Escape every `<`, so the text cannot open a comment or a tag inside the script.
-    local json = quarto.json.encode(kit.labels()):gsub('<', '\\u003c')
+    local json = quarto.json.encode(kit.labels.all()):gsub('<', '\\u003c')
     quarto.doc.include_text('in-header', '<script id="kit-labels" type="application/json">' .. json .. '</script>')
   end
   return nil

@@ -162,7 +162,7 @@ dark_content_slide() {
 }
 
 # Succeed when a slide is on the ground: the ground and motif classes, the
-# dark background class and the dark state. `common/scss/deck.scss` paints the
+# dark background class and the dark state. `_vendor/quarto-kit/deck.scss` paints the
 # ground gradient of the preset on the background of these slides.
 # $1 slide id.
 on_ground() {
@@ -241,7 +241,7 @@ footer_own() {
 }
 
 # Succeed when only the four ground slides carry the motif, and the motif is
-# no element of the page: `common/scss/deck.scss` draws it on the slide
+# no element of the page: `_vendor/quarto-kit/deck.scss` draws it on the slide
 # background, out of the accessibility tree.
 motif_hidden() {
 	[ "$(awk -F '\t' '{ n += $7 } END { print n + 0 }' <<<"${slides}")" = 4 ] &&

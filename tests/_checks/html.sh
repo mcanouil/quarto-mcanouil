@@ -451,7 +451,7 @@ check_title() {
 	expect "html-skip-link-style-${preset}" "a visible focus style for the skip link" \
 		css_has "${light_css}" '#quarto-skip-link:focus\{[^}]*var\(--kit-link\)'
 	expect "html-focus-ring-${preset}" "3px focus rings in the link colour" \
-		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:3px solid var\(--kit-link\)'
+		css_has "${light_css}" 'focus-visible[^{]*\{[^}]*outline:3px solid var\(--kit-focus, ?var\(--kit-link\)\)'
 
 	for name in title-block-kit-kicker title-block-h1 title-block-kit-title-rule-gilded title-block-subtitle title-block-kit-authors \
 		title-block-kit-affiliations title-block-kit-author-legends title-block-kit-meta title-block-kit-abstract \
@@ -845,7 +845,7 @@ check_toc() {
 	expect "html-toc-wrap-${preset}" "long titles wrap, and nothing overflows the contents" \
 		measured "${measures}" 'any(e["lines"] >= 2 for e in m["toc"]["entries"]) and not any(e["overflow"] for e in m["toc"]["entries"] if e["shown"]) and not m["toc"]["overflowX"]' \
 		'([(e["text"], e["lines"], e["overflow"]) for e in m["toc"]["entries"]], m["toc"]["overflowX"])'
-	expect "html-toc-aria-current-${preset}" "aria-current on the current contents entry, from common/html/toc-card.html" \
+	expect "html-toc-aria-current-${preset}" "aria-current on the current contents entry, from _vendor/quarto-kit/toc-card.html" \
 		measured "${measures}" 'm["toc"]["current"]["ariaCurrent"] == "location"' 'm["toc"]["current"]'
 	expect "html-toc-current-cue-${preset}" "the current entry told from the others by more than colour" \
 		measured "${measures}" "set(m['toc']['current']['cues']) & ${NON_COLOUR_CUE}" 'm["toc"]["current"]'

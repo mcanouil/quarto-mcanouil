@@ -47,12 +47,7 @@ M.TITLE_LOGO_TYPES = { report = true, article = true, workshop = true }
 --- Answer an SVG as a CSS `url()` value, a data URL.
 --- @param svg string SVG markup
 --- @return string CSS `url()` value
-function M.svg_url(svg)
-  local encoded = svg:gsub('[^%w%-%._~:/=,;]', function(char)
-    return string.format('%%%02X', char:byte())
-  end)
-  return 'url("data:image/svg+xml,' .. encoded .. '")'
-end
+M.svg_url = kit.loader.common('data-uri').svg_url
 
 --- Answer a motif as a CSS image for a mask: a data URL of the SVG with every
 --- shape in black, since an image cannot read the custom properties of the
@@ -165,7 +160,7 @@ end
 --- @param meta table Document metadata
 --- @return boolean
 local function in_site(meta)
-  return meta.book ~= nil or engine.project_kind(meta) ~= nil
+  return kit.loader.common('context').in_site(meta)
 end
 
 --- Answer whether a page turns the title block off with
@@ -188,7 +183,7 @@ local function raw(html)
   return pandoc.MetaBlocks({ pandoc.RawBlock('html', html) })
 end
 
---- Answer the `kit-title-block` metadata that `common/html/title-block.html`
+--- Answer the `kit-title-block` metadata that `_vendor/quarto-kit/title-block.html`
 --- reads: the corner motif of the preset, the kicker, the gilded rule, the
 --- logo, the authors, and the meta groups (dates, DOI, session duration). A
 --- memo shows its banner fields in place of the subtitle, the authors, the
@@ -261,9 +256,9 @@ local function deliver(meta)
   if not title_block_off(meta) then
     meta['kit-title-block'] = title_block(meta, resolved)
   end
-  quarto.doc.include_file('after-body', kit.dir .. '/common/html/code-blocks.html')
+  quarto.doc.include_file('after-body', kit.loader.file('code-blocks.html'))
   quarto.doc.include_file('in-header', kit.dir .. '/html/scripts/toc-early.html')
-  quarto.doc.include_file('after-body', kit.dir .. '/common/html/toc-card.html')
+  quarto.doc.include_file('after-body', kit.loader.file('toc-card.html'))
   local footer = M.footer(meta)
   if footer ~= nil then
     quarto.doc.include_text('after-body', footer)
@@ -289,7 +284,7 @@ local function line_spec(block)
 end
 
 --- Copy the line spec of a code block to `data-kit-highlight`. Quarto
---- highlights lines in Reveal.js only, so `common/html/code-blocks.html`
+--- highlights lines in Reveal.js only, so `_vendor/quarto-kit/code-blocks.html`
 --- marks them in an HTML page.
 --- @param block pandoc.CodeBlock
 --- @return pandoc.CodeBlock|nil

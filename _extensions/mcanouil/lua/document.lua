@@ -205,7 +205,11 @@ function M.typst_authors(list)
   for index, author in ipairs(list) do
     local person = setmetatable({ affiliations = {} }, { __index = author })
     for position, affiliation in ipairs(author.affiliations) do
-      person.affiliations[position] = { name = M.affiliation_line(affiliation), number = affiliation.number }
+      person.affiliations[position] = {
+        name = M.affiliation_line(affiliation),
+        url = affiliation.url,
+        number = affiliation.number,
+      }
     end
     people[index] = person
   end
@@ -570,7 +574,8 @@ local function deliver(meta)
   local resolved_logo = M.logo(meta)
   if resolved_logo ~= nil then
     local scheme = pandoc.utils.stringify(meta['kit-scheme'])
-    meta['mcanouil-logo'] = pandoc.MetaInlines({ pandoc.RawInline('typst', logo.typst(resolved_logo, scheme)) })
+    local code = logo.typst(resolved_logo, scheme, ctx)
+    meta['mcanouil-logo'] = code and pandoc.MetaInlines({ pandoc.RawInline('typst', code) }) or nil
   end
   return meta
 end

@@ -51,27 +51,31 @@ local function build_skylighting_override()
     let blocks = []
     let lnum = start - 1
     let seen-annotes = (:)
+    // The numbers sit on the code surface, which can be light on a dark page.
+    let number-colour = if type(bgcolor) == color { _cw-fg(bgcolor) } else { _fg }
 
     for ln in sourcelines {
       lnum = lnum + 1
-      if number {
-        blocks = blocks + box(
+      // The number shares the code cell of an annotated line: a box before
+      // the grid of that line would take a row of its own.
+      let code = if number {
+        box(
           width: if has-gutter { 30pt } else { 24pt },
-          text([ #lnum ]),
-        )
+          text(fill: number-colour, [ #lnum ]),
+        ) + ln
+      } else {
+        ln
       }
 
-      if annot-data != none {
-        let annot-num = annot-data.annotations.at(str(lnum), default: none)
-        if annot-num != none {
-          let first = str(annot-num) not in seen-annotes
-          seen-annotes.insert(str(annot-num), true)
-          blocks = blocks + _cw-annotated-line(ln, annot-data, annot-num, first: first)
-        } else {
-          blocks = blocks + ln
-        }
+      let annot-num = if annot-data != none {
+        annot-data.annotations.at(str(lnum), default: none)
+      }
+      if annot-num != none {
+        let first = str(annot-num) not in seen-annotes
+        seen-annotes.insert(str(annot-num), true)
+        blocks = blocks + _cw-annotated-line(code, annot-data, annot-num, first: first)
       } else {
-        blocks = blocks + ln
+        blocks = blocks + code
       }
       blocks = blocks + EndLine()
     }

@@ -8,14 +8,14 @@
 --- the preset with its corner motif, a slide with the `dark` class on the
 --- dark paper, numbered section slides (two digits for `terminal`), the
 --- three footer slots of `extensions.mcanouil.footer`, and the title slide
---- data of `common/revealjs/title-slide.html`: the kicker (the event, or the
+--- data of `_vendor/quarto-kit/title-slide.html`: the kicker (the event, or the
 --- session of a workshop), the duration of a workshop, the rights, the logo
 --- and the speakers, each with the postal address of the first affiliation.
 --- Adds the end matter slides (funding, CRediT table, citation) and the
 --- closing slide of `extensions.mcanouil.closing` with the common
 --- `end-matter` and `closing` modules, the motif of the preset as the
 --- `--kit-motif` mask and the `--kit-motif-image` image that
---- `common/scss/deck.scss` and `revealjs/slides.scss` draw, and the style
+--- `_vendor/quarto-kit/deck.scss` and `revealjs/slides.scss` draw, and the style
 --- layer of the preset after the theme, so that it wins over the theme.
 
 local kit = require('kit')
@@ -53,8 +53,7 @@ M.OWN_BACKGROUND_CLASS = 'mc-own-background'
 --- @param furniture table Furniture from `document.furniture`
 --- @return boolean
 local function page_on_right(furniture)
-  local right = furniture.footer.right
-  return slots.names_field({ left = { kind = 'empty' }, centre = { kind = 'empty' }, right = right }, 'page')
+  return slots.slot_names(furniture.footer.right, 'page')
 end
 
 --- Answer the motif of a preset as a CSS image in the colours of the ground:
@@ -113,7 +112,7 @@ end
 
 --- Answer the footer logo: one `kit-logo` image in a `brand-mode: dark`
 --- deck (the dark image) or when both sides are one file; else the light
---- image and the dark image, which `common/scss/deck.scss` swaps on a slide
+--- image and the dark image, which `_vendor/quarto-kit/deck.scss` swaps on a slide
 --- with a dark background.
 --- @param resolved KitLogo Logo from `document.logo`
 --- @param meta table Document metadata
@@ -132,7 +131,7 @@ local function fill_footer(div, state)
     resolve = state.resolve,
     own = pandoc.utils.blocks_to_inlines(div.content),
     number = state.number,
-  })
+  }, ctx)
   -- Quarto's support plugin sets an inline `display` on the footer at each slide change, so the slot grid goes on
   -- an inner row rather than on the footer.
   div.content = { pandoc.Plain({ pandoc.Span(content, { class = 'kit-footer-row' }) }) }
@@ -166,7 +165,7 @@ local function arrange(doc)
   quarto.doc.add_html_dependency({
     name = 'kit-deck',
     version = '1.0.0',
-    scripts = { { path = kit.dir .. '/common/revealjs/deck.js', afterBody = true } },
+    scripts = { { path = kit.loader.file('deck.js'), afterBody = true } },
   })
   local meta = doc.meta
   local preset_name = preset.name(meta)
@@ -218,9 +217,9 @@ local function arrange(doc)
       -- Quarto shrinks the slide that holds the `refs` division, so on a
       -- section slide the bibliography gets a slide of its own, with the title
       -- of the section.
-      if open_section then
-        blocks:insert(pandoc.Header(slide_level, open_section.content:clone(),
-          pandoc.Attr(open_section.identifier .. '-list', { 'unnumbered', 'unlisted' })))
+      local heading = deck.references_after_section(block, open_section, slide_level)
+      if heading then
+        blocks:insert(heading)
         open_section = nil
       end
       blocks:insert(block)
