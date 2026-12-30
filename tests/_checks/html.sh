@@ -994,9 +994,7 @@ check_listitem() {
 # Check the overlap toggle that Quarto puts in place of the contents when
 # margin content sits beside it. Quarto builds the toggle from an
 # IntersectionObserver, so html-overlap-probe.mjs opens the page in a browser
-# session in real time (Node.js). When the toggle is built, it must be a real
-# button; when the browser does not
-# build it, the check is skipped and says so, since it then proves nothing.
+# session in real time (Node.js). The toggle must be built, as a real button.
 check_overlap() {
 	local probe status=0
 	need node
@@ -1006,13 +1004,8 @@ check_overlap() {
 	expect "html-toc-overlap-probe" "the probe ran on a page with margin content beside the contents" \
 		measured "${probe}" 'm.get("margin") is True' 'm'
 	[ "${status}" -eq 0 ] || return 0
-	if measured "${probe}" 'm["toggle"]' 'm' >/dev/null; then
-		expect "html-toc-overlap-button" "the overlap toggle a button with aria-expanded and aria-controls, and the contents out of reach while closed" \
-			measured "${probe}" 'm["button"] and m["expanded"] in ("true", "false") and m["controls"] and m["closedInert"] and m["originalOut"]' 'm'
-	else
-		tap_n=$((tap_n + 1))
-		printf 'ok %d - html-toc-overlap-button # SKIP toggle not built (headless): %s\n' "${tap_n}" "${probe}"
-	fi
+	expect "html-toc-overlap-button" "the overlap toggle built, a button with aria-expanded and aria-controls, and the contents out of reach while closed" \
+		measured "${probe}" 'm["toggle"] and m["button"] and m["expanded"] in ("true", "false") and m["controls"] and m["closedInert"] and m["originalOut"]' 'm'
 }
 
 # Check that logo: false leaves the logo out of the title block.

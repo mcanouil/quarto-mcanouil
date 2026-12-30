@@ -30,7 +30,8 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const profile = mkdtempSync(join(tmpdir(), "mc-overlap-"));
 const child = spawn(browser, [
   "--headless=new", "--disable-gpu", "--no-first-run", "--use-mock-keychain", "--hide-scrollbars",
-  "--remote-debugging-port=0", `--user-data-dir=${profile}`, `--window-size=${width || 1440},${height || 900}`,
+  // quarto.js is a module script, which a file:// page cannot load without this.
+  "--allow-file-access-from-files", "--remote-debugging-port=0", `--user-data-dir=${profile}`, `--window-size=${width || 1440},${height || 900}`,
   "about:blank",
 ], { stdio: "ignore" });
 
