@@ -57,6 +57,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - feat: Draw the terminal prompt and cursor round the title of a Typst document and of a report cover in the `terminal` preset.
 - feat: Add the `photos` option, which shows the author photos in the HTML and Typst title blocks. It is off by default.
 - feat: Read the Quarto `papersize` and `margin` options in a Typst report, article, memo and workshop handout. Letters and invoices keep A4 and the margins of their standard.
+- feat: Open the images of an HTML page in a lightbox by default. An image inside a link keeps its link, and `lightbox: false` turns the lightbox off for a page or the whole site.
 
 ### Bug Fixes
 

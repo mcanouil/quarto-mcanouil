@@ -35,6 +35,7 @@ You can override each one in your own `format:` block.
 | `mcanouil-typst` | `font-paths` | `fonts` | Typst uses the fonts that the extension ships. |
 | `mcanouil-html` | `respect-user-color-scheme` | `true` | The page follows the light or dark setting of the reader. |
 | `mcanouil-html` | `title-block-banner` | `true` | The title block is the banner landmark of the page. |
+| `mcanouil-html` | `lightbox` | `auto` | A click on an image opens it in a larger view over the page. |
 | `mcanouil-revealjs` | `width`, `height`, `margin` | `1280`, `720`, `0` | Slides are 16:9 and the motif reaches the slide edges. |
 | `mcanouil-revealjs` | `slide-number` | `c/t` | The slide number shows as "n / total". |
 | `mcanouil-revealjs` | `progress` | `true` | A thin gilded progress bar. |
@@ -44,6 +45,11 @@ You can override each one in your own `format:` block.
 
 The heading shift warning of Quarto is off in `mcanouil-typst` (`extensions: offset-headings: quarto-shift-warning: false`).
 A document that starts at `##` still gets the shift, without the warning.
+
+In `mcanouil-html`, an image that is alone in its paragraph or in a figure opens in a lightbox, which is a larger view over the page.
+An image inside a link keeps its link.
+To keep one image out of the lightbox, give it the class `.nolightbox`.
+To turn the lightbox off, set `lightbox: false` in the front matter of a page, or in `_quarto.yml` for the full site.
 
 `toc` is off by default.
 In `mcanouil-html`, set `toc: true` to show the contents.
