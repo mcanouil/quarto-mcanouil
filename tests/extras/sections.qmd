@@ -31,7 +31,7 @@ The material that did not fit in the article.
 
 : Supplementary patients by arm. {#tbl-supp}
 
-# Extra analyses {.appendix #sec-extra}
+# Extra analyses {#sec-extra .appendix}
 
 The analyses that support the results.
 
