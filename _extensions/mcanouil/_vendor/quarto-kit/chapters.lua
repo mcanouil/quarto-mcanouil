@@ -17,6 +17,9 @@
 --- The module also reads the report layout as five switches, and the depth of
 --- the chapter contents.
 
+local loader = dofile((debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './') .. 'loader.lua')
+local escape = loader.common('escape')
+
 local M = {}
 
 --- @type string[] Names of the five report switches, in page order.
@@ -292,12 +295,42 @@ function M.intro(blocks, index)
   return nil
 end
 
---- Answer inlines as Typst markup, with no white space around it.
+--- Answer inline code as the Typst `raw` that Pandoc writes, which Quarto 1
+--- does not colour.
+--- @param code pandoc.Code
+--- @return pandoc.RawInline
+local function raw_code(code)
+  local class, text = code.classes[1], code.text
+  local markup
+  if class ~= nil then
+    markup = '#raw(lang:' .. escape.typst_string(class) .. ', ' .. escape.typst_string(text) .. ')'
+  elseif text:find('`', 1, true) then
+    markup = '#raw(' .. escape.typst_string(text) .. ')'
+  else
+    markup = '`' .. text .. '`'
+  end
+  return pandoc.RawInline('typst', markup)
+end
+
+--- Answer the block that stores `inlines` as the introduction line of the next
+--- chapter. The inlines stay inlines, for the Typst writer of the document:
+--- Quarto 2 has no Typst writer while filters run. A first word that Typst
+--- reads as a heading or a list marker at the start of a block is escaped,
+--- because the writer does not see that it starts one.
 --- @param inlines pandoc.Inlines
---- @return string Markup
-local function typst_markup(inlines)
-  local markup = pandoc.write(pandoc.Pandoc({ pandoc.Plain(inlines) }), 'typst')
-  return (markup:gsub('^%s+', ''):gsub('%s+$', ''))
+--- @return pandoc.Plain
+local function intro_update(inlines)
+  local content = inlines:walk({ Code = raw_code })
+  local first = content[1]
+  if first ~= nil and first.t == 'Str' then
+    local text = first.text
+    if text:match('^[=+/]') or text == '-' or text:match('^%-[^%-]') or text:match('^%d+%.$') then
+      content:insert(1, pandoc.RawInline('typst', '\\'))
+    end
+  end
+  content:insert(1, pandoc.RawInline('typst', '#kit-chapter-intro.update(['))
+  content:insert(pandoc.RawInline('typst', '])'))
+  return pandoc.Plain(content)
 end
 
 --- Follow each top-level level-1 heading with the call that ends its chapter
@@ -319,7 +352,7 @@ function M.mark_chapters(blocks, settings)
       intro = M.intro(blocks, index)
     end
     if intro ~= nil then
-      result:insert(pandoc.RawBlock('typst', '#kit-chapter-intro.update([' .. typst_markup(intro) .. '])'))
+      result:insert(intro_update(intro))
     end
     result:insert(block)
     if chapter then
