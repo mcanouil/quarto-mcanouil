@@ -303,9 +303,10 @@ end
 --- Remove when: q2 gives those filters the project directory and the input file.
 --- @param name string The extension name
 --- @param file string The absolute path of the bundled entry
+--- @param quarto2 boolean Whether Quarto 2 runs the filter
 --- @return string|nil The directory of the copy, or nil when the list names none
-local function find_listed_copy(name, file)
-  local listed = is_quarto2() and filter_list()
+local function find_listed_copy(name, file, quarto2)
+  local listed = quarto2 and filter_list()
   if not listed or type(listed.entryPoints) ~= 'table' then
     return nil
   end
@@ -327,11 +328,12 @@ end
 --- Remove when: both engines give filters a public list of the resolved filters of the page.
 --- @param dir string The directory of the project copy
 --- @param name string The extension name
+--- @param quarto2 boolean Whether Quarto 2 runs the filter
 --- @return boolean|nil True or false, or nil when Quarto does not tell
-local function page_runs_from(dir, name)
+local function page_runs_from(dir, name, quarto2)
   local listed = filter_list()
   if listed == nil then
-    if is_quarto2() then
+    if quarto2 then
       return metadata_names(dir, name)
     end
     return nil
@@ -574,25 +576,24 @@ end
 --- @param element any The element that Pandoc gives to a handler
 --- @return any ...
 local function with_script(file, fn, element)
-  if is_quarto2() then
-    return with_paths_from(file, fn, element)
-  end
   local results = _quarto.withScriptFile(file, function()
     return table.pack(fn(element))
   end)
   return table.unpack(results, 1, results.n)
 end
 
---- Wrap each handler of a filter so it runs with the entry on the stack.
+--- Wrap each handler of a filter so its relative paths start from the folder
+--- of the entry.
 --- @param file string
 --- @param filter table
+--- @param run_from function `with_script` or `with_paths_from`
 --- @return table
-local function wrap_filter(file, filter)
+local function wrap_filter(file, filter, run_from)
   local wrapped = {}
   for key, value in pairs(filter) do
     if type(value) == 'function' then
       wrapped[key] = function(element)
-        return with_script(file, value, element)
+        return run_from(file, value, element)
       end
     else
       wrapped[key] = value
@@ -649,15 +650,16 @@ function M.load(name, file, options)
         " such as { 'code-window' }, but has " .. tostring(filter_name) .. '.')
     end
   end
-  local copy = find_project_copy(name) or find_listed_copy(name, file)
+  local quarto2 = is_quarto2()
+  local copy = find_project_copy(name) or find_listed_copy(name, file, quarto2)
   local check
   if copy ~= nil then
-    local runs = page_runs_from(copy, name)
+    local runs = page_runs_from(copy, name, quarto2)
     -- Engine status: undecided (q2).
     -- Reason: q2 gives the plugins of the format as paths, like those that a page names, so the check would warn when the page names neither.
     -- Upstream: not filed
     -- Remove when: q2 lets a filter tell the plugins of the format from those of the page.
-    if runs ~= nil and options.plugin and not is_quarto2() then
+    if runs ~= nil and options.plugin and not quarto2 then
       check = plugin_check(name, copy, runs)
     end
     if runs == false and options.shortcode then
@@ -676,7 +678,7 @@ function M.load(name, file, options)
       quarto.log.debug('[embedded] ' .. name .. ' is skipped: the page runs the project copy in ' .. copy .. '.')
       return { check }
     end
-    if runs == nil and is_quarto2() then
+    if runs == nil and quarto2 then
       quarto.log.warning('[embedded] ' .. name .. ' is skipped: the project has a copy in ' .. copy ..
         ', and `filters` does not show if the page runs it. Name the copy as `' .. name ..
         '` in `filters`, or remove it.')
@@ -692,17 +694,18 @@ function M.load(name, file, options)
   -- Reason: some bundled filters do not run on q2 yet, and their format must still render there.
   -- Upstream: not filed
   -- Remove when: every filter that a format bundles runs on q2.
-  if options.quarto2 == false and is_quarto2() then
+  if options.quarto2 == false and quarto2 then
     quarto.log.warning('[embedded] ' .. name .. ' is skipped: it does not run on Quarto 2 yet.')
     return { check }
   end
-  if not is_quarto2() and (type(_quarto) ~= 'table' or type(_quarto.withScriptFile) ~= 'function') then
+  if not quarto2 and (type(_quarto) ~= 'table' or type(_quarto.withScriptFile) ~= 'function') then
     error('[embedded] Could not load ' .. name .. ' from ' .. file ..
       ': this Quarto has no internal `_quarto.withScriptFile`, which the module needs.' ..
       ' Use a Quarto version that has it, or name the bundled filter directly.')
   end
+  local run_from = quarto2 and with_paths_from or with_script
   local env = setmetatable({ PANDOC_SCRIPT_FILE = file }, { __index = _G })
-  local result = with_script(file, function()
+  local result = run_from(file, function()
     local chunk, err = loadfile(file, 'bt', env)
     if chunk == nil then
       error('[embedded] Could not load ' .. name .. ' from ' .. file .. ': ' .. tostring(err))
@@ -730,7 +733,7 @@ function M.load(name, file, options)
       error('[embedded] ' .. name .. ' at ' .. file .. ' returned a ' .. type(filter) ..
         ' as filter ' .. index .. '. Each filter in the list must be a table.')
     end
-    filters[index] = wrap_filter(file, filter)
+    filters[index] = wrap_filter(file, filter, run_from)
   end
   filters[#filters + 1] = check
   return filters

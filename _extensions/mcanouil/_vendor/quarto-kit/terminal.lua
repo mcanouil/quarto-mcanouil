@@ -9,6 +9,9 @@
 --- code and a screen reader skip them, and draws the prompt as decoration:
 --- a scoped style in HTML and Reveal.js, a PDF artefact in Typst.
 
+local loader = dofile((debug.getinfo(1, 'S').source:match('^@(.*[/\\])') or './') .. 'loader.lua')
+local engine = loader.vendor('engine')
+
 local M = {}
 
 --- @class KitTerminalLine
@@ -43,14 +46,21 @@ end
 --- space, because a highlighter drops an empty last line. A command that ends
 --- with `\` goes on to the next line. Any other line is output, so an
 --- indented `$` stays output, as in usage text.
+--- Quarto 2 writes no line elements, so a block with a class besides
+--- `terminal` stays as written there, with its prompts in the text.
 --- @param code_block pandoc.CodeBlock Code block
 --- @param ctx KitContext
---- @return KitTerminalLine[]|nil Lines, or nil when the block is no terminal or has no language class
+--- @return KitTerminalLine[]|nil Lines, or nil when the block is no terminal, has no language class, or cannot show a prompt
 function M.parse(code_block, ctx)
   if not code_block.classes:includes('terminal') then
     return nil
   end
   if not M.highlighted(code_block) then
+    -- Without the `sourceCode` classes, `highlighted` cannot tell a language
+    -- from any other class, so only a lone `terminal` class is a mistake.
+    if not engine.writes_source_code_classes() and #code_block.classes > 1 then
+      return nil
+    end
     ctx.warn('the .terminal block "' .. (code_block.identifier ~= '' and code_block.identifier or code_block.text:sub(1, 30))
       .. '" has no language class, so it shows no prompt; add one, for example {.bash .terminal}.')
     return nil

@@ -3,7 +3,7 @@ sources:
   quarto-kit:
     origin: "https://github.com/mcanouil/quarto-kit"
     fetch: "{origin}/releases/download/{version}/{file}"
-    version: "0.1.2"
+    version: "0.1.3"
     licence: MIT
     files:
       _language-de.yml:
@@ -37,7 +37,7 @@ sources:
         sha256: "89f3998892362df1922c06a89c6d799d2dcb526deef57d7005e9769fa637f9d2"
         runtime: any
       chapters.lua:
-        sha256: "67b54be6f82402b26a0f04389e763776aae6992fb152643dbd41a277ec30c199"
+        sha256: "1362b2a72152bbb780105821ec5b843bbf2fb9cca72a5a0f3e863ad0eab66fa9"
         runtime: any
       chrome.typ:
         sha256: "c9709a6fc6391f02cd8b0ab7a6fac4f7d9babe9f8ef4e4c590fc321f48c7c594"
@@ -76,7 +76,7 @@ sources:
         sha256: "42b2d332dd7d87843a07eec8a77a283507e9bd37b4f1c6c5d03ec613cb6262e0"
         runtime: any
       end-matter.lua:
-        sha256: "c91f671c950659345fbf233f79ee195b2ac9302e3948552c69e838a289051ab8"
+        sha256: "d37b61316cda3c2b498cbb8a71d53581bf1eba9c3d7f64c7602b0137c958541d"
         runtime: any
       escape.lua:
         sha256: "1eb88c974207d54e73e68e2cb0d1e4498271fc6a31b8528128127adf1959ae13"
@@ -130,7 +130,7 @@ sources:
         sha256: "be96655e25d17392e15ea540f4fafc9c34ef5daefaaff2953fb3f589635c4ca8"
         runtime: any
       terminal.lua:
-        sha256: "65077c619f40d1d97cf5b238826272218436d9689b2ac589199ebc934cdf573d"
+        sha256: "2a53b40bcc9d3b5d81422005bcf053f59707ad44921877214285759effd32b18"
         runtime: any
       terminal.yml:
         sha256: "e0262137bd670b5249094a15fce34e650ec6c2aa058434cd16249426010532d1"
@@ -171,7 +171,7 @@ sources:
   quarto-lua-modules:
     origin: "https://github.com/mcanouil/quarto-lua-modules"
     fetch: "{origin}/releases/download/{version}/{file}"
-    version: "2.22.0"
+    version: "2.23.0"
     licence: MIT
     files:
       alt-text.lua:
@@ -181,10 +181,10 @@ sources:
         sha256: "3fff432e36d202c05a5bafdc5b4f0e0ab0029b3eb912e4582fdabe1dce444fbb"
         runtime: any
       embedded.lua:
-        sha256: "70898a4723ca200d34b9b0000e5673911173e92642a4934d0164286eede4aa11"
+        sha256: "0bf7a993477646275cdb150fb575c1c10cd81a07aff206d871377da2a2a7a9ad"
         runtime: any
       engine.lua:
-        sha256: "53de1fe9857bf060646de94095ea94d502233ef06e6c7f8061f724d5d4755685"
+        sha256: "52080321be7fb411f1344563237b9d4c0b1c9e7e8780cb29b0a57c819a17d6ab"
         runtime: any
       logging.lua:
         sha256: "5d99ceb89c813fbe4491310e42b4a4cff62e11dda42f01b4f61f969aa58e0706"
@@ -196,7 +196,7 @@ sources:
         sha256: "9f4c736da69d5def2bbfb2e897a3764400a63790c26f06a3bc92c067ad6d1056"
         runtime: any
       string.lua:
-        sha256: "7801d2f217e803951313ef86f1f899cb6350a44cbb468b2d7c28dd6911a0fadc"
+        sha256: "e92b79365d33c4b8ffa58c65b0a39a5f7f4d5da91eb7a899d0c48e6cd49a60b5"
         runtime: any
   quarto-wizard:
     origin: "https://github.com/mcanouil/quarto-wizard"

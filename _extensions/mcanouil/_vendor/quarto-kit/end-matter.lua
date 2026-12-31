@@ -292,17 +292,41 @@ function M.citation_item(meta, ctx)
   return item
 end
 
+--- Answer the document that citeproc formats the item from. Quarto 1 has a
+--- `csljson` reader; Quarto 2 has none, and takes the item as `references`
+--- metadata, with each date as ISO text.
+--- @param item table Result of `M.citation_item`, changed in place without the reader
+--- @return pandoc.Pandoc
+local function citation_document(item)
+  if pandoc.readers.csljson then
+    return pandoc.read(pandoc.json.encode({ item }), 'csljson')
+  end
+  for key in pairs(DATE_KEYS) do
+    if item[key] ~= nil then
+      local parts = item[key]['date-parts'][1]
+      item[key] = string.format(({ '%04d', '%04d-%02d', '%04d-%02d-%02d' })[#parts], table.unpack(parts))
+    end
+  end
+  local nocite = pandoc.Cite('@' .. ITEM_ID, { pandoc.Citation(ITEM_ID, 'NormalCitation') })
+  return pandoc.Pandoc({}, { references = { item }, nocite = pandoc.Inlines({ nocite }) })
+end
+
 --- Answer the "cite as" entry of the page, formatted by citeproc with the
 --- page `csl` in the language of the page. A number or a label in the margin of the entry is left out.
+--- An engine with no citeproc warns and gives no entry.
 --- @param meta table Document metadata
 --- @param ctx KitContext
---- @return pandoc.Inlines|nil Nil when the page has no citation
+--- @return pandoc.Inlines|nil Nil when the page has no citation, or no citeproc
 function M.citation(meta, ctx)
   local item = M.citation_item(meta, ctx)
   if item == nil then
     return nil
   end
-  local doc = pandoc.read(pandoc.json.encode({ item }), 'csljson')
+  if pandoc.utils.citeproc == nil then
+    ctx.warn('this Quarto has no pandoc.utils.citeproc, so the "cite as" entry is left out.')
+    return nil
+  end
+  local doc = citation_document(item)
   if meta.csl ~= nil then
     doc.meta.csl = meta.csl
   end
@@ -318,15 +342,17 @@ function M.citation(meta, ctx)
   if entry == nil or entry.content[1] == nil then
     return nil
   end
-  return pandoc.utils.blocks_to_inlines(entry.content):walk({
-    Span = function(span)
-      if span.classes:includes('csl-left-margin') then
-        return {}
-      elseif span.classes:includes('csl-right-inline') then
-        return span.content
-      end
-    end,
-  })
+  -- Quarto 1 marks the number and the text of a numbered entry with spans,
+  -- Quarto 2 with divs.
+  local function without_number(element)
+    if element.classes:includes('csl-left-margin') then
+      return {}
+    elseif element.classes:includes('csl-right-inline') then
+      return element.content
+    end
+  end
+  local blocks = entry.content:walk({ Div = without_number })
+  return pandoc.utils.blocks_to_inlines(blocks):walk({ Span = without_number })
 end
 
 --- Answer one part of the end matter: a heading and its content, in a div.
