@@ -31,6 +31,7 @@ local motifs = kit.loader.common('motifs')
 local closing = kit.loader.common('closing')
 local end_matter = kit.loader.common('end-matter')
 local deck = kit.loader.common('deck')
+local engine = kit.loader.vendor('engine')
 
 local M = {}
 
@@ -191,7 +192,7 @@ local function arrange(doc)
     number = { show = true, style = M.NUMBER_STYLES[preset_name] },
   }
   local sections = 0
-  local slide_level = PANDOC_WRITER_OPTIONS.slide_level or 2
+  local slide_level = engine.slide_level(meta)
   -- Pandoc adds the bibliography to the last slide of a deck with no `refs`
   -- division, and Quarto shrinks that slide.
   doc.blocks:extend(deck.references_slide(doc, ctx.label('section-title-references'), 'kit-references', slide_level))
