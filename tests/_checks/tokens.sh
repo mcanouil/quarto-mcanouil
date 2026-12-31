@@ -24,7 +24,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 links_use_token() {
 	local css
 	css="$(dirname "${output}")/$(grep -oE 'href="[^"]*bootstrap-[0-9a-f]+\.min\.css"' "${output}" | head -n 1 | sed -E 's/^href="(.*)"$/\1/')"
-	[ -f "${css}" ] && grep -qF 'color:var(--mc-link)' "${css}"
+	[ -f "${css}" ] && grep -qE '(^|[}/])a\{color:var\(--mc-link\)' "${css}"
 }
 
 # Succeed when the `--mc-*` rule of a selector sets a font.
@@ -47,7 +47,9 @@ one_page() {
 # Succeed when the output does not reach a token with a colour.
 # $1 token. $2 hex colour.
 not_reaches() {
-	! reaches "$1" "$2"
+	local file="${output}"
+	[ "${format}" != typst ] || file="${typ}"
+	[ -f "${file}" ] && ! reaches "$1" "$2"
 }
 
 # Succeed when the document sets no preset.

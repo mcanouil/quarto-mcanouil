@@ -46,17 +46,21 @@ page1_flat() {
 	pdf_page_text "${output}" 1 | tr -d '[:space:]'
 }
 
-# Succeed when the text of page 1 holds every string, in any case and whatever the spacing.
+# Succeed when the text of page 1 holds every string as whole words, in any case and whatever the
+# spacing, so "To" is not found inside another word.
 # $@ strings.
 page1_has() {
-	local text string
-	text="$(page1_flat)"
-	for string in "$@"; do
-		grep -qiF -- "${string//[[:space:]]/}" <<<"${text}" || {
-			printf '# page 1 lacks "%s"\n' "${string}"
-			return 1
-		}
-	done
+	pdf_page_text "${output}" 1 | python3 -I -c '
+import re
+import sys
+
+text = " ".join(sys.stdin.read().split())
+for string in sys.argv[1:]:
+    pattern = r"\s*".join(re.escape(c) for c in string if not c.isspace())
+    if not re.search(r"(?<![^\W_])" + pattern + r"(?![^\W_])", text, re.IGNORECASE):
+        print("# page 1 lacks \"%s\"" % string)
+        sys.exit(1)
+' "$@"
 }
 
 # Succeed when the kind label and the fields of a memo kind are in the text of page 1.
@@ -78,7 +82,7 @@ banner_table() {
 	table="$(grep -n -m1 -E '^[[:space:]]*Table' <<<"${tree}" | cut -d: -f1)"
 	heading="$(grep -n -m1 -E '^[[:space:]]*H[1-6]' <<<"${tree}" | cut -d: -f1)"
 	[ -n "${table}" ] && { [ -z "${heading}" ] || [ "${table}" -lt "${heading}" ]; } &&
-		grep -qE '^[[:space:]]*(TH|TD)' <<<"${tree}"
+		[ "$(banner_columns)" -gt 0 ]
 }
 
 # Answer the number of header cells of the banner table: the header cells before the first heading.
@@ -119,7 +123,7 @@ band_every_page() {
 	for ((page = 1; page <= total; page++)); do
 		[ "$(colour_distance "$(page_pixel "${page}" 2 -3)" "${left}")" -lt 40 ] || return 1
 		[ "$(colour_distance "$(page_pixel "${page}" -3 -3)" "${right}")" -lt 40 ] || return 1
-		grep -qE "${page} ?/ ?${total}" <<<"$(pdf_page_text "${output}" "${page}")" || return 1
+		grep -qE "(^|[^0-9/])${page} ?/ ?${total}([^0-9/]|$)" <<<"$(pdf_page_text "${output}" "${page}")" || return 1
 	done
 }
 
@@ -162,8 +166,9 @@ long_title_clear() {
 			top_band = height - band
 		}
 		$2 < bottom && $3 > left { bad = 1 }
+		$4 > top_band && !seen[$2]++ { count++ }
 		$2 < top_band && $4 > top_band { bad = 1 }
-		END { exit bad }' || return 1
+		END { exit (bad || count > 1) }' || return 1
 	last_y="$(page_words 1 | awk '$5 == "stop" { print $4; exit }')"
 	[ "$(page_words 1 | awk -v y="${last_y}" '$5 == "Context" { print ($2 > y) ? 1 : 0; exit }')" = 1 ]
 }

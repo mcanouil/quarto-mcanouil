@@ -20,7 +20,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { serve } from "./serve.mjs";
 
 const [browser, page, query = "", timeout = "90"] = process.argv.slice(2);
 if (!browser || !page) {
@@ -52,7 +52,7 @@ const finish = async (text, code) => {
 
 try {
   const portFile = join(profile, "DevToolsActivePort");
-  const url = pathToFileURL(page).href + query;
+  const url = (await serve(process.cwd())).urlOf(page) + query;
   // A busy machine can write the port file before the browser listens on the
   // port, so the port is read and the target opened again until both work.
   let target = null;

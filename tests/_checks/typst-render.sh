@@ -18,10 +18,18 @@ set -euo pipefail
 # shellcheck source=/dev/null # lib.sh is checked on its own
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-# Answer the SVG files that typst-render wrote for the output, with a suffix.
+# Answer the SVG files that the output shows and typst-render wrote, with a
+# suffix. The files come from the output, so an image of another document or of
+# an earlier run does not count.
 # $1 suffix of the file name, such as `-light.svg`.
 block_svgs() {
-	find "$(dirname "${output}")/assets/typst-render" -name "*$1" 2>/dev/null | sort
+	local ref
+	{ grep -oE '"[^"]*assets/typst-render/[^"]*\.svg"' "${output}" || true; } | tr -d '"' | sort -u |
+		while IFS= read -r ref; do
+			case "${ref}" in
+			*"$1") printf '%s/%s\n' "$(dirname "${output}")" "${ref}" ;;
+			esac
+		done
 }
 
 # Succeed when a file paints text in the colour, whatever the case of the hex digits.
@@ -56,8 +64,8 @@ case "${format}" in
 html)
 	light_ink="$(preset_value gold light ink)"
 	dark_ink="$(preset_value gold dark ink)"
-	first_light="$(block_svgs -light.svg | head -n 1)"
-	first_dark="$(block_svgs -dark.svg | head -n 1)"
+	first_light="$(block_svgs -light.svg | sed -n 1p)"
+	first_dark="$(block_svgs -dark.svg | sed -n 1p)"
 	expect "typst-render-html-light" "the light image of the first block painted in ${light_ink}" paints_any "${first_light:-/dev/null}" "${light_ink}"
 	expect "typst-render-html-dark" "the dark image of the first block painted in ${dark_ink}" paints_any "${first_dark:-/dev/null}" "${dark_ink}"
 	expect "typst-render-html-own-colour" "the block with its own foreground painted in #cc0000" some_svg_paints "#cc0000"
@@ -65,11 +73,11 @@ html)
 revealjs)
 	dark_ink="$(preset_value gold dark ink)"
 	light_ink="$(preset_value gold light ink)"
-	first="$(block_svgs typst-block-1-light.svg | head -n 1)"
+	first="$(block_svgs typst-block-1-light.svg | sed -n 1p)"
 	expect "typst-render-deck-ink" "the first block painted in ${light_ink}" paints_any "${first:-/dev/null}" "${light_ink}"
 	# The block of the dark slide is the second, and the block of the section slide the third.
 	for n in 2 3; do
-		dark="$(block_svgs "typst-block-${n}-dark.svg" | head -n 1)"
+		dark="$(block_svgs "typst-block-${n}-dark.svg" | sed -n 1p)"
 		expect "typst-render-deck-ground-${n}" "the dark image of block ${n} painted in ${dark_ink}" paints_any "${dark:-/dev/null}" "${dark_ink}"
 	done
 	expect "typst-render-deck-ground-rule" "a rule that shows the dark image on the dark and ground slides" has "${output}" 'section.kit-ground div.dark-content { display: block !important; }'

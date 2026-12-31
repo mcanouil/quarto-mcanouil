@@ -123,7 +123,7 @@ class Page(HTMLParser):
                 self.title_parts.add("h1")
             if tag == "a" and attrs.get("href", "").startswith("https://orcid.org/"):
                 self.title_parts.add("orcid:" + attrs.get("aria-label", ""))
-            if tag == "img" and any("kit-title-logo" in a.get("class", "").split() for _, a in self.stack):
+            if tag == "img" and any(t == "div" and "kit-title-logo" in a.get("class", "").split() for t, a in self.stack):
                 self.title_logos.append(attrs)
         if tag not in {"meta", "link", "img", "br", "hr", "input", "source", "path", "circle", "rect", "stop"}:
             self.stack.append((tag, attrs))
@@ -177,8 +177,8 @@ report(
     and all(a.get("alt") == "A rectangle." for a in logos.values()),
     f"two different images, mc-logo-light and mc-logo-dark, with the alt text 'A rectangle.', found {list(logos)}",
 )
-report("title-logo-absent", not page.title_logos, f"no image in div.kit-title-logo, found {len(page.title_logos)}")
-report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
+report("title-logo-absent", "h1" in page.title_parts and not page.title_logos, f"no image in div.kit-title-logo, found {len(page.title_logos)}")
+report("title-block-orcid-name", any(p.startswith("orcid:ORCID profile for ") and p.removeprefix("orcid:ORCID profile for ").strip() for p in orcid), "an ORCID link named 'ORCID profile for <name>'")
 PY
 }
 
@@ -299,7 +299,7 @@ require_browser() {
 # $1 width. $2 height. $3 "forced", "print", "reduced", "early", "rtl", "open", "dark", "row"
 # or nothing. $4 kind: title (default), components, nav, workshop, page or a11y.
 measure() {
-	local page frame dump scheme=light
+	local page frame dump scheme=light served server port
 	page="$(dirname "${output}")/.measure-$$-page.html"
 	frame="$(dirname "${output}")/.measure-$$-frame.html"
 	[ "${3:-}" = dark ] && scheme=dark
@@ -346,10 +346,16 @@ open(frame, "w", encoding="utf-8").write(f"""<!DOCTYPE html><html><body style="m
 <script>window.addEventListener("message", (e) => document.body.setAttribute("data-mc-measure", e.data));</script>
 </body></html>""")
 PY
+	need node
+	exec {served}< <(exec node "${tests_dir}/_checks/serve.mjs" "${tests_dir}")
+	server=$!
+	read -r port <&"${served}"
 	dump="$("${browser}" --headless=new --disable-gpu --no-first-run --use-mock-keychain --hide-scrollbars \
 		"--blink-settings=preferredColorScheme=$([ "${scheme}" = dark ] && echo 0 || echo 1)" \
 		--window-size=1600,1000 --virtual-time-budget=8000 --run-all-compositor-stages-before-draw \
-		--dump-dom "file://${frame}" 2>/dev/null || true)"
+		--dump-dom "http://127.0.0.1:${port}/${frame#"${tests_dir}/"}" 2>/dev/null || true)"
+	kill "${server}"
+	exec {served}<&-
 	if [ -f "${page}.copies" ]; then
 		while IFS= read -r copy; do rm -f "${copy}"; done <"${page}.copies"
 	fi
@@ -403,7 +409,10 @@ if m.get("toggleOverMotif"):
 decorations_hidden() {
 	python3 -I -c '
 import json, sys
-shown = {k: v for k, v in json.loads(sys.argv[1]).get("decorations", {"measures": "none"}).items() if v != "none"}
+m = json.loads(sys.argv[1])
+if "decorations" not in m:
+    sys.exit("# no decoration measures: " + sys.argv[1])
+shown = {k: v for k, v in m["decorations"].items() if v != "none"}
 for name, display in shown.items(): print("# %s display %s" % (name, display))
 sys.exit(1 if shown else 0)
 ' "$1"
@@ -994,9 +1003,7 @@ check_listitem() {
 # Check the overlap toggle that Quarto puts in place of the contents when
 # margin content sits beside it. Quarto builds the toggle from an
 # IntersectionObserver, so html-overlap-probe.mjs opens the page in a browser
-# session in real time (Node.js). When the toggle is built, it must be a real
-# button; when the browser does not
-# build it, the check is skipped and says so, since it then proves nothing.
+# session in real time (Node.js). The toggle must be built, as a real button.
 check_overlap() {
 	local probe status=0
 	need node
@@ -1006,13 +1013,8 @@ check_overlap() {
 	expect "html-toc-overlap-probe" "the probe ran on a page with margin content beside the contents" \
 		measured "${probe}" 'm.get("margin") is True' 'm'
 	[ "${status}" -eq 0 ] || return 0
-	if measured "${probe}" 'm["toggle"]' 'm' >/dev/null; then
-		expect "html-toc-overlap-button" "the overlap toggle a button with aria-expanded and aria-controls, and the contents out of reach while closed" \
-			measured "${probe}" 'm["button"] and m["expanded"] in ("true", "false") and m["controls"] and m["closedInert"] and m["originalOut"]' 'm'
-	else
-		tap_n=$((tap_n + 1))
-		printf 'ok %d - html-toc-overlap-button # SKIP toggle not built (headless): %s\n' "${tap_n}" "${probe}"
-	fi
+	expect "html-toc-overlap-button" "the overlap toggle built, a button with aria-expanded and aria-controls, and the contents out of reach while closed" \
+		measured "${probe}" 'm["toggle"] and m["button"] and m["expanded"] in ("true", "false") and m["controls"] and m["closedInert"] and m["originalOut"]' 'm'
 }
 
 # Check that logo: false leaves the logo out of the title block.

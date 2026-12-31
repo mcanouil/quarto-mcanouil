@@ -130,8 +130,9 @@ window.addEventListener("load", () => document.fonts.ready.then(() => {
   out.logos = Array.from(document.querySelectorAll(".kit-title-logo img"))
     .filter((img) => getComputedStyle(img).display !== "none")
     .map((img) => img.className);
-  // Title text, and the code tools button in it, under the contents card.
-  const tocCard = document.querySelector("#quarto-margin-sidebar #TOC");
+  // Title text, and the code tools button in it, under the contents card, or
+  // under the toggle that Quarto puts in place of the card when they overlap.
+  const tocCard = document.querySelector("#quarto-margin-sidebar #TOC, .quarto-sidebar-toggle");
   const titleText = header && header.querySelector(".kit-title-text");
   if (tocCard && titleText && tocCard.getClientRects().length) {
     const card = tocCard.getBoundingClientRect();

@@ -198,7 +198,8 @@
     var size = parseFloat(style.fontSize);
     var bold = parseInt(style.fontWeight, 10) >= 700;
     var threshold = kind === "mark" || kind === "ring" || size >= 24 || (bold && size >= 18.66) ? 3 : 4.5;
-    lines.push([slide, "colour", name, lowest.toFixed(2), threshold].join(" "));
+    // No colour was parsed, so no ratio was read: "unparsed" fails the check.
+    lines.push([slide, "colour", name, lowest === Infinity ? "unparsed" : lowest.toFixed(2), threshold].join(" "));
   }
 
   // The background of a slide: in the print layout of a PDF export, Reveal.js
