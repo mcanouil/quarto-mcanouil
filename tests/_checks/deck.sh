@@ -530,32 +530,48 @@ colours_readable() {
 
 # Succeed when axe-core finds no violation on any slide of the deck. `quarto
 # call axe` sees only the slide that a deck opens on, so it scans one copy of
-# the deck for each slide, which moves to that slide. The copies are in a
-# scratch directory, so the artefacts stay out of the tests directory, with
-# the accepted findings of _axe-baseline.json.
+# the deck for each slide, which moves to that slide, and the check fails when
+# a slide has no copy of its own. The copies are in a scratch directory, so the
+# artefacts stay out of the tests directory, with the accepted findings of
+# _axe-baseline.json.
 axe_clean() {
-	local scratch name status=0
+	local scratch name copies expected status=0
 	scratch="$(mktemp -d)"
 	name="$(basename "${output%.html}")"
 	command cp -R "${output%.html}_files" "${scratch}/"
 	command cp "${tests_dir}/_axe-baseline.json" "${scratch}/"
-	python3 -I - "${output}" "${scratch}/${name}" "$(cut -f 1 <<<"${slides}")" <<'PY'
+	python3 -I - "${output}" "${scratch}/${name}" "${slides}" <<'PY' || status=$?
 import json
 import sys
 
 source, prefix, slides = sys.argv[1:4]
 with open(source, encoding="utf-8") as handle:
     head, tag, tail = handle.read().rpartition("</body>")
-for slide in slides.splitlines():
+without_id = 0
+for row in slides.split("\n"):
+    name = row.split("\t")[0]
+    if name:
+        slide = "document.getElementById(%s)" % json.dumps(name)
+    else:
+        name = "no-id-%d" % without_id
+        slide = "document.querySelectorAll('.reveal .slides section:is(.slide, .quarto-title-block):not([id])')[%d]" % without_id
+        without_id += 1
     move = """<script>(function wait() {
   if (!(window.Reveal && Reveal.isReady())) { return setTimeout(wait, 20); }
-  var indices = Reveal.getIndices(document.getElementById(%s));
+  var indices = Reveal.getIndices(%s);
   Reveal.slide(indices.h, indices.v);
-})();</script>""" % json.dumps(slide)
-    with open("%s-%s.html" % (prefix, slide), "w", encoding="utf-8") as handle:
+})();</script>""" % slide
+    with open("%s-%s.html" % (prefix, name), "w", encoding="utf-8") as handle:
         handle.write(head + move + tag + tail)
 PY
-	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 50) || status=$?
+	copies="$(find "${scratch}" -maxdepth 1 -name "${name}-*.html" | wc -l | tr -d ' ')"
+	expected="$(grep -c . <<<"${slides}")"
+	if [ "${status}" -eq 0 ] && [ "${copies}" -eq "${expected}" ]; then
+		(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 50) || status=$?
+	else
+		printf '# %s copies of the deck for %s slides\n' "${copies}" "${expected}"
+		status=1
+	fi
 	rm -rf "${scratch}"
 	return "${status}"
 }
