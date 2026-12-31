@@ -20,6 +20,19 @@ Run only the render layer while you work on a change:
 quarto pandoc lua tests/_extensions/mcanouil/extension-test/run.lua --root "$PWD" --layer render
 ```
 
+Run only the render cases of the documents that match a glob:
+
+```bash
+quarto pandoc lua tests/_extensions/mcanouil/extension-test/run.lua --root "$PWD" --filter 'types/invoice-*'
+```
+
+This example runs the invoice documents in `tests/types/`, in Typst and in HTML.
+The glob matches the path of a document below `tests/`, without `.qmd`.
+In the glob, `*` matches any run of characters, also `/`, and `?` matches one character.
+Put the glob in quotes, so that the shell does not expand it.
+`--filter` runs the render layer only, and you cannot use it with `--shard`.
+If no document matches, the runner stops with exit code 2.
+
 Run only the unit tests of the Lua modules:
 
 ```bash
