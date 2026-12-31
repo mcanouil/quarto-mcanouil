@@ -67,6 +67,8 @@ Options:
   --layer <name>        conformance, unit, render or smoke. Repeatable. Default: all.
   --shard <i>/<n>       Run share i of n of the test documents. Default: all.
                         Only the first share runs the other layers.
+  --filter <glob>       Run the render cases of the matching documents only.
+                        `*` matches any run of characters and `?` matches one.
   --severity <level>    strict or lenient. Default: strict.
   --max-generated <n>   Cap generated documents per extension. Default: 200.
   --keep-generated      Leave the generated documents in place for inspection.
@@ -132,6 +134,11 @@ local function parse_args(argv)
         end
         options.shard = parsed
       end
+    elseif flag == '--filter' then
+      if options.filter then
+        return nil, '`--filter` can be given once only'
+      end
+      options.filter = value()
     elseif flag == '--severity' then
       local level = value()
       if level ~= 'strict' and level ~= 'lenient' then
@@ -176,6 +183,20 @@ local function parse_args(argv)
   end
   if options.shard and (options.stage or options.unstage) then
     return nil, '`--shard` cannot be used with `--stage` or `--unstage`'
+  end
+  if options.filter then
+    if options.shard then
+      return nil, '`--filter` cannot be used with `--shard`'
+    end
+    if options.stage or options.unstage then
+      return nil, '`--filter` cannot be used with `--stage` or `--unstage`'
+    end
+    for _, name in ipairs(options.layers) do
+      if name ~= 'render' then
+        return nil, '`--filter` runs the render layer only'
+      end
+    end
+    options.layers = { 'render' }
   end
   if #options.layers == 0 then
     options.layers = { 'conformance', 'unit', 'render', 'smoke' }
@@ -407,6 +428,10 @@ local function main(argv)
   if options.stage then
     return stage_for_q2(options)
   end
+  if options.filter and #render.filter(render.discover(options.root, options.tests), options.filter) == 0 then
+    io.stderr:write(string.format('error: no document matches `--filter %s`\n', options.filter))
+    return 2
+  end
 
   local results = report.new({
     framework = { name = 'extension-test', version = VERSION },
@@ -423,6 +448,9 @@ local function main(argv)
       options.root, options.tests, table.concat(options.layers, ', '), options.severity))
     if options.shard then
       io.write(string.format('shard:    %d/%d\n', options.shard.index, options.shard.count))
+    end
+    if options.filter then
+      io.write('filter:   ', options.filter, '\n')
     end
     for _, ext in ipairs(conformance.discover(options.root)) do
       io.write('extension: ', ext.name, '\n')

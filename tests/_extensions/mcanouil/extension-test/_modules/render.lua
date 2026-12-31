@@ -122,6 +122,28 @@ function M.discover(root, tests)
   return {}
 end
 
+--- Keep the documents whose tests-relative path matches a glob.
+--- A leading `tests/` and a trailing `.qmd` are optional on both sides.
+--- @param documents table[] from `M.discover`
+--- @param glob string `*` matches any run of characters and `?` matches one
+--- @return table[] documents, in the given order
+function M.filter(documents, glob)
+  local bare = glob:gsub('^tests/', ''):gsub('%.qmd$', '')
+  local pattern = '^' .. bare:gsub('%W', function(character)
+    if character == '*' then
+      return '.*'
+    end
+    return character == '?' and '.' or ('%' .. character)
+  end) .. '$'
+  local kept = {}
+  for _, document in ipairs(documents) do
+    if document.relative:gsub('%.qmd$', ''):match(pattern) then
+      kept[#kept + 1] = document
+    end
+  end
+  return kept
+end
+
 --- The absolute directories of the project cases among the documents.
 --- @param documents table[] from `M.discover`
 --- @return string[]
@@ -996,6 +1018,9 @@ end
 --- @param emit function(case)
 function M.run(options, descriptors, emit)
   local discovered = M.discover(options.root, options.tests)
+  if options.filter then
+    discovered = M.filter(discovered, options.filter)
+  end
   local documents = shard.filter(discovered, options.shard)
   local first_shard = shard.is_first(options.shard)
   if #documents == 0 and not first_shard then
@@ -1028,7 +1053,7 @@ function M.run(options, descriptors, emit)
   end
 
   -- Inspected after staging, so the project is in the state the renders see.
-  local config_case = first_shard and M.project_check(options.tests)
+  local config_case = first_shard and not options.filter and M.project_check(options.tests)
   if config_case then
     emit(config_case)
   end
