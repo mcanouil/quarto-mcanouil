@@ -15,7 +15,7 @@ extensions:
 
 @fig-body shows the releases. @sec-extra gives the data sources, and @tbl-supp lists the patients by arm.
 
-# Extra analyses {.appendix #sec-extra}
+# Extra analyses {#sec-extra .appendix}
 
 The analyses that support the results.
 

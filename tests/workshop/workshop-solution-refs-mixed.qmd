@@ -45,7 +45,7 @@ _quarto:
 
 Compare [@sol-a; @sec-intro].
 
-::: {.solution #sol-a}
+::: {#sol-a .solution}
 
 The answer.
 

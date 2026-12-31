@@ -128,7 +128,7 @@ This is the behaviour of Quarto for proofs.
 Give a solution an identifier with the `sol-` prefix, then cite it.
 
 ```markdown
-::: {.solution #sol-a}
+::: {#sol-a .solution}
 
 The answer.
 

@@ -37,7 +37,7 @@ _quarto:
 
 First task.
 
-::: {.solution #sol-first name="Hint"}
+::: {#sol-first .solution name="Hint"}
 
 Use a list.
 
@@ -45,7 +45,7 @@ Use a list.
 
 :::
 
-::: {.solution #sol-second}
+::: {#sol-second .solution}
 
 Write the list.
 
@@ -55,7 +55,7 @@ Write the list.
 
 Second task.
 
-::: {.solution #sol-third}
+::: {#sol-third .solution}
 
 Write it.
 

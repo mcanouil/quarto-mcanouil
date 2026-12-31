@@ -6,7 +6,7 @@
 
 Write the first answer.
 
-::: {.solution #sol-a}
+::: {#sol-a .solution}
 
 The first answer starts the work.
 
@@ -20,7 +20,7 @@ The first answer starts the work.
 
 Build on the first answer.
 
-::: {.solution #sol-b}
+::: {#sol-b .solution}
 
 The second answer builds on @sol-a.
 

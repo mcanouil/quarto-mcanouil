@@ -42,7 +42,7 @@ _quarto:
 
 ## Shell
 
-```{.bash #shell .terminal}
+```{#shell .bash .terminal}
 $ echo "hi"
 hi
 $ ls \
