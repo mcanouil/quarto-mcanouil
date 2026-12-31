@@ -151,6 +151,33 @@
   }
 
   /**
+   * Resolve the address of a stored position, and return it only when it stays
+   * on the site of the current page. The scheme and the host are compared,
+   * because a `file:` page has the origin `null`, as other schemes do.
+   *
+   * @param {{url?: string, hash?: string}} position
+   * @returns {string|null}
+   */
+  function sameSiteAddress(position) {
+    const url = position.url || window.location.pathname;
+    // Resume only scrolls the current page, so its own path needs no check,
+    // even one that starts with `//`.
+    if (url === window.location.pathname) {
+      return window.location.href;
+    }
+    if (typeof url !== 'string') {
+      return null;
+    }
+    try {
+      const target = new URL(url + (position.hash || ''), window.location.href);
+      const same = target.protocol === window.location.protocol && target.host === window.location.host;
+      return same ? target.href : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /**
    * Read the saved navigation payload, scoped to the current page.
    *
    * @returns {object|null}
@@ -166,7 +193,7 @@
         return null;
       }
       const position = JSON.parse(data);
-      if (position.page !== pageIdentifier) {
+      if (position.page !== pageIdentifier || !sameSiteAddress(position)) {
         return null;
       }
       return Object.assign({}, position, { timestamp: parseInt(timestamp, 10) });
@@ -191,7 +218,7 @@
         return null;
       }
       const parsed = JSON.parse(data);
-      if (parsed.page !== pageIdentifier) {
+      if (parsed.page !== pageIdentifier || !sameSiteAddress(parsed)) {
         return null;
       }
       return parsed;
@@ -832,7 +859,7 @@
     writeResumeNote(position);
     leaving = true;
     markSessionActive();
-    window.location.href = position.url + (position.hash || '');
+    window.location.href = sameSiteAddress(position);
     // A page still here after the wait had its navigation cancelled, for
     // example with Escape or Stop, or is waiting for a slow server. It saves
     // again either way. The note stays for a slow server, and expires by age.

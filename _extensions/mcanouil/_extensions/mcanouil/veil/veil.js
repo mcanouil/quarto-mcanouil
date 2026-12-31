@@ -1,6 +1,7 @@
 // Veil - core and Reveal.js plugin entry point.
 // Reads the configuration that the filter writes in `#veil-config`, applies
-// the `veil` URL parameter, keeps the state, binds the keys, and exposes
+// the stored state of the session and the `veil` URL parameter, keeps the
+// state, binds the keys, and exposes
 // `window.Veil`. An adapter shows and hides the content:
 // `window.VeilHtml` in HTML, and `window.VeilReveal` in a deck.
 // An adapter has `apply(resolved)`, and optionally `init(deck, config)` and
@@ -108,6 +109,78 @@
     }
   }
 
+  // The `sessionStorage` key of the Quarto project that holds the page, or
+  // null outside a project. `config.root` is the relative path from the page
+  // to the project root.
+  function storageKey() {
+    if (typeof core.config.root !== 'string') {
+      return null;
+    }
+    try {
+      return 'veil:' + new URL(core.config.root || '.', window.location.href).pathname;
+    } catch (error) {
+      log('info', 'the project root cannot be read: ' + error.message);
+      return null;
+    }
+  }
+
+  // The stored state: `{ level: number|null, groups: { name: boolean } }`,
+  // or null.
+  function readStored(key) {
+    if (key === null) {
+      return null;
+    }
+    try {
+      var value = JSON.parse(window.sessionStorage.getItem(key));
+      if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        return null;
+      }
+      return {
+        level: typeof value.level === 'number' ? value.level : null,
+        groups: value.groups && typeof value.groups === 'object' ? value.groups : {}
+      };
+    } catch (error) {
+      log('info', 'the session state cannot be read: ' + error.message);
+      return null;
+    }
+  }
+
+  function storedText(stored) {
+    var tokens = [];
+    if (stored.level !== null) {
+      tokens.push('level:' + stored.level);
+    }
+    Object.keys(stored.groups).sort().forEach(function (name) {
+      if (typeof stored.groups[name] === 'boolean') {
+        tokens.push((stored.groups[name] ? '' : '-') + name);
+      }
+    });
+    return tokens.join(',');
+  }
+
+  // Other pages of the project can have other groups and levels, so the page
+  // writes only the keys that it owns, and keeps the others. `level` is the
+  // level that the reader asked for, which can be above the levels of this
+  // page, or null to keep the stored level.
+  function remember(resolved, level) {
+    var key = storageKey();
+    if (key === null) {
+      return;
+    }
+    var stored = readStored(key) || { level: null, groups: {} };
+    if (level !== null) {
+      stored.level = level;
+    }
+    Object.keys(resolved.independent).forEach(function (name) {
+      stored.groups[name] = resolved.independent[name];
+    });
+    try {
+      window.sessionStorage.setItem(key, JSON.stringify(stored));
+    } catch (error) {
+      log('info', 'the session state cannot be written: ' + error.message);
+    }
+  }
+
   function snapshot(resolved) {
     return {
       level: resolved.levels.length > 0 ? resolved.setting : null,
@@ -156,13 +229,26 @@
     return core.started;
   }
 
-  function commit(next, ladderAction) {
+  // `options.level` is the level that the reader asked for. Without it, the
+  // stored level follows a change of the ladder setting. `options.remember`
+  // is false when the change comes from the stored state itself.
+  function commit(next, ladderAction, options) {
+    var settings = options || {};
     if (!accepts(core.adapter, next)) {
       log('warn', 'the state "' + window.VeilState.format(next) + '" is not applied, because it hides all the content');
       return;
     }
     var before = core.resolved;
     core.resolved = next;
+    // The adapter can start another change while it applies this one, so the
+    // storage gets this state first, and the newer state after it.
+    if (settings.remember !== false) {
+      var level = typeof settings.level === 'number' ? settings.level : null;
+      if (level === null && before.setting !== next.setting) {
+        level = next.setting;
+      }
+      remember(next, level);
+    }
     core.adapter.apply(next);
     // A change can start another change while it runs (for example from a
     // Reveal.js event), so the URL and the event use the latest state.
@@ -209,12 +295,14 @@
     },
     setLevel: function (level) {
       if (ready()) {
-        commit(applyText(core.resolved, 'level:' + parseInt(level, 10)), true);
+        var text = 'level:' + parseInt(level, 10);
+        commit(applyText(core.resolved, text), true, { level: window.VeilState.levelOf(text) });
       }
     },
     apply: function (state) {
       if (ready()) {
-        commit(applyText(core.resolved, String(state || '')), false);
+        var text = String(state || '');
+        commit(applyText(core.resolved, text), false, { level: window.VeilState.levelOf(text) });
       }
     },
     state: function () {
@@ -255,6 +343,32 @@
     event.preventDefault();
   }
 
+  // Order of precedence, from lowest to highest: the document, the stored
+  // state, the URL. A state that the adapter refuses falls back one step.
+  // A refused stored state stays in storage, because another page can
+  // accept it.
+  function startState(adapter, documentState) {
+    var stored = readStored(storageKey());
+    var storedState = stored
+      ? window.VeilState.apply(documentState, storedText(stored))[0]
+      : documentState;
+    if (stored && !accepts(adapter, storedState)) {
+      log('info', 'the session state hides all the content, so veil uses the state of the document');
+      storedState = documentState;
+    }
+    var text = readUrl();
+    if (text === null) {
+      return storedState;
+    }
+    var urlState = applyText(storedState, text);
+    if (!accepts(adapter, urlState)) {
+      log('warn', 'the URL state "' + text + '" hides all the content, so veil does not apply it');
+      return storedState;
+    }
+    remember(urlState, window.VeilState.levelOf(text));
+    return urlState;
+  }
+
   function start(adapter, deck) {
     if (core.started) {
       return;
@@ -270,15 +384,7 @@
     if (typeof adapter.init === 'function') {
       adapter.init(deck, config);
     }
-    var resolved = config.state;
-    var text = readUrl();
-    if (text !== null) {
-      resolved = applyText(resolved, text);
-      if (!accepts(adapter, resolved)) {
-        log('warn', 'the URL state "' + text + '" hides all the content, so veil uses the state of the document');
-        resolved = config.state;
-      }
-    }
+    var resolved = startState(adapter, config.state);
     core.resolved = resolved;
     core.adapter = adapter;
     core.started = true;
@@ -305,6 +411,19 @@
       start(window.VeilHtml);
     }
   }
+
+  // The back and forward cache restores a page with the state it had when
+  // the reader left it, so the page reads the stored state again.
+  window.addEventListener('pageshow', function (event) {
+    var stored = event.persisted && core.started ? readStored(storageKey()) : null;
+    if (!stored) {
+      return;
+    }
+    var next = window.VeilState.apply(core.resolved, storedText(stored))[0];
+    if (window.VeilState.format(next) !== window.VeilState.format(core.resolved)) {
+      commit(next, false, { remember: false });
+    }
+  });
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', startHtml);

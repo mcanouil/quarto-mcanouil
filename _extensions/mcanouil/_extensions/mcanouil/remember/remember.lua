@@ -175,17 +175,6 @@ local function is_excluded(patterns)
   return false
 end
 
---- Encode a Lua value as a JSON literal suitable for inlining in a
---- `<script>` block. The result never contains the substring `</`, so
---- it cannot prematurely terminate the script element.
---- @param value any Any value `quarto.json.encode` accepts
---- @return string JSON literal with `</` neutralised
-local function encode_for_script(value)
-  local encoded = quarto.json.encode(value)
-  -- Defensive: prevent the literal "</" from closing the <script> early.
-  return (encoded:gsub('</', '<\\/'))
-end
-
 --- Build the bootstrap `<script>` that hands the resolved options to the
 --- client. The payload is intentionally minimal: project type and the
 --- separate-chapter-state flag.
@@ -200,7 +189,7 @@ local function build_bootstrap_script(project_type, separate_chapter_state)
   }
   return string.format(
     '<script id="quarto-remember-config" type="application/json">%s</script>',
-    encode_for_script(payload)
+    str.json_for_script(payload)
   )
 end
 

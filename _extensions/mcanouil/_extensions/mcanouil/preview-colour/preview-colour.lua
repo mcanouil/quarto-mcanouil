@@ -365,6 +365,19 @@ local function create_colour_mark(spec, format, glyph)
   return create_mark(spec.hex, glyph)
 end
 
+--- Escape document text for the raw markup of a format.
+--- @param text string Text to escape.
+--- @param format string Output format (html, latex, typst, docx, pptx).
+--- @return string Escaped text, unchanged for the formats that take no raw markup.
+local function escape_for(text, format)
+  if format == 'html' then
+    return str.escape_html(text)
+  elseif format == 'latex' or format == 'typst' then
+    return str.escape_text(text, format)
+  end
+  return text
+end
+
 --- Convert a recognised colour token to a structured spec.
 --- @param token string The matched colour text.
 --- @param token_format string Pattern name (`hex6`, `rgba`, `keyword`, ...).
@@ -383,7 +396,8 @@ local function build_colour_spec(token, token_format)
     if not hex then return nil end
     return { hex = hex, alpha = alpha, css = token, original = token }
   end
-  local hex = colour.to_html(token, token_format)
+  -- The converters of `colour.lua` accept no space around the opening parenthesis.
+  local hex = colour.to_html(token:gsub('%s*%(%s*', '('), token_format)
   if not hex then return nil end
   return { hex = hex, css = hex, original = token }
 end
@@ -493,27 +507,11 @@ local function reconstruct_code_with_marks(element, matches, format, language, g
   for _, match in ipairs(matches) do
     -- Add text before this colour.
     if match.start_pos > last_pos then
-      local prefix = string.sub(text, last_pos, match.start_pos - 1)
-      if format == "html" then
-        prefix = str.escape_html(prefix)
-      elseif format == "latex" then
-        prefix = str.escape_text(prefix, format)
-      elseif format == "typst" then
-        prefix = str.escape_text(prefix, format)
-      end
-      result_text = result_text .. prefix
+      result_text = result_text .. escape_for(string.sub(text, last_pos, match.start_pos - 1), format)
     end
 
     -- Add the colour code.
-    local colour_text = match.original
-    if format == "html" then
-      colour_text = str.escape_html(colour_text)
-    elseif format == "latex" then
-      colour_text = str.escape_text(colour_text, format)
-    elseif format == "typst" then
-      colour_text = str.escape_text(colour_text, format)
-    end
-    result_text = result_text .. colour_text
+    result_text = result_text .. escape_for(match.original, format)
 
     -- Add the colour mark (may be nil for keyword/alpha colours outside HTML).
     local mark = create_colour_mark(match.spec, format, glyph)
@@ -526,15 +524,7 @@ local function reconstruct_code_with_marks(element, matches, format, language, g
 
   -- Add remaining text after last colour.
   if last_pos <= #text then
-    local suffix = string.sub(text, last_pos)
-    if format == "html" then
-      suffix = str.escape_html(suffix)
-    elseif format == "latex" then
-      suffix = str.escape_text(suffix, format)
-    elseif format == "typst" then
-      suffix = str.escape_text(suffix, format)
-    end
-    result_text = result_text .. suffix
+    result_text = result_text .. escape_for(string.sub(text, last_pos), format)
   end
 
   -- Wrap in format-specific code markup.
@@ -623,18 +613,10 @@ local function reconstruct_str_with_marks(element, matches, format, language, gl
 
   for _, match in ipairs(matches) do
     if match.start_pos > last_pos then
-      local prefix = string.sub(text, last_pos, match.start_pos - 1)
-      if format == "latex" or format == "typst" then
-        prefix = str.escape_text(prefix, format)
-      end
-      result_text = result_text .. prefix
+      result_text = result_text .. escape_for(string.sub(text, last_pos, match.start_pos - 1), format)
     end
 
-    local colour_text = match.original
-    if format == "latex" or format == "typst" then
-      colour_text = str.escape_text(colour_text, format)
-    end
-    result_text = result_text .. colour_text
+    result_text = result_text .. escape_for(match.original, format)
     local mark = create_colour_mark(match.spec, format, glyph)
     if mark then
       result_text = result_text .. mark
@@ -644,11 +626,7 @@ local function reconstruct_str_with_marks(element, matches, format, language, gl
   end
 
   if last_pos <= #text then
-    local suffix = string.sub(text, last_pos)
-    if format == "latex" or format == "typst" then
-      suffix = str.escape_text(suffix, format)
-    end
-    result_text = result_text .. suffix
+    result_text = result_text .. escape_for(string.sub(text, last_pos), format)
   end
 
   return pandoc.RawInline(language, result_text)
@@ -829,6 +807,9 @@ end
 
 --- Process Inlines to detect and merge multi-token colours.
 --- Handles colours like rgb(10, 100, 200) that are split across multiple Str/Space elements.
+--- Every other `Str` goes through `process_str` here, in the same pass.
+--- A separate `Str` pass would match the `Str` that this pass emits for OpenXML output,
+--- and add a second mark to the same colour.
 --- @param inlines table Pandoc Inlines list.
 --- @return table Modified Inlines list with multi-token colours processed.
 local function process_inlines(inlines)
@@ -838,7 +819,12 @@ local function process_inlines(inlines)
 
   local format, language = pdoc.get_quarto_format()
   if format == "unknown" then
-    return inlines
+    return inlines:map(function(elem)
+      if elem.t == "Str" then
+        return process_str(elem)
+      end
+      return elem
+    end)
   end
 
   local glyph = get_glyph_for_format(format)
@@ -896,7 +882,7 @@ local function process_inlines(inlines)
 
             if colour_mark == nil then
               -- No preview possible for this format/spec; keep the original element.
-              result:insert(elem)
+              result:insert(process_str(elem))
               i = i + 1
             else
               -- Compute the next index based on which token contained `)`.
@@ -905,11 +891,7 @@ local function process_inlines(inlines)
                 result:insert(pandoc.Str(joined))
                 result:insert(pandoc.RawInline(language, colour_mark))
               else
-                local text_escaped = joined
-                if format == "latex" or format == "typst" then
-                  text_escaped = str.escape_text(joined, format)
-                end
-                result:insert(pandoc.RawInline(language, text_escaped .. colour_mark))
+                result:insert(pandoc.RawInline(language, escape_for(joined, format) .. colour_mark))
               end
               if trailing_text ~= "" then
                 result:insert(pandoc.Str(trailing_text))
@@ -918,17 +900,17 @@ local function process_inlines(inlines)
             end
           else
             -- Not a valid colour, keep original element.
-            result:insert(elem)
+            result:insert(process_str(elem))
             i = i + 1
           end
         else
           -- No closing paren found, keep original element.
-          result:insert(elem)
+          result:insert(process_str(elem))
           i = i + 1
         end
       else
         -- Not a starter, keep original element.
-        result:insert(elem)
+        result:insert(process_str(elem))
         i = i + 1
       end
     else
@@ -977,8 +959,7 @@ end
 --- @return table Filter table for Pandoc.
 return check.guard(checker, {
   { Meta = get_colour_preview_meta },
-  { Inlines = process_inlines }, -- Process multi-token colours first.
-  { Str = process_str },
+  { Inlines = process_inlines }, -- Process multi-token colours and single-token text colours.
   { Code = process_code },
   { Pandoc = export_detected_colours } -- Final pass: write JSON export when configured.
 })

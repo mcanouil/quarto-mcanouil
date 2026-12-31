@@ -52,6 +52,31 @@
   outline-offset: 2px;
 }
 
+/* The pill lies on the page and the accent is for the sheet, so the pill can take its own ring colour. */
+.mobile-toc-pill:focus-visible {
+  outline-color: var(--mobile-toc-pill-focus, var(--mobile-toc-accent, var(--bs-link-color, #0d6efd)));
+}
+
+/* On a phone the full pill covers too much text, so it shows its icon only.
+   The label stays in the page as the name of the button. */
+@media (max-width: 400px) {
+  .mobile-toc-pill {
+    justify-content: center;
+    width: 44px;
+    padding: 0;
+  }
+
+  .mobile-toc-pill-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
 :root:has(.mobile-toc-pill) {
   --mobile-toc-clearance: calc(
     var(--mobile-toc-pill-height, 44px) + var(--mobile-toc-inset-block, 1rem) + env(safe-area-inset-bottom)

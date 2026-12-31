@@ -11,6 +11,7 @@
 
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
+local str = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 
 --- The schema check, built once per render.
 --- `check.guard` wraps the filter at the end of this file, so a page with
@@ -50,7 +51,7 @@ local function publish_options()
     scripts = { 'mobile-toc.js' },
     stylesheets = { 'mobile-toc.css' },
   })
-  local json = quarto.json.encode({ labels = { close = resolve_close_label() } }):gsub('</', '<\\/')
+  local json = str.json_for_script({ labels = { close = resolve_close_label() } })
   quarto.doc.include_text(
     'in-header',
     '<script type="application/json" id="mobile-toc-options">' .. json .. '</script>'

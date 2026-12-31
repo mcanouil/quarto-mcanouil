@@ -17,7 +17,10 @@ local log = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/loggin
 local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
 local meta_mod = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/metadata.lua'):gsub('%.lua$', ''))
 local typst_cli = require(quarto.utils.resolve_path('_modules/typst-cli.lua'):gsub('%.lua$', ''))
+local imports = require(quarto.utils.resolve_path('_modules/imports.lua'):gsub('%.lua$', ''))
+local preamble_mod = require(quarto.utils.resolve_path('_modules/preamble.lua'):gsub('%.lua$', ''))
 local code_cell = require(quarto.utils.resolve_path('_modules/code-cell.lua'):gsub('%.lua$', ''))
+local compat = require(quarto.utils.resolve_path('_modules/compat.lua'):gsub('%.lua$', ''))
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 local cell = code_cell.new({ language = '{typst}', comment_prefix = '//|', comment_chars = '//' })
@@ -44,6 +47,9 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- Valid output format set for O(1) lookup. `html` is a native (non-image)
 --- target available with Typst >= 0.15; the others compile to image files.
 local VALID_FORMAT_SET = { png = true, svg = true, pdf = true, html = true }
+
+--- Image formats that an output-filename extension can name.
+local FILENAME_FORMAT_SET = { png = true, svg = true, pdf = true }
 
 --- Valid alignment values
 local VALID_ALIGN_SET = { left = true, center = true, right = true, default = true }
@@ -171,14 +177,14 @@ local inline_counter = 0
 --- Whether the PPTX inline warning has been shown
 local pptx_inline_warned = false
 
+--- Whether the missing `code-fold` of Quarto 2 has been reported.
+local code_fold_warned = false
+
 --- Set of cache filenames produced or hit during this render (for cleanup)
 local used_cache_files = {}
 
 --- Set of image format extensions produced during this render (for cleanup)
 local used_cache_formats = {}
-
---- Cache of file contents read during this render pass (keyed by absolute path)
-local read_file_cache = {}
 
 --- Document-wide `typst_define()` payload, accumulated by the collect pass.
 --- Maps name -> raw value (Lua representation of the JSON-decoded payload).
@@ -302,32 +308,11 @@ end
 -- BRAND / THEME COLOUR RESOLUTION
 -- ============================================================================
 
---- Cached brand module (nil = not yet attempted, false = unavailable)
-local brand_module = nil
-
 --- Memoised `_typst_render_brand` let-bindings, keyed by brand mode.
 local brand_binding_cache = {}
 
 --- Whether the non-hex colour omission has been reported for this document.
 local brand_omission_warned = false
-
---- Load the Quarto brand module if available.
---- @return table|nil The brand module, or nil if unavailable
-local function get_brand_module()
-  if brand_module == false then
-    return nil
-  end
-  if brand_module ~= nil then
-    return brand_module
-  end
-  local ok, mod = pcall(require, 'modules/brand/brand')
-  if ok and mod then
-    brand_module = mod
-    return mod
-  end
-  brand_module = false
-  return nil
-end
 
 --- Convert a CSS colour string to a Typst colour literal.
 --- Wraps hex values like "#fdfdfd" as rgb("#fdfdfd") for Typst.
@@ -434,8 +419,8 @@ local function build_brand_dict(mode)
   local colours = {}
   local typography = {}
   local dict = { color = colours, typography = typography }
-  local brand = get_brand_module()
-  if not brand or not brand.get_color_css then return dict end
+  local brand = quarto.brand
+  if not brand then return dict end
 
   local omitted = {}
   for _, role in ipairs(BRAND_COLOUR_ROLES) do
@@ -506,8 +491,8 @@ local function resolve_colour_config(raw, colour_name)
   local str = pandoc.utils.stringify(raw)
 
   if str == 'auto' then
-    local brand = get_brand_module()
-    if brand and brand.get_color then
+    local brand = quarto.brand
+    if brand then
       local ok_l, light = pcall(brand.get_color, 'light', colour_name)
       local ok_d, dark = pcall(brand.get_color, 'dark', colour_name)
       local have_light = ok_l and light and light ~= ''
@@ -524,8 +509,10 @@ local function resolve_colour_config(raw, colour_name)
     end
     log.log_warning(
       EXTENSION_NAME,
-      colour_name .. ': auto requires a _brand.yml with "' .. colour_name
-      .. '" defined; falling back to default.'
+      colour_name .. (brand
+        and (': auto requires a _brand.yml with "' .. colour_name .. '" defined')
+        or ': auto needs `quarto.brand`, which this Quarto does not have')
+      .. '; falling back to default.'
     )
     return nil
   end
@@ -604,88 +591,6 @@ local function serialise_opts(opts)
   return table.concat(parts, '|')
 end
 
---- Extract local file paths referenced by #import and #include statements.
---- Skips package imports (paths starting with @).
---- @param source string Typst source to scan
---- @return table List of unique local file path strings
-local function extract_local_file_refs(source)
-  local refs, seen = {}, {}
-  local function add(path)
-    if path:sub(1, 1) ~= '@' and not seen[path] then
-      seen[path] = true
-      refs[#refs + 1] = path
-    end
-  end
-  for p in source:gmatch('#import%s*"([^"]+)"') do add(p) end
-  for p in source:gmatch("#import%s*'([^']+)'") do add(p) end
-  for p in source:gmatch('#include%s*"([^"]+)"') do add(p) end
-  for p in source:gmatch("#include%s*'([^']+)'") do add(p) end
-  return refs
-end
-
---- Resolve an import path the way Typst does: a leading `/` is relative to the
---- project root, anything else to the folder of the file that imports it.
---- @param ref string Path as written in the #import or #include
---- @param root string Absolute Typst project root path
---- @param base_dir string Absolute folder of the importing file
---- @return string Absolute path with `.` and `..` collapsed
-local function resolve_import_path(ref, root, base_dir)
-  local joined = ref:sub(1, 1) == '/' and (root .. ref) or pandoc.path.join({ base_dir, ref })
-  -- pandoc.path.normalize keeps `..`, so collapse it here: one file must map to
-  -- one path, or a cycle spelt through `..` would never be seen as visited.
-  -- An absolute path clamps `..` at its root component; a relative one, as when
-  -- the root is not a project directory, keeps the `..` it cannot pop.
-  local absolute = pandoc.path.is_absolute(joined)
-  local segments = {}
-  for _, part in ipairs(pandoc.path.split(pandoc.path.normalize(joined))) do
-    if part == '..' then
-      local last = segments[#segments]
-      if last and last ~= '..' and not (absolute and #segments == 1) then
-        segments[#segments] = nil
-      elseif not absolute then
-        segments[#segments + 1] = '..'
-      end
-    elseif part ~= '.' then
-      segments[#segments + 1] = part
-    end
-  end
-  if #segments == 0 then return '.' end
-  return pandoc.path.join(segments)
-end
-
---- Recursively collect the content of locally imported Typst files for cache hashing.
---- The block itself compiles from stdin, which Typst places at the root, so its
---- imports resolve against the root; a nested file's imports resolve against its
---- own folder.
---- Missing files are silently skipped; cycles are prevented via visited table.
---- @param source string Typst source to scan for imports
---- @param root string Absolute Typst project root path
---- @param base_dir string Absolute folder that relative imports in source resolve against
---- @param visited table Set of already-visited absolute paths (prevents cycles)
---- @return string Concatenated path+content string for all reachable local imports
-local function collect_import_content(source, root, base_dir, visited)
-  local parts = {}
-  for _, ref in ipairs(extract_local_file_refs(source)) do
-    local abs_path = resolve_import_path(ref, root, base_dir)
-    if not visited[abs_path] then
-      visited[abs_path] = true
-      local content = read_file_cache[abs_path]
-      if content == nil then
-        content = read_file(abs_path)
-        read_file_cache[abs_path] = content or false
-      elseif content == false then
-        content = nil
-      end
-      if content then
-        parts[#parts + 1] = ref .. '\0' .. content
-        local sub = collect_import_content(content, root, pandoc.path.directory(abs_path), visited)
-        if sub ~= '' then parts[#parts + 1] = sub end
-      end
-    end
-  end
-  return table.concat(parts, '\n')
-end
-
 --- Resolve the Typst binary path.
 --- @return string|nil Path to the Typst binary, or nil if not found
 local function resolve_typst_bin()
@@ -722,7 +627,7 @@ local function resolve_html_format(img_format)
   if img_format ~= 'html' then
     return img_format
   end
-  if not quarto.format.is_html_output() then
+  if not compat.is_output('html') then
     log.log_warning(
       EXTENSION_NAME,
       'format "html" is only available for HTML-based output; falling back to an image.'
@@ -739,72 +644,17 @@ end
 --- Determine the best image format for the current output.
 --- @return string Image format: "svg", "pdf", or "png"
 function get_image_format_for_output()
-  if quarto.format.is_html_output() then
+  if compat.is_output('html') then
     return 'svg'
-  elseif quarto.format.is_latex_output() then
+  elseif compat.is_output('latex') then
     return 'pdf'
-  elseif quarto.format.is_docx_output() or quarto.format.is_powerpoint_output() then
+  elseif compat.is_output('docx') or compat.is_output('powerpoint') then
     return 'png'
-  elseif quarto.format.is_typst_output() then
+  elseif compat.is_output('typst') then
     return 'png'
   else
     return 'png'
   end
-end
-
---- Resolve a single preamble entry to Typst code.
---- If the value ends with `.typ`, it is treated as a file path and its contents
---- are read; otherwise the value is used as inline Typst code.
---- @param value string Inline Typst code or path to a `.typ` file
---- @return string|nil Resolved Typst code, or nil on read failure
-local function resolve_preamble_entry(value)
-  if not value or value == '' then
-    return nil
-  end
-  if value:match('%.typ$') then
-    -- Every block and every inline expression resolves the preamble, so the
-    -- file is read once per document through the shared cache rather than once
-    -- per unit. It is cleared for each document during the Meta pass.
-    local file_path = paths.resolve_project_path(value)
-    local content = read_file_cache[file_path]
-    if content == nil then
-      content = read_file(file_path)
-      read_file_cache[file_path] = content or false
-    end
-    if content then
-      return content
-    end
-    log.log_error(EXTENSION_NAME, 'Could not read preamble file: ' .. value)
-    return nil
-  end
-  return value
-end
-
---- Resolve a preamble option to Typst code.
---- Accepts a string, a list of strings, or nil.
---- Each entry is resolved individually via resolve_preamble_entry.
---- @param value string|table|nil Preamble option value
---- @return string|nil Concatenated Typst code, or nil if empty
-local function resolve_preamble(value)
-  if not value then
-    return nil
-  end
-  if type(value) == 'string' then
-    return resolve_preamble_entry(value)
-  end
-  if type(value) == 'table' then
-    local parts = {}
-    for _, entry in ipairs(value) do
-      local resolved = resolve_preamble_entry(entry)
-      if resolved then
-        parts[#parts + 1] = resolved
-      end
-    end
-    if #parts > 0 then
-      return table.concat(parts, '\n')
-    end
-  end
-  return nil
 end
 
 --- Parse a comma-separated string of key=value pairs into a table.
@@ -1012,7 +862,7 @@ local function build_typst_source(code, opts, include_page)
   if opts.foreground then
     parts[#parts + 1] = '#set text(fill: ' .. opts.foreground .. ')'
   end
-  local preamble = resolve_preamble(opts.preamble)
+  local preamble = preamble_mod.resolve(opts.preamble)
   if preamble then
     parts[#parts + 1] = preamble
   end
@@ -1030,12 +880,14 @@ local function build_asis_inner(code, opts)
   return build_typst_source(code, opts, false)
 end
 
---- Build a human-readable cache file stem from label or block number and a
---- content hash.  Returns e.g. "typst-fig-my-diagram-a1b2c3d4" or "typst-block-3-a1b2c3d4".
+--- Build a human-readable cache file stem from the label, or the kind of cell, and a
+--- content hash.  Returns e.g. "typst-fig-my-diagram-a1b2c3d4" or "typst-block-a1b2c3d4".
+--- The stem holds no position, so a cell that moves keeps its cached image.
 --- @param source string Full Typst source
 --- @param fmt string Image format
 --- @param dpi string DPI value
 --- @param label string|nil Cross-reference label
+--- @param inline boolean|nil True for an inline expression
 --- @return string File stem (without extension)
 local function compute_cache_stem(source, fmt, dpi, label, inline)
   local hash = pandoc.utils.sha1(source .. '|' .. fmt .. '|' .. dpi):sub(1, 8)
@@ -1047,9 +899,9 @@ local function compute_cache_stem(source, fmt, dpi, label, inline)
     return 'typst-' .. safe_label .. '-' .. hash
   end
   if inline then
-    return 'typst-inline-' .. inline_counter .. '-' .. hash
+    return 'typst-inline-' .. hash
   end
-  return 'typst-block-' .. block_counter .. '-' .. hash
+  return 'typst-block-' .. hash
 end
 
 --- Ensure the cache directory exists.
@@ -1124,31 +976,6 @@ local function copy_file(src, dst)
   return true
 end
 
---- Resolve a path to absolute, accounting for document directory.
---- Leading '/' paths are resolved relative to the project root.
---- Other paths are resolved relative to the document directory.
---- @param path string The path to resolve
---- @return string Absolute path
-local function resolve_to_absolute(path)
-  -- Leading '/' means project root
-  if path:sub(1, 1) == '/' then
-    return paths.resolve_project_path(path)
-  end
-  -- Relative path: resolve against the document's directory
-  local input_file = quarto.doc.input_file
-  if input_file and input_file ~= '' then
-    local doc_dir = pandoc.path.directory(input_file)
-    if doc_dir and doc_dir ~= '' and doc_dir ~= '.' then
-      return pandoc.path.join({ quarto.project.directory, doc_dir, path })
-    end
-  end
-  -- Document is at project root
-  if quarto.project.directory then
-    return pandoc.path.join({ quarto.project.directory, path })
-  end
-  return path
-end
-
 --- Resolve the output path for saving compiled images.
 --- @param global_dir string|nil Global output-directory value
 --- @param block_dir string|nil Per-block output-directory value
@@ -1169,7 +996,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
 
   -- If filename starts with '/', it is a project-root path; ignore directory
   if filename:sub(1, 1) == '/' then
-    return resolve_to_absolute(filename)
+    return typst_cli.resolve_to_absolute(filename)
   end
 
   -- Determine the directory (per-block overrides global)
@@ -1177,7 +1004,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
   if not dir or dir == '' then
     -- No directory and filename was explicitly set (not auto-generated)
     if block_filename and block_filename ~= '' then
-      return resolve_to_absolute(filename)
+      return typst_cli.resolve_to_absolute(filename)
     end
     return nil
   end
@@ -1190,7 +1017,7 @@ local function resolve_output_path(global_dir, block_dir, block_filename, label,
       and pandoc.path.join({ dir, typst_cli.doc_stem(), filename })
       or pandoc.path.join({ dir, filename })
 
-  return resolve_to_absolute(joined)
+  return typst_cli.resolve_to_absolute(joined)
 end
 
 --- Compute a document-relative path from an absolute path.
@@ -1228,7 +1055,7 @@ local function save_output_files(page_paths, output_path, mode_suffix, img_forma
     ext = img_format
   end
 
-  if ext ~= img_format then
+  if ext:lower() ~= img_format then
     log.log_warning(
       EXTENSION_NAME,
       'output-filename extension ".' .. ext .. '" does not match output format "' .. img_format .. '".'
@@ -1328,7 +1155,7 @@ local function build_hash_source(source, opts, resolved_root, merged_input)
     hash_source = hash_source .. '|input:' .. input_serial
   end
   hash_source = hash_source .. '|opts:' .. serialise_opts(opts)
-  local import_content = collect_import_content(source, resolved_root, resolved_root, {})
+  local import_content = imports.collect(source, resolved_root, resolved_root, {})
   if import_content ~= '' then
     hash_source = hash_source .. '|imports:' .. import_content
   end
@@ -1385,8 +1212,8 @@ local function compile_typst(source, opts, img_format)
 
   -- Resolve root early: needed for import scanning before cache key is built.
   -- Defaults to the document's directory; a relative root resolves against it,
-  -- a leading '/' means the project root (see resolve_to_absolute).
-  local resolved_root = pandoc.path.normalize(resolve_to_absolute(global_config.root or '.'))
+  -- a leading '/' means the project root (see typst_cli.resolve_to_absolute).
+  local resolved_root = typst_cli.resolve_root(global_config.root)
 
   -- Merge global and per-block input variables
   local merged_input = merge_inputs(opts.input, opts._block_input)
@@ -1494,7 +1321,7 @@ local function compile_typst_html(source, opts)
     return nil
   end
 
-  local resolved_root = pandoc.path.normalize(resolve_to_absolute(global_config.root or '.'))
+  local resolved_root = typst_cli.resolve_root(global_config.root)
   local merged_input = merge_inputs(opts.input, opts._block_input)
   local hash_source = build_hash_source(source, opts, resolved_root, merged_input)
 
@@ -1563,7 +1390,10 @@ local function create_image_element(img_path, opts)
   local alt_text = cell.resolve_alt(opts, fallback)
 
   local classes = {}
-  if quarto.format.is_html_output() then
+  -- At `pre-ast`, Quarto copies the classes of a lone image onto its figure
+  -- div (`parsefiguredivs.lua`), and its `responsive.lua` pass adds
+  -- `img-fluid` to the image later.
+  if quarto_reader_ready and compat.is_output('html') then
     classes[#classes + 1] = 'img-fluid'
   end
   if type(opts.classes) == 'string' and opts.classes ~= '' then
@@ -1579,35 +1409,21 @@ local function create_image_element(img_path, opts)
     end
   end
 
-  -- Carry the alt text as `fig-alt` so Quarto's figure pipeline copies it onto
-  -- the rendered `<img alt>` (and LaTeX/Typst equivalents). When the image is
-  -- wrapped in a FloatRefTarget, its caption inlines are consumed as the
-  -- caption, so the attribute is the only path that reaches the image alt.
+  -- Quarto turns an image description into a caption (at `pre-ast` for a lone
+  -- image, at every stage in a layout cell), so the description stays empty.
+  -- Pandoc writers read the alt from `alt`; Quarto's figure pipeline reads
+  -- `fig-alt` when the image is wrapped in a FloatRefTarget.
   if alt_text ~= '' then
     kvpairs[#kvpairs + 1] = { 'fig-alt', alt_text }
-  end
-
-  -- HTML and Typst take the alt from `fig-alt`, so the description stays empty
-  -- there: at `pre-ast`, a lone image with a description becomes an implicit
-  -- figure captioned by it. Other formats (docx, LaTeX) read the alt from the
-  -- description only.
-  local description = { pandoc.Str(alt_text) }
-  if alt_text == '' or quarto.format.is_html_output() or quarto.format.is_typst_output() then
-    description = {}
+    kvpairs[#kvpairs + 1] = { 'alt', alt_text }
   end
 
   local img = pandoc.Image(
-    description,
+    {},
     img_path,
     '',
     pandoc.Attr('', classes, kvpairs)
   )
-
-  -- Quarto only promotes a Para holding a lone image with a description, so
-  -- a Plain keeps the description as alt without the implicit figure.
-  if not quarto_reader_ready and #description > 0 then
-    return pandoc.Plain({ img })
-  end
   return pandoc.Para({ img })
 end
 
@@ -1650,7 +1466,7 @@ local function wrap_alignment(block, opts)
   if not VALID_ALIGN_SET[align] then
     return block
   end
-  if quarto.format.is_typst_output() then
+  if compat.is_output('typst') then
     local raw = pandoc.RawBlock('typst', '#align(' .. align .. ')[')
     local raw_close = pandoc.RawBlock('typst', ']')
     return pandoc.Div(pandoc.Blocks({ raw, block, raw_close }))
@@ -1669,14 +1485,14 @@ local function compilation_failed_message(id)
   return "Compilation failed for '" .. id .. "'."
 end
 
---- Create an error block for failed Typst compilation.
---- @param id string Block identifier (e.g. fig-foo, typst-block-3)
+--- Create an error block that replaces a block the filter could not render.
+--- @param message string Message shown in the page
 --- @return pandoc.Div Error block
-local function create_error_block(id)
+local function create_error_block(message)
   return pandoc.Div(
     pandoc.Blocks({
       pandoc.Para({
-        pandoc.Strong({ pandoc.Str('[typst-render] ' .. compilation_failed_message(id)) }),
+        pandoc.Strong({ pandoc.Str('[typst-render] ' .. message) }),
       }),
     }),
     pandoc.Attr('', { 'typst-render-error' }, {})
@@ -1704,7 +1520,7 @@ local function resolve_compile_format(requested)
   -- fall back to an image format with a warning.
   img_format = resolve_html_format(img_format)
 
-  if img_format == 'pdf' and quarto.format.is_html_output() then
+  if img_format == 'pdf' and compat.is_output('html') then
     log.log_warning(
       EXTENSION_NAME,
       'PDF images are not supported in HTML output. Falling back to PNG.'
@@ -1712,6 +1528,57 @@ local function resolve_compile_format(requested)
     img_format = 'png'
   end
   return img_format
+end
+
+--- Read the image format that an output-filename names by its extension.
+--- @param filename string|nil Per-block output-filename value
+--- @return string|nil "png", "svg" or "pdf", or nil for any other extension
+local function output_filename_format(filename)
+  if type(filename) ~= 'string' then
+    return nil
+  end
+  local ext = filename:match('%.([^./\\]+)$')
+  ext = ext and ext:lower()
+  if ext and FILENAME_FORMAT_SET[ext] then
+    return ext
+  end
+  return nil
+end
+
+--- Resolve the image format of a block from its format and output-filename.
+--- Without a format on the block, a png, svg or pdf output-filename extension
+--- chooses the format, ahead of the global format and the output default.
+--- An html format, from the block or global, stays native HTML when the output
+--- supports it, and otherwise falls back to the format of the extension.
+--- @param block_format string|nil Format set on the block itself
+--- @param opts table Merged options
+--- @return string|nil Effective format, or nil when the block cannot be rendered
+--- @return string|nil Actionable message when the block cannot be rendered
+local function resolve_block_format(block_format, opts)
+  local filename = opts['output-filename']
+  local named = output_filename_format(filename)
+  if not named then
+    return resolve_compile_format(opts.format), nil
+  end
+  if not VALID_FORMAT_SET[block_format] then
+    block_format = nil
+  end
+
+  if block_format and block_format ~= 'html' and block_format ~= named then
+    return nil, 'output-filename "' .. filename .. '" has the extension ".' .. named
+        .. '", but "format" is "' .. block_format .. '". Set "format" to "' .. named
+        .. '", or change the extension to ".' .. block_format .. '".'
+  end
+
+  if opts.format == 'html' and resolve_html_format('html') == 'html' then
+    return 'html', nil
+  end
+
+  if named == 'pdf' and compat.is_output('html') then
+    return nil, 'output-filename "' .. filename .. '" asks for "pdf", which this output does not support.'
+        .. ' Change the extension to ".svg" or ".png".'
+  end
+  return named, nil
 end
 
 --- Create an inline error marker for failed Typst compilation.
@@ -1830,7 +1697,7 @@ end
 --- @return pandoc.Meta
 local function get_configuration(meta)
   register_custom_crossref_types(meta)
-  read_file_cache = {}
+  typst_cli.reset_read_cache()
   -- Quarto gives each document its own Lua state, so nothing built here reaches
   -- the next document of a project render and no brand binding can leak into
   -- it. The resets are kept because they cost nothing and the lifetime is
@@ -1984,20 +1851,8 @@ local function get_configuration(meta)
       end
     end
 
-    -- Handle 'preamble' separately: accept a string or list of strings
     if ext_config['preamble'] ~= nil then
-      local raw = ext_config['preamble']
-      local raw_type = pandoc.utils.type(raw)
-      if raw_type == 'List' then
-        local items = {}
-        for _, v in ipairs(raw) do
-          items[#items + 1] = pandoc.utils.stringify(v)
-        end
-        global_config['preamble'] = items
-      else
-        local str = pandoc.utils.stringify(raw)
-        global_config['preamble'] = str ~= '' and { str } or {}
-      end
+      global_config['preamble'] = preamble_mod.read_meta(ext_config['preamble'], 'preamble')
     end
 
     -- Handle 'input' separately: store as a key-value table (YAML map)
@@ -2113,8 +1968,17 @@ local function process_codeblock(el)
     cf = false
   end
   local fold = nil
-  if quarto.format.is_html_output() and (cf == true or cf == 'show') then
+  if compat.is_output('html') and (cf == true or cf == 'show') then
     fold = { open = cf == 'show', summary = opts['code-summary'] }
+    -- Quarto 2 ignores the `code-fold` attribute of a block that a filter
+    -- creates, so the source stays open.
+    if not quarto.format and not code_fold_warned and (opts.echo == true or opts.echo == 'fenced') then
+      code_fold_warned = true
+      log.log_warning(
+        EXTENSION_NAME,
+        '`code-fold` is not applied: Quarto 2 does not fold a code block that a filter creates.'
+      )
+    end
   end
 
   -- Code line numbers: attach the value to the echoed source so Quarto's
@@ -2127,7 +1991,7 @@ local function process_codeblock(el)
 
   -- Handle eval/echo matrix: both false means hidden block
   if not do_eval and not do_echo then
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   -- Resolve source code
@@ -2135,7 +1999,7 @@ local function process_codeblock(el)
   if opts.file then
     code = read_external_file(opts.file)
     if not code then
-      return do_include and el or pandoc.Null()
+      return do_include and el or compat.nothing()
     end
   end
 
@@ -2151,7 +2015,7 @@ local function process_codeblock(el)
   -- Echo-only: show source listing without compilation
   if not do_eval then
     if not do_include then
-      return pandoc.Null()
+      return compat.nothing()
     end
     return cell.create_echo_block(code, is_fenced, option_lines, fold, nil, annotate, line_numbers)
   end
@@ -2161,13 +2025,13 @@ local function process_codeblock(el)
     if do_echo and do_include then
       return cell.create_echo_block(code, is_fenced, option_lines, fold, nil, annotate, line_numbers)
     end
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   -- Native Typst output: pass through as scoped RawBlock, wrapped in crossref if needed
-  if quarto.format.is_typst_output() and output_mode == 'asis' then
+  if compat.is_output('typst') and output_mode == 'asis' then
     if not do_include then
-      return pandoc.Null()
+      return compat.nothing()
     end
     local typst_opts = has_dual_mode_colours(opts)
         and resolve_opts_colours(opts, global_brand_mode)
@@ -2197,12 +2061,24 @@ local function process_codeblock(el)
     return result
   end
 
-  local img_format = resolve_compile_format(opts.format)
+  local img_format, format_err = resolve_block_format(resolved.format, opts)
+  if not img_format then
+    local message = "'" .. block_id .. "': " .. format_err
+    log.log_error(EXTENSION_NAME, message)
+    if not do_include then
+      return compat.nothing()
+    end
+    local error_block = create_error_block(message)
+    if do_echo then
+      return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
+    end
+    return error_block
+  end
 
   -- Dual-mode rendering for HTML/Reveal.js when both light and dark colours are present.
   -- Native HTML output renders once (colours apply via the Typst source, not CSS classes).
   local dual_mode = img_format ~= 'html'
-    and quarto.format.is_html_output()
+    and compat.is_output('html')
     and has_dual_mode_colours(opts)
   if img_format == 'html' and has_dual_mode_colours(opts) then
     log.log_warning(
@@ -2221,9 +2097,9 @@ local function process_codeblock(el)
     if not light_content and not dark_content then
       log.log_warning(EXTENSION_NAME, compilation_failed_message(block_id))
       if not do_include then
-        return pandoc.Null()
+        return compat.nothing()
       end
-      local error_block = create_error_block(block_id)
+      local error_block = create_error_block(compilation_failed_message(block_id))
       if do_echo then
         return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
       end
@@ -2284,16 +2160,16 @@ local function process_codeblock(el)
       if compile_err then
         log.log_warning(EXTENSION_NAME, compilation_failed_message(block_id))
         if not do_include then
-          return pandoc.Null()
+          return compat.nothing()
         end
-        local error_block = create_error_block(block_id)
+        local error_block = create_error_block(compilation_failed_message(block_id))
         if do_echo then
           return cell.create_echo_block(code, is_fenced, option_lines, fold, error_block, annotate, line_numbers)
         end
         return error_block
       end
       log.log_warning(EXTENSION_NAME, 'No pages matched the selection; returning empty block.')
-      return pandoc.Null()
+      return compat.nothing()
     end
 
     local output_path = resolve_output_path(
@@ -2318,7 +2194,7 @@ local function process_codeblock(el)
 
   -- Compilation and file-save side effects have run; suppress embedding if include is false.
   if not do_include then
-    return pandoc.Null()
+    return compat.nothing()
   end
 
   local output_location = cell.resolve_output_location(opts)
@@ -2359,7 +2235,7 @@ end
 --- @param opts table Merged options
 --- @return pandoc.Inline Inline image element
 local function create_inline_image_element(img_path, opts)
-  if quarto.format.is_typst_output() then
+  if compat.is_output('typst') then
     local escaped_alt = str.escape_typst_string(opts._alt or '')
     return pandoc.RawInline(
       'typst',
@@ -2367,19 +2243,19 @@ local function create_inline_image_element(img_path, opts)
     )
   end
 
-  if quarto.format.is_latex_output() then
+  if compat.is_output('latex') then
     return pandoc.RawInline(
       'latex',
       '\\raisebox{-0.3em}{\\includegraphics[height=1.3em]{' .. img_path .. '}}'
     )
   end
 
-  if not quarto.format.is_html_output() then
+  if not compat.is_output('html') then
     local img = pandoc.Image(
       { pandoc.Str(opts._alt or '') },
       img_path
     )
-    if quarto.format.is_docx_output() then
+    if compat.is_output('docx') then
       img.attr = pandoc.Attr('', {}, { { 'height', '1em' } })
     end
     -- At `pre-ast`, Quarto promotes a Para holding only this image to a figure
@@ -2490,7 +2366,7 @@ local function process_inline_code(el)
   inline_counter = inline_counter + 1
   local inline_id = 'typst-inline-' .. inline_counter
 
-  if quarto.format.is_powerpoint_output() then
+  if compat.is_output('powerpoint') then
     if not pptx_inline_warned then
       pptx_inline_warned = true
       log.log_warning(
@@ -2534,7 +2410,7 @@ local function process_inline_code(el)
 
   -- Native Typst output: pass through as a scoped RawInline. Any other writer
   -- drops raw Typst, so those fall through and compile an image, as blocks do.
-  if output_mode == 'asis' and quarto.format.is_typst_output() then
+  if output_mode == 'asis' and compat.is_output('typst') then
     if not do_include then
       return {}
     end
@@ -2595,7 +2471,7 @@ local function process_inline_code(el)
     local html_source = build_typst_source(code, opts, false)
     local body = compile_typst_html(html_source, opts)
     element = body and create_inline_html_element(typst_cli.strip_paragraph(body), opts) or nil
-  elseif quarto.format.is_html_output() and has_dual_mode_colours(opts) then
+  elseif compat.is_output('html') and has_dual_mode_colours(opts) then
     -- Dual-mode rendering when both light and dark colours are present. Quarto's
     -- own `light-content` / `dark-content` classes hide the mode that does not
     -- match the page, and work on inline elements too.
@@ -2684,12 +2560,89 @@ local function cleanup_cache(doc) -- luacheck: ignore 212
   return nil
 end
 
+--- Whether Quarto will remove a Div for the current format, judged from its
+--- format conditions alone, as Quarto's `propertiesMatch` does in
+--- `customnodes/content-hidden.lua`: a repeated condition matches when any of
+--- its formats matches, and different conditions are ANDed. A
+--- `.content-hidden` Div with a meta or profile condition is kept, as only
+--- Quarto can resolve those.
+--- @param div pandoc.Div
+--- @return boolean
+local function is_hidden_by_format(div)
+  local matches = {}
+  for _, pair in ipairs(div.attributes) do
+    local key, value = pair[1], pair[2]
+    if key == 'when-format' or key == 'unless-format' then
+      matches[key] = matches[key] or quarto.format.is_format(value)
+    end
+  end
+  if matches['when-format'] == nil and matches['unless-format'] == nil then
+    return false
+  end
+  local holds = matches['when-format'] ~= false and matches['unless-format'] ~= true
+  if div.classes:includes('content-visible') then
+    return not holds
+  end
+  if div.classes:includes('content-hidden') then
+    for _, key in ipairs({ 'when-meta', 'unless-meta', 'when-profile', 'unless-profile' }) do
+      if div.attributes[key] ~= nil then
+        return false
+      end
+    end
+    return holds
+  end
+  return false
+end
+
+--- At `pre-ast`, Quarto has not yet removed conditional content, so skip the
+--- blocks it will remove for this format instead of compiling them.
+--- @param div pandoc.Div
+--- @return pandoc.Div|nil div
+--- @return boolean|nil descend False to skip the Div's content
+local function skip_format_hidden_div(div)
+  if not quarto_reader_ready and is_hidden_by_format(div) then
+    return div, false
+  end
+  return nil
+end
+
 -- ============================================================================
 -- FILTER EXPORT
 -- ============================================================================
 
+--- On a Quarto 2 that cannot build the paths, leave the document as it is and
+--- say once what is needed, when it asks for Typst at all.
+--- @param doc pandoc.Pandoc
+--- @return nil
+local function warn_unsupported(doc)
+  local ext_config = meta_mod.get_extension_config(doc.meta, EXTENSION_NAME) or doc.meta['typst-render']
+  local wanted = ext_config ~= nil and ext_config['math'] ~= nil
+    and pandoc.utils.stringify(ext_config['math']) == 'typst'
+  doc:walk({
+    CodeBlock = function(el) wanted = wanted or cell.is_code_block(el) end,
+    Code = function(el) wanted = wanted or cell.is_inline_code(el) end,
+  })
+  if wanted then
+    log.log_warning(
+      EXTENSION_NAME,
+      'This extension needs Quarto 1, or Quarto 2.0.56 or newer, because `pandoc.path.join` is wrong before that. '
+      .. 'The Typst code and equations are left as they are.'
+    )
+  end
+  return nil
+end
+
+if compat.has_broken_path_join() then
+  return { { Pandoc = warn_unsupported } }
+end
+
 return check.guard(checker, {
   { Meta = get_configuration },
-  { CodeBlock = process_codeblock, Code = process_inline_code },
+  {
+    traverse = 'topdown',
+    Div = skip_format_hidden_div,
+    CodeBlock = process_codeblock,
+    Code = process_inline_code,
+  },
   { Pandoc = cleanup_cache },
 })

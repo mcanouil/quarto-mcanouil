@@ -79,6 +79,9 @@ local fetch_titles = false
 --- @type table<string, string> Cache of fetched titles by URL
 local title_cache = {}
 
+--- @type boolean|nil Whether curl starts, nil until a failed fetch asks
+local curl_available = nil
+
 --- @type table<string, table|false> Cached platform configurations by name (per render); false means "looked up and not found"
 local platform_config_cache = {}
 
@@ -254,33 +257,6 @@ local function resolve_badge_text_colour(pages)
   return text
 end
 
---- Reset module-level state to defaults.
---- Quarto can render multiple documents in one process, so module-level state
---- from a previous document must be cleared at the start of each Meta pass.
---- `references_ids_set` is rebuilt by `get_references` in its own pass.
-local function reset_state()
-  platform = 'github'
-  repository_name = nil
-  base_url = 'https://github.com'
-  force_mentions_set = {}
-  show_platform_badge = true
-  badge_position = 'after'
-  badge_background_colour = '#c3c3c3'
-  badge_text_colour = nil
-  badge_contrast_warned = false
-  normalize_links = true
-  fetch_titles = false
-  title_cache = {}
-  platform_config_cache = {}
-  all_platform_names_cache = nil
-  if platforms.clear_custom_platforms then
-    platforms.clear_custom_platforms()
-  end
-  -- Dependency tracking is per document; without a reset, dependencies added
-  -- for a previous document in the same process would be skipped here.
-  html_mod.reset_dependencies()
-end
-
 --- Get the cached list of all known platform names.
 --- @return table<integer, string> List of platform names
 local function get_all_platform_names()
@@ -334,6 +310,26 @@ local function parse_repo_url(url)
     end
   end
   return nil, nil, nil
+end
+
+--- Remove the sub-path of the base URL from the path of a git remote, as that
+--- path also holds it on a server such as `https://host/gitea`.
+--- A remote over SSH has no sub-path, so the name stays when less than
+--- `owner/repo` would be left.
+--- @param name string|nil The path of the remote, e.g. `gitea/owner/repo`
+--- @param url string The base URL of the platform
+--- @return string|nil The repository name
+local function strip_base_path(name, url)
+  local sub_path = url:gsub('^%a[%w+.-]*://', ''):match('^[^/]+/(.-)/*$')
+  if not name or str.is_empty(sub_path) then
+    return name
+  end
+  local prefix = sub_path .. '/'
+  local rest = name:sub(#prefix + 1)
+  if name:sub(1, #prefix) == prefix and rest:find('/', 1, true) then
+    return rest
+  end
+  return name
 end
 
 --- Replace each `{key}` placeholder in a URL format with its value.
@@ -436,10 +432,6 @@ end
 --- @param meta table The document metadata table.
 --- @return table The metadata table (unchanged).
 local function get_repository(meta)
-  -- Reset module-level state at the start of every document so a previous
-  -- render in a batch does not bleed into this one.
-  reset_state()
-
   -- Allow opt-out at the document level for drafts, templates, or any
   -- document where automatic link rewriting is undesirable. The navbar
   -- widget is gated independently so a site can run widget-only with
@@ -482,9 +474,10 @@ local function get_repository(meta)
     end
   end
 
-  -- Read the project metadata (website/book) once, for the widget placeholder
-  -- check. Quarto 1 gives it through QUARTO_EXECUTE_INFO only.
-  local project_meta, project_meta_error, project_meta_path = meta_mod.get_project_metadata()
+  -- Report a QUARTO_EXECUTE_INFO file that Quarto 1 set but that cannot be
+  -- read. This call gives the path; engine does not. It stays silent when the
+  -- variable is unset, as on Quarto 2 or a page from the freeze cache.
+  local _, project_meta_error, project_meta_path = meta_mod.get_project_metadata()
   if project_meta_error then
     log.log_warning(
       EXTENSION_NAME,
@@ -543,7 +536,7 @@ local function get_repository(meta)
   elseif parsed_repo_name then
     repository_name = parsed_repo_name
   else
-    repository_name = git.get_repository()
+    repository_name = strip_base_path(git.get_repository(), base_url)
   end
 
   show_platform_badge = checker:option('show-platform-badge') ~= false
@@ -579,6 +572,8 @@ local function get_repository(meta)
   end
 
   if widget_enabled then
+    -- engine reads the website and book maps on Quarto 1 and Quarto 2 alike.
+    local project_meta = engine.project_metadata(meta)
     widget.setup({
       extension_name = EXTENSION_NAME,
       widget_meta = widget_meta,
@@ -772,7 +767,7 @@ local function match_commit_reference(config, text)
         return first, sha, first .. '@' .. short_sha
       else
         local user = match_username(config, '@' .. first)
-        local repo_part = repository_name and repository_name:match('/(.+)')
+        local repo_part = repository_name and repository_name:match('/([^/]+)$')
         if user and repo_part then
           return user .. '/' .. repo_part, sha, user .. '@' .. short_sha
         end
@@ -837,7 +832,8 @@ local function process_issues_and_mrs(elem, current_platform, current_base_url)
     local all_platform_names = get_all_platform_names()
     for _, platform_name in ipairs(all_platform_names) do
       local platform_config = get_platform_config(platform_name)
-      if platform_config then
+      -- Every URL pattern below starts with the base URL, and most words are no URL.
+      if platform_config and url_text:find(platform_config.base_url, 1, true) == 1 then
         local platform_base_url = platform_config.base_url
         local escaped_platform_url = str.escape_pattern(platform_base_url)
         local url_prefix = '^' .. escaped_platform_url .. '/([^/]+/[^/]+)/%-?/?'
@@ -940,7 +936,8 @@ local function process_users(elem, current_platform)
   local all_platform_names = get_all_platform_names()
   for _, platform_name in ipairs(all_platform_names) do
     local platform_config = get_platform_config(platform_name)
-    if platform_config then
+    -- The URL pattern below starts with the base URL, and most words are no URL.
+    if platform_config and text:find(platform_config.base_url, 1, true) == 1 then
       local platform_base_url = platform_config.base_url
       local escaped_platform_url = str.escape_pattern(platform_base_url)
       local path = text:match('^' .. escaped_platform_url .. '/([^/]+)$')
@@ -982,7 +979,8 @@ local function process_commits(elem, current_platform, current_base_url)
     local all_platform_names = get_all_platform_names()
     for _, platform_name in ipairs(all_platform_names) do
       local platform_config = get_platform_config(platform_name)
-      if platform_config then
+      -- Every URL pattern below starts with the base URL, and most words are no URL.
+      if platform_config and text:find(platform_config.base_url, 1, true) == 1 then
         local platform_base_url = platform_config.base_url
         local escaped_platform_url = str.escape_pattern(platform_base_url)
         local url_pattern = '^' .. escaped_platform_url .. '/([^/]+/[^/]+)/%-?/?commits?/(%x+)$'
@@ -1166,33 +1164,58 @@ local function process_inlines(elem)
   return elem
 end
 
---- Fetch the HTML <title> of a URL via curl (best-effort, cached per render).
---- Returns nil when fetching is disabled, the URL cannot be reached, or curl
---- is not available. Failures log a warning but never abort the render.
+--- Tell whether a URL is on a platform: the configured base URL or the base
+--- URL of a known platform.
+--- @param uri string The URL to check
+--- @return boolean True if the URL is on a platform
+local function is_platform_url(uri)
+  if not uri:match('^https?://') then
+    return false
+  end
+  local function is_under(base)
+    local prefix = base:gsub('/+$', '') .. '/'
+    return uri:sub(1, #prefix) == prefix
+  end
+  if is_under(base_url) then
+    return true
+  end
+  for _, name in ipairs(get_all_platform_names()) do
+    local config = get_platform_config(name)
+    if config and config.base_url and is_under(config.base_url) then
+      return true
+    end
+  end
+  return false
+end
+
+--- Fetch the HTML <title> of a platform URL via curl (best-effort, cached per render).
+--- Returns nil when the URL is not on a platform, cannot be reached, or curl
+--- is not available. Failures never abort the render.
 --- @param uri string The URL to fetch
 --- @return string|nil The page title, or nil if unavailable
 local function fetch_title_for(uri)
-  if not fetch_titles then
+  if not fetch_titles or curl_available == false or not is_platform_url(uri) then
     return nil
   end
   local cached = title_cache[uri]
   if cached ~= nil then
     return cached or nil
   end
-  if uri:find('"', 1, true) or uri:find("'", 1, true) then
+  local ok, body = pcall(pandoc.pipe, 'curl', {
+    '-fsL', '--globoff', '--max-time', '5', '-A', 'quarto-gitlink', '--', uri
+  }, '')
+  if not ok then
     title_cache[uri] = false
+    -- The error of `pandoc.pipe` differs between engines, so ask curl for its
+    -- version to tell a failed fetch from an absent curl.
+    if curl_available == nil then
+      curl_available = pcall(pandoc.pipe, 'curl', { '--version' }, '')
+      if not curl_available then
+        log.log_warning(EXTENSION_NAME, "Title fetch unavailable (could not start curl).")
+      end
+    end
     return nil
   end
-  local handle = io.popen(
-    'curl -fsSL --max-time 5 -A "quarto-gitlink" "' .. uri .. '" 2>/dev/null', 'r'
-  )
-  if not handle then
-    log.log_warning(EXTENSION_NAME, "Title fetch unavailable (could not start curl).")
-    title_cache[uri] = false
-    return nil
-  end
-  local body = handle:read('*a') or ''
-  handle:close()
   local raw_title = body:match('<title[^>]*>(.-)</title>')
   if not raw_title or raw_title == '' then
     title_cache[uri] = false
@@ -1221,8 +1244,8 @@ end
 --- avoids a doubly nested link, because the `Str` pass also descends into link
 --- content and would re-process the shortened text.
 --- When `gitlink.fetch-titles` is true, an autolink whose target points at a
---- known platform URL is given a title-derived link text (issue/PR/commit
---- title) instead of the URL when the fetch succeeds.
+--- platform URL is given the page title as link text instead of the URL when
+--- the fetch succeeds.
 --- @param elem pandoc.Link The link element to process
 --- @return pandoc.Link|pandoc.Str The original link, a retitled link, or the unwrapped URL
 local function process_link(elem)

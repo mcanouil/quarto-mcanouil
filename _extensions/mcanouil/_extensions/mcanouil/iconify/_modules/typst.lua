@@ -5,6 +5,9 @@
 --- @author Mickaël Canouil
 --- @version 1.0.0
 ---
+--- HTML output uses the retrieval and the cache of this module for the icons
+--- that `embed` puts in the page.
+---
 --- Typst cannot natively reach the Iconify icon library. This module fetches
 --- the SVG for a requested icon from the public Iconify API, caches it on disk
 --- under the Quarto project cache, and emits a Typst `#image(...)` referencing
@@ -12,6 +15,10 @@
 --- cleanup is lock-free yet concurrency-safe: it only ever removes entries
 --- whose `.used` stamp is older than the threshold, and every in-flight render
 --- re-stamps the icons it uses so a concurrent sweep never selects them.
+---
+--- The cache directory can also hold files of the author. A file without a
+--- stamp is not ours: it is never stamped, counted or removed. The stamp is
+--- written before the entry, so each entry that this module writes has one.
 
 local M = {}
 
@@ -26,6 +33,16 @@ local API_BASE = 'https://api.iconify.design/'
 --- Grace window (seconds) during which a recently-used entry is never evicted
 --- by the count cap, protecting icons an in-flight render is relying on.
 local GRACE_SECONDS = 300
+--- Time limit (seconds) of one `curl` download.
+local CURL_MAX_SECONDS = 5
+
+--- Addresses that could not be downloaded, so that each one is tried once for
+--- each render.
+--- @type table<string, boolean>
+local failed_urls = {}
+--- Icons that already have a warning.
+--- @type table<string, boolean>
+local warned_icons = {}
 
 --- Units that Typst's `image` height/width accept. CSS units such as `px`,
 --- `rem`, `ex` and the viewport units are intentionally excluded.
@@ -205,10 +222,39 @@ local function stamp_path(fspath)
 end
 
 --- Record the current time as the last-used stamp for a cache entry.
+--- The stamp is written in place: a replacement by rename removes the old file
+--- first on Windows, and an interrupted render would leave no stamp.
 --- @param fspath string
---- @return nil
+--- @return boolean True on success
 local function touch(fspath)
-  write_atomic(stamp_path(fspath), tostring(os.time()))
+  local handle = io.open(stamp_path(fspath), 'wb')
+  if not handle then
+    return false
+  end
+  handle:write(tostring(os.time()))
+  handle:close()
+  return true
+end
+
+--- Check whether a cache entry has a stamp.
+--- @param fspath string
+--- @return boolean
+local function has_stamp(fspath)
+  local handle = io.open(stamp_path(fspath), 'rb')
+  if not handle then
+    return false
+  end
+  handle:close()
+  return true
+end
+
+--- Check that a file name has the form that `entry_name` gives.
+--- An earlier version stamped each SVG file of the cache directory, so a stamp
+--- alone does not show that the extension wrote the file.
+--- @param fname string
+--- @return boolean
+local function is_entry_name(fname)
+  return fname:match('^.+%-.+%-%x%x%x%x%x%x%x%x%.svg$') ~= nil
 end
 
 --- Read the last-used epoch from a cache entry's stamp.
@@ -244,25 +290,36 @@ local function valid_svg(data)
 end
 
 --- Fetch an SVG, preferring Pandoc's mediabag and falling back to curl.
+--- `curl` runs with an argument list, so no shell reads the address.
 --- @param url string
+--- @param accept? fun(data: string): boolean A further check of the SVG
 --- @return string|nil The SVG content, or nil on failure
-local function fetch_svg(url)
+local function fetch_svg(url, accept)
+  if failed_urls[url] then
+    return nil
+  end
+
+  --- @param data string|nil
+  --- @return boolean
+  local function usable(data)
+    return valid_svg(data) and (accept == nil or accept(data))
+  end
+
   local ok, _, data = pcall(function()
     return pandoc.mediabag.fetch(url)
   end)
-  if ok and valid_svg(data) then
+  if ok and usable(data) then
     return data
   end
 
-  local handle = io.popen("curl -fsSL '" .. url:gsub("'", "'\\''") .. "' 2>/dev/null")
-  if handle then
-    local out = handle:read('*a')
-    handle:close()
-    if valid_svg(out) then
-      return out
-    end
+  local piped, out = pcall(pandoc.pipe, 'curl', {
+    '-fsL', '--globoff', '--max-time', tostring(CURL_MAX_SECONDS), '--', url
+  }, '')
+  if piped and usable(out) then
+    return out
   end
 
+  failed_urls[url] = true
   return nil
 end
 
@@ -271,7 +328,7 @@ end
 -- ============================================================================
 
 --- Ensure an icon SVG is cached on disk, fetching it if needed.
---- Refreshes the last-used stamp on every hit and write.
+--- Writes the stamp of a new entry, and refreshes a stamp that exists.
 ---
 --- The set and the icon name reach both the API path and the cache file name,
 --- so each one has to be a single path segment. `resolve_reldir` keeps the
@@ -282,8 +339,11 @@ end
 --- @param icon string
 --- @param query string Pre-built query string (may be empty)
 --- @param options table Cache options resolved from `_schema.yml`
---- @return string|nil Typst project-root-relative image path, or nil on failure
-function M.ensure_cached(set, icon, query, options)
+--- @param accept? fun(data: string): boolean A check of a new file. A file that
+---   it refuses counts as a failed download, and is not written.
+--- @return string|nil path Typst project-root-relative image path, or nil on failure
+--- @return string|nil data The content of the file
+function M.ensure_cached(set, icon, query, options, accept)
   if not icon_name.is_valid(set) or not icon_name.is_valid(icon) then
     return nil
   end
@@ -300,41 +360,46 @@ function M.ensure_cached(set, icon, query, options)
 
   local existing = io.open(fspath, 'rb')
   if existing then
+    local content = existing:read('*a')
     existing:close()
-    touch(fspath)
-    return typst_path
+    if has_stamp(fspath) then
+      touch(fspath)
+    end
+    return typst_path, content
   end
 
-  local data = fetch_svg(M.build_api_url(set, icon, query))
+  local data = fetch_svg(M.build_api_url(set, icon, query), accept)
   if data == nil then
     return nil
   end
 
   ensure_dir(dir)
-  if not write_atomic(fspath, data) then
+  if not touch(fspath) or not write_atomic(fspath, data) then
     return nil
   end
-  touch(fspath)
-  return typst_path
+  return typst_path, data
 end
 
 --- Render an icon as a Typst `#image`, fetching/caching as needed.
 --- @param opts table Fields: set, icon, query, size_value, inline, alt,
 ---   fallback, options, follow_text (draw `currentColor` in the text fill).
---- @return any Pandoc RawInline (Typst), Str (fallback), or Null
+--- @return any Pandoc RawInline (Typst), Str (fallback), or an empty table
 function M.render(opts)
   local typst_path = M.ensure_cached(opts.set, opts.icon, opts.query, opts.options)
   if typst_path == nil then
-    log.log_warning(
-      EXTENSION_NAME,
-      'Could not retrieve icon "' .. opts.set .. ':' .. opts.icon ..
-      '" for Typst output' ..
-      (str.is_empty(opts.fallback) and '.' or '; using fallback.')
-    )
+    local id = opts.set .. ':' .. opts.icon
+    if not warned_icons[id] then
+      warned_icons[id] = true
+      log.log_warning(
+        EXTENSION_NAME,
+        'Could not retrieve icon "' .. id .. '" for Typst output' ..
+        (str.is_empty(opts.fallback) and '.' or '; using fallback.')
+      )
+    end
     if not str.is_empty(opts.fallback) then
       return pandoc.Str(opts.fallback)
     end
-    return pandoc.Null()
+    return {}
   end
 
   --- @type string
@@ -390,8 +455,9 @@ function M.typst_length(value)
   return nil
 end
 
---- Evict cache entries to keep the cache bounded. Age pass first, then a
---- least-recently-used count cap. Lock-free and idempotent; safe to run
+--- Evict cache entries to keep the cache bounded. An entry is a file that has
+--- a stamp and an entry name. Age pass first, then a least-recently-used count
+--- cap. Lock-free and idempotent; safe to run
 --- concurrently across independent renders: the age pass only removes entries
 --- unused for `max-age` days (which no live render references, since every use
 --- re-stamps), and the count cap never evicts entries used within a short
@@ -427,11 +493,11 @@ function M.cleanup(options)
   --- @type table<integer, table>
   local entries = {}
   for _, fname in ipairs(listing) do
-    if fname:sub(-4) == '.svg' then
-      local fspath = dir .. '/' .. fname
+    local fspath = dir .. '/' .. fname
+    if is_entry_name(fname) and has_stamp(fspath) then
       local used = read_stamp(fspath)
       if used == nil then
-        -- Missing/garbled stamp: treat as in use, re-stamp, never evict now.
+        -- Garbled stamp: treat as in use, re-stamp, never evict now.
         touch(fspath)
         used = now
       end

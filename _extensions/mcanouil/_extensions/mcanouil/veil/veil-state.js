@@ -62,25 +62,37 @@
     return [resolved, warnings];
   }
 
+  var LEVEL_TOKEN = /^level:(\d+)$/;
+
+  function tokens(text) {
+    return String(text || '').split(',').map(function (raw) {
+      return raw.trim();
+    }).filter(function (token) {
+      return token !== '';
+    });
+  }
+
+  // The level of the last valid `level:N` token, before any clamping, or null.
+  function levelOf(text) {
+    var level = null;
+    tokens(text).forEach(function (token) {
+      var match = LEVEL_TOKEN.exec(token);
+      if (match) {
+        level = parseInt(match[1], 10);
+      }
+    });
+    return level;
+  }
+
   function apply(resolved, text) {
     var result = copy(resolved);
     var unknown = [];
-    var levelTokens = [];
-    var nameTokens = [];
-    String(text || '').split(',').forEach(function (raw) {
-      var token = raw.trim();
-      if (token === '') {
-        return;
-      }
-      var match = /^level:(\d+)$/.exec(token);
-      if (match) {
-        levelTokens.push(parseInt(match[1], 10));
-      } else {
-        nameTokens.push(token);
-      }
+    var nameTokens = tokens(text).filter(function (token) {
+      return !LEVEL_TOKEN.test(token);
     });
-    if (levelTokens.length > 0) {
-      result.setting = highestLevelUpTo(result.levels, levelTokens[levelTokens.length - 1]);
+    var level = levelOf(text);
+    if (level !== null) {
+      result.setting = highestLevelUpTo(result.levels, level);
     }
     nameTokens.forEach(function (token) {
       var hide = token.charAt(0) === '-';
@@ -136,6 +148,7 @@
     copy: copy,
     previousLevel: previousLevel,
     initial: initial,
+    levelOf: levelOf,
     apply: apply,
     format: format,
     visible: visible,

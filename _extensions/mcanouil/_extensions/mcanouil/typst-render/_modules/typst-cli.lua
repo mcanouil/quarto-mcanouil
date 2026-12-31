@@ -8,6 +8,8 @@
 
 local M = {}
 
+local paths = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/paths.lua'):gsub('%.lua$', ''))
+
 --- Resolved Typst binary path (cached across calls).
 local bin_cache = nil
 local bin_checked = false
@@ -116,6 +118,27 @@ function M.read_file(path)
   return content
 end
 
+--- Contents of files read during this render pass, keyed by path; `false`
+--- marks a file that could not be read.
+local read_cache = {}
+
+--- Read a file's full contents once per render pass.
+--- @param path string File path
+--- @return string|nil File contents, or nil when the file cannot be opened
+function M.read_file_cached(path)
+  local content = read_cache[path]
+  if content == nil then
+    content = M.read_file(path)
+    read_cache[path] = content or false
+  end
+  return content or nil
+end
+
+--- Clear the file cache. A filter that reads through it calls this in its Meta pass.
+function M.reset_read_cache()
+  read_cache = {}
+end
+
 --- Inject the MathML/layout CSS that Typst HTML export emits in its document
 --- head, at most once per document.
 --- @param html string Full Typst HTML document
@@ -153,6 +176,42 @@ end
 --- @return string Cache subdirectory (e.g. ".quarto/typst-render/index")
 function M.doc_cache_subdir()
   return pandoc.path.join({ '.quarto/typst-render', M.doc_stem() })
+end
+
+--- Resolve a path to absolute, accounting for document directory.
+--- Leading '/' paths are resolved relative to the project root.
+--- Other paths are resolved relative to the document directory.
+--- @param path string The path to resolve
+--- @return string Absolute path
+function M.resolve_to_absolute(path)
+  -- Leading '/' means project root
+  if path:sub(1, 1) == '/' then
+    return paths.resolve_project_path(path)
+  end
+  -- Relative path: resolve against the document's directory
+  local input_file = quarto.doc.input_file
+  if input_file and input_file ~= '' then
+    local doc_dir = pandoc.path.directory(input_file)
+    if doc_dir and doc_dir ~= '' and doc_dir ~= '.' then
+      -- Quarto 2 has no project directory in its PDF, Word and Markdown
+      -- outputs, and there the document directory is already absolute.
+      return pandoc.path.join(quarto.project.directory
+        and { quarto.project.directory, doc_dir, path }
+        or { doc_dir, path })
+    end
+  end
+  -- Document is at project root
+  if quarto.project.directory then
+    return pandoc.path.join({ quarto.project.directory, path })
+  end
+  return path
+end
+
+--- Resolve the Typst compilation root, as blocks and equations both use it.
+--- @param root string|nil The `root` option; the document directory when nil
+--- @return string Normalised absolute path
+function M.resolve_root(root)
+  return pandoc.path.normalize(M.resolve_to_absolute(root or '.'))
 end
 
 return M

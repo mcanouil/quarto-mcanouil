@@ -111,6 +111,7 @@ function M.encode(options, known, resolved, used, is_revealjs, strings)
     },
     toast = options.toast,
     strings = strings,
+    root = quarto.project.offset,
   })
   return (json:gsub('<', '\\u003c'))
 end

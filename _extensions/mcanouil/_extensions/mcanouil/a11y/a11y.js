@@ -1851,9 +1851,14 @@ window.RevealjsA11y =
     function getFocusableElements(container) {
       return Array.from(
         container.querySelectorAll(
-          'button, input, select, [tabindex]:not([tabindex="-1"])',
+          'a[href]:not([tabindex="-1"]), button, input, select, [tabindex]:not([tabindex="-1"])',
         ),
-      ).filter((el) => !el.disabled && el.offsetParent !== null);
+      ).filter(
+        (el) =>
+          !el.disabled &&
+          el.offsetParent !== null &&
+          getComputedStyle(el).visibility !== "hidden",
+      );
     }
 
     function menuKeyHandler(e) {

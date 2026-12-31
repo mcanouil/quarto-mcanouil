@@ -12,6 +12,7 @@ local colour_utils = require(quarto.utils.resolve_path('_vendor/quarto-lua-modul
 local schema = require(quarto.utils.resolve_path('_vendor/quarto-wizard/schema.lua'):gsub('%.lua$', ''))
 local check = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/schema-check.lua'):gsub('%.lua$', ''))
 local engine = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/engine.lua'):gsub('%.lua$', ''))
+local string_utils = require(quarto.utils.resolve_path('_vendor/quarto-lua-modules/string.lua'):gsub('%.lua$', ''))
 
 --- Every attribute the filter reads, with the spellings it accepts.
 ---
@@ -49,7 +50,7 @@ local checker = check.new(schema, EXTENSION_NAME)
 --- @type boolean
 local deprecation_warning_shown = false
 
---- The brand API of this Quarto, or nil when it exposes none (Quarto 2).
+--- The brand API of this Quarto, or nil when it exposes none (Quarto 2 before 2.0.56).
 --- @type table|nil
 local brand_api, brand_reason = engine.brand()
 
@@ -73,6 +74,10 @@ local pptx_border_warning_shown = false
 --- Each style maps canonical attribute names to string values.
 --- @type table<string, table<string, string>>
 local styles = {}
+
+--- The document metadata, which names the PDF engine that the document sets.
+--- @type table|nil
+local document_meta
 
 --- Check whether a string looks like a CSS custom property reference (e.g. "var(--brand-primary)").
 --- @param value string|nil The value to inspect
@@ -153,7 +158,7 @@ local function get_brand_colour(theme, colour, attribute)
   end
 
   if brand_api ~= nil then
-    local brand_colour = require('modules/brand/brand').get_color(theme, brand_colour_key)
+    local brand_colour = brand_api.get_color(theme, brand_colour_key)
     if brand_colour ~= nil then
       return brand_colour
     end
@@ -534,7 +539,7 @@ end
 --- @param par boolean Whether to wrap in a paragraph box
 --- @return table The span content with LaTeX markup
 local function highlight_latex(span, colour, bg_colour, border_colour, border_style, par)
-  local pdf_engine, reason = engine.pdf_engine()
+  local pdf_engine, reason = engine.pdf_engine(document_meta)
   if reason ~= nil then
     warn_latex_unavailable(reason)
     return span
@@ -609,7 +614,7 @@ end
 --- @param border_style string|nil The border style to apply
 --- @return table A modified div with LaTeX environment wrapping
 local function highlight_latex_block(div, colour, bg_colour, border_colour, border_style)
-  local pdf_engine, reason = engine.pdf_engine()
+  local pdf_engine, reason = engine.pdf_engine(document_meta)
   if reason ~= nil then
     warn_latex_unavailable(reason)
     return div
@@ -802,6 +807,24 @@ local function warn_pptx_border_discarded(scope)
   pptx_border_warning_shown = true
 end
 
+--- Build a PowerPoint text run that shows the text of the inlines in the given colours.
+--- @param inlines table The inlines that hold the text
+--- @param colour_hex string|nil The text colour, as a hex value without `#`
+--- @param bg_hex string|nil The background colour, as a hex value without `#`
+--- @return table Raw inline containing OpenXML markup for PowerPoint
+local function pptx_run(inlines, colour_hex, bg_hex)
+  local spec = '<a:r><a:rPr dirty="0">'
+  if colour_hex ~= nil then
+    spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
+  end
+  if bg_hex ~= nil then
+    spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
+  end
+
+  local text = string_utils.escape_html(pandoc.utils.stringify(inlines))
+  return pandoc.RawInline('openxml', spec .. '</a:rPr><a:t>' .. text .. '</a:t></a:r>')
+end
+
 --- Applies text and background colour styling for PowerPoint presentations.
 --- @param span table The span element to modify
 --- @param colour string|nil The text colour to apply
@@ -815,21 +838,7 @@ local function highlight_openxml_pptx(span, colour, bg_colour, border_colour)
     warn_pptx_border_discarded('inline')
   end
 
-  local spec = '<a:r><a:rPr dirty="0">'
-  if colour_hex ~= nil then
-    spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
-  end
-  if bg_hex ~= nil then
-    spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
-  end
-  spec = spec .. '</a:rPr><a:t>'
-
-  local span_content_string = ''
-  for _, inline in ipairs(span.content) do
-    span_content_string = span_content_string .. pandoc.utils.stringify(inline)
-  end
-
-  return pandoc.RawInline('openxml', spec .. span_content_string .. '</a:t></a:r>')
+  return pptx_run(span.content, colour_hex, bg_hex)
 end
 
 --- Applies text and background colour styling for PowerPoint presentations (block level).
@@ -848,21 +857,7 @@ local function highlight_openxml_pptx_block(div, colour, bg_colour, border_colou
   for idx = 1, #div.content do
     if div.content[idx].t == 'Para' or div.content[idx].t == 'Plain' then
       local para = div.content[idx]
-      local para_content_string = ''
-      for _, inline in ipairs(para.content) do
-        para_content_string = para_content_string .. pandoc.utils.stringify(inline)
-      end
-
-      local spec = '<a:r><a:rPr dirty="0">'
-      if colour_hex ~= nil then
-        spec = spec .. '<a:solidFill><a:srgbClr val="' .. colour_hex .. '" /></a:solidFill>'
-      end
-      if bg_hex ~= nil then
-        spec = spec .. '<a:highlight><a:srgbClr val="' .. bg_hex .. '" /></a:highlight>'
-      end
-      spec = spec .. '</a:rPr><a:t>'
-
-      para.content = { pandoc.RawInline('openxml', spec .. para_content_string .. '</a:t></a:r>') }
+      para.content = { pptx_run(para.content, colour_hex, bg_hex) }
     end
   end
 
@@ -1042,6 +1037,7 @@ end
 --- with no attribute is not registered, so its class stays on the element.
 --- @param meta table The document metadata
 local function load_styles(meta)
+  document_meta = meta
   checker:options(meta)
   has_dark_theme = pandoc.utils.type(meta['theme']) == 'table' and meta['theme']['dark'] ~= nil
   warn_brand_unavailable(meta)

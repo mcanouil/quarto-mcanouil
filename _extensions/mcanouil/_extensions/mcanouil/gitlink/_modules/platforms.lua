@@ -277,13 +277,6 @@ function platforms_module.load_custom_platform_from_yaml(yaml_string, platform_n
   return platforms_module.register_custom_platform(platform_name, result)
 end
 
---- Clear all custom platform configurations
---- @return nil
---- @usage platforms_module.clear_custom_platforms()
-function platforms_module.clear_custom_platforms()
-  custom_platforms = {}
-end
-
 --- Check if a platform is available
 --- @param platform_name string The platform name
 --- @return boolean True if the platform is available, false otherwise
