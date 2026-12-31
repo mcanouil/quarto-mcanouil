@@ -40,6 +40,9 @@ local CURL_MAX_SECONDS = 5
 --- each render.
 --- @type table<string, boolean>
 local failed_urls = {}
+--- Whether the API refused a request of this render because of its limit.
+--- @type boolean
+local limit_reached = false
 --- Icons that already have a warning.
 --- @type table<string, boolean>
 local warned_icons = {}
@@ -289,13 +292,28 @@ local function valid_svg(data)
   return head:sub(1, 4) == '<svg' or head == '<?xml'
 end
 
+--- Stop the downloads of this render, and give one warning for all the icons.
+--- @param retry_after string The `Retry-After` header of the answer
+--- @return nil
+local function stop_downloads(retry_after)
+  limit_reached = true
+  local wait = retry_after:match('^%d+$') and retry_after .. ' seconds' or 'a few minutes'
+  log.log_warning(
+    EXTENSION_NAME,
+    'The Iconify API refused a request, because it got too many in a short time (HTTP 429). ' ..
+    'This render does not ask for more icons, and the output has no SVG for the icons that are not in the cache. ' ..
+    'Wait ' .. wait .. ', then render again: the icons that are in the cache need no new request.'
+  )
+end
+
 --- Fetch an SVG, preferring Pandoc's mediabag and falling back to curl.
---- `curl` runs with an argument list, so no shell reads the address.
+--- `curl` runs with an argument list, so no shell reads the address. It writes
+--- the HTTP status and the `Retry-After` header on a last line.
 --- @param url string
 --- @param accept? fun(data: string): boolean A further check of the SVG
 --- @return string|nil The SVG content, or nil on failure
 local function fetch_svg(url, accept)
-  if failed_urls[url] then
+  if limit_reached or failed_urls[url] then
     return nil
   end
 
@@ -313,10 +331,18 @@ local function fetch_svg(url, accept)
   end
 
   local piped, out = pcall(pandoc.pipe, 'curl', {
-    '-fsL', '--globoff', '--max-time', tostring(CURL_MAX_SECONDS), '--', url
+    '-sL', '--globoff', '--write-out', '\\n%{http_code} %header{retry-after}',
+    '--max-time', tostring(CURL_MAX_SECONDS), '--', url
   }, '')
-  if piped and usable(out) then
-    return out
+  if piped then
+    local body, status, retry_after = out:match('^(.*)\n(%d+) ([^\n]*)$')
+    if status == '429' then
+      stop_downloads(retry_after)
+      return nil
+    end
+    if status == '200' and usable(body) then
+      return body
+    end
   end
 
   failed_urls[url] = true
@@ -343,6 +369,8 @@ end
 ---   it refuses counts as a failed download, and is not written.
 --- @return string|nil path Typst project-root-relative image path, or nil on failure
 --- @return string|nil data The content of the file
+--- @return boolean|nil limited Whether the API refuses the downloads of this
+---   render, which has its own warning
 function M.ensure_cached(set, icon, query, options, accept)
   if not icon_name.is_valid(set) or not icon_name.is_valid(icon) then
     return nil
@@ -370,7 +398,7 @@ function M.ensure_cached(set, icon, query, options, accept)
 
   local data = fetch_svg(M.build_api_url(set, icon, query), accept)
   if data == nil then
-    return nil
+    return nil, nil, limit_reached
   end
 
   ensure_dir(dir)
@@ -385,10 +413,10 @@ end
 ---   fallback, options, follow_text (draw `currentColor` in the text fill).
 --- @return any Pandoc RawInline (Typst), Str (fallback), or an empty table
 function M.render(opts)
-  local typst_path = M.ensure_cached(opts.set, opts.icon, opts.query, opts.options)
+  local typst_path, _, limited = M.ensure_cached(opts.set, opts.icon, opts.query, opts.options)
   if typst_path == nil then
     local id = opts.set .. ':' .. opts.icon
-    if not warned_icons[id] then
+    if not limited and not warned_icons[id] then
       warned_icons[id] = true
       log.log_warning(
         EXTENSION_NAME,
@@ -416,19 +444,27 @@ function M.render(opts)
 
   --- @type string
   local source = '"' .. str.escape_typst_string(typst_path) .. '"'
+  --- @type string
+  local draw = 'image'
   if opts.follow_text then
     -- The SVG paints with `currentColor`, which Typst draws black. Read the
     -- file and swap in the text fill, so the icon takes the colour of the text
     -- around it (body, link or heading). `text.fill` needs a `context`, and
     -- only a plain colour has a hex value; a gradient or a tiling falls back
     -- to black, as the unmodified SVG would.
-    source = 'bytes(read(' .. source .. ').replace("currentColor", ' ..
-        'if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })), ' ..
-        'format: "svg"'
+    local svg = 'read(' .. source .. ').replace("currentColor", ' ..
+        'if type(text.fill) == color { text.fill.to-hex() } else { "#000000" })'
+    if quarto.version < '1.7' then
+      -- `image` takes the content of a file only from Typst 0.13, in Quarto 1.7.
+      draw = 'image.decode'
+    else
+      svg = 'bytes(' .. svg .. ')'
+    end
+    source = svg .. ', format: "svg"'
   end
 
   --- @type string
-  local image = 'image(' .. source .. ', height: ' .. height .. alt_arg .. ')'
+  local image = draw .. '(' .. source .. ', height: ' .. height .. alt_arg .. ')'
   if opts.inline then
     image = 'box(baseline: 0.125em, ' .. image .. ')'
   end
