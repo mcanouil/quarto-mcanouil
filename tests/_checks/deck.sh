@@ -555,7 +555,7 @@ for slide in slides.splitlines():
     with open("%s-%s.html" % (prefix, slide), "w", encoding="utf-8") as handle:
         handle.write(head + move + tag + tail)
 PY
-	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 1500) || status=$?
+	(cd "${scratch}" && axe_scan "${scratch}/report.md" . --pages "${name}-*.html" --settle 50) || status=$?
 	rm -rf "${scratch}"
 	return "${status}"
 }
