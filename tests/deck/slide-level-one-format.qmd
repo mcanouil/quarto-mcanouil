@@ -1,0 +1,23 @@
+---
+title: Slide level one in the format options
+author: Test Author
+format:
+  mcanouil-revealjs:
+    slide-level: 1
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: With slide-level 1 among the format options, a level-1 heading starts a content slide, with no ground and no section number, and a dark one gets the dark paper.
+        check: bash _checks/deck.sh slide-level-one
+    mcanouil-revealjs:
+      noErrorsOrWarnings: true
+---
+
+# Intro
+
+A paragraph.
+
+# Dark {.dark}
+
+A dark slide.
