@@ -81,7 +81,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Keep the deck colours when a Reveal.js plugin sets the same custom properties on `:root`.
 - fix: Keep the padding of every slide in a PDF export of a deck, so text no longer starts at the page edge.
 - build: Update the embedded typst-extras to 0.4.0, which keeps the `fig-alt` text of a Typst image that Quarto drops, and the vendored Lua modules to 2.23.0.
-- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option gives a warning, and a value that the schema rejects, such as a wrong type or an unknown choice, gives an error. Both name the option.
+- fix: Check the `extensions.mcanouil` options against the schema during the render. An unknown option gives a warning, and a value that the schema rejects, such as a wrong type or an unknown choice, gives a warning too. Both name the option.
 - fix: Link the ORCID badge of the Typst title block to the profile of the author.
 - build: Vendor only the Lua modules that a filter loads.
 - fix: Put the floating colour scheme toggle of an HTML page first in the focus order, where it used to come last.
@@ -147,6 +147,9 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
 - fix: A deck warns when `page` is in a footer slot other than the right one.
 - fix: Do not stop a `mcanouil-revealjs` render on Quarto 2 with "attempt to compare number with userdata". The slide show itself still needs a fix in Quarto 2.
+- fix: Show the HTML title block on Quarto 2 with its motif, logo, kicker, authors and DOI, with each text escaped once. (#247)
+- fix: Give a Typst book the title of the book when Quarto 2 gives it no document title, as PDF/UA-1 needs one. (#247)
+- fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page. (#247)
 
 ## 0.22.0 (2026-09-23)
 

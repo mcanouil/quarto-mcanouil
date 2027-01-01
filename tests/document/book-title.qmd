@@ -1,0 +1,19 @@
+---
+book:
+  title: A title from the book
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: A document with a book title and no title of its own takes the book title in Typst, as the book of Quarto 2 needs for PDF/UA-1.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['title: \[A title from the book\]']
+        - []
+---
+
+A paragraph.

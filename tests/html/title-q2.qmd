@@ -1,0 +1,33 @@
+---
+title: Title block on both engines
+author:
+  - name: 'A & B \<c>'
+    orcid: 0000-0002-1825-0097
+    photo: speaker.svg
+    photo-alt: A portrait
+    affiliations:
+      - name: 'Lab of R & D'
+date: 2026-01-01
+doi: 10.5555/12345678
+logo:
+  path: speaker.svg
+  alt: Lab logo
+kicker: 'Research & practice'
+format: mcanouil-html
+extensions:
+  mcanouil:
+    type: article
+    photos: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The title block shows the logo, the kicker, the authors with photo and affiliation, and the DOI, with text escaped once, on Quarto 1 and Quarto 2.
+    mcanouil-html:
+      noErrors: true
+      ensureFileRegexMatches:
+        - ['<div class="kit-title-logo"><img ', '<p class="kit-kicker">Research &amp; practice</p>', '<div class="kit-byline">', 'A &amp; B &lt;c&gt;', 'Lab of R &amp; D', '<img class="kit-author-photo" src="data:image/svg\+xml;base64,[^"]*" alt="A portrait">', 'href="https://doi\.org/10\.5555/12345678"']
+        - ['&amp;amp;', '\$kit-title-block']
+---
+
+A paragraph.

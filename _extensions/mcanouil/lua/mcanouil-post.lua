@@ -12,6 +12,7 @@ local html_page = require('html-page')
 --- @type table[] The filter steps, run in order.
 local STEPS = {
   sections.filter,
+  html_page.authors_filter,
   html_page.chapter_filter,
   html_page.post_filter,
 }

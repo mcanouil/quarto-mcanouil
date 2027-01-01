@@ -10,11 +10,14 @@ _quarto:
       extension-test:
         description: The options schema checks the document at render time, so a value the schema rejects is named once and the render goes on.
     mcanouil-html:
-      shouldError: true
+      noErrors: true
       printsMessage:
-        level: ERROR
+        level: WARN
         regex: '\[mcanouil\] solutions: must be one of: end, inline, hide, got never'
         count: 1
+      ensureFileRegexMatches:
+        - ['A paragraph\.']
+        - []
 ---
 
 A paragraph.
