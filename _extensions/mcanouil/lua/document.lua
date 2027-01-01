@@ -490,6 +490,8 @@ end
 --- @param meta table Document metadata
 --- @param doc_type string Document type
 local function deliver_document_title(meta, doc_type)
+  -- Quarto 2 gives a book no document title, so take the title of the book.
+  typst_pdfua.fill_title(meta)
   if text_of(meta.title) then
     return
   end

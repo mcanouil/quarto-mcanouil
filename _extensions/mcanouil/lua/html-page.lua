@@ -21,6 +21,7 @@ local document = require('document')
 local workshop = require('workshop')
 local sections = require('sections')
 local ctx = kit.ctx
+local template = kit.loader.common('template')
 local slots = kit.loader.common('slots')
 local authors = kit.loader.common('authors')
 local end_matter = kit.loader.common('end-matter')
@@ -167,7 +168,7 @@ end
 --- @param html string
 --- @return pandoc.MetaBlocks
 local function raw(html)
-  return pandoc.MetaBlocks({ pandoc.RawBlock('html', html) })
+  return template.block(html)
 end
 
 --- Answer the `kit-title-block` metadata that `_vendor/quarto-kit/title-block.html`
@@ -181,7 +182,8 @@ end
 --- @return table Title block metadata
 local function title_block(meta, resolved)
   local doc_type = resolved and resolved.type or document.DEFAULT_TYPE
-  local block = { rule = 'gilded', kicker = kicker(meta, resolved) }
+  local title_kicker = kicker(meta, resolved)
+  local block = { rule = 'gilded', kicker = title_kicker and template.text(title_kicker) }
   if meta['mcanouil-motif'] ~= nil then
     block.motif = raw(motifs.svg(pandoc.utils.stringify(meta['mcanouil-motif']), {}, ctx))
   end
@@ -206,21 +208,39 @@ local function title_block(meta, resolved)
     end
     return block
   end
-  local list = authors.collect(meta, ctx)
-  if #list > 0 then
-    local photos = kit.options(meta).photos == true
-    block.authors = raw(authors.html(list, { photos = photos, marks = true, grouped = false, address = true }, ctx))
-    block.photos = photos or nil
-  end
   if meta.doi ~= nil then
-    block.doi = pandoc.utils.stringify(meta.doi)
+    block.doi = template.text(pandoc.utils.stringify(meta.doi))
   end
   local duration = doc_type == 'workshop' and workshop.duration_field(meta) or nil
   if duration ~= nil then
-    block.fields = pandoc.MetaList({ { id = 'duration', label = duration.label, value = duration.value } })
+    block.fields = pandoc.MetaList({
+      { id = 'duration', label = template.text(duration.label), value = template.text(duration.value) },
+    })
   end
   block['has-meta'] = meta.date ~= nil or meta['date-modified'] ~= nil or block.doi ~= nil or duration ~= nil
   return block
+end
+
+--- Add the authors to the title block, after Quarto's own filters: Quarto 2
+--- gives `by-author` from `post-quarto` only. A memo shows none.
+--- @param doc pandoc.Pandoc
+--- @return pandoc.Pandoc|nil
+local function title_authors(doc)
+  local meta = doc.meta
+  local block = meta['kit-title-block']
+  if not is_page() or block == nil or block.class == 'mc-memo-banner' then
+    return nil
+  end
+  local list = authors.collect(meta, ctx)
+  if #list == 0 then
+    return nil
+  end
+  local photos = kit.options(meta).photos == true
+  block.authors = raw(authors.html(list, { photos = photos, marks = true, grouped = false, address = true }, ctx))
+  block.photos = photos or nil
+  meta['kit-title-block'] = block
+  doc.meta = meta
+  return doc
 end
 
 --- Write the title block data, add the code block and contents scripts, and
@@ -315,7 +335,7 @@ local function chapter_headers(doc)
   if page.html ~= nil then
     block.contents = raw(page.html)
   end
-  block.kicker = pandoc.MetaInlines({ pandoc.Str(ctx.label('kit-' .. page.kind)) })
+  block.kicker = template.text(ctx.label('kit-' .. page.kind))
   meta['kit-title-block'] = block
   doc.meta = meta
   return doc
@@ -339,6 +359,9 @@ end
 
 --- @type table Filter step of the entry filter.
 M.filter = { Meta = ctx.guard(deliver), CodeBlock = mark_lines }
+
+--- @type table Filter step of the chapter header, after Quarto's own filters.
+M.authors_filter = { Pandoc = ctx.guard(title_authors) }
 
 --- @type table Filter step of the chapter header, after Quarto's own filters.
 M.chapter_filter = { Pandoc = ctx.guard(chapter_headers) }

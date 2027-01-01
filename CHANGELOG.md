@@ -147,6 +147,8 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: A terminal block that sets `startFrom` keeps its prompt, and a slot set to `false` stays empty.
 - fix: A deck warns when `page` is in a footer slot other than the right one.
 - fix: Do not stop a `mcanouil-revealjs` render on Quarto 2 with "attempt to compare number with userdata". The slide show itself still needs a fix in Quarto 2.
+- fix: Show the HTML title block on Quarto 2 with its motif, logo, kicker, authors and DOI, with each text escaped once. (#247)
+- fix: Give a Typst book the title of the book when Quarto 2 gives it no document title, as PDF/UA-1 needs one. (#247)
 
 ## 0.22.0 (2026-09-23)
 
