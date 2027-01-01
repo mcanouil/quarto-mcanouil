@@ -164,13 +164,6 @@ local function title_block_off(meta)
   return text == 'none' or text == 'false'
 end
 
---- Answer HTML as a metadata value.
---- @param html string
---- @return pandoc.MetaBlocks
-local function raw(html)
-  return template.block(html)
-end
-
 --- Answer the `kit-title-block` metadata that `_vendor/quarto-kit/title-block.html`
 --- reads: the corner motif of the preset, the kicker, the gilded rule, the
 --- logo, the authors, and the meta groups (dates, DOI, session duration). A
@@ -185,7 +178,7 @@ local function title_block(meta, resolved)
   local title_kicker = kicker(meta, resolved)
   local block = { rule = 'gilded', kicker = title_kicker and template.text(title_kicker) }
   if meta['mcanouil-motif'] ~= nil then
-    block.motif = raw(motifs.svg(pandoc.utils.stringify(meta['mcanouil-motif']), {}, ctx))
+    block.motif = template.block(motifs.svg(pandoc.utils.stringify(meta['mcanouil-motif']), {}, ctx))
   end
   -- A book or a website page has Quarto's header as its banner landmark, so
   -- the title block is not a second banner: its text is a region named by
@@ -196,13 +189,13 @@ local function title_block(meta, resolved)
   if meta.title ~= nil and not block.region and M.TITLE_LOGO_TYPES[doc_type] then
     local resolved_logo = document.logo(meta)
     if resolved_logo ~= nil then
-      block.logo = raw(document.logo_html(resolved_logo, { 'light', 'dark' }))
+      block.logo = template.block(document.logo_html(resolved_logo, { 'light', 'dark' }))
     end
   end
   if doc_type == 'memo' then
     block.class = 'mc-memo-banner'
     local fields = memo_fields_html(meta, resolved.kind)
-    block.contents = fields and raw(fields) or nil
+    block.contents = fields and template.block(fields) or nil
     for _, key in ipairs({ 'subtitle', 'description', 'abstract', 'keywords' }) do
       meta[key] = nil
     end
@@ -236,7 +229,7 @@ local function title_authors(doc)
     return nil
   end
   local photos = kit.options(meta).photos == true
-  block.authors = raw(authors.html(list, { photos = photos, marks = true, grouped = false, address = true }, ctx))
+  block.authors = template.block(authors.html(list, { photos = photos, marks = true, grouped = false, address = true }, ctx))
   block.photos = photos or nil
   meta['kit-title-block'] = block
   doc.meta = meta
@@ -333,7 +326,7 @@ local function chapter_headers(doc)
     return nil
   end
   if page.html ~= nil then
-    block.contents = raw(page.html)
+    block.contents = template.block(page.html)
   end
   block.kicker = template.text(ctx.label('kit-' .. page.kind))
   meta['kit-title-block'] = block
@@ -360,7 +353,7 @@ end
 --- @type table Filter step of the entry filter.
 M.filter = { Meta = ctx.guard(deliver), CodeBlock = mark_lines }
 
---- @type table Filter step of the chapter header, after Quarto's own filters.
+--- @type table Filter step of the title block authors, after Quarto's own filters.
 M.authors_filter = { Pandoc = ctx.guard(title_authors) }
 
 --- @type table Filter step of the chapter header, after Quarto's own filters.
