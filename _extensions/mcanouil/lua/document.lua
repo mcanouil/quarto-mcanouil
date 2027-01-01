@@ -505,7 +505,7 @@ end
 
 --- Deliver the type, the resolved slots, the authors and the logo to Typst as
 --- `mcanouil-type`, `mcanouil-layout`, `mcanouil-kind`, `mcanouil-header`,
---- `mcanouil-footer`, `mcanouil-header-empty`, `mcanouil-page-line`, `mcanouil-photos`, `mcanouil-authors` and
+--- `mcanouil-footer`, `mcanouil-header-empty`, `mcanouil-page-line`, `mcanouil-photos` and
 --- `mcanouil-logo`. `mcanouil-header-empty` is true when every header slot is empty: the page then has no header
 --- and no header rule.
 --- Stops the render, with a message, when the type cannot be rendered.
@@ -569,10 +569,6 @@ local function deliver(meta)
   local copyright, licence = slots.copyright_licence(meta)
   meta['mcanouil-copyright'] = copyright and pandoc.MetaInlines(copyright) or nil
   meta['mcanouil-licence'] = licence and pandoc.MetaInlines(licence) or nil
-  local list = authors.collect(meta, ctx)
-  if #list > 0 then
-    meta['mcanouil-authors'] = pandoc.MetaInlines({ pandoc.RawInline('typst', M.typst_authors(list)) })
-  end
   local resolved_logo = M.logo(meta)
   if resolved_logo ~= nil then
     local scheme = pandoc.utils.stringify(meta['kit-scheme'])
@@ -582,7 +578,26 @@ local function deliver(meta)
   return meta
 end
 
+--- Deliver the authors to Typst as `mcanouil-authors`, after Quarto's own
+--- filters: Quarto 2 gives `by-author` from `post-quarto` only.
+--- @param meta table Document metadata
+--- @return table|nil Metadata
+local function deliver_authors(meta)
+  if not quarto.doc.is_format('typst') then
+    return nil
+  end
+  local list = authors.collect(meta, ctx)
+  if #list == 0 then
+    return nil
+  end
+  meta['mcanouil-authors'] = pandoc.MetaInlines({ pandoc.RawInline('typst', M.typst_authors(list)) })
+  return meta
+end
+
 --- @type table Filter step of the entry filter.
 M.filter = { Meta = ctx.guard(deliver) }
+
+--- @type table Filter step of the Typst authors, after Quarto's own filters.
+M.authors_filter = { Meta = ctx.guard(deliver_authors) }
 
 return M

@@ -150,6 +150,7 @@ Nothing from 0.x carries over, so a 0.x document needs new front matter.
 - fix: Show the HTML title block on Quarto 2 with its motif, logo, kicker, authors and DOI, with each text escaped once. (#247)
 - fix: Give a Typst book the title of the book when Quarto 2 gives it no document title, as PDF/UA-1 needs one. (#247)
 - fix: A wrong option no longer stops a Quarto 2 build. Both versions now show a warning and write the page. (#247)
+- fix: Show the authors and their affiliations in the Typst title block on Quarto 2. (#248)
 
 ## 0.22.0 (2026-09-23)
 
