@@ -1,0 +1,22 @@
+---
+title: Paper
+author:
+  - name: Ada Lovelace
+    affiliation: Analytical Engines
+    email: ada@example.org
+format:
+  mcanouil-typst:
+    keep-typ: true
+_quarto:
+  tests:
+    run:
+      extension-test:
+        description: The Typst title block gets the author with the affiliation, on Quarto 1 and Quarto 2.
+    mcanouil-typst:
+      noErrors: true
+      ensureTypstFileRegexMatches:
+        - ['authors: \(\("name": "Ada Lovelace"[^\n]*"Analytical Engines"']
+        - []
+---
+
+Text.
