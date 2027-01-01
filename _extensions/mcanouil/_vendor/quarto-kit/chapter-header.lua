@@ -118,8 +118,49 @@ function M.html(entries, label, id, chapter_name)
   })
 end
 
+--- Answer the heading of a section wrapper of Quarto 2: a Div with the class
+--- `section`, which starts with its heading and holds the identifier of it.
+--- Engine status: workaround (q2).
+--- Reason: after its filters, Quarto 2 wraps each section in a Div and moves the identifier of the heading to it.
+--- Upstream: not filed
+--- Remove when: q2 gives filters the headings as Quarto 1 does.
+--- @param block pandoc.Block
+--- @return pandoc.Header|nil Copy of the heading, with the identifier
+local function section_heading(block)
+  local heading = block.t == 'Div' and block.classes:includes('section') and block.content[1]
+  if not heading or heading.t ~= 'Header' then
+    return nil
+  end
+  heading = heading:clone()
+  if heading.identifier == '' then
+    heading.identifier = block.identifier
+  end
+  return heading
+end
+
+--- Open the section wrappers, so the headings are as Quarto 1 gives them.
+--- @param blocks pandoc.Blocks|pandoc.Block[]
+--- @param from integer|nil Index of the first block to read, 1 by default
+--- @param result pandoc.Blocks|nil Blocks answered so far
+--- @return pandoc.Blocks Blocks with each section heading before its content
+local function open_sections(blocks, from, result)
+  result = result or pandoc.Blocks({})
+  for index = from or 1, #blocks do
+    local block = blocks[index]
+    local heading = section_heading(block)
+    if heading then
+      result:insert(heading)
+      open_sections(block.content, 2, result)
+    else
+      result:insert(block)
+    end
+  end
+  return result
+end
+
 --- Insert the list of its sections after each numbered level-1 heading of a
---- single document, when the chapter has sections to list.
+--- single document, when the chapter has sections to list. The list of a
+--- chapter in a section wrapper goes into the wrapper.
 --- @param blocks pandoc.Blocks Document blocks
 --- @param depth integer Heading levels under the chapter to list
 --- @param ctx KitContext
@@ -127,14 +168,26 @@ end
 function M.insert(blocks, depth, ctx)
   check_depth(depth, ctx)
   local label = ctx.label('kit-in-this-chapter')
+  local function list_of(chapter, following, from)
+    local html = M.html(M.entries(following, from, 1, depth), label,
+      'kit-chapter-contents-' .. chapter.identifier, pandoc.utils.stringify(chapter.content))
+    return html and pandoc.RawBlock('html', html)
+  end
   local result = pandoc.Blocks({})
   for index, block in ipairs(blocks) do
-    result:insert(block)
-    if opens_chapter(block) then
-      local html = M.html(M.entries(blocks, index + 1, 1, depth), label,
-        'kit-chapter-contents-' .. block.identifier, pandoc.utils.stringify(block.content))
-      if html ~= nil then
-        result:insert(pandoc.RawBlock('html', html))
+    local wrapped = section_heading(block)
+    if wrapped and opens_chapter(wrapped) then
+      local list = list_of(wrapped, open_sections(block.content, 2), 1)
+      if list then
+        block = block:clone()
+        block.content:insert(2, list)
+      end
+      result:insert(block)
+    else
+      result:insert(block)
+      local list = opens_chapter(block) and list_of(block, blocks, index + 1)
+      if list then
+        result:insert(list)
       end
     end
   end
@@ -169,6 +222,7 @@ end
 --- @return { kind: 'chapter'|'appendix', html: string|nil }|nil
 function M.book(blocks, depth, ctx)
   check_depth(depth, ctx)
+  blocks = open_sections(blocks)
   local kind = M.page_kind(blocks)
   if kind == nil then
     return nil

@@ -123,18 +123,21 @@ local UNSET_REASON = 'QUARTO_EXECUTE_INFO is unset'
 --- Quarto 1 development builds report 99.9.9, so 99 and above is Quarto 1.
 --- The engine tests of this module call this function, and each has its own block.
 --- Engine status: none.
---- @return boolean is_quarto1 False for Quarto 2, and when the version is missing or below 1
-local function is_quarto1()
+--- @return boolean is_quarto_1 False for Quarto 2, and when the version is missing or below 1
+--- @usage if engine.is_quarto_1() then ... end
+function M.is_quarto_1()
   local version = quarto and quarto.version
   return version ~= nil and version >= '1' and (version < '2' or version >= '99')
 end
 
 --- Tell whether Quarto 2 runs the filter, from `quarto.version`.
---- Not the opposite of `is_quarto1`: both are false when the version is missing.
+--- Not the opposite of `is_quarto_1`: both are false when the version is missing.
+--- Quarto 2 reports version 0 to a filter after `quarto` for Typst and Word.
 --- Engine status: none.
---- @return boolean is_quarto2 False for Quarto 1, and when the version is missing
-local function is_quarto2()
-  return quarto_field('version') ~= nil and not is_quarto1()
+--- @return boolean is_quarto_2 False for Quarto 1, and when the version is missing
+--- @usage if engine.is_quarto_2() then ... end
+function M.is_quarto_2()
+  return quarto_field('version') ~= nil and not M.is_quarto_1()
 end
 
 --- Read a YAML file of the project directory, as `<stem>.yml` or `<stem>.yaml`.
@@ -255,7 +258,7 @@ local function project_maps(meta)
   if reason ~= nil then
     return nil, nil, reason
   end
-  if is_quarto1() then
+  if M.is_quarto_1() then
     return project_config_maps()
   end
   if meta == nil then
@@ -564,7 +567,7 @@ end
 ---   'dependency' in Quarto 2, where the files go beside the dependency scripts
 --- @usage engine.bundle_resources(dep, { 'ding.mp3' })
 function M.bundle_resources(dep, files)
-  if is_quarto1() then
+  if M.is_quarto_1() then
     return dep, 'document'
   end
   dep.resources = dep.resources or {}
@@ -604,7 +607,7 @@ end
 --- @param dep table The dependency, as for `quarto.doc.add_html_dependency`
 --- @usage engine.add_html_dependency({ name = 'x', version = version, scripts = { 'x.js' }, head = '<script>...</script>' })
 function M.add_html_dependency(dep)
-  if not is_quarto1() and dep.head ~= nil then
+  if not M.is_quarto_1() and dep.head ~= nil then
     local without_head = {}
     for key, value in pairs(dep) do
       without_head[key] = value
@@ -652,7 +655,7 @@ function M.document_has_brand(meta)
   if brand ~= nil then
     return true
   end
-  if is_quarto2() then
+  if M.is_quarto_2() then
     return false
   end
   local dir = quarto_field('project', 'directory')
@@ -685,7 +688,7 @@ function M.pdf_engine(meta)
     return nil, 'this Quarto has no quarto.doc.pdf_engine'
   end
   local name = pdf_engine()
-  if is_quarto2() and name == 'pdflatex' and meta ~= nil and meta['pdf-engine'] == nil then
+  if M.is_quarto_2() and name == 'pdflatex' and meta ~= nil and meta['pdf-engine'] == nil then
     return 'lualatex', nil
   end
   return name, nil

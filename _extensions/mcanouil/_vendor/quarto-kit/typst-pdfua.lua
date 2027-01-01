@@ -7,6 +7,7 @@
 --- the fonts of the presets lack, and PDF/UA-1 stops on a glyph with no font.
 --- `task_lists` writes each mark as a `kit-task` box whose alternative text
 --- gives the state, in a `kit-task-list` call.
+--- `fill_title` gives a book its own title as the document title, and
 --- `require_title` stops the render before Typst runs when the document has
 --- no title, which the PDF needs, with a message that says what to add.
 
@@ -123,14 +124,33 @@ function M.task_lists(blocks, settings, ctx)
   })
 end
 
+--- @param title any Value of a title field
+--- @return boolean Whether it holds a non-blank title
+local function named(title)
+  return title ~= nil and pandoc.utils.stringify(title):match('%S') ~= nil
+end
+
+--- Give a book its own title as the document title.
+--- Quarto 2 gives a book no document title, so `book.title` is written to
+--- `meta.title` when the document has none. Call it before anything reads the
+--- title, and keep `meta` in the document when it answers true.
+--- @param meta pandoc.Meta Document metadata, changed in place
+--- @return boolean Whether `meta.title` was written
+function M.fill_title(meta)
+  if named(meta.title) or meta.book == nil or not named(meta.book.title) then
+    return false
+  end
+  meta.title = meta.book.title
+  return true
+end
+
 --- Stop the render when the document has no title.
 --- A PDF/UA-1 document needs a title, and Typst stops on a document with
 --- none after the whole compile; this check stops before, with a clear fix.
 --- @param meta pandoc.Meta Document metadata
 --- @param ctx KitContext
 function M.require_title(meta, ctx)
-  local title = meta.title
-  if title ~= nil and pandoc.utils.stringify(title):match('%S') then
+  if named(meta.title) then
     return
   end
   ctx.stop('the document has no title, and a PDF/UA-1 document needs one; set title: in the front matter.')

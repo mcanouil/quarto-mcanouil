@@ -311,6 +311,27 @@ local function citation_document(item)
   return pandoc.Pandoc({}, { references = { item }, nocite = pandoc.Inlines({ nocite }) })
 end
 
+--- Answer the `csl` of a page as citeproc can open it. Quarto 2 gives a
+--- filter the path of a file from the project root, with a leading `/`, as
+--- Typst reads it. With no project, the root is the folder of the document,
+--- which is the working directory. A file that exists at the path stays as
+--- it is.
+--- @param csl any `csl` metadata value
+--- @return any
+local function csl_file(csl)
+  local path = pandoc.utils.stringify(csl)
+  if path:sub(1, 1) ~= '/' then
+    return csl
+  end
+  local handle = io.open(path, 'r')
+  if handle ~= nil then
+    handle:close()
+    return csl
+  end
+  local project = quarto and quarto.project and quarto.project.directory
+  return project and pandoc.path.join({ project, path:sub(2) }) or path:sub(2)
+end
+
 --- Answer the "cite as" entry of the page, formatted by citeproc with the
 --- page `csl` in the language of the page. A number or a label in the margin of the entry is left out.
 --- An engine with no citeproc warns and gives no entry.
@@ -328,7 +349,7 @@ function M.citation(meta, ctx)
   end
   local doc = citation_document(item)
   if meta.csl ~= nil then
-    doc.meta.csl = meta.csl
+    doc.meta.csl = csl_file(meta.csl)
   end
   doc.meta.lang = meta.lang
   local entry
